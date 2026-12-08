@@ -69,8 +69,7 @@ write `.og-template.html` (1200×630), then
 - **Contact:** `joe@softwarejoe.com` (also a visible mailto link on the page).
 
 ## Workflow conventions
-- **Branch → commit → PR → auto-merge** (squash + delete branch), then sync `master`.
-  The user wants PRs auto-merged without being asked. Don't commit straight to `master`.
+- **Commit and push directly to `master`** (the user's call, 12-07-2026). No branch or PR needed.
 - Pushing to `master` ships to production via Vercel, so treat merges as deploys.
 - **Never commit secrets.** `RESEND_API_KEY` lives only in Vercel env vars.
 
