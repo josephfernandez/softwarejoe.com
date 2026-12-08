@@ -43,73 +43,54 @@ const description =
 
   <Nav />
 
-  <div class="wrap" id="top">
-    <header class="x-hero">
-      <div>
-        <h1>Software that takes the tedious work off your team.</h1>
-        <p class="lead">I'm Joe, a senior software engineer. I build AI phone assistants, quoting tools and integrations for small businesses.</p>
-        <div class="x-actions">
-          <a href="tel:+16508046179" class="cta-button" data-cta="hero_phone">Call Joe: 650-804-6179</a>
-          <a href="#book" class="btn-outline" data-cta="hero_book">Book a free call</a>
-        </div>
-        <p class="x-meta">Free 30-minute call &middot; No obligation</p>
+  <div class="fun" id="top">
+    <header class="f-hero">
+      <img class="f-photo" src="/joe.jpg" alt="Joe Fernandez" width="132" height="132" />
+      <p class="f-hi">Hi, I'm Joe <span aria-hidden="true">👋</span></p>
+      <h1>I make software that does the <span class="hl">boring stuff</span> for you.</h1>
+      <div class="f-btns">
+        <a href="tel:+16508046179" class="f-btn f-primary" data-cta="hero_phone"><span aria-hidden="true">📞</span> Call me</a>
+        <a href="#book" class="f-btn f-secondary" data-cta="hero_book"><span aria-hidden="true">📅</span> Pick a time</a>
       </div>
-
-      <div class="panel" aria-label="Example of an AI phone assistant call">
-        <div class="panel-head"><span><span class="dot"></span>After-hours call</span><span>9:42 PM</span></div>
-        <div class="panel-body">
-          <div class="line"><span class="who">Caller</span><span>My AC stopped working. Are you open?</span></div>
-          <div class="line"><span class="who ai">AI</span><span>I can book you for tomorrow, 8 to 10 AM.</span></div>
-        </div>
-        <div class="panel-foot">&rarr; Job booked &middot; owner notified</div>
-      </div>
+      <p class="f-small">Free 30-minute chat. No pressure.</p>
     </header>
+
+    <section id="build" class="f-section">
+      <h2>What I can do for you</h2>
+      <div class="f-tiles">
+        <div class="f-tile t1"><div class="f-emoji" aria-hidden="true">📞</div><h3>Answer your phone</h3><p>Even at 10 PM.</p></div>
+        <div class="f-tile t2"><div class="f-emoji" aria-hidden="true">🧾</div><h3>Write your quotes</h3><p>In minutes, not hours.</p></div>
+        <div class="f-tile t3"><div class="f-emoji" aria-hidden="true">🔗</div><h3>Connect your apps</h3><p>No more typing things twice.</p></div>
+      </div>
+    </section>
+
+    <section id="how" class="f-section">
+      <h2>How it works</h2>
+      <div class="f-steps">
+        <div><div class="f-num">1</div><p>We talk</p></div>
+        <div class="f-arrow" aria-hidden="true">→</div>
+        <div><div class="f-num">2</div><p>I make a plan</p></div>
+        <div class="f-arrow" aria-hidden="true">→</div>
+        <div><div class="f-num">3</div><p>I build it</p></div>
+      </div>
+    </section>
+
+    <section class="f-section">
+      <div class="f-cta">
+        <h2>Let's chat! <span aria-hidden="true">😊</span></h2>
+        <a href="tel:+16508046179" class="f-bigphone" data-cta="final_phone">650-804-6179</a>
+        <p>Or pick a time below.</p>
+      </div>
+    </section>
   </div>
-
-  <section id="build" class="x-section">
-    <div class="wrap">
-      <div class="simple3">
-        <div><span class="num">01</span><h3>Answer every call</h3><p>An AI assistant picks up after hours and books the job.</p></div>
-        <div><span class="num">02</span><h3>Quotes in minutes</h3><p>Job notes become clean quotes and invoices.</p></div>
-        <div><span class="num">03</span><h3>Connected tools</h3><p>Your software talks to each other. No double entry.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="how" class="x-section">
-    <div class="wrap">
-      <p class="flowline mono">
-        <span><b>1</b> Free call</span><span class="arr">&rarr;</span>
-        <span><b>2</b> Clear plan</span><span class="arr">&rarr;</span>
-        <span><b>3</b> Built &amp; handed off</span>
-      </p>
-    </div>
-  </section>
-
-  <section class="x-section">
-    <div class="wrap me">
-      <img class="headshot" src="/joe.jpg" alt="Joe Fernandez" width="96" height="96" loading="lazy" />
-      <div>
-        <h2 class="x-h2">You work directly with me.</h2>
-        <p class="x-sub">Most of my career was spent at top tech companies in Silicon Valley. You own everything I build. <a href="/about/">About me &rarr;</a></p>
-      </div>
-    </div>
-  </section>
-
-  <section class="x-section">
-    <div class="wrap final">
-      <h2 class="x-h2">Let's talk.</h2>
-      <a class="bignum" href="tel:+16508046179" data-cta="final_phone">650-804-6179</a>
-    </div>
-  </section>
 
   <main>
     <Booking />
   </main>
 
   <div class="callbar">
-    <a href="tel:+16508046179" class="cta-button" data-cta="bar_phone">Call Joe</a>
-    <a href="#book" class="btn-outline" data-cta="bar_book">Book a call</a>
+    <a href="tel:+16508046179" class="f-btn f-primary" data-cta="bar_phone">📞 Call</a>
+    <a href="#book" class="f-btn f-secondary" data-cta="bar_book">📅 Book</a>
   </div>
 
   <Footer />

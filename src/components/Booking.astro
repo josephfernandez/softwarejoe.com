@@ -4,9 +4,9 @@
 ---
 <section id="book" class="section">
   <div class="card featured contact-card">
-    <div class="card-label">Let's talk</div>
-    <h2>Book your free 30-minute call</h2>
-    <p>Pick a time below, or call me directly at <a href="tel:+16508046179" data-cta="book_phone">650-804-6179</a>. No pressure, no jargon: just a straight conversation about what's possible.</p>
+    
+    <h2>📅 Pick a time that works for you</h2>
+    <p>Free 30-minute chat over Zoom. Rather talk now? Call <a href="tel:+16508046179" data-cta="book_phone">650-804-6179</a>.</p>
 
     <!-- Cal.com inline embed (softwarejoe/30min), themed dark with the site's green brand color. -->
     <div class="cal-embed" id="cal-inline"></div>
@@ -41,7 +41,7 @@
     Cal("init", "30min", { origin: "https://app.cal.com" });
     Cal.ns["30min"]("inline", {
       elementOrSelector: "#cal-inline",
-      config: { layout: "month_view" },
+      config: { layout: "month_view", theme: "light" },
       calLink: "softwarejoe/30min"
     });
     Cal.ns["30min"]("ui", {
