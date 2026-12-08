@@ -1,0 +1,5 @@
+{
+  "redirects": [
+    { "source": "/meeting", "destination": "https://cal.com/softwarejoe/30min", "permanent": false }
+  ]
+}
