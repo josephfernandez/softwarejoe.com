@@ -1,0 +1,51 @@
+---
+// Landing page for cold-outreach traffic (calls, voicemails, emails).
+// No main navigation: one job, get a call booked. Optional ?b=business-name greets them.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Booking from '../components/Booking.astro';
+---
+
+<BaseLayout title="Hi from Joe — Software Joe" description="You heard from Sam, the AI assistant Joe built. Here's what it could do for your business." noindex={true}>
+  <nav class="nav">
+    <a href="/" class="brand">Software<span class="brand-accent">Joe</span></a>
+    <div class="nav-links"><a href="tel:+16508046179" class="nav-phone" style="display:inline" data-cta="hi_nav_phone">650-804-6179</a></div>
+  </nav>
+
+  <div class="wrap">
+    <header class="x-hero">
+      <div>
+        <div class="x-label">// Hi<span id="biz"></span></div>
+        <h1>You just heard from Sam. I built Sam.</h1>
+        <p class="lead">Sam is the AI assistant that called you. I'm Joe Fernandez, a senior software engineer, and I build assistants like it for small businesses: answering calls after hours, turning job notes into quotes, and connecting the tools you already use.</p>
+        <div class="x-actions">
+          <a href="tel:+16508046179" class="cta-button" data-cta="hi_phone">Call Joe: 650-804-6179</a>
+          <a href="#book" class="btn-outline" data-cta="hi_book">Book a free 30-min call</a>
+        </div>
+        <p class="x-meta">Free &middot; 30 minutes &middot; You keep the plan</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span>What the 30-minute call covers</span><span>3 items</span></div>
+        <div class="ex-row" style="grid-template-columns:28px 1fr"><span class="t">01</span><span>The task that eats the most of your team's time</span></div>
+        <div class="ex-row" style="grid-template-columns:28px 1fr"><span class="t">02</span><span>What software or AI could take off their plate</span></div>
+        <div class="ex-row" style="grid-template-columns:28px 1fr"><span class="t">03</span><span>A rough timeline and cost, so you can decide</span></div>
+        <div class="panel-foot">No pressure, no jargon. Useful even if we never work together.</div>
+      </div>
+    </header>
+  </div>
+
+  <main><Booking /></main>
+
+  <div class="callbar">
+    <a href="tel:+16508046179" class="cta-button" data-cta="hi_bar_phone">Call Joe</a>
+    <a href="#book" class="btn-outline" data-cta="hi_bar_book">Book a call</a>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var b = new URLSearchParams(location.search).get('b');
+      if (!b) return;
+      b = b.replace(/[-_]+/g, ' ').replace(/[^\w &'.]/g, '').slice(0, 60).trim();
+      if (b) document.getElementById('biz').textContent = ', ' + b;
+    })();
+  </script>
+</BaseLayout>

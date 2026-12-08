@@ -4,7 +4,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Booking from '../components/Booking.astro';
-import RelatedReading from '../components/RelatedReading.astro';
 
 const posts = (await getCollection('blog'))
   .filter((p) => !p.data.draft)
@@ -44,114 +43,176 @@ const description =
 
   <Nav />
 
-  <main id="top">
-    <!-- Hero: what it is, who it's for, two clear next steps -->
-    <header class="hero hero-lead">
-      <h1>Custom software that gives your team <span class="accent">its time back.</span></h1>
-      <p class="subtitle">
-        I'm Joe Fernandez, a senior software engineer. I build practical tools and AI assistants for small
-        businesses: catching missed calls, turning job notes into quotes, and connecting the systems you
-        already use, so your people can focus on the work that matters.
-      </p>
-      <div class="hero-actions">
-        <a href="#book" class="cta-button" data-cta="hero_book">Book a free 30-minute call</a>
-        <a href="tel:+16508046179" class="btn-outline" data-cta="hero_phone">Call 650-804-6179</a>
+  <div class="wrap" id="top">
+    <!-- 01 Hero: plain promise left, working example right -->
+    <header class="x-hero">
+      <div>
+        <div class="x-label">// Custom software &amp; AI for small business</div>
+        <h1>Software and AI assistants for small businesses, built by one senior engineer.</h1>
+        <p class="lead">I catch the calls you miss after hours, turn job notes into quotes, and connect the tools you already pay for, so your team can spend its day on the work that matters.</p>
+        <div class="x-actions">
+          <a href="tel:+16508046179" class="cta-button" data-cta="hero_phone">Call Joe: 650-804-6179</a>
+          <a href="#book" class="btn-outline" data-cta="hero_book">Book a free 30-min call</a>
+        </div>
+        <p class="x-meta">Free &middot; 30 minutes &middot; You keep the plan</p>
       </div>
-      <p class="hero-note"><span>Free</span><span>No obligation</span><span>You leave with a plan either way</span></p>
+
+      <div class="panel" aria-label="Example of an AI phone assistant call">
+        <div class="panel-head"><span><span class="dot"></span>AI phone assistant &middot; example call</span><span>9:42 PM</span></div>
+        <div class="panel-body">
+          <div class="line"><span class="who">Caller</span><span>Hi, my AC stopped working. Are you open?</span></div>
+          <div class="line"><span class="who ai">AI</span><span>We're closed for the night, but I can get you on tomorrow's schedule. What's the address?</span></div>
+          <div class="line"><span class="who">Caller</span><span>412 Oak Street. Morning if possible.</span></div>
+          <div class="line"><span class="who ai">AI</span><span>You're booked for 8 to 10 AM. You'll get a text to confirm.</span></div>
+        </div>
+        <div class="panel-foot">&rarr; Job booked &middot; summary sent to the owner</div>
+      </div>
     </header>
-  </main>
 
-  <!-- What I help with -->
-  <div class="band">
-    <main>
-      <section id="services" class="section">
-        <div class="section-head">
-          <div class="card-label">What I help with</div>
-          <h2>Take the tedious work off your plate</h2>
-        </div>
-        <div class="help-grid">
-          <div class="card help-card">
-            <div class="help-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
-            <h3>Never miss a call</h3>
-            <p>An AI phone assistant answers after-hours and overflow calls, takes the details and books the job, so no customer goes to voicemail.</p>
-          </div>
-          <div class="card help-card">
-            <div class="help-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></div>
-            <h3>Quotes and paperwork in minutes</h3>
-            <p>Turn job notes and photos into clean quotes, invoices and reports, instead of losing your evenings to them.</p>
-          </div>
-          <div class="card help-card">
-            <div class="help-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
-            <h3>Tools that fit how you work</h3>
-            <p>Internal apps, dashboards and integrations between the software you already pay for. Built right, documented and handed off.</p>
-          </div>
-        </div>
-        <p class="help-links">
-          Learn more:
-          <a href="/custom-software-development/">Custom software</a>
-          <a href="/ai-consulting-for-small-business/">AI consulting for small business</a>
-        </p>
-      </section>
-    </main>
+    <!-- Proof strip: only things that are true today -->
+    <div class="proof">
+      <div><b>1 engineer</b><span>Start to finish, no hand-offs</span></div>
+      <div><b>You own it</b><span>Your code, your accounts</span></div>
+      <div><b>Plain English</b><span>Plans you can act on</span></div>
+      <div><b>US-wide</b><span>Based in California, works remotely</span></div>
+    </div>
   </div>
 
-  <main>
-    <!-- How it works -->
-    <section id="process" class="section">
-      <div class="section-head">
-        <div class="card-label">How it works</div>
-        <h2>Three simple steps</h2>
-      </div>
-      <div class="steps">
-        <div class="step">
-          <div class="step-badge">1</div>
-          <h3>Free 30-minute call</h3>
-          <p>Tell me what's slow, manual or costing you time. Book online or just call me.</p>
-        </div>
-        <div class="step">
-          <div class="step-badge">2</div>
-          <h3>A clear plan</h3>
-          <p>What to build first, how long it takes and what it costs. Yours to keep, with or without me.</p>
-        </div>
-        <div class="step">
-          <div class="step-badge">3</div>
-          <h3>Built and handed off</h3>
-          <p>I build it, train your team and stay available for support. You own everything.</p>
-        </div>
-      </div>
-    </section>
-  </main>
+  <!-- 02 What I build -->
+  <section id="build" class="x-section" style="margin-top:88px">
+    <div class="wrap">
+      <div class="x-label">// 01 What I build</div>
+      <h2 class="x-h2">Tools that take tedious work off your team's plate</h2>
+      <p class="x-sub">Practical software for the jobs that eat your evenings. Your people stay in charge; the software handles the repetitive part.</p>
 
-  <!-- Who you'll work with -->
-  <div class="band">
-    <main>
-      <section class="section">
-        <div class="about-strip">
-          <div class="avatar" aria-hidden="true">J</div>
+      <div class="rows">
+        <div class="row">
           <div>
-            <h2>You work directly with me</h2>
-            <p>I've spent most of my career as a software engineer at top tech companies in Silicon Valley. Now I bring the same standards to small businesses, without the jargon or the agency markup.</p>
-            <ul>
-              <li>One person from first call to handoff</li>
-              <li>Plain-English plans</li>
-              <li>You own the code</li>
-            </ul>
-            <a href="/about/">More about me &rarr;</a>
+            <span class="num">01</span>
+            <h3>Never miss a call</h3>
+            <p>An AI phone assistant answers after-hours and overflow calls, takes the details, books the job and sends you a summary.</p>
+            <a href="/ai-consulting-for-small-business/">See how it works &rarr;</a>
+          </div>
+          <div class="ex">
+            <div class="ex-row"><span class="t">7:58 PM</span><span>New customer, water heater leak</span><span class="tag">Booked</span></div>
+            <div class="ex-row"><span class="t">8:31 PM</span><span>Existing customer, invoice question</span><span class="tag gray">Message taken</span></div>
+            <div class="ex-row"><span class="t">10:12 PM</span><span>Estimate request, roof inspection</span><span class="tag">Booked</span></div>
           </div>
         </div>
-      </section>
-    </main>
-  </div>
+
+        <div class="row">
+          <div>
+            <span class="num">02</span>
+            <h3>Job notes to quotes in minutes</h3>
+            <p>Turn rough notes and photos from the field into a clean, consistent quote or invoice, ready to review and send.</p>
+            <a href="/custom-software-development/">See how it works &rarr;</a>
+          </div>
+          <div class="ex ba">
+            <div class="note">replace cond fan motor<br/>+ capacitor, 2 hrs<br/>unit is 12 yrs old</div>
+            <div class="arrow">&rarr;</div>
+            <div class="quote">
+              <div><span>Condenser fan motor</span><span>[price]</span></div>
+              <div><span>Run capacitor</span><span>[price]</span></div>
+              <div><span>Labor, 2 hrs</span><span>[price]</span></div>
+              <div class="tot"><span>Total</span><span>[total]</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <span class="num">03</span>
+            <h3>Connect the tools you already pay for</h3>
+            <p>Internal apps, dashboards and integrations, so information moves on its own instead of being typed twice.</p>
+            <a href="/custom-software-development/">See how it works &rarr;</a>
+          </div>
+          <div class="ex flow">
+            <span class="box">Website form</span><span class="arr">&rarr;</span>
+            <span class="box">Scheduling</span><span class="arr">&rarr;</span>
+            <span class="box">Invoicing</span><span class="arr">&rarr;</span>
+            <span class="box">Owner dashboard</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 How it works -->
+  <section id="how" class="x-section">
+    <div class="wrap">
+      <div class="x-label">// 02 How it works</div>
+      <h2 class="x-h2">From first call to working software</h2>
+      <div class="timeline">
+        <div><span class="step-k">STEP 1</span><h3>Free 30-minute call</h3><p>Tell me what's slow, manual or costing you time.</p></div>
+        <div><span class="step-k">STEP 2</span><h3>A clear plan</h3><p>What to build first, the timeline and the cost, in writing.</p></div>
+        <div><span class="step-k">STEP 3</span><h3>Build and test</h3><p>I build it and we try it on real work before anything goes live.</p></div>
+        <div><span class="step-k">STEP 4</span><h3>Handoff and support</h3><p>Your team is trained, everything is documented, and you own it.</p></div>
+      </div>
+      <div style="margin-top:2.5rem"><a href="#book" class="cta-button" data-cta="how_book">Start with a call</a></div>
+    </div>
+  </section>
+
+  <!-- 04 About -->
+  <section class="x-section">
+    <div class="wrap about-x">
+      <div>
+        <img class="headshot" src="/joe.jpg" alt="Joe Fernandez" width="96" height="96" loading="lazy" />
+        <div class="x-label">// 03 Who you'll work with</div>
+        <h2 class="x-h2">You work directly with me.</h2>
+        <p>I'm Joe Fernandez. I've spent most of my career building software at top tech companies in Silicon Valley. Now I bring the same standards to small businesses: built properly, documented, and handed off so you're never stuck.</p>
+        <p>No agency layers, no jargon. The person on the first call is the person who builds it.</p>
+        <p class="sig">&mdash; Joe</p>
+        <p class="links"><a href="/about/">More about me &rarr;</a><a href="https://linkedin.com/in/jfernandez1988" target="_blank" rel="noopener">LinkedIn &rarr;</a></p>
+      </div>
+      <div class="panel log">
+        <div class="panel-head"><span>Now building</span><span>log</span></div>
+        <div class="ex-row"><span class="t">Dec 2026</span><span>AI phone assistant that calls and qualifies leads for a services business</span></div>
+        <div class="ex-row"><span class="t">Dec 2026</span><span>Lead pipeline that turns calls into follow-ups and proposals</span></div>
+        <div class="ex-row"><span class="t">Dec 2026</span><span>Practical guides on software and AI for small business</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 Guides -->
+  <section class="x-section">
+    <div class="wrap">
+      <div class="x-label">// 04 Guides</div>
+      <h2 class="x-h2">Practical, no-hype guides</h2>
+      <div class="glist">
+        {posts.slice(0, 3).map((p) => (
+          <a href={`/blog/${p.id}/`}>
+            <div><h3>{p.data.title}</h3><p>{p.data.description}</p></div>
+            <span class="mono">{p.data.publishDate.toISOString().slice(0, 10)}</span>
+          </a>
+        ))}
+      </div>
+      <a class="more" href="/blog/">All guides &rarr;</a>
+    </div>
+  </section>
+
+  <!-- 06 Final CTA + booking -->
+  <section class="x-section">
+    <div class="wrap final">
+      <div>
+        <div class="x-label">// 05 Next step</div>
+        <h2 class="x-h2">Tell me what's eating your week.</h2>
+        <p class="x-sub">The quickest way is a phone call. If now isn't a good time, pick a slot below or send a message.</p>
+      </div>
+      <div>
+        <a class="bignum" href="tel:+16508046179" data-cta="final_phone">650-804-6179</a>
+        <p class="x-meta" style="margin-top:0.5rem">Pacific time &middot; joe@softwarejoe.com</p>
+      </div>
+    </div>
+  </section>
 
   <main>
-    <RelatedReading
-      posts={posts.slice(0, 3)}
-      heading="Guides &amp; resources"
-      sub="Practical, no-hype guides on custom software, automation, and AI for business."
-    />
-
     <Booking />
   </main>
+
+  <div class="callbar">
+    <a href="tel:+16508046179" class="cta-button" data-cta="bar_phone">Call Joe</a>
+    <a href="#book" class="btn-outline" data-cta="bar_book">Book a call</a>
+  </div>
 
   <Footer />
 </BaseLayout>
