@@ -12,7 +12,7 @@ const posts = (await getCollection('blog'))
 
 const title = 'Software Joe — Custom Software & AI Solutions for Business';
 const description =
-  'Senior software engineer building custom software and AI solutions that make businesses faster, leaner, and more profitable. Book a free consultation.';
+  'Custom software and AI assistants that take tedious work off small business teams: missed calls, quotes, paperwork and integrations. Free 30-minute call with Joe Fernandez.';
 ---
 
 <BaseLayout title={title} description={description} image="/og/home.png">
@@ -45,128 +45,111 @@ const description =
   <Nav />
 
   <main id="top">
-    <!-- Hero -->
-    <header class="hero">
-      <div class="eyebrow">Software that moves your business</div>
-      <h1>I build software that makes your business <span class="accent">faster, leaner, and more profitable</span> — with AI where it gives you an edge.</h1>
+    <!-- Hero: what it is, who it's for, two clear next steps -->
+    <header class="hero hero-lead">
+      <h1>Custom software that gives your team <span class="accent">its time back.</span></h1>
       <p class="subtitle">
-        I'm Joe — a senior software engineer. I build the right solution for the problem:
-        well-built, dependable software, with AI layered in when it gives you a real edge.
-        For founders, small businesses, and enterprises alike.
+        I'm Joe Fernandez, a senior software engineer. I build practical tools and AI assistants for small
+        businesses: catching missed calls, turning job notes into quotes, and connecting the systems you
+        already use, so your people can focus on the work that matters.
       </p>
-      <div class="hero-cta">
-        <a href="#book" class="cta-button" data-cta="hero_book">Book a free consultation</a>
-        <a href="#services" class="cta-secondary" data-cta="hero_services">See how I help &rarr;</a>
+      <div class="hero-actions">
+        <a href="#book" class="cta-button" data-cta="hero_book">Book a free 30-minute call</a>
+        <a href="tel:+16508046179" class="btn-outline" data-cta="hero_phone">Call 650-804-6179</a>
       </div>
-      <div class="trust-row">
-        <span>Trusted approach for:</span>
-        <span class="chip">Solo founders</span>
-        <span class="chip">Small business</span>
-        <span class="chip">Mid-market</span>
-        <span class="chip">Enterprise</span>
-      </div>
+      <p class="hero-note"><span>Free</span><span>No obligation</span><span>You leave with a plan either way</span></p>
     </header>
+  </main>
 
-    <!-- Value Props -->
-    <section class="value-grid">
-      <div class="value-card">
-        <div class="value-icon">&#9889;</div>
-        <h2>More productive</h2>
-        <p>Kill the busywork and the bottlenecks. Custom tools and automation — AI-powered when it helps — that hand your team their time back.</p>
-      </div>
-      <div class="value-card">
-        <div class="value-icon">&#9881;</div>
-        <h2>More efficient</h2>
-        <p>Cut cost and friction. Better software, tighter workflows, and the right systems — so your team ships more with less.</p>
-      </div>
-      <div class="value-card">
-        <div class="value-icon">&#128200;</div>
-        <h2>More profitable</h2>
-        <p>Technology tied to the bottom line — not a science project. Every build maps to a real outcome you can measure.</p>
-      </div>
-    </section>
-
-    <!-- Services -->
-    <section id="services" class="section">
-      <div class="section-head">
-        <div class="card-label">What I offer</div>
-        <h2>Start with a conversation. Scale into a system.</h2>
-        <p class="section-sub">Most engagements start with a consultation, then grow into hands-on builds and repeatable systems.</p>
-      </div>
-
-      <div class="service-list">
-        <div class="card featured">
-          <div class="card-label">Step 1 &middot; Start here</div>
-          <h2>Strategy Consultation</h2>
-          <p>A focused session to find where better software — and AI, where it fits — actually pays off in your business. You leave with a clear, prioritized action plan. Looking specifically for <a href="/ai-consulting-for-small-business/">AI consulting for small business</a>? Start there.</p>
-          <ul class="feature-list">
-            <li>Audit of your workflows &amp; biggest time sinks</li>
-            <li>Opportunities ranked by real ROI</li>
-            <li>Straight tech recommendations (no vendor fluff)</li>
-            <li>A plan you can act on with or without me</li>
-          </ul>
-          <a href="#book" class="cta-button" data-cta="services_book">Book a free consultation</a>
+  <!-- What I help with -->
+  <div class="band">
+    <main>
+      <section id="services" class="section">
+        <div class="section-head">
+          <div class="card-label">What I help with</div>
+          <h2>Take the tedious work off your plate</h2>
         </div>
-
-        <div class="card">
-          <div class="card-label">Step 2 &middot; Build</div>
-          <h2>Custom Software &amp; AI</h2>
-          <p>I build the thing. Web apps, internal tools, automations, integrations — and AI features layered in when they earn their place. See <a href="/custom-software-development/">custom software development</a>.</p>
-          <ul class="feature-list">
-            <li>Web &amp; internal apps, dashboards, tools</li>
-            <li>Workflow automation &amp; integrations</li>
-            <li>AI agents, assistants &amp; data pipelines</li>
-            <li>Built right, documented, and handed off</li>
-          </ul>
+        <div class="help-grid">
+          <div class="card help-card">
+            <div class="help-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+            <h3>Never miss a call</h3>
+            <p>An AI phone assistant answers after-hours and overflow calls, takes the details and books the job, so no customer goes to voicemail.</p>
+          </div>
+          <div class="card help-card">
+            <div class="help-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></div>
+            <h3>Quotes and paperwork in minutes</h3>
+            <p>Turn job notes and photos into clean quotes, invoices and reports, instead of losing your evenings to them.</p>
+          </div>
+          <div class="card help-card">
+            <div class="help-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+            <h3>Tools that fit how you work</h3>
+            <p>Internal apps, dashboards and integrations between the software you already pay for. Built right, documented and handed off.</p>
+          </div>
         </div>
+        <p class="help-links">
+          Learn more:
+          <a href="/custom-software-development/">Custom software</a>
+          <a href="/ai-consulting-for-small-business/">AI consulting for small business</a>
+        </p>
+      </section>
+    </main>
+  </div>
 
-        <div class="card">
-          <div class="card-label">Step 3 &middot; Scale</div>
-          <h2>Systems &amp; Products</h2>
-          <p>Repeatable systems and productized tools so the gains compound — not just a one-off win that fades.</p>
-          <ul class="feature-list">
-            <li>Reusable playbooks &amp; templates</li>
-            <li>Team training &amp; enablement</li>
-            <li>Ongoing optimization &amp; support</li>
-            <li>Productized tools for your niche</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- Process -->
+  <main>
+    <!-- How it works -->
     <section id="process" class="section">
       <div class="section-head">
         <div class="card-label">How it works</div>
-        <h2>Simple, fast, no fluff.</h2>
+        <h2>Three simple steps</h2>
       </div>
-      <div class="process-grid">
-        <div class="process-step">
-          <div class="step-num">01</div>
-          <h3>Book a call</h3>
-          <p>Tell me what's slow, manual, or expensive. We figure out the right way to fix it.</p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-badge">1</div>
+          <h3>Free 30-minute call</h3>
+          <p>Tell me what's slow, manual or costing you time. Book online or just call me.</p>
         </div>
-        <div class="process-step">
-          <div class="step-num">02</div>
-          <h3>Get a plan</h3>
-          <p>You get a clear, prioritized roadmap — the highest-ROI moves first.</p>
+        <div class="step">
+          <div class="step-badge">2</div>
+          <h3>A clear plan</h3>
+          <p>What to build first, how long it takes and what it costs. Yours to keep, with or without me.</p>
         </div>
-        <div class="process-step">
-          <div class="step-num">03</div>
-          <h3>Ship &amp; profit</h3>
-          <p>I build it (or guide your team), and you start seeing the results.</p>
+        <div class="step">
+          <div class="step-badge">3</div>
+          <h3>Built and handed off</h3>
+          <p>I build it, train your team and stay available for support. You own everything.</p>
         </div>
       </div>
     </section>
+  </main>
 
-    <!-- Guides & Resources (internal links to the blog cluster) -->
+  <!-- Who you'll work with -->
+  <div class="band">
+    <main>
+      <section class="section">
+        <div class="about-strip">
+          <div class="avatar" aria-hidden="true">J</div>
+          <div>
+            <h2>You work directly with me</h2>
+            <p>I've spent most of my career as a software engineer at top tech companies in Silicon Valley. Now I bring the same standards to small businesses, without the jargon or the agency markup.</p>
+            <ul>
+              <li>One person from first call to handoff</li>
+              <li>Plain-English plans</li>
+              <li>You own the code</li>
+            </ul>
+            <a href="/about/">More about me &rarr;</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <main>
     <RelatedReading
-      posts={posts}
+      posts={posts.slice(0, 3)}
       heading="Guides &amp; resources"
       sub="Practical, no-hype guides on custom software, automation, and AI for business."
     />
 
-    <!-- Contact / Book -->
     <Booking />
   </main>
 

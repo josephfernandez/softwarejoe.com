@@ -2,6 +2,8 @@
 // Uses Resend (https://resend.com) for delivery. Set RESEND_API_KEY in Vercel
 // project env vars, and verify the softwarejoe.com domain in Resend so mail
 // can be sent from noreply@softwarejoe.com.
+const RECENT = new Map();
+
 export default async function handler(req, res) {
     if (req.method !== 'POST') {
         res.setHeader('Allow', 'POST');
@@ -13,10 +15,34 @@ export default async function handler(req, res) {
     // Honeypot: real users never fill this hidden field; bots do. Pretend success.
     if (body.website) return res.status(200).json({ ok: true });
 
+    // Time trap: form.js stamps the page-load time. Missing, or sent in under
+    // 3 seconds (or stamped over a day ago), means a script, not a person.
+    const loadedAt = Number(body.t);
+    const age = Date.now() - loadedAt;
+    if (!loadedAt || age < 3000 || age > 86400000) return res.status(200).json({ ok: true });
+
+    // Per-IP rate limit: at most 3 messages per 10 minutes per warm instance.
+    const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
+    const now = Date.now();
+    const hits = (RECENT.get(ip) || []).filter(function (t) { return now - t < 600000; });
+    if (hits.length >= 3) {
+        return res.status(429).json({ error: 'Too many messages. Please email joe@softwarejoe.com.' });
+    }
+    hits.push(now);
+    RECENT.set(ip, hits);
+    if (RECENT.size > 5000) RECENT.clear();
+
     const name = (body.name || '').trim();
     const email = (body.email || '').trim();
     const message = (body.message || '').trim();
     const company = (body.company || '').trim();
+
+    // Spam shape: oversized fields, line breaks in one-line fields, or a pile of links.
+    const links = (message.match(/https?:\/\/|www\./gi) || []).length;
+    if (name.length > 100 || email.length > 200 || company.length > 150 || message.length > 5000 ||
+        /[\r\n]/.test(name + email + company) || links > 2) {
+        return res.status(200).json({ ok: true });
+    }
 
     if (!name || !email || !message) {
         return res.status(400).json({ error: 'Please fill in your name, email, and message.' });

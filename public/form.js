@@ -4,6 +4,7 @@
     var form = document.getElementById('contact-form');
     if (!form) return;
 
+    var loadedAt = Date.now();
     var btn = form.querySelector('button[type="submit"]');
     var status = document.getElementById('form-status');
 
@@ -13,6 +14,7 @@
 
         var data = {};
         new FormData(form).forEach(function (value, key) { data[key] = value; });
+        data.t = loadedAt;
 
         var label = btn.textContent;
         btn.disabled = true;
