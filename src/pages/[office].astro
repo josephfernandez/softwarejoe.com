@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import ServiceIntro from '../components/ServiceIntro.astro';
 import OfficeDemo from '../components/OfficeDemo.astro';
+import ConnectionCost from '../components/ConnectionCost.astro';
 import Booking from '../components/Booking.astro';
 import Footer from '../components/Footer.astro';
 
@@ -71,6 +72,9 @@ const description = billing ?
           <p>We’ll agree on which app owns each field. I’ll document the field mapping, connect one route and give the office a way to find failed transfers. If the receiving app can’t safely identify a prior request, an uncertain result should go to a person for review.</p>
           <p>Before launch we’ll test a duplicate, a correction, a lost confirmation and two customers with the same PO number. We’ll also check what your team sees if access expires.</p>
           <h2>What changes the cost?</h2>
+          <p>Suppose North Yard sends an order correction every week. With a file import, someone checks the batch for edits. A connector might cut that review time, but add a subscription. A custom API might handle more exceptions, but take longer to build. Try lowering the file review time from six hours to two to see how the choice changes.</p>
+          <ConnectionCost />
+          <p>In the original example the connector saves $100 in year one. If reviewing files takes only two hours a month, the file import costs $1,340 less. Timing matters too. If the warehouse needs an update before a truck leaves, a nightly file can arrive too late even when it has the lowest cost.</p>
           <p>A one-way import has fewer decisions than a connection where both apps can edit the same order. See the <a href="/blog/how-much-does-custom-software-cost/#integration-cost" data-cta="sync_cost">sample integration costs</a> and decide who should resolve a conflict.</p>
           <p><a href="/blog/automate-order-entry/#office-demo" data-cta="sync_order">Try the original five emails</a> or switch to the buyer’s side and <a href="/invoice-automation/" data-cta="sync_invoice">check the supplier’s invoice</a>. For a broader project, explore <a href="/workflow-automation-consulting/">workflow automation consulting</a>.</p>
           <h2>Bring two app names and one example</h2>
