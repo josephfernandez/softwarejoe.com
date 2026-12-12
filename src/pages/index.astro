@@ -7,12 +7,21 @@ import Booking from '../components/Booking.astro';
 import OfferList from '../components/OfferList.astro';
 import { menu } from '../categories';
 
-const title = 'Custom Software & Business Automation | Software Joe';
+const title = 'Software Joe | Custom Software & AI for Small Businesses';
 const description =
-  'Joe Fernandez sets up AI tools, automates business tasks and builds custom software for small businesses. Based in Ventura County and available worldwide.';
+  'Let’s turn missed calls into new jobs and job notes into quotes. I’m Joe Fernandez. I’ve built software since 2018, including at Meta.';
 ---
 
 <BaseLayout title={title} description={description} image="/og/home.png">
+  <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://softwarejoe.com/#website",
+    "url": "https://softwarejoe.com/",
+    "name": "Software Joe",
+    "alternateName": "SoftwareJoe",
+    "publisher": { "@id": "https://softwarejoe.com/#business" }
+  })} />
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify({
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
@@ -45,10 +54,11 @@ const description =
     <header class="intro">
       <div class="greeting">
         <h1>Hi, I’m <span>Joe.<svg viewBox="0 0 170 24" aria-hidden="true"><path d="M4 19Q64 -1 165 10Q118 9 46 21" fill="none" stroke="#ed693e" stroke-linecap="round" stroke-width="6"/></svg></span></h1>
-        <h2>I build software for small businesses.</h2>
+        <h2>Let’s build software that saves your team time.</h2>
       </div>
       <div class="bio">
-        <p>I set up AI tools, connect your apps and build custom software. You work directly with me. At Meta, I’ve worked on privacy, payments and AI training data.</p>
+        <p>Show me where work slows down. Together, we can set up an AI receptionist, turn job notes into quotes or give customers a portal to track progress.</p>
+        <p class="experience">You’ll work directly with me. I’ve built software since 2018, including work on payments and AI training data at Meta.</p>
         <div class="actions">
           <a class="cta-button" href="#book" data-cta="hero_book">Book a free 30-min call <span aria-hidden="true">→</span></a>
           <a class="story" href="/about/" data-cta="hero_about">Get to know me</a>
@@ -100,6 +110,7 @@ const description =
   .greeting h2{font-size:clamp(1.65rem,3vw,2.24rem);line-height:1.12;margin-top:24px;font-weight:680}
   h2{font-size:clamp(1.65rem,3vw,2.15rem);letter-spacing:-.05em;line-height:1.15}
   .bio{align-self:start}.bio p{font-size:1.17rem;color:var(--text-muted);line-height:1.49;max-width:550px}
+  .bio .experience{margin-top:12px;font-size:1rem;line-height:1.45}
   .actions{display:flex;align-items:center;gap:26px;margin-top:26px}
   .actions .cta-button{font-size:1.03rem;gap:14px;font-weight:700;padding:.72rem 1.4rem}
   .cta-button span{font-size:1.36rem;line-height:1}
