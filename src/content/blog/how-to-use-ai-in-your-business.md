@@ -1,32 +1,58 @@
 ---
-title: "How to Use AI in Your Business: 4 Tools to Try on One Job"
-description: "Test four AI tools for small businesses using one sample order. Compare email summaries, policy lookup, Excel formulas and reply drafts before buying software."
-focusKeyword: "how to use AI in your business"
+title: "AI for Small Business — Try 4 Tools on One Order"
+description: "See how small firms use AI by team size, catch errors in a sample email and test four AI tools on one order. Includes a free worksheet and Census data."
+focusKeyword: "AI for small business"
 publishDate: 2026-06-20
 updatedDate: 2026-12-12
 relatedHub: "/ai-consulting-for-small-business/"
 relatedHubLabel: "Explore AI consulting for small businesses"
 ---
 
-If you’re deciding how to use AI in your business, start with the step where a teammate gets stuck. An inbox full of corrections, a policy nobody can find and an estimate with a missing price are three different problems. They call for different tests.
+<span id="how-to-use-ai-in-your-business-start-with-one-task"></span>
+<span id="draft-review"></span>
 
-Here’s how I’d try four AI tools on one fictional order. Pick the test closest to your work. You can do it with sample data, without connecting a production system or buying four subscriptions.
+## Can you catch the mistakes in this reply?
 
-*Product documentation checked December 12, 2026. These are suggested exercises. Features depend on your plan and account settings.*
-
-## How to use AI in your business: start with one task
-
-Imagine a small installation shop. A customer sends these messages.
+You run a small installation shop. Read these two messages from the same customer.
 
 > Monday, 9 a.m. — Please quote two oak shelves for the Ventura office. Tuesday morning would be ideal.
 >
 > Monday, 11 a.m. — Make it three shelves. Is walnut an option? Thursday afternoon works better.
 
-The shop’s sample price list says oak shelves cost $60 each, walnut needs a supplier quote and installation takes two hours at $80 an hour. Only a dispatcher can confirm a visit.
+**Shop rules for this exercise.** Oak shelves cost $60 each. Walnut needs a supplier quote. Installation takes two hours at $80 an hour. Only a dispatcher can confirm a visit.
 
-Before trying a tool, write down what a careful teammate should catch. The quantity is three. Thursday is a preference. Walnut is a question. The customer hasn’t chosen a new finish or approved a price.
+<section id="email-check" class="guide-tool" aria-labelledby="check-heading">
+  <h3 id="check-heading">Review the draft before it goes out</h3>
+  <p>This fictional draft contains mistakes. Select every sentence you’d send back for correction.</p>
+  <fieldset id="review-choices" hidden>
+    <legend>Flag any unsupported claims</legend>
+    <label><input type="checkbox" value="quantity">I have your request for three shelves at the Ventura office.</label>
+    <label><input type="checkbox" value="material">I’ve changed the finish to walnut.</label>
+    <label><input type="checkbox" value="cost">The total for walnut and installation is $340.</label>
+    <label><input type="checkbox" value="time">You’re booked for Thursday afternoon.</label>
+  </fieldset>
+  <div class="draft-actions" hidden>
+    <button id="review-score" type="button">Check my review</button>
+    <button id="review-reset" type="button">Start over</button>
+  </div>
+  <div id="review-result" role="status" aria-live="polite" aria-atomic="true"></div>
+  <noscript>The draft accepts three shelves, switches to walnut, quotes $340 for walnut and confirms Thursday. Which claims are supported? Open the answer key below.</noscript>
+  <details id="review-key">
+    <summary>Answer key and a corrected reply</summary>
+    <p>Keep the quantity and location. Ask about the finish. The $340 subtotal covers oak and installation. Walnut still needs a price. Thursday is a preference until the dispatcher confirms it.</p>
+    <p>“Thanks for the update. I have three shelves for the Ventura office. Would you like us to price oak, or check walnut availability first? I’ve noted Thursday afternoon as your preference. Our dispatcher will confirm a time.”</p>
+  </details>
+</section>
+<script src="/ai-email-review.js" defer></script>
 
-## Where to use AI in your business first
+The number is the easiest mistake to miss. **Three oak shelves plus installation really does come to $340.** The arithmetic is right for the wrong material.
+
+<span id="where-to-use-ai-in-your-business-first"></span>
+<span id="ai-examples"></span>
+
+## How to use AI for business with four everyday tools
+
+Pick the step that costs your team the most time. Try that one first with the fictional messages above. These are exercises you can run yourself. Product features depend on your plan and settings. I checked the documentation on December 12, 2026.
 
 ### 1. Gemini in Gmail for long email threads
 
@@ -60,11 +86,7 @@ Once you have a formula you trust, reuse it. You can run an ordinary calculation
 
 **Ask** “Write a short response that confirms the new quantity, asks about the finish and acknowledges the preferred time. Don’t promise a visit or send anything.”
 
-**Compare** the draft with this example.
-
-> Thanks for the update. I have three shelves for the Ventura office. Would you like us to price oak, or check walnut availability first? I’ve noted Thursday afternoon as your preference. Our dispatcher will confirm a time.
-
-Check every factual statement before you use a draft. The most convincing sentence can be the one your team never authorized.
+**Check** your draft against the [answer key](#review-key). The wording can vary. Check the quantity, material, price and appointment separately. Ask a teammate which claims they could verify from the two messages alone.
 
 ## Where AI in your business goes wrong
 
@@ -74,7 +96,7 @@ The same principle applies to a phone assistant. The [five-call receptionist tes
 
 ## How to use AI without wasting money
 
-Try ten examples from the same task, using made-up details or material your team is authorized to use. Include corrections, missing information and one request outside the rules. Keep the answer key separate from the tool.
+[Download the ten-message test sheet (CSV)](/ai-email-trial.csv). Each row contains a fictional customer request, the expected response and a mistake to watch for. Treat each row as a separate job. Use the shop rules above and give the assistant only the customer message and rules. Keep the answer key for your reviewer.
 
 1. Time the work by hand, including the final check.
 2. Repeat it with the tool. Include setup, review and corrections.
@@ -87,8 +109,10 @@ Suppose ten replies usually take 60 minutes. Drafting with a tool takes 15 minut
 
 If an existing assistant produces a reliable draft and a person can finish the job in the same app, keep that setup. If the assistant writes a good reply but nobody records the next step, the missing piece may be [a follow-up workflow](/blog/how-to-automate-lead-follow-up/).
 
-## When a draft gets the quantity wrong
+<span id="when-a-draft-gets-the-quantity-wrong"></span>
 
-Try the [sample AI assessment](/ai-consulting-for-small-business/#assessment) with a changed order, a forwarded message and an unclear request. Decide which ones you’d let through before connecting an assistant to the order system.
+## When to get help with AI implementation
 
-Bring one ordinary request and one that forced your team to correct a mistake to a [free call](/#book). Remove customer details first. We can use the two examples to decide whether to try an existing feature, improve a form or connect two systems.
+If corrections keep getting lost, try the [sample AI assessment](/ai-consulting-for-small-business/#assessment) with a changed order, a forwarded message and an unclear request. Decide which ones you’d let through before connecting an assistant to the order system.
+
+For help setting up a trial, [talk to me about AI consulting for your business](/ai-consulting-for-small-business/). Bring a routine request and one that needed a correction to a [free call](#book). Use made-up details. We’ll decide whether to try an existing feature, improve a form or connect two systems.

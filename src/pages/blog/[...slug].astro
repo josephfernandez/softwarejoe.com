@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
+import SmallBusinessAI from '../../components/SmallBusinessAI.astro';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
 
 export async function getStaticPaths() {
@@ -20,5 +21,6 @@ const { Content } = await render(post);
   relatedHub={post.data.relatedHub}
   relatedHubLabel={post.data.relatedHubLabel}
 >
+  {post.id === 'how-to-use-ai-in-your-business' && <SmallBusinessAI />}
   <Content />
 </ArticleLayout>

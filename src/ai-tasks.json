@@ -1,0 +1,132 @@
+[
+  {
+    "size": "1–4",
+    "adoption": 19.1,
+    "tasks": [
+      {
+        "label": "Writing or editing",
+        "pct": 83.6
+      },
+      {
+        "label": "Finding information or technical help",
+        "pct": 50.9
+      },
+      {
+        "label": "Document review or summaries",
+        "pct": 44.0
+      },
+      {
+        "label": "Paperwork or filing",
+        "pct": 34.6
+      },
+      {
+        "label": "Customer support",
+        "pct": 15.0
+      }
+    ]
+  },
+  {
+    "size": "5–9",
+    "adoption": 20.6,
+    "tasks": [
+      {
+        "label": "Writing or editing",
+        "pct": 85.8
+      },
+      {
+        "label": "Finding information or technical help",
+        "pct": 47.7
+      },
+      {
+        "label": "Document review or summaries",
+        "pct": 42.9
+      },
+      {
+        "label": "Paperwork or filing",
+        "pct": 34.0
+      },
+      {
+        "label": "Customer support",
+        "pct": 17.2
+      }
+    ]
+  },
+  {
+    "size": "10–19",
+    "adoption": 22.2,
+    "tasks": [
+      {
+        "label": "Writing or editing",
+        "pct": 87.6
+      },
+      {
+        "label": "Finding information or technical help",
+        "pct": 47.1
+      },
+      {
+        "label": "Document review or summaries",
+        "pct": 43.7
+      },
+      {
+        "label": "Paperwork or filing",
+        "pct": 33.1
+      },
+      {
+        "label": "Customer support",
+        "pct": 16.3
+      }
+    ]
+  },
+  {
+    "size": "20–49",
+    "adoption": 25.3,
+    "tasks": [
+      {
+        "label": "Writing or editing",
+        "pct": 89.0
+      },
+      {
+        "label": "Finding information or technical help",
+        "pct": 48.5
+      },
+      {
+        "label": "Document review or summaries",
+        "pct": 44.3
+      },
+      {
+        "label": "Paperwork or filing",
+        "pct": 34.4
+      },
+      {
+        "label": "Customer support",
+        "pct": 15.8
+      }
+    ]
+  },
+  {
+    "size": "50–99",
+    "adoption": 30.4,
+    "tasks": [
+      {
+        "label": "Writing or editing",
+        "pct": 89.9
+      },
+      {
+        "label": "Finding information or technical help",
+        "pct": 49.9
+      },
+      {
+        "label": "Document review or summaries",
+        "pct": 50.6
+      },
+      {
+        "label": "Paperwork or filing",
+        "pct": 37.8
+      },
+      {
+        "label": "Customer support",
+        "pct": 13.3
+      }
+    ]
+  }
+]

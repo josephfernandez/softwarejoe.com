@@ -1,4 +1,17 @@
 .article-body :is(h2,h3,[id]) {scroll-margin-top:5.5rem}
+#email-check h3{margin:0;font-size:1.25rem;letter-spacing:-.03em}
+#review-choices{border:none;margin:20px 0 0;min-width:0}
+#review-choices legend{font-weight:750;color:var(--accent);margin-bottom:9px}
+#review-choices label{display:grid;grid-template-columns:22px 1fr;align-items:center;gap:12px;border:1px solid #c1d6ce;background:white;padding:13px;border-radius:12px;margin-bottom:8px;cursor:pointer;line-height:1.4;font-weight:550}
+#review-choices input{min-height:0;width:20px;height:20px;accent-color:var(--accent);padding:0}
+#review-choices input:focus-visible{outline:3px solid #1253b2;outline-offset:3px}
+#review-choices label:has(:checked){border-color:var(--accent);background:#fff2cf}
+#email-check .draft-actions:not([hidden]){display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
+#email-check #review-score{background:var(--accent);color:#fff}
+#review-result:not(:empty){margin-top:16px;background:#fff3d2;border-radius:14px;padding:15px;line-height:1.5}
+#review-result.complete:not(:empty){background:#143b32;color:#fff}
+#review-key{margin-top:18px}
+#review-key summary{color:var(--accent);font-weight:700;cursor:pointer;line-height:1.35}
 #answering-cost fieldset{border:0;border-top:1px solid #90b8a5;min-width:0;margin-top:22px;padding:12px 0 0}
 #answering-cost legend{font-size:1.15rem;font-weight:750;padding-right:12px}
 #phone-ai,#phone-live{display:block;overflow-wrap:anywhere}

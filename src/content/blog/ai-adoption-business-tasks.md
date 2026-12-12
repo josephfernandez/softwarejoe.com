@@ -15,6 +15,8 @@ An [October 2026 Census Bureau working paper](https://www2.census.gov/ces/wp/202
 
 That second figure gives larger employers more influence. It doesn’t tell you that 32% of workers personally used AI. Neither number tells a shop owner whether a customer can get an accurate answer at 6 p.m.
 
+For a closer look at the tasks themselves, [explore the Census results by team size](/blog/how-to-use-ai-in-your-business/#ai-by-size). That analysis asks about generative AI use over six months. The time window and question differ from the business function measure above.
+
 ## One inquiry, three decisions
 
 Consider a fictional message left after closing. “We’re in Oxnard. Can someone replace two shelves tomorrow before we open? Same finish as last time.”
