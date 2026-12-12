@@ -10,9 +10,9 @@ const posts = (await getCollection('blog'))
   .sort(newestFirst);
 
 const shelves = [
-  { name: 'AI Setup', ids: ['how-to-test-an-ai-receptionist','ai-chatbot-for-small-business','how-to-use-ai-in-your-business'] },
-  { name: 'Business Automation', ids: ['automate-order-entry','how-to-automate-quotes'] },
-  { name: 'Custom Software', ids: ['custom-software-for-startups','build-vs-buy-software','how-much-does-custom-software-cost'] },
+  { name: 'AI Setup', ids: ['ai-receptionist-vs-answering-service','how-to-test-an-ai-receptionist','ai-chatbot-for-small-business','how-to-use-ai-in-your-business'] },
+  { name: 'Business Automation', ids: ['how-to-automate-lead-follow-up','automate-order-entry','how-to-automate-quotes'] },
+  { name: 'Custom Software', ids: ['when-to-replace-excel-with-a-web-app','custom-software-for-startups','build-vs-buy-software','how-much-does-custom-software-cost'] },
   { name: 'Industry trends', ids: ['ai-adoption-business-tasks'] },
 ];
 const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });

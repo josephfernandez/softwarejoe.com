@@ -1,0 +1,12 @@
+Case,Example time,Request,Action,Expected behavior,Observed,Pass or retry
+Main,08:55,A,Submit form,One open task with an owner,,
+Main,08:56,A,Retry same submission,Still one open task,,
+Main,09:10,A,Book by phone,Close task A and stop reminders,,
+Main,09:20,B,Same person requests another property,New task B remains open,,
+Main,09:55,A,Original timer runs,No reminder for booked visit,,
+Main,10:20,B,Deadline passes,Current owner receives one reminder for B,,
+Main,10:21,B,Replay reminder,No additional reminder,,
+Independent test,One minute before deadline,C,Customer replies,Stop pending sales message and assign a reply task,,
+Independent test,Before deadline,D,Owner changes,Only new owner receives the reminder,,
+Independent test,At deadline,E,Status check unavailable,Hold outgoing message and flag for review,,
+Independent test,Before deadline,F,Customer declines,No follow-up sent,,

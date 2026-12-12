@@ -1,4 +1,22 @@
 .article-body :is(h2,h3,[id]) {scroll-margin-top:5.5rem}
+#answering-cost fieldset{border:0;border-top:1px solid #90b8a5;min-width:0;margin-top:22px;padding:12px 0 0}
+#answering-cost legend{font-size:1.15rem;font-weight:750;padding-right:12px}
+#phone-ai,#phone-live{display:block;overflow-wrap:anywhere}
+#phone-reset,#sheet-reset{margin-top:16px}
+#excel-questions label+label{margin-top:16px}
+#excel-questions select{max-width:100%;margin-top:3px}
+#answering-cost select{min-width:0;padding-inline:6px}
+#phone-inputs:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+#phone-inputs>.budget-fields{grid-column:1/-1}
+#answering-cost fieldset .budget-fields{grid-template-columns:minmax(0,1fr);gap:12px}
+#answering-cost fieldset label{display:flex;flex-direction:column;gap:5px;font-size:.93rem}
+@media(max-width:540px){
+  #phone-inputs:not([hidden]){column-gap:12px}
+  #answering-cost fieldset label{font-size:.87rem}
+  #answering-cost fieldset :is(input,select){padding:6px;min-height:42px;font-size:1rem}
+  #answering-cost .budget-result{padding:14px}
+}
+@media(max-width:390px){#excel-questions select{font-size:1rem;padding-inline:4px}}
 .article-body table{width:100%;border-collapse:collapse;font-size:1rem;line-height:1.4;margin:1rem 0 1.3rem}
 .article-body thead{background:#d4eee6}
 .article-body :is(td,th){padding:12px;text-align:left;border-bottom:1px solid #cdd7ce}

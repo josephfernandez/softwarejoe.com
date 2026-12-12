@@ -79,7 +79,8 @@ export const categories = {
         id: 'follow-up', name: 'Lead follow-up',
         outcome: 'Assign new inquiries to a person and flag those still waiting for a reply.',
         scope: 'I connect a form or inbox to your customer system. New requests get an owner and a due date. A reminder goes to the team when a request sits unanswered.',
-        test: 'Reply just before a reminder is due. The system should cancel the reminder and record the reply.'
+        test: 'Reply just before a reminder is due. The system should cancel the reminder and record the reply.',
+        example: ['/blog/how-to-automate-lead-follow-up/', 'Try the follow-up worksheet']
       },
       {
         id: 'matching', name: 'Payment matching',
@@ -101,7 +102,7 @@ export const categories = {
         outcome: 'Replace a shared spreadsheet with a job board, permissions and a history of changes.',
         scope: 'We choose the sheet that runs a key process. I turn it into a shared view with an owner, status and next action for each job. We compare imported records against the original.',
         test: 'Have two people change the same job. Verify that neither loses an update without seeing a warning.',
-        example: ['/blog/build-vs-buy-software/', 'Compare a build with a subscription']
+        example: ['/blog/when-to-replace-excel-with-a-web-app/', 'Try the spreadsheet decision tool']
       },
       {
         id: 'portal', name: 'Customer portals',

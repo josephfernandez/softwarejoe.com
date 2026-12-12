@@ -79,6 +79,8 @@ Mark a call as passed only if both the spoken reply and the office record match 
 
 ## What should stop a launch?
 
+If you’re comparing two providers, [price the same call volume with the answering service calculator](/blog/ai-receptionist-vs-answering-service/) and use your test sheet to compare the handoffs.
+
 A score of four out of five can hide a serious problem. If the assistant confirmed Tuesday, quoted $90 or lost a callback, I’d keep that part of the job with a person until the failure is fixed. Change one rule, repeat the original call, then try it in different words.
 
 If the words were right but the message went missing, look at the [handoff between your inbox and customer system](/workflow-automation-consulting/#follow-up). If the answer itself was wrong, check the source instructions before adding more integrations.

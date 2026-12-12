@@ -1,0 +1,7 @@
+Step,Job ID,Role,Action,Expected outcome,Current workbook,Candidate app
+1,1842,Office,Save approved version 3 for $900,Version 3 approved,,
+2,1842,Installer,Open version 3,Installer sees $900,,
+3,1842,Office,Add a $120 shelf and save version 4,Version 4 at $1020 awaiting approval,,
+4,1842,Installer,Try scheduling from old version 3,Schedule held and version 4 unchanged,,
+5,1842,Office,Review history,Version 3 retains its original approval,,
+6,1842,Customer,Approve version 4,Approval linked to version 4 and scheduling allowed,,

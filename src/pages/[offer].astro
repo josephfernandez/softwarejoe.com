@@ -56,6 +56,7 @@ const { service: s } = Astro.props;
       <div class="links"><h2>More from Joe</h2>
         <a href={`/blog/${s.guide}/`} data-cta={s.id+'_guide'}>{s.guideLabel}</a>
         {s.id==='assistant' && <a href="/blog/how-to-test-an-ai-receptionist/" data-cta="assistant_test_guide">Test an AI receptionist with five calls</a>}
+        {s.id==='assistant' && <a href="/blog/ai-receptionist-vs-answering-service/" data-cta="compare_answering_cost">Compare AI and live answering costs</a>}
         <a href={s.hub}>{s.hubLabel}</a>
       </div>
     </section>
