@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { newestFirst } from '../post-order';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ServiceScopes from '../components/ServiceScopes.astro';
 import Nav from '../components/Nav.astro';
@@ -9,7 +10,7 @@ import RelatedReading from '../components/RelatedReading.astro';
 
 const clusterPosts = (await getCollection('blog'))
   .filter((p) => !p.data.draft && p.data.relatedHub === '/ai-consulting-for-small-business/')
-  .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
+  .sort(newestFirst);
 
 const title = 'AI Consulting for Small Business | Software Joe';
 const description =

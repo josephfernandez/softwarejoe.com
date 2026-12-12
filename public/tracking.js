@@ -58,7 +58,13 @@
 
     // 4. These events measure intent only.
     function track(name) {
-        if (window.gtag) window.gtag('event', 'cta_click', { cta_name: name });
+        if (window.gtag) {
+            window.gtag('event', 'cta_click', { cta_name: name });
+            // The category report uses event names so no custom GA4 field is required.
+            // These are the same taps as the corresponding CTA clicks, never leads.
+            var category = /^(?:home|hi)_category_(ai|automation|software)$/.exec(name);
+            if (category) window.gtag('event', 'service_open_' + category[1]);
+        }
         if (window.plausible) window.plausible('CTA: ' + name);
     }
 

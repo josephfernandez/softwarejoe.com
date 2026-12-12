@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { newestFirst } from '../post-order';
 import BaseLayout from './BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Booking from '../components/Booking.astro';
@@ -22,10 +23,10 @@ const url = `https://softwarejoe.com/blog/${slug}/`;
 // recent other posts. Keeps every article linked to 2+ others so Google can crawl
 // the whole cluster (the Graph Build Engine).
 const allPosts = (await getCollection('blog')).filter((p) => !p.data.draft && p.id !== slug);
-const sameCluster = allPosts.filter((p) => relatedHub && p.data.relatedHub === relatedHub);
+const sameCluster = allPosts.filter((p) => relatedHub && p.data.relatedHub === relatedHub).sort(newestFirst);
 const fillers = allPosts
   .filter((p) => !sameCluster.includes(p))
-  .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
+  .sort(newestFirst);
 const related = [...sameCluster, ...fillers].slice(0, 3);
 const fmt = (d: Date) =>
   d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
