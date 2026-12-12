@@ -1,0 +1,84 @@
+---
+const examples = [
+  {
+    label: 'Change',
+    message: '“Make that three oak shelves instead of two. Same address.”',
+    draft: 'Two oak shelves · $360',
+    decision: 'Hold the quote',
+    reason: 'The draft kept the old quantity. I’d flag the mismatch, have the estimator check labor and ask the customer to approve the revised price.'
+  },
+  {
+    label: 'Duplicate',
+    message: '“Resending the signed copy in case you missed it.”',
+    draft: 'Create a second job for Q-104',
+    decision: 'Reuse the existing job',
+    reason: 'The same customer, quote number and approved revision are already on file. A simple lookup can catch this duplicate before anyone schedules another visit.'
+  },
+  {
+    label: 'Unclear',
+    message: '“Can we add one more like the last one?”',
+    draft: 'Add one oak shelf',
+    decision: 'Ask what they mean',
+    reason: 'The last job included a shelf and a bracket. I’d have the office confirm which item the customer wants before anyone changes the quantity.'
+  }
+];
+---
+<section id="assessment" aria-labelledby="review-title">
+  <div class="caption">Sample AI assessment <span>Q-104</span></div>
+  <h2 id="review-title">Would you trust this draft?</h2>
+  <p class="hint">Try three messages from a fictional installation job.</p>
+  <div class="choices" role="group" aria-label="Choose a message" hidden>
+    {examples.map((item, i) => <button type="button" aria-pressed={i === 0}>{item.label}</button>)}
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    {examples.map(item => (
+      <div class="sample">
+        <p class="note">{item.message}</p>
+        <p class="draft"><b>Sample AI draft</b> {item.draft}</p>
+        <div class="review">
+          <h3>{item.decision}</h3>
+          <p>{item.reason}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+<script>
+  const review = document.querySelector('#assessment')!;
+  const group = review.querySelector<HTMLElement>('.choices')!;
+  const buttons = group.querySelectorAll('button');
+  const samples = review.querySelectorAll<HTMLElement>('.sample');
+  let counted = false;
+  function select(index: number) {
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+    samples.forEach((panel, i) => panel.hidden = i !== index);
+  }
+  select(0);
+  group.hidden = false;
+  buttons.forEach((button, i) => button.addEventListener('click', () => {
+    if (button.getAttribute('aria-pressed') === 'true') return;
+    select(i);
+    if (!counted) {
+      counted = true;
+      (window as Window & { gtag?: (...args: string[]) => void }).gtag?.('event','ai_assessment_used');
+    }
+  }));
+</script>
+<style>
+  #assessment{background:white;border:1px solid var(--border);border-radius:24px;box-shadow:0 9px 0 #e8e8d9;padding:clamp(16px,3vw,26px);scroll-margin-top:96px;line-height:1.45}
+  .caption{display:flex;justify-content:space-between;color:var(--accent);font-weight:750;font-size:.76rem;text-transform:uppercase;letter-spacing:.09em}
+  .caption span{letter-spacing:.025em;color:var(--text-muted)}
+  h2{font-size:1.55rem;letter-spacing:-.04em;margin:10px 0 4px;line-height:1.12}
+  .hint{color:var(--text-muted);font-size:.96rem}
+  .choices:not([hidden]){display:flex;gap:4px;margin-top:16px;padding:4px;background:#f1f3ed;border-radius:14px}
+  button{flex:1;font:inherit;font-weight:700;font-size:clamp(.8rem,2.9vw,.94rem);background:none;border:0;border-radius:10px;min-height:42px;color:var(--text);cursor:pointer}
+  button[aria-pressed=true]{color:#fff;background:var(--accent)}
+  button:hover:not([aria-pressed=true]){background:var(--accent-dim)}
+  .note{font-weight:600;margin:18px 0 12px;font-size:1.08rem}
+  .draft{font-size:.95rem;margin-bottom:16px;color:var(--text-muted)}
+  .draft b{display:block;font-size:.8rem}
+  .review{padding:16px;background:#dff3e9;border-radius:14px}
+  .review h3{font-size:1.12rem;margin:0 0 4px;letter-spacing:-.02em}
+  .review p{font-size:.96rem}
+  .sample + .sample:not([hidden]){margin-top:12px}
+</style>

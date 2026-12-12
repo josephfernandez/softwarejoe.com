@@ -87,6 +87,8 @@ Suppose ten replies usually take 60 minutes. Drafting with a tool takes 15 minut
 
 If an existing assistant produces a reliable draft and a person can finish the job in the same app, keep that setup. If the assistant writes a good reply but nobody records the next step, the missing piece may be [a follow-up workflow](/blog/how-to-automate-lead-follow-up/).
 
-## The shortcut
+## When a draft gets the quantity wrong
+
+Try the [sample AI assessment](/ai-consulting-for-small-business/#assessment) with a changed order, a forwarded message and an unclear request. Decide which ones you’d let through before connecting an assistant to the order system.
 
 Bring one ordinary request and one that forced your team to correct a mistake to a [free call](/#book). Remove customer details first. We can use the two examples to decide whether to try an existing feature, improve a form or connect two systems.

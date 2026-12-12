@@ -29,6 +29,8 @@ Here are invented figures for a first draft.
 
 Ask the tool to show which price list supplied each number. Then change the labor rate on the list. An estimate already sent to a customer should keep its original figures. A new draft can use the updated rate.
 
+What if the customer adds a shelf after signing? [Change this quote in the workflow automation example](/blog/workflow-automation/#job-example) to see when the shop needs fresh approval.
+
 ## Now add the custom brackets
 
 If there’s no price, an empty cell treated as zero makes a draft look complete. Give the quote a visible “Needs price” status and block sending until the estimator resolves it.

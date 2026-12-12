@@ -13,6 +13,8 @@ The problem is easy to miss in a demo. The system that scheduled the reminder ne
 
 I’d start by automating **one internal task with an owner and a deadline**. Once a teammate can see which requests still need attention, test every way the reminder should stop.
 
+Try the [interactive quote-to-invoice workflow](/blog/workflow-automation/#job-example). Choose the phone booking and watch which reminder stops, even if a price change is still waiting for approval.
+
 ## A simple workflow for a small business
 
 Take a fictional flooring shop. It accepts requests through a website form, a shared inbox and a phone line. The office wants an estimator to review every inquiry within one business hour. That deadline is a sample policy you can change.
