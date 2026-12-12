@@ -108,7 +108,8 @@ export const categories = {
         id: 'portal', name: 'Customer portals',
         outcome: 'Give customers a place to upload files, approve estimates and check progress.',
         scope: 'We start with one reason customers call the office. I build a sign-in page, a project view and an approval step that records who accepted which version.',
-        test: 'Use two fictional customer accounts. Each should see only its own projects and the current estimate.'
+        test: 'Use two fictional customer accounts. Each should see only its own projects and the current estimate.',
+        example: ['/customer-portal-development/', 'Try the customer portal demo']
       },
       {
         id: 'field-app', name: 'Field service apps',

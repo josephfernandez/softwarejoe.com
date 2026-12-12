@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import ServiceIntro from '../components/ServiceIntro.astro';
+import PortalDemo from '../components/PortalDemo.astro';
+import Booking from '../components/Booking.astro';
+import Footer from '../components/Footer.astro';
+
+const title = 'Customer Portal Development for Small Businesses | Software Joe';
+const description = 'Try a customer portal demo. Review a revised estimate and see what the office receives. Work with Joe Fernandez to build a portal that fits your business.';
+---
+<BaseLayout title={title} description={description} image="/og/customer-portal-development.png">
+  <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "serviceType": "Customer portal development",
+    "provider": { "@type": "ProfessionalService", "@id": "https://softwarejoe.com/#business", "name": "Software Joe", "url": "https://softwarejoe.com/" },
+    "areaServed": "Worldwide",
+    "description": description,
+    "url": "https://softwarejoe.com/customer-portal-development/"
+  })} />
+  <Nav />
+  <main id="top">
+    <ServiceIntro
+      heading="Customer portal development" accent="for small businesses"
+      summary="Give customers one place to check a job, review a price change and tell your team how to proceed."
+      experience="I’m Joe. Let’s start with a call your office gets every week. Here, a customer opens an old email and asks, “Which price am I approving?”"
+      action="Try the portal" target="#portal-demo" cta="portal_book" demo="portal_try"
+    >
+      <PortalDemo />
+    </ServiceIntro>
+
+    <section class="section">
+      <div class="page">
+        <h2>What happens on your side of the counter?</h2>
+        <p>Imagine your estimator adds a finish to a pergola. The customer still has yesterday’s email. In the demo, that link shows the old price and asks them to review the $240 change. If they ask to remove the finish, the office gets a task to revise the estimate. The crew waits for approval.</p>
+        <p>For your business, we’d pick the next step together. An approved estimate could move a job into scheduling, update your quoting app or simply tell the owner it’s ready for review.</p>
+        <h2>Three things we’ll test before launch</h2>
+        <ol>
+          <li><strong>Who can see the job?</strong> We’ll create two test customers. When one opens the other’s link, your system should keep the job details private.</li>
+          <li><strong>What if the price changes mid-review?</strong> We’ll change the estimate while it’s open on a phone. The server should check the revision again when the customer taps approve and show the new price for review.</li>
+          <li><strong>What if someone taps twice?</strong> We’ll repeat the approval and check that your office gets one record with the customer, price, revision and time.</li>
+        </ol>
+        <p>This demo runs in your browser with fictional details. A live portal also needs a sign-in process, access checks and a shared record of decisions.</p>
+        <h2>Do you need a custom client portal?</h2>
+        <p>Try the old email test in your quoting app first. If its built-in portal handles revisions well, you may only need to <a href="/workflow-automation-consulting/">connect approvals to your office workflow</a>. I’d consider a custom portal when customers need information from several apps or when your approval rules go beyond what the app allows.</p>
+        <h2>What would your portal cost?</h2>
+        <p>In my sample budget, connecting the quoting app takes 60 hours. At an illustrative $125 an hour, that’s $7,500 of the build. Uploading revisions manually could save that up front. How many changes would your staff have to upload each week?</p>
+        <p><a href="/blog/how-much-does-custom-software-cost/?project=portal#software-estimate" data-cta="portal_budget">Adjust the customer portal budget</a> or <a href="/custom-software-development/#portal">compare other custom software projects</a>. The figures are examples. I’ll quote your project separately.</p>
+        <h2>Let’s sketch your first customer screen</h2>
+        <p>Bring a blank estimate or describe one call you’d like to stop getting. We’ll map what your customer needs to see, what they can change and where the result should go.</p>
+      </div>
+    </section>
+    <Booking />
+  </main>
+  <Footer />
+</BaseLayout>
+<style>
+  .page ol{padding-left:1.35rem;margin:1rem 0;color:var(--text-muted)}
+  .page li{padding-left:.3rem;margin:.8rem 0}
+  .page li::marker{color:var(--accent);font-weight:800}
+</style>

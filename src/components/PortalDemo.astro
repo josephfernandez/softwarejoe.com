@@ -1,0 +1,131 @@
+<section id="portal-demo" aria-labelledby="portal-title" tabindex="-1">
+  <div class="scene">
+    <div>
+      <small>Customer portal demo</small>
+      <h2 id="portal-title">Cedar pergola</h2>
+      <p>Sam Rivera · Job 1042</p>
+    </div>
+    <svg viewBox="0 0 154 116" fill="none" aria-hidden="true">
+      <circle cx="102" cy="42" r="28" fill="#ffcf59"/>
+      <path d="M0 116Q17 88 42 92Q85 104 111 81T158 74V116" fill="#88bb95"/>
+      <path d="M31 116Q67 83 108 98T158 91V116" fill="#4e9476"/>
+      <g stroke="#193c33" stroke-width="2" stroke-linejoin="round" fill="#ffcf9a">
+        <path d="M31 99V51h7v48zm55 7V59h7v47zm42-15V46h-6v45zM65 85V40h5v45z"/>
+        <path d="M21 43l74 8v10l-74-9zM59 32l77 7v8l-77-7z"/>
+        {Array.from({length:6},(_,i)=><path transform={'translate('+ i*13 +' '+ i*1.45 +')'} d="M18 44l39-16 9 1-40 17z" fill="#ffeed0"/>)}
+        <path d="M44 61v17m30-15v18m-36-4 42 4v5l-42-4z" stroke-linecap="round"/>
+        <path d="M118 102q-22-8-13-15 7-3 12 8-4-19 4-18t2 18q12-13 13-6t-18 13" fill="#abd49e"/>
+      </g>
+    </svg>
+  </div>
+  <div class="body">
+    <div class="estimate-row"><strong>Estimate #1042</strong><span id="revision">Revision 1 · Old</span></div>
+    <div class="estimate-row price"><span>Build and installation</span><span>$3,200</span></div>
+    <div class="estimate-row price" id="extra" hidden><span>Weatherproof finish</span><span>+ $240</span></div>
+    <div class="estimate-row total"><span id="label">Previous total</span><strong id="price">$3,200</strong></div>
+
+    <div id="decision" role="status" aria-atomic="true" tabindex="-1">
+      <h3>You opened an old link</h3>
+      <p>The office added a finish. Review the updated price before you decide.</p>
+    </div>
+    <div id="actions" hidden>
+      <button type="button" id="review">Review the $240 change →</button>
+      <div id="choices" hidden>
+        <button type="button" id="approve">Approve $3,440</button>
+        <button type="button" id="revise" class="secondary">Ask to remove the finish</button>
+      </div>
+      <div id="receipt" hidden>
+        <h3>Office activity</h3>
+        <p id="record"></p>
+        <a href="#book" data-cta="portal_result_book">Plan a portal with Joe →</a>
+      </div>
+      <button type="button" id="restart" hidden class="secondary">Start over</button>
+    </div>
+    <noscript>The new price is $3,440. The office can record approval of revision 2 or a request to remove the finish. Enable JavaScript to try both choices.</noscript>
+    <p class="note">Fictional job · No orders or messages are sent.</p>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('#portal-demo')!;
+  const get = (id: string) => root.querySelector<HTMLElement>('#' + id)!;
+  const status = get('decision');
+  const counted = new Set<string>();
+  const track = (name: string) => {
+    if (counted.has(name)) return;
+    counted.add(name);
+    (window as Window & {gtag?: (...args: string[]) => void}).gtag?.('event',name);
+  };
+  type Step = 'old' | 'review' | 'approved' | 'changes';
+  let step: Step = 'old';
+  const messages = {
+    old: [status.querySelector('h3')!.textContent!,status.querySelector('p')!.textContent!],
+    review: ['What changed?', 'A weatherproof finish adds $240. Installation stays the same.'],
+    approved: ['Estimate approved', 'Your project is ready for scheduling.'],
+    changes: ['Change requested', 'The office will review your request. Work is on hold.']
+  };
+  function show(next: Step) {
+    step = next;
+    const old = step === 'old';
+    const finished = step === 'approved' || step === 'changes';
+    get('revision').textContent = old ? 'Revision 1 · Old' : 'Revision 2';
+    get('extra').hidden = old;
+    get('label').textContent = old ? 'Previous total' : 'Revised total';
+    get('price').textContent = old ? '$3,200' : '$3,440';
+    status.querySelector('h3')!.textContent = messages[step][0];
+    status.querySelector('p')!.textContent = messages[step][1];
+    get('review').hidden = !old;
+    get('choices').hidden = step !== 'review';
+    get('receipt').hidden = !finished;
+    get('restart').hidden = old;
+    root.dataset.step = step;
+    get('record').textContent = '';
+    if (finished) {
+      const when = new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'});
+      const action = step === 'approved' ? 'approved revision 2 at $3,440. Schedule installation.' :
+        'asked to remove the finish from revision 2. Prepare a new estimate. No approval recorded.';
+      get('record').textContent = when + ' · Sam Rivera ' + action;
+    }
+    status.focus({preventScroll:true});
+    const rect = status.getBoundingClientRect();
+    if (rect.top < 85 || rect.bottom > innerHeight - 140) status.scrollIntoView({block:'center'});
+    if (step === 'review') track('portal_demo_used');
+    if (finished) track('portal_demo_completed');
+  }
+  get('review').onclick = () => { if (step === 'old') show('review'); };
+  get('approve').onclick = () => { if (step === 'review') show('approved'); };
+  get('revise').onclick = () => { if (step === 'review') show('changes'); };
+  get('restart').onclick = () => show('old');
+  get('actions').hidden = false;
+</script>
+
+<style>
+  #portal-demo{min-width:0;scroll-margin-top:86px;border-radius:24px;box-shadow:0 12px 36px #184c3920;overflow:hidden;background:white;border:1px solid #ceded4;line-height:1.42}
+  [hidden]{display:none!important}
+  .scene{background:#d7eee4;display:flex;align-items:center;position:relative;padding:22px 6%}
+  .scene div{position:relative;z-index:1;max-width:69%}
+  .scene svg{width:36%;display:block;position:absolute;right:0;bottom:0}
+  small{color:#135640;font-size:.76rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+  h2{font-size:clamp(1.35rem,3.3vw,1.75rem);letter-spacing:-.045em;margin:4px 0 0}
+  .scene p{font-size:.92rem}
+  .body{padding:20px 6% 16px}
+  .estimate-row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  #revision{font-weight:700;font-size:.82rem;padding:4px 9px;border-radius:7px;background:#ffedb8}
+  .price{margin-top:13px;color:var(--text-muted);font-size:.95rem}
+  .total{margin:14px 0;padding-top:10px;border-top:1px dashed #baccc3;font-weight:650}
+  #price{font-size:1.5rem;letter-spacing:-.04em}
+  #decision,#receipt{padding:14px 16px;border-radius:12px;background:#fff5dc;scroll-margin-top:92px}
+  #decision:focus-visible{outline:2px solid var(--accent)}
+  [data-step="review"] #decision,#receipt{background:#f0f5f4}
+  [data-step="approved"] #decision{background:#dbf3e6}
+  h3{font-size:1rem;letter-spacing:-.015em}
+  #decision p,#record{font-size:.94rem;margin-top:4px}
+  #receipt{margin-top:10px}
+  a{display:inline-block;margin-top:10px;font-weight:750;color:var(--accent);text-underline-offset:3px}
+  button{display:block;cursor:pointer;width:100%;color:white;font:inherit;font-weight:750;background:var(--accent);border:none;padding:13px 8px;min-height:44px;border-radius:32px;margin-top:15px}
+  button:hover{background:var(--accent-hover)}
+  button.secondary{margin-top:4px;background:white;color:var(--accent);padding:9px;text-decoration:underline;text-underline-offset:3px}
+  #restart{font-size:.92rem;color:var(--text-muted)}
+  .note{font-size:.8rem;color:var(--text-muted);text-align:center;margin-top:10px}
+  @media(max-width:385px){.scene svg{width:31%}.scene div{max-width:74%}small{font-size:.65rem}.estimate-row{gap:5px}.body{padding:16px 5%}.estimate-row strong{font-size:.89rem}}
+</style>

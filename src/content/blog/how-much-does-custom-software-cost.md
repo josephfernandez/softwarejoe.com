@@ -54,7 +54,7 @@ Pick the closest example and change any value. Include planning and design in th
 
 - **Internal tool.** A shop needs one screen to review incoming orders. Allow 48 hours for the core tool, 12 to read orders from an existing system and 12 to test and train. At the example rate, that’s $9,000 upfront. With $125 a month, year one comes to **$10,500**.
 - **Startup MVP.** Customers submit a request, and a dispatcher assigns it to a worker. Allow 140 core hours, 32 for integrations and 28 for testing. The build is $25,000. With $200 a month, year one comes to **$27,400**. Try the [startup scope worksheet](/blog/custom-software-for-startups/) to decide what can stay manual.
-- **Customer portal.** Customers sign in, upload documents and approve different versions of estimates. Allow 260 core hours, 60 for integrations and 80 for testing access and approvals. The build is $50,000. With $400 a month, year one comes to **$54,800**. See [how I’d test a customer portal](/custom-software-development/#portal).
+- **Customer portal.** Customers sign in, upload documents and approve revised estimates. Allow 260 core hours, 60 for integrations and 80 for testing access and approvals. The build is $50,000. With $400 a month, year one comes to **$54,800**. [Try the customer portal demo](/customer-portal-development/) to see what happens when the price changes.
 
 The numbers are examples you can edit. A supplier’s bid may also cover migration, support, licensing or training. Check the exclusions, especially who cleans existing data and who pays for changes to a connected system.
 
