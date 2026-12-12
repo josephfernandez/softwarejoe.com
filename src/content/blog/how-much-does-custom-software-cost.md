@@ -1,54 +1,88 @@
 ---
-title: "How Much Does Custom Software Cost?"
-description: "How much does custom software cost? What actually drives the price, realistic ranges for a small tool vs. an MVP vs. a platform, and how to keep a build lean."
+title: "How Much Does Custom Software Cost? Free Calculator"
+description: "Estimate the first-year cost of an internal tool, startup MVP or customer portal. Change the hours, integration work and monthly costs, then compare quotes."
 focusKeyword: "custom software cost"
 publishDate: 2026-06-20
+updatedDate: 2026-12-12
 relatedHub: "/custom-software-development/"
-relatedHubLabel: "Explore custom software development"
+relatedHubLabel: "Explore custom software projects"
 ---
 
-The honest answer to "how much does custom software cost" is: **it depends entirely on scope** — but that's a cop-out unless someone shows you *what* it depends on. So here's the real breakdown of custom software cost, with realistic ranges and the levers that move the number, from a senior engineer who quotes these builds.
+A small internal tool can cost **$9,000 to build and $10,500 in its first year** if the project takes 72 hours at $125 an hour and costs $125 a month to run. An extra 20 hours of integration work adds $2,500. That’s why I ask to see the two systems that need to talk to each other before I estimate a job.
 
-## What actually drives custom software cost
+These are fictional budgets in US dollars. I chose a single example rate so you can see the effect of scope. Use your own figures to compare bids.
 
-Four things move the price far more than anything else:
+<span id="what-actually-drives-custom-software-cost"></span>
 
-1. **Scope** — how many features, screens, and workflows. This is the #1 driver, and the most controllable.
-2. **Complexity** — simple data-in/data-out is cheap; real-time, heavy logic, payments, or compliance is not.
-3. **Integrations** — every external system you connect (your CRM, QuickBooks, a payment processor, an API) adds work.
-4. **Who builds it** — a solo senior engineer, an agency, or an offshore team price very differently (more on that below).
+## Custom software cost calculator
 
-Notice scope is first. Most "custom software is so expensive" stories are really "we tried to build everything at once" stories.
+Pick the closest example and change any value. Include planning and design in the core hours. Put recurring hosting, subscriptions and ongoing support in the monthly field.
 
-## Typical custom software cost ranges
+<section id="software-estimate" class="guide-tool" aria-label="Project cost worksheet">
+  <div class="budget-controls" hidden>
+    <div class="presets" role="group" aria-label="Sample budgets">
+      <button type="button" data-sample="0" aria-pressed="true">Internal tool</button>
+      <button type="button" data-sample="1" aria-pressed="false">Startup MVP</button>
+      <button type="button" data-sample="2" aria-pressed="false">Customer portal</button>
+    </div>
+    <div class="budget-fields">
+      <label>Core hours<input type="number" id="core-hours" min="0" max="100000" step="1" value="48" required inputmode="numeric"></label>
+      <label>Integration hours<input type="number" id="link-hours" min="0" max="100000" step="1" value="12" required inputmode="numeric"></label>
+      <label>Testing and handoff hours<input type="number" id="test-hours" min="0" max="100000" step="1" value="12" required inputmode="numeric"></label>
+      <label>Hourly rate ($)<input type="number" id="build-rate" min="0" max="100000" step="0.01" value="125" required inputmode="decimal"></label>
+      <label>Other setup costs ($)<input type="number" id="other-costs" min="0" max="10000000" step="0.01" value="0" required inputmode="decimal"></label>
+      <label>Monthly costs ($)<input type="number" id="monthly-costs" min="0" max="1000000" step="0.01" value="125" required inputmode="decimal"></label>
+    </div>
+  </div>
+  <div class="budget-result" role="status" aria-live="polite" aria-atomic="true">
+    <span>Year one, including 12 months of running costs</span>
+    <strong id="year-cost">$10,500</strong>
+    <span id="cost-parts">72 hours · $9,000 upfront + $1,500 recurring</span>
+  </div>
+  <p id="cost-detail">Integration work accounts for $1,500 of the upfront cost.</p>
+  <noscript>The interactive controls need JavaScript. Use the formula and examples below to work it out by hand.</noscript>
+</section>
+<script src="/software-estimate.js" defer></script>
 
-Rough, honest ballparks for a US build (every project is different — these are to calibrate expectations, not a quote):
+**First-year total** = (core hours + integration hours + testing hours) × hourly rate + other setup costs + 12 × monthly costs. For a fixed bid, put the quoted amount under other setup costs and set the hourly rate to zero. Count each cost once.
 
-- **A focused automation or internal tool** (one workflow, few integrations): **low-to-mid four figures up to ~$10–15k.** This is the sweet spot for most small businesses.
-- **An MVP** (a real first version of a product, a few core features): **~$15k–$50k**, depending on complexity.
-- **A full platform / multi-user product** with lots of features and integrations: **$50k+** and climbing.
+<span id="typical-custom-software-cost-ranges"></span>
 
-The takeaway: the *thing most small businesses actually need* — one painful process fixed — sits at the **low end**, not the scary end. The big numbers come from scope, and scope is a choice.
+## Three sample software budgets
 
-## Who builds it changes the custom software cost
+- **Internal tool.** A shop needs one screen to review incoming orders. Allow 48 hours for the core tool, 12 to read orders from an existing system and 12 to test and train. At the example rate, that’s $9,000 upfront. With $125 a month, year one comes to **$10,500**.
+- **Startup MVP.** Customers submit a request, and a dispatcher assigns it to a worker. Allow 140 core hours, 32 for integrations and 28 for testing. The build is $25,000. With $200 a month, year one comes to **$27,400**. Try the [startup scope worksheet](/blog/custom-software-for-startups/) to decide what can stay manual.
+- **Customer portal.** Customers sign in, upload documents and approve different versions of estimates. Allow 260 core hours, 60 for integrations and 80 for testing access and approvals. The build is $50,000. With $400 a month, year one comes to **$54,800**. See [how I’d test a customer portal](/custom-software-development/#portal).
 
-- **Offshore/cheap teams** — lowest hourly rate, highest hidden cost (rework, miscommunication, code you can't maintain). Often "cheap twice."
-- **Agencies** — polished, but you pay for overhead, account managers, and layers; the senior who scopes it usually isn't the one building it.
-- **A senior solo engineer** — the person who scopes it is the person who ships it. Less overhead, direct communication, and lean scoping — usually the best value for small-to-mid projects.
+The numbers are examples you can edit. A supplier’s bid may also cover migration, support, licensing or training. Check the exclusions, especially who cleans existing data and who pays for changes to a connected system.
 
-## How to keep the cost down
+## What does a custom integration cost?
 
-The same playbook as [build vs buy software](/blog/build-vs-buy-software/) — spend only where it's uniquely yours:
+Imagine that your office wants approved estimates to appear on a job board. Two suppliers both put “connect the quoting app” on their proposals. Ask each one to walk through a customer changing an approved job.
 
-1. **Scope to an MVP** — build the smallest version that delivers the result, then expand. (See [custom software for startups](/blog/custom-software-for-startups/).)
-2. **Buy the commodity parts** — auth, payments, hosting, email are solved; don't pay to rebuild them.
-3. **Build only the differentiator** — the workflow that's actually yours.
-4. **Ship in stages** — small releases you can course-correct beat one big bet.
+**One-way import.** The first supplier reads the estimate number and creates one job. If someone changes the address later, the office corrects it by hand. A 12-hour allowance at $125 per hour is **$1,500**.
 
-Do that and "custom software" stops being a scary five-figure gamble and becomes a scoped, ROI-positive investment.
+**Two-way updates.** The second supplier sends edits back, checks which address changed most recently and handles retries when one system is offline. A 32-hour allowance at the same rate is **$4,000**.
 
-## The fastest way to a real number
+That $2,500 difference buys specific behavior. If the address changes twice a year, a manual correction might be fine. If it changes several times a day, ask for a demonstration with a late edit and a duplicate before deciding. You can [try a duplicate order example](/data-entry-automation/) here.
 
-Ranges only get you so far — your number depends on *your* scope. The quickest path to an accurate figure is a short conversation: describe the problem, and I'll scope the smallest build that solves it and give you a **fixed, ROI-tied quote** before any work starts.
+<span id="who-builds-it-changes-the-custom-software-cost"></span>
 
-[Book a free consultation](/#book) for a real number, or see how I approach [custom software development](/custom-software-development/).
+## How to compare a custom software quote
+
+[Download the two-quote comparison sheet (CSV)](/software-quote-comparison.csv). Give each developer the same ordinary job and one tricky exception. Ask each to describe what happens, who takes over if it fails and which parts are included in the price.
+
+When comparing an agency with an independent developer, ask who will actually design, build, test and support the tool. A lower hourly rate can still cost more if the estimate leaves out testing or requires your staff to migrate every record.
+
+<span id="how-to-keep-the-cost-down"></span>
+
+1. **Separate the first release from later ideas.** Ask what you can remove and still complete the whole job once.
+2. **Specify the handoff.** Who controls the accounts, who can change a rate and how does someone export the records?
+3. **Check ongoing costs.** A $7,500 build with $350 monthly fees costs $11,700 in year one. A $9,000 build with $125 monthly fees costs $10,500. Compare the scope before choosing.
+4. **Test the business case.** Put the upfront cost and monthly fees into the [automation ROI calculator](/automation-roi-calculator/). Include the time a person still needs for review.
+
+If your existing software can already handle the example, start there. This [build versus buy guide](/blog/build-vs-buy-software/) can help you weigh that option.
+
+<span id="the-fastest-way-to-a-real-number"></span>
+
+If you’d like a second pair of eyes on a proposal, [book a free call](/#book). Bring a blank form or a sample job with identifying details removed.

@@ -1,0 +1,55 @@
+(() => {
+  const root = document.getElementById('software-estimate');
+  if (!root) return;
+  const fields = [...root.querySelectorAll('input')];
+  const buttons = [...root.querySelectorAll('button[data-sample]')];
+  const samples = [
+    [48, 12, 12, 125, 0, 125],
+    [140, 32, 28, 125, 0, 200],
+    [260, 60, 80, 125, 0, 400]
+  ];
+  const total = root.querySelector('#year-cost');
+  const parts = root.querySelector('#cost-parts');
+  const detail = root.querySelector('#cost-detail');
+  const whole = new Intl.NumberFormat('en-US', { style:'currency', currency:'USD', maximumFractionDigits:0 });
+  const precise = new Intl.NumberFormat('en-US', { style:'currency', currency:'USD' });
+  const money = cents => (cents % 100 ? precise : whole).format(cents / 100);
+  function update() {
+    const values = fields.map(input => input.valueAsNumber);
+    buttons.forEach((button,i) => button.setAttribute('aria-pressed',
+      String(samples[i].every((v,j) => values[j] === v))));
+    const invalid = fields.filter(input => !input.validity.valid);
+    for (const input of fields) input.setAttribute('aria-invalid', String(invalid.includes(input)));
+    if (invalid.length) {
+      const field = invalid[0];
+      total.textContent = 'Check inputs';
+      parts.textContent = field.parentElement.textContent.trim() + ' must be between 0 and ' + field.max + '.';
+      detail.textContent = field.step === '1' ? 'Enter whole hours.' : 'Enter up to two decimal places.';
+      return;
+    }
+    const [core, integration, test, rate, setup, monthly] = values;
+    const rateCents = Math.round(rate * 100);
+    const hours = core + integration + test;
+    const upfront = hours * rateCents + Math.round(setup * 100);
+    const recurring = Math.round(monthly * 100) * 12;
+    total.textContent = money(upfront + recurring);
+    parts.textContent = hours + (hours === 1 ? ' hour' : ' hours') + ' · ' + money(upfront) + ' upfront + ' + money(recurring) + ' recurring';
+    detail.textContent = rateCents === 0 ? 'Only setup and monthly fees are included at a zero hourly rate.'
+      : 'Integration work accounts for ' + money(integration * rateCents) + ' of the upfront cost.';
+  }
+  let used = false;
+  function onEdit() {
+    update();
+    if (!used && fields.every(field => field.validity.valid)) {
+      used = true;
+      window.gtag?.('event', 'software_estimate_used');
+    }
+  }
+  buttons.forEach((button,i) => button.addEventListener('click', () => {
+    fields.forEach((field,j) => { field.value = samples[i][j]; });
+    onEdit();
+  }));
+  root.addEventListener('input', onEdit);
+  update();
+  root.querySelector('.budget-controls').hidden = false;
+})();

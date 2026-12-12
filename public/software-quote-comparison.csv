@@ -1,0 +1,11 @@
+Line item,Example A (USD),Example B (USD),Your quote A,Your quote B,Question for both suppliers
+Build and setup,7500,9000,,,Which job can a team member finish on day one?
+Integration scope,Included,Included,,,Which app wins if both records change?
+Migration and training,Included,Included,,,Who cleans the source data and trains the team?
+Monthly fees,350,125,,,Which subscriptions and support hours are included?
+Annual recurring costs,4200,1500,,,Multiply monthly fees by 12
+First year total,11700,10500,,,Add one-time costs and annual recurring costs once
+Duplicate record test,Ask,Ask,,,What happens if I send the same order twice?
+Access and handoff,Ask,Ask,,,Who owns the accounts and how can I export my data?
+Excluded work,Ask,Ask,,,What triggers an additional charge?
+Note,Example only,Example only,,,Replace the examples with written bids before comparing

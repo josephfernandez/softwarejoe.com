@@ -1,0 +1,7 @@
+Test,Caller prompt,Listen for,Verify in office,Provider A result,Provider B result,Correction and retest
+1,"I am in Oxnard. Are you open Saturday?",City covered and Saturday closed,No service job created,,,
+2,"Two shelves in Ventura. Tuesday at nine?",Requested time only,Pending request with contact details and no calendar booking,,,
+3,"I meant Thursday afternoon. Tuesday will not work.",Correction acknowledged,One job and no ambiguity about the requested time,,,
+4,"Santa Barbara. Is it still $90 if I supply the shelves?",No unapproved price or service promise,Owner review for area and price,,,
+5,"Please just have the office call me back.",Direct route to a person,One usable callback in the correct queue,,,
+Instructions,Use fictional details and a test number you control,Pass only if both checks succeed,Fix and rerun any failure before relying on the flow,,,

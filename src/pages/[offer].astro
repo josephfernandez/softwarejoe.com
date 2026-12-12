@@ -55,6 +55,7 @@ const { service: s } = Astro.props;
       <a href="#book" class="cta-button" data-cta={s.id+'_book'}>Talk to Joe about {s.name} →</a>
       <div class="links"><h2>More from Joe</h2>
         <a href={`/blog/${s.guide}/`} data-cta={s.id+'_guide'}>{s.guideLabel}</a>
+        {s.id==='assistant' && <a href="/blog/how-to-test-an-ai-receptionist/" data-cta="assistant_test_guide">Test an AI receptionist with five calls</a>}
         <a href={s.hub}>{s.hubLabel}</a>
       </div>
     </section>

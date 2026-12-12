@@ -1,0 +1,29 @@
+.article-body :is(h2,h3,[id]) {scroll-margin-top:5.5rem}
+.article-body table{width:100%;border-collapse:collapse;font-size:1rem;line-height:1.4;margin:1rem 0 1.3rem}
+.article-body thead{background:#d4eee6}
+.article-body :is(td,th){padding:12px;text-align:left;border-bottom:1px solid #cdd7ce}
+.article-body :is(td,th):last-child{text-align:right;white-space:nowrap}
+.article-body blockquote{padding:16px 20px;border-left:4px solid var(--accent);background:white;margin:16px 0}
+.article-body blockquote p:last-child{margin-bottom:0}
+.guide-tool{padding:clamp(16px,3vw,28px);border-radius:22px;background:#e1f2e9;border:1px solid #bfdccd;margin:20px 0}
+.guide-tool .presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.guide-tool button{border-radius:32px;border:1px solid var(--accent);color:var(--accent);background:white;font:650 1rem/1.2 'DM Sans',sans-serif;padding:10px 15px;cursor:pointer;min-height:44px}
+.guide-tool button[aria-pressed=true]{background:var(--accent);color:white}
+.guide-tool button:hover{text-decoration:underline;text-underline-offset:3px}
+.guide-tool .budget-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
+.guide-tool label{display:flex;flex-direction:column;justify-content:flex-end;gap:5px;font-size:1rem;line-height:1.25;font-weight:650;color:var(--text)}
+.guide-tool :is(input,select){min-height:46px;width:100%;min-width:0;border:1px solid #76998a;border-radius:9px;padding:8px 10px;font:500 1.07rem 'DM Sans',sans-serif;background:white;color:var(--text)}
+.guide-tool [aria-invalid=true]{outline:2px solid #992717}
+.guide-tool .budget-result{margin-top:22px;background:#142f2b;padding:20px;border-radius:16px;color:white;font-size:1rem;line-height:1.4}
+.guide-tool .budget-result strong{display:block;color:#ffe8ac;font-size:clamp(1.6rem,4vw,2.5rem);letter-spacing:-.04em;line-height:1.12;margin:8px 0;overflow-wrap:anywhere}
+.article-body .guide-tool p{color:var(--text);font-size:.97rem;margin:14px 0 0}
+#call-choices label{display:grid;align-items:center;grid-template-columns:1fr 156px;gap:12px;margin-bottom:12px}
+#clear-calls{margin-top:14px}
+@media(max-width:540px){
+  .guide-tool .budget-fields{grid-template-columns:minmax(0,1fr);gap:12px}
+  .guide-tool .budget-fields label{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 40%;gap:6px}
+  .guide-tool button{font-size:.94rem;padding-inline:11px}
+  #call-choices label{grid-template-columns:minmax(0,1fr);gap:5px}
+  .article-body table{font-size:.89rem;overflow-wrap:anywhere}
+  .article-body :is(td,th){padding:8px 5px}
+}
