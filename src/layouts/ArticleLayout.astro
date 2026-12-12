@@ -39,7 +39,7 @@ const fmt = (d: Date) =>
     "description": description,
     "datePublished": publishDate.toISOString(),
     "dateModified": (updatedDate ?? publishDate).toISOString(),
-    "author": { "@type": "Person", "name": "Joe Fernandez", "url": "https://softwarejoe.com" },
+    "author": { "@type": "Person", "@id": "https://softwarejoe.com/about/#joe", "name": "Joseph Fernandez", "alternateName": "Joe Fernandez", "url": "https://softwarejoe.com/about/" },
     "publisher": { "@type": "Organization", "name": "Software Joe", "logo": { "@type": "ImageObject", "url": "https://softwarejoe.com/og-image.png" } },
     "mainEntityOfPage": url,
     "url": url
@@ -61,7 +61,7 @@ const fmt = (d: Date) =>
       <div class="page">
         <nav class="crumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a></nav>
         <h1 class="article-title">{title}</h1>
-        <p class="article-meta">By Joe Fernandez · {fmt(publishDate)}{updatedDate ? ` · Updated ${fmt(updatedDate)}` : ''}</p>
+        <p class="article-meta">By <a href="/about/">Joe Fernandez</a> · {fmt(publishDate)}{updatedDate ? ` · Updated ${fmt(updatedDate)}` : ''}</p>
         <div class="article-body">
           <slot />
         </div>

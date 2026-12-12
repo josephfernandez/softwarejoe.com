@@ -10,7 +10,7 @@ const clusterPosts = (await getCollection('blog'))
   .filter((p) => !p.data.draft && p.data.relatedHub === '/custom-software-development/')
   .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
 
-const title = 'Custom Software Development for Business | Software Joe';
+const title = 'Custom Software Development for Small Businesses | Software Joe';
 const description =
   'Custom software development that fits your business exactly — web apps, internal tools, and automations built by a senior engineer. Book a free consultation.';
 
@@ -37,7 +37,7 @@ const faqs = [
   },
   {
     q: 'Do you work remotely and in Ventura County?',
-    a: 'Both — remotely across the US, and in person locally in Ventura County (Oxnard, Ventura, and the surrounding area).'
+    a: 'Yes. I work with US and international clients remotely and can meet in person around Oxnard and Ventura. For projects across time zones, we agree on meeting times, written decisions and who will review each version.'
   }
 ];
 ---
@@ -48,7 +48,7 @@ const faqs = [
     "@type": "Service",
     "serviceType": "Custom Software Development",
     "provider": { "@type": "ProfessionalService", "name": "Software Joe", "url": "https://softwarejoe.com", "address": { "@type": "PostalAddress", "addressLocality": "Oxnard", "addressRegion": "CA", "addressCountry": "US" } },
-    "areaServed": ["United States", "Ventura County, California"],
+    "areaServed": "Worldwide",
     "description": description,
     "url": "https://softwarejoe.com/custom-software-development/"
   })} />
@@ -70,7 +70,7 @@ const faqs = [
       </p>
       <div class="hero-cta">
         <a href="#book" class="cta-button" data-cta="customsw_hero_book">Book a free consultation</a>
-        <a href="/#services" class="cta-secondary" data-cta="customsw_services">See all services &rarr;</a>
+        <a href="/#build" class="cta-secondary" data-cta="customsw_services">See all services &rarr;</a>
       </div>
     </header>
 
@@ -121,10 +121,11 @@ const faqs = [
         <p>
           <strong>Startups, small businesses, and growing teams</strong> that have outgrown spreadsheets and
           duct-taped tools. Whether you need a custom app, an internal tool, or automation that removes a daily
-          headache, I scope to your budget and stage. I work remotely across the US and in person in
+          headache, I scope to your budget and stage. I work remotely across the US and worldwide, and in person in
           <a href="/software-developer-ventura-county/">Ventura County</a> — Oxnard, Ventura, and nearby.
         </p>
 
+        <p>If you already like your apps and just need them to work together, see <a href="/workflow-automation-consulting/">workflow automation consulting</a>.</p>
         <h2>Why work with me</h2>
         <p>
           I'm Joe — a senior software engineer who builds, not just advises. You get dependable, well-built

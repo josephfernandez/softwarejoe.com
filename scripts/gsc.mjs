@@ -37,10 +37,16 @@ const now = new Date();
 // GSC data lags ~2-3 days; end 3 days back unless explicitly set
 const defEnd = new Date(now.getTime() - 3 * 86400000);
 const end = opt('end', fmt(defEnd));
-const start = opt('start', fmt(new Date(new Date(end).getTime() - days * 86400000)));
+// Search Console includes both dates in the report.
+const start = opt('start', fmt(new Date(new Date(end).getTime() - (days - 1) * 86400000)));
 
 const dims = opt('dim', 'query').split(',').map((s) => s.trim());
 const rowLimit = parseInt(opt('limit', '50'), 10);
+const startRow = Number(opt('offset', '0'));
+if (!Number.isInteger(startRow) || startRow < 0 || !(rowLimit >= 1 && rowLimit <= 25000)
+    || !Number.isInteger(days) || days < 1 || start > end) {
+  throw new RangeError('Check date range, --days, --limit and --offset');
+}
 
 function loadKey() {
   let raw;
@@ -92,7 +98,7 @@ async function query(token) {
   const res = await fetch(url, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ startDate: start, endDate: end, dimensions: dims, rowLimit }),
+    body: JSON.stringify({ startDate: start, endDate: end, dimensions: dims, rowLimit, startRow, dataState: 'final' }),
   });
   const data = await res.json();
   if (!res.ok) {

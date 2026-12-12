@@ -8,7 +8,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       // Exclude noindex pages (thank-you, etc.) from the sitemap.
-      filter: (page) => !page.includes('/thanks'),
+      filter: (page) => !/^\/(hi|thanks|404)\/?$/.test(new URL(page).pathname),
     }),
   ],
   // Static output (default). Vercel serves dist/ and deploys /api/* as functions.

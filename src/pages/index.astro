@@ -1,25 +1,22 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Booking from '../components/Booking.astro';
 
-const posts = (await getCollection('blog'))
-  .filter((p) => !p.data.draft)
-  .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
-
-const title = 'Software Joe — Custom Software & AI Solutions for Business';
+const title = 'Custom Software & Business Automation | Software Joe';
 const description =
-  'Custom software and AI assistants that take tedious work off small business teams: missed calls, quotes, paperwork and integrations. Free 30-minute call with Joe Fernandez.';
+  'Joe Fernandez builds custom software, workflow automation and AI tools for small businesses. Based in Ventura County, California. Available worldwide.';
 ---
 
 <BaseLayout title={title} description={description} image="/og/home.png">
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify({
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
+    "@id": "https://softwarejoe.com/#business",
     "name": "Software Joe",
-    "description": "Custom software and AI solutions that make businesses faster, leaner, and more profitable.",
+    "description": description,
+    "telephone": "+16508046179",
     "url": "https://softwarejoe.com",
     "image": "https://softwarejoe.com/og-image.png",
     "email": "joe@softwarejoe.com",
@@ -28,10 +25,11 @@ const description =
     "priceRange": "$$",
     "founder": {
       "@type": "Person",
-      "name": "Joe Fernandez",
-      "alternateName": "Software Joe",
+      "@id": "https://softwarejoe.com/about/#joe",
+      "name": "Joseph Fernandez",
+      "alternateName": ["Joe Fernandez", "Software Joe"],
       "jobTitle": "Senior Software Engineer & Consultant",
-      "sameAs": ["https://x.com/CryptLFG", "https://linkedin.com/in/jfernandez1988"]
+      "sameAs": ["https://x.com/CryptLFG", "https://www.linkedin.com/in/jfernandez1988/", "https://github.com/josephfernandez"]
     },
     "knowsAbout": ["Software Development", "Custom Software", "Web Applications", "Workflow Automation", "Systems Integration", "Artificial Intelligence", "AI Agents", "Business Productivity"],
     "makesOffer": [
@@ -62,9 +60,9 @@ const description =
         <div class="pin" aria-hidden="true">👋</div>
         <h2>Who's Joe?</h2>
         <div class="stop-card">
-          <p>I'm <b>Joe Fernandez</b>, a software engineer. I've spent most of my career building software at top tech companies in Silicon Valley.</p>
-          <p>Now I help small businesses use software and AI to take tedious tasks off their team's plate.</p>
-          <p class="f-where">📍 Based in California · Working with businesses across the US</p>
+          <p>I'm <a href="/about/"><b>Joe Fernandez</b></a>. At Meta I’ve worked on privacy and security, payments, and data for training AI. At Software Joe, you work directly with me from the first sketch to the finished tool.</p>
+          <p>I build <a href="/custom-software-development/">custom software</a> and <a href="/workflow-automation-consulting/">workflow automations</a>. I also offer <a href="/ai-consulting-for-small-business/">AI consulting for small businesses</a>.</p>
+          <p class="f-where">📍 Based in <a href="/software-developer-ventura-county/">Ventura County, California</a>. Available remotely across the US and worldwide.</p>
         </div>
       </section>
 
@@ -77,6 +75,7 @@ const description =
           <div class="f-tile t2"><div class="f-emoji" aria-hidden="true">🧾</div><h3>Writing quotes</h3><p>Job notes turn into a clean quote in minutes.</p></div>
           <div class="f-tile t3"><div class="f-emoji" aria-hidden="true">🔗</div><h3>Typing things twice</h3><p>Your apps share info, so nobody re-enters it.</p></div>
         </div>
+        <p class="f-small"><a class="calculator-link" href="/automation-roi-calculator/" data-cta="home_calculator">How much time could you save? Try the free automation ROI calculator →</a></p>
       </section>
 
       <section id="how" class="stop">
@@ -111,3 +110,7 @@ const description =
 
   <Footer />
 </BaseLayout>
+<style>
+  .stop-card a { color:#166534; text-underline-offset:3px; }
+  .calculator-link { display:inline-block; background:white; color:#166534; padding:.5rem 1rem; font-weight:700; text-underline-offset:3px; }
+</style>

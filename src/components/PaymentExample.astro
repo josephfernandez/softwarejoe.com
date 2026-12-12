@@ -1,0 +1,61 @@
+---
+const examples = [
+  ['101', '$240', 'Receipt A · $240', 'Match', 'The reference and amount agree. Propose one match.'],
+  ['102', '$400', 'Receipt B · $150', 'Partial', 'Record $150 against the invoice and keep $250 open.'],
+  ['103', '$120', 'Receipt C · $120 twice', 'Duplicate', 'Both notifications carry the same payment ID. Count $120 once and log the repeat.'],
+  ['104 or 105', '$75 each', 'Receipt D · $75', 'Missing reference', 'Both invoices have the same amount. Leave the payment unassigned until someone checks the reference.'],
+];
+---
+<section id="payment-example" aria-labelledby="review-title">
+  <h2 id="review-title">Why does a paid invoice still show up as open?</h2>
+  <p>A payment can arrive without an invoice reference. Matching by amount alone can close the wrong job. Try these four examples of payment reconciliation automation using fictional records.</p>
+  <div class="example">
+    <div class="controls">
+      <strong>Sample payment review</strong>
+      <button type="button" hidden>Show matches</button>
+    </div>
+    {examples.map(([id,due,receipt,status,reason]) => (
+      <div class="case">
+        <div class="pair"><b>Invoice {id} · {due}</b><span>{receipt}</span></div>
+        <div class="result"><strong>{status}</strong> {reason}</div>
+      </div>
+    ))}
+    <div role="status" class="summary">One full match, one partial payment, one duplicate notification and one receipt to investigate.</div>
+  </div>
+  <p class="result">Only $75 needs someone to identify the right invoice. The $250 balance on invoice 102 is still due. Your team can review the suggested matches before any accounting records change.</p>
+  <p><a href="#book" data-cta="reconciliation_book">Talk through a matching problem with Joe →</a></p>
+</section>
+<script>
+  const root = document.getElementById('payment-example')!;
+  const toggle = root.querySelector('button')!;
+  const summary = root.querySelector('.summary')!;
+  const complete = summary.textContent;
+  function showResults(visible: boolean) {
+    root.querySelectorAll<HTMLElement>('.result').forEach(el => { el.hidden = !visible; });
+    toggle.textContent = visible ? 'Reset example' : 'Show matches';
+    toggle.setAttribute('aria-expanded', String(visible));
+    summary.textContent = visible ? complete : 'Which payment would you check by hand?';
+  }
+  toggle.hidden = false;
+  showResults(false);
+  toggle.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    showResults(open);
+    if (open) {
+      const analytics = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
+      analytics?.('event', 'cta_click', { cta_name: 'reconcile_example' });
+    }
+  });
+</script>
+<style>
+  #payment-example { scroll-margin-top: 6rem; }
+  .example { border:1px solid #b2cbbd; border-radius:18px; overflow:hidden; margin:1.25rem 0; }
+  .controls,.pair { display:flex; gap:.5rem; flex-wrap:wrap; justify-content:space-between; align-items:center; }
+  .controls,.summary { padding:1rem; background:#e8f7ee; }
+  .case { padding:1rem; border-top:1px solid #d8e5de; }
+  .pair,.summary,.result { font-size:.93rem; }
+  .result { margin-top:.65rem; color:#334155; }
+  .result strong { color:#166534; margin-right:.35rem; }
+  .case:nth-last-child(2) .result strong { color:#92400e; }
+  button { border:0; border-radius:9px; background:#166534; color:white; font:inherit; font-weight:700; font-size:.9rem; padding:.7rem 1rem; cursor:pointer; }
+</style>

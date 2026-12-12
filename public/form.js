@@ -27,6 +27,11 @@
             body: JSON.stringify(data)
         }).then(function (r) {
             if (!r.ok) throw new Error('request failed');
+            return r.json();
+        }).then(function (result) {
+            if (result.accepted && typeof window.gtag === 'function') {
+                window.gtag('event', 'generate_lead', { method: 'contact_accepted' });
+            }
             window.location.href = '/thanks/';
         }).catch(function () {
             btn.disabled = false;

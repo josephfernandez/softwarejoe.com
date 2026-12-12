@@ -1,0 +1,155 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Booking from '../components/Booking.astro';
+
+const title = 'Free Automation ROI Calculator for Small Businesses | Software Joe';
+const description = 'Estimate hours saved, first-year value and payback time for a manual task. Try examples for quotes, invoices and data entry. No sign-up required.';
+const fields = [
+  ['volume', 'Tasks per week', 12, 100000],
+  ['rate', 'Hourly staff cost', 40, 100000],
+  ['before', 'Minutes per task today', 35, 10080],
+  ['after', 'Minutes with automation', 10, 10080],
+  ['setup', 'One-time setup', 3000, 100000000],
+  ['monthly', 'Monthly fees', 100, 1000000],
+] as const;
+---
+<BaseLayout title={title} description={description} image="/og/automation-roi-calculator.png">
+  <Nav />
+  <main>
+    <header class="intro">
+      <p>Free business tool</p>
+      <h1>Automation ROI calculator</h1>
+      <p>Would automating one task be worth the cost? Try an example or use your own numbers.</p>
+    </header>
+    <div class="worksheet">
+      <section aria-label="Your estimates" id="inputs">
+        <div class="examples" role="group" aria-label="Example tasks">
+          <button type="button" aria-pressed="true">Quotes</button>
+          <button type="button" aria-pressed="false">Invoices</button>
+          <button type="button" aria-pressed="false">Data entry</button>
+        </div>
+        <div class="fields">
+          {fields.map(([id,label,value,max]) => (
+            <label>{label}<input id={id} type="number" min="0" max={max} step="any" inputmode="decimal" required value={value}/></label>
+          ))}
+        </div>
+        <div class="units"><label for="currency">Currency</label>
+          <select id="currency">
+            {['USD','EUR','GBP','CAD','AUD','NZD','MXN','BRL','INR','JPY','SGD','ZAR'].map(code => <option>{code}</option>)}
+          </select>
+          <span>Labels only, no conversion</span>
+        </div>
+        <p class="hint">Include time to review and correct the work. Your numbers stay in this browser.</p>
+      </section>
+      <section class="results" aria-live="polite" aria-atomic="true" aria-label="Estimated results">
+        <h2>Estimated first-year value</h2>
+        <p id="value">$6,200</p>
+        <div id="details">
+          <div class="bar" aria-hidden="true"><div id="saved"></div></div>
+          <p id="hours">5 hours saved per week</p>
+          <dl>
+            <div><dt>Annual time value</dt><dd id="gross">$10,400</dd></div>
+            <div><dt>First-year cost</dt><dd id="cost">$4,200</dd></div>
+            <div><dt>First-year ROI</dt><dd id="roi">148%</dd></div>
+            <div><dt>Setup payback</dt><dd id="months">3.9 months</dd></div>
+          </dl>
+        </div>
+        <p class="hint">This values staff time at the hourly cost you entered. Cash savings depend on how you use that time.</p>
+      </section>
+    </div>
+    <noscript>Enable JavaScript to change the example above.</noscript>
+    <div class="action">
+      <a class="cta-button" href="#book" data-cta="calculator_book">Talk through my numbers with Joe</a>
+      <p>Free 30-minute call. Bring one task you’d like to simplify.</p>
+    </div>
+    <article>
+      <h2>How to calculate automation ROI</h2>
+      <p>Multiply weekly volume by the minutes you save per task, then divide by 60. Multiply those hours by the hourly cost of the people doing the work and by 52 weeks. For seasonal work, use an average week across the year.</p>
+      <p>Subtract setup and twelve months of fees to get first-year value. Divide that value by total first-year cost and multiply by 100 for ROI. Payback divides setup cost by the monthly value of time saved after fees.</p>
+      <h2>What if a quote takes two hours?</h2>
+      <p>Suppose a writer works for 35 minutes and spends the rest waiting for suppliers. If a tool cuts writing time to 10 minutes, it saves 25 minutes of staff time. At 12 quotes a week, that’s five hours. Counting the whole two hours would overstate the benefit.</p>
+      <p>Before committing, time a few ordinary jobs and one messy one. Include corrections, training and upkeep in the estimate. Compare <a href="/blog/build-vs-buy-software/">building with buying software</a> or explore <a href="/custom-software-development/">custom software development</a>.</p>
+    </article>
+    <Booking />
+  </main>
+  <Footer />
+</BaseLayout>
+
+<script>
+  const inputs = Array.from(document.querySelectorAll<HTMLInputElement>('#inputs input'));
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.examples button'));
+  const defaults = inputs.map(input => input.valueAsNumber);
+  const examples = [defaults, [40,32,8,3,1500,60], [100,30,4,1,2200,85]];
+  const currency = document.querySelector<HTMLSelectElement>('#currency')!;
+  const num = new Intl.NumberFormat('en-US', {maximumFractionDigits:2});
+  const el = (id:string) => document.getElementById(id)!;
+  function render(selected = -1) {
+    const money = new Intl.NumberFormat('en-US', {style:'currency', currency:currency.value, maximumFractionDigits:0});
+    buttons.forEach((btn,i) => btn.setAttribute('aria-pressed', String(i === selected)));
+    const invalid = inputs.some(input => !input.validity.valid);
+    el('details').hidden = invalid;
+    if (invalid) {
+      el('value').textContent = 'Check your inputs';
+      return;
+    }
+    const [volume,rate,before,after,setup,monthly] = inputs.map(input => input.valueAsNumber);
+    const hours = volume * (before - after) / 60;
+    const gross = hours * rate * 52;
+    const cost = setup + monthly * 12;
+    const benefit = gross / 12 - monthly;
+    el('value').textContent = money.format(gross-cost);
+    el('hours').textContent = num.format(Math.abs(hours)) + (Math.abs(hours) === 1 ? ' hour ' : ' hours ') + (hours < 0 ? 'added' : 'saved') + ' per week';
+    el('saved').style.width = (before && volume ? Math.max(0, 100 * (before-after) / before) : 0) + '%';
+    el('gross').textContent = money.format(gross);
+    el('cost').textContent = money.format(cost);
+    el('roi').textContent = cost ? Math.round((gross-cost) / cost * 100).toLocaleString('en-US') + '%' : 'No cost';
+    el('months').textContent = !setup ? 'No setup cost' : benefit <= 0 ? 'No payback' :
+      (setup / benefit < 0.1 ? '< 0.1' : (setup / benefit).toFixed(1)) + ' months';
+  }
+  buttons.forEach((btn,i) => btn.addEventListener('click', () => {
+    inputs.forEach((input,j) => input.valueAsNumber = examples[i][j]);
+    render(i);
+  }));
+  inputs.forEach(input => input.addEventListener('input', () => render()));
+  currency.addEventListener('change', () => render(buttons.findIndex(btn => btn.getAttribute('aria-pressed') === 'true')));
+  render(inputs.every((input,i) => input.valueAsNumber === defaults[i]) ? 0 : -1);
+</script>
+
+<style>
+  .intro,.action{text-align:center}
+  .intro{margin:3rem auto 2rem;max-width:640px}
+  .intro p:first-child{color:#166534;letter-spacing:.12em;font-size:.78rem;font-weight:800;text-transform:uppercase}
+  h1,h2,#value{font-family:Nunito,Inter,sans-serif;line-height:1.12;font-weight:900}
+  h1{font-size:clamp(2rem,5vw,3.1rem);letter-spacing:-.03em;margin:.6rem 0}
+  .intro p,article p,.action p,.hint{color:var(--text-muted)}
+  .worksheet{display:grid;grid-template-columns:1.12fr 1fr;border:2px solid var(--text);border-radius:24px;box-shadow:0 5px var(--text);overflow:hidden}
+  .worksheet section{padding:clamp(1.1rem,3vw,2rem);min-width:0}
+  .examples{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.15rem}
+  .units{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;font-size:.76rem;margin-top:1rem;color:var(--text-muted)}
+  select{padding:.4rem;background:white;border:1px solid #9caeaa;border-radius:8px;font:inherit;color:var(--text)}
+  button{border:1px solid #bac6c0;background:white;color:var(--text);font:inherit;font-size:.85rem;font-weight:700;padding:.55rem .85rem;border-radius:30px;cursor:pointer}
+  button[aria-pressed=true]{background:var(--text);color:white;border-color:var(--text)}
+  .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+  label{font-size:.82rem;font-weight:700;display:flex;flex-direction:column;justify-content:space-between}
+  input{color:var(--text);font:inherit;font-weight:500;font-size:1rem;padding:.55rem .7rem;border-radius:9px;border:1px solid #9caeaa;width:100%;margin-top:.3rem}
+  input:invalid{border:2px solid #ad4028}
+  .hint,.action p{font-size:.86rem;margin-top:1rem}
+  .results{background:#dcfce7;overflow-wrap:anywhere}
+  .results h2{font:700 1rem Inter,sans-serif}
+  #value{font-size:clamp(2rem,5vw,3.45rem);letter-spacing:-.03em;margin:.45rem 0;color:#14532d}
+  .bar{height:.65rem;background:#bbdfca;border-radius:24px;overflow:hidden;margin:1rem 0 .45rem}
+  #saved{background:#15803d;height:100%;width:71.43%;border-radius:24px}
+  #hours{font-size:.93rem;font-weight:700}
+  dl{margin-top:1rem}
+  dl div{display:flex;justify-content:space-between;gap:1rem;border-top:1px solid #b4dcc2;padding:.38rem 0;font-size:.91rem}
+  dd{font-weight:700;text-align:right}
+  .action{margin:2rem auto 3rem}
+  .action p{margin-top:.6rem}
+  article{max-width:680px;margin:auto}
+  article h2{font-size:1.65rem;margin-top:1.7rem}
+  article p{margin-top:.8rem;line-height:1.75}
+  article a{color:#166534}
+  @media(max-width:760px){.worksheet{grid-template-columns:1fr}.intro{margin:1.8rem auto 1.4rem}.fields{gap:.7rem}button{padding:.5rem .6rem}main{padding:0 1rem}.examples{gap:.25rem}}
+</style>

@@ -58,7 +58,10 @@ export default async function handler(req, res) {
     }
 
     // Carry through marketing attribution captured by tracking.js.
-    const attribution = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'ref']
+    const attribution = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'ref', 'landing_path']
+        .filter(function (k) {
+            return k !== 'landing_path' || (typeof body[k] === 'string' && /^\/(?:[a-z0-9-]+\/)*$/.test(body[k]) && body[k].length <= 200);
+        })
         .filter(function (k) { return body[k]; })
         .map(function (k) { return k + ': ' + body[k]; })
         .join('\n');
@@ -92,7 +95,7 @@ export default async function handler(req, res) {
             return res.status(502).json({ error: 'Could not send your message. Please email joe@softwarejoe.com.' });
         }
 
-        return res.status(200).json({ ok: true });
+        return res.status(200).json({ ok: true, accepted: true });
     } catch (err) {
         console.error(err);
         return res.status(500).json({ error: 'Unexpected error. Please email joe@softwarejoe.com.' });

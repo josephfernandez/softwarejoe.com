@@ -26,6 +26,10 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month:
 
     <section class="section">
       <div class="page">
+        <a class="post-card" href="/automation-roi-calculator/" data-cta="guides_calculator">
+          <h2>Free automation ROI calculator</h2>
+          <p>Estimate the weekly hours you could save and how long it would take to recover setup costs.</p>
+        </a>
         {posts.length === 0 && <p>Articles coming soon.</p>}
         {posts.map((post) => (
           <a class="post-card" href={`/blog/${post.id}/`}>

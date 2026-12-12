@@ -13,6 +13,8 @@ I'm a senior software engineer, so I'll also tell you the part the hype skips: A
 
 ## How to use AI in your business: start with one task
 
+Try the [free automation ROI calculator](/automation-roi-calculator/) to compare what a task costs today with the time you would still spend reviewing the work.
+
 Pick the single most repetitive, time-draining thing your team does that involves reading, writing, sorting, or looking things up. Not the most important task — the most *repetitive* one. That's where AI has the lowest risk and the fastest payoff.
 
 Then run a tiny pilot: use AI on that one task for a week, alongside your normal process, and measure how much time it actually saves. If it's a real win, keep it and expand. If it's flaky, you've lost a week, not a budget.

@@ -59,6 +59,7 @@ const imageURL = new URL(image, Astro.site).href;
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
   <slot name="head" />
+  <script src="/tracking.js" is:inline defer></script>
 </head>
 <body>
   <slot />

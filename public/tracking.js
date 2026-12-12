@@ -1,5 +1,4 @@
-// Lightweight, analytics-ready tracking hooks. No third-party scripts yet —
-// drop in GA4 / Plausible later and the events below are ready to fire.
+// Shared attribution and click events. Form and booking success are tracked separately.
 (function () {
     var KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'ref'];
 
@@ -22,6 +21,16 @@
     }
 
     var attribution = stored();
+    // Save the first known site path per tab, excluding arbitrary 404 URLs,
+    // query strings, fragments and external referrer details.
+    var entry = '';
+    try {
+        entry = sessionStorage.getItem('sj_entry') || '';
+        if (!entry && (location.pathname === '/hi/' || !document.querySelector('meta[name="robots"][content*="noindex"]'))) {
+            entry = location.pathname;
+            sessionStorage.setItem('sj_entry', entry);
+        }
+    } catch (e) {}
 
     // 2. Carry attribution through to the scheduling link(s).
     document.querySelectorAll('[data-cta="book"]').forEach(function (a) {
@@ -37,6 +46,7 @@
     // 3. Attach attribution to the contact form as hidden fields.
     var form = document.querySelector('.contact-form');
     if (form) {
+        if (entry) attribution.landing_path = entry;
         Object.keys(attribution).forEach(function (k) {
             var input = document.createElement('input');
             input.type = 'hidden';
@@ -46,7 +56,7 @@
         });
     }
 
-    // 4. Conversion event hooks. Wire these to your analytics when you add it.
+    // 4. These events measure intent only.
     function track(name) {
         if (window.gtag) window.gtag('event', 'cta_click', { cta_name: name });
         if (window.plausible) window.plausible('CTA: ' + name);

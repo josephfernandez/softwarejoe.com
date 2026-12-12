@@ -39,6 +39,17 @@
     if (calStarted) return;
     calStarted = true;
     Cal("init", "30min", { origin: "https://app.cal.com" });
+    const bookings = new Set();
+    Cal.ns["30min"]("on", {
+      action: "bookingSuccessfulV2",
+      callback: (event) => {
+        // Deduplicate locally. Never send booking details to Analytics.
+        const id = event?.detail?.data?.uid ?? "unknown";
+        if (bookings.has(id)) return;
+        bookings.add(id);
+        window.gtag?.("event", "generate_lead", { method: "booking_created" });
+      }
+    });
     Cal.ns["30min"]("inline", {
       elementOrSelector: "#cal-inline",
       config: { layout: "month_view", theme: "light" },
@@ -72,5 +83,4 @@
     }, { passive: true });
   })();
 </script>
-<script src="/tracking.js" is:inline defer></script>
 <script src="/form.js" is:inline defer></script>

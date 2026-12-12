@@ -12,6 +12,8 @@ fs.mkdirSync(OUT, { recursive: true });
 
 // Static pages (slug used for /og/<slug>.png + the page's image prop)
 const pages = [
+  { slug: 'workflow-automation-consulting', eyebrow: 'Consulting', title: 'Workflow automation for small businesses' },
+  { slug: 'automation-roi-calculator', eyebrow: 'Free business tool', title: 'Automation ROI calculator' },
   { slug: 'home', eyebrow: 'Software that moves your business', title: 'Custom software &amp; AI that makes business faster, leaner, more profitable.' },
   { slug: 'ai-consulting-for-small-business', eyebrow: 'AI Consulting', title: 'AI Consulting for Small Business' },
   { slug: 'custom-software-development', eyebrow: 'Custom Software', title: 'Custom Software Development' },

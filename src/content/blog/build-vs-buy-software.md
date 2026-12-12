@@ -11,6 +11,8 @@ Every growing business hits it eventually: the **build vs buy software** decisio
 
 Here's a practical framework for deciding — no vendor bias, because I build custom software *and* I'll happily tell you when to just buy the tool.
 
+If you're comparing two quotes, run each through the [automation ROI calculator](/automation-roi-calculator/). Include setup, monthly fees and staff time for each option.
+
 ## The default should be "buy"
 
 Start here: **buy unless you have a clear reason not to.** Off-the-shelf software is cheaper upfront, available today, maintained by someone else, and battle-tested by thousands of other companies. For solved, common problems — email, accounting, CRM, scheduling, payments — buying is almost always right. You will not out-build QuickBooks or Calendly on a small budget, and you shouldn't try.
