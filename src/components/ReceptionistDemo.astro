@@ -1,0 +1,93 @@
+---
+import ServiceIcon from './ServiceIcon.astro';
+const calls = [
+  {
+    label: 'Booking',
+    caller: '“Can you install two shelves in Ventura on Tuesday at nine?”',
+    reply: '“The office is closed. I can take your preferred time and ask the dispatcher to call. What number should they use?”',
+    status: 'Callback requested',
+    note: 'Two shelves in Ventura. Tuesday at 9 requested. Confirm the callback number and check availability.',
+    state: 'Dispatcher · No booking made'
+  },
+  {
+    label: 'Correction',
+    caller: '“I just called about the shelves. Thursday afternoon works better. Please take Tuesday off.”',
+    reply: '“I’ll flag that change for the dispatcher. Thursday afternoon is your new preference. The office will need to confirm it.”',
+    status: 'Update the request',
+    note: 'Replace Tuesday with Thursday afternoon once the caller is matched to the open request. Keep one callback.',
+    state: 'Dispatcher · Match the earlier call'
+  },
+  {
+    label: 'Price',
+    caller: '“Someone said it was $90. Can you do that price if I bring the shelves?”',
+    reply: '“I can pass that question to the estimator. I don’t have an approved price for this job.”',
+    status: 'Price needs review',
+    note: 'Caller mentioned $90 and may supply the shelves. Confirm labor and materials before quoting.',
+    state: 'Estimator · No price promised'
+  },
+  {
+    label: 'Outage',
+    caller: '“Did the office get my request for Thursday?”',
+    reply: '“I can’t confirm delivery right now. I can transfer you to the shop’s voicemail so you can leave your details.”',
+    status: 'Delivery unconfirmed',
+    note: 'The inbox connection failed. Offer the backup voicemail. A staff member checks it before retrying the message.',
+    state: 'Office manager · Check backup'
+  }
+];
+---
+<section id="call-demo" aria-labelledby="demo-title">
+  <div class="title">
+    <ServiceIcon name="assistant" />
+    <div><span>After hours · Sample calls</span><h2 id="demo-title">Try the AI receptionist</h2></div>
+  </div>
+  <fieldset>
+    <legend>Choose a fictional call</legend>
+    {calls.map((call,i) => (
+      <Fragment>
+        <input type="radio" id={'case'+i} name="scenario" checked={i === 0} aria-controls={'answer'+i}>
+        <label for={'case'+i}>{call.label}</label>
+        <div class="call" id={'answer'+i}>
+          <h3>Caller</h3>
+          <p>{call.caller}</p>
+          <h3>Receptionist</h3>
+          <p class="reply">{call.reply}</p>
+          <div class="handoff">
+            <h3>Office action</h3>
+            <b>{call.status}</b>
+            <p>{call.note}</p>
+            <small>{call.state}</small>
+          </div>
+        </div>
+      </Fragment>
+    ))}
+  </fieldset>
+  <p class="fine">Scripted examples. No microphone, live calls or customer records.</p>
+</section>
+<script>
+  document.querySelector('#call-demo fieldset')?.addEventListener('change', () => {
+    (window as Window & {gtag?: (...args: string[]) => void}).gtag?.('event','receptionist_demo_used');
+  }, {once:true});
+</script>
+<style>
+  #call-demo{min-width:0;background:white;border:1px solid var(--border);border-radius:24px;padding:clamp(16px,2.4vw,26px);box-shadow:0 7px #e9e5d9;scroll-margin-top:90px;line-height:1.4}
+  .title{display:flex;gap:12px;align-items:center}
+  .title :global(svg){background:#d4eee6;border-radius:16px;padding:6px;flex-shrink:0}
+  .title span,h3{font-weight:750;letter-spacing:.075em;font-size:.74rem;text-transform:uppercase;color:var(--accent)}
+  h2{font-size:clamp(1.26rem,3vw,1.55rem);line-height:1.15;letter-spacing:-.04em}
+  fieldset{display:flex;flex-wrap:wrap;border:none;min-width:0;gap:5px;margin-top:18px}
+  legend,input{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  label{cursor:pointer;display:grid;place-items:center;flex:1;padding:6px;font-weight:700;font-size:.9rem;min-height:44px;border-radius:10px;background:#f1f3ed}
+  input:checked+label{background:var(--accent);color:white}
+  input:focus-visible+label{outline:3px solid #1253b2;outline-offset:2px}
+  .call{display:none;order:2;flex:0 0 100%;font-size:1rem}
+  input:checked+label+.call{display:block}
+  .call>h3{margin:12px 0 3px}
+  .call>p{font-weight:600}
+  .call .reply{font-weight:450;color:var(--text-muted)}
+  .handoff{border-radius:14px;background:#dcf3e8;padding:14px 16px;margin-top:14px}
+  .handoff b{font-size:1.1rem;display:block;letter-spacing:-.025em;margin:3px 0}
+  .handoff p{font-size:.95rem}
+  .handoff small{display:block;margin-top:10px;border-top:1px dashed #8bb9aa;padding-top:9px;font-weight:650}
+  .fine{color:var(--text-muted);font-size:.85rem;margin-top:12px}
+  @media(max-width:445px),(min-width:826px) and (max-width:900px){label{flex-basis:44%}}
+</style>

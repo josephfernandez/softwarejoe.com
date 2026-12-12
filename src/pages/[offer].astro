@@ -3,6 +3,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Booking from '../components/Booking.astro';
 import Footer from '../components/Footer.astro';
 import Nav from '../components/Nav.astro';
+import ServiceIntro from '../components/ServiceIntro.astro';
+import ReceptionistDemo from '../components/ReceptionistDemo.astro';
 import ServiceIcon from '../components/ServiceIcon.astro';
 import { services } from '../services';
 
@@ -20,6 +22,17 @@ const { service: s } = Astro.props;
   })}/>
   <Nav />
   <main>
+    {s.id === 'assistant' ? (
+      <ServiceIntro
+        heading="AI receptionist" accent="for small business"
+        summary={s.opening}
+        experience="You work directly with me, Joe Fernandez. I connect the phone service to your team’s inbox and test what the office receives before you route customer calls."
+        action="Try a sample call" target="#call-demo" cta="assistant_intro_call" demo="assistant_demo"
+      >
+        <ReceptionistDemo />
+      </ServiceIntro>
+    ) : (
+    <Fragment>
     <header>
       <a class="back" href="/#build">← All services</a>
       <h1>{s.name}</h1>
@@ -44,19 +57,34 @@ const { service: s } = Astro.props;
         ))}
       </fieldset>
     </section>
+    </Fragment>
+    )}
     <section class="details">
+      {s.id === 'assistant' && <>
+        <h2>What happens to a call at 7 p.m.?</h2>
+        <p>Imagine a customer calls a Ventura installer after closing. They want two shelves installed on Tuesday, then call again to change the day. In the morning, the dispatcher needs one clear request with the latest preference. In the demo, choose <strong>Correction</strong> to see how I’d handle that second call.</p>
+        <p>Before choosing a provider, I’d check whether your phone system can forward calls on a schedule, how a caller reaches a person and what happens when a message fails. We’ll start on a test line with fictional requests.</p>
+        <a href="/blog/how-to-test-an-ai-receptionist/#call-check" data-cta="assistant_test_guide">Run the five-call test with your team →</a>
+      </>}
       <h2>{s.deliverable}</h2>
       {s.includes.map(([name,body])=><div class="part"><h3>{name}</h3><p>{body}</p></div>)}
-      <h2>Is it worth building?</h2>
+      {s.id === 'assistant' ? <>
+        <h2>How much does an AI receptionist cost?</h2>
+        <p>There are two parts to budget for. I quote setup and testing based on your call routes and integrations. The phone provider may charge a subscription, call fees or minute charges. Check the included usage and the price of transfers before signing up.</p>
+        <p>For example, 80 calls averaging three minutes use 240 minutes. A fictional $100 plan with 200 included minutes and $0.50 per extra minute would cost $120 that month, before setup or other fees.</p>
+        <a href="/blog/ai-receptionist-vs-answering-service/#answering-cost" data-cta="compare_answering_cost">Compare AI and live answering costs →</a>
+        <h2>When would I use a live answering service?</h2>
+        <p>For routine questions and after-hours messages, start with a narrow AI trial. If most callers need someone to negotiate timing, handle a complaint or make an exception, I’d keep a person on those calls. A simple voicemail may be enough if the office already returns every call promptly.</p>
+      </> : <h2>Is it worth building?</h2>}
       <p>{s.measure}</p>
       <p>Use the <a href="/automation-roi-calculator/">free ROI calculator</a> to see how much time you’d need to save to cover setup and running costs.</p>
       <h2>What to bring to our first call</h2>
       <p>{s.bring} We’ll scope the first version and discuss what affects the price, including which tools you already use and how they connect.</p>
-      <a href="#book" class="cta-button" data-cta={s.id+'_book'}>Talk to Joe about {s.name} →</a>
-      <div class="links"><h2>More from Joe</h2>
+      {s.id==='assistant' && <p>I work remotely with small teams worldwide and locally in <a href="/software-developer-ventura-county/">Ventura County</a>. Bring fictional examples and leave customer details out of the form.</p>}
+      <a href="#book" class="cta-button" data-cta={s.id+'_book'}>{s.id === 'assistant' ? 'Talk to Joe about receptionist setup' : 'Talk to Joe about ' + s.name} →</a>
+      <div class="links"><h2>{s.id==='assistant' ? 'Need an AI assistant for your website?' : 'More from Joe'}</h2>
+        {s.id==='assistant' && <p>My AI assistant setup also covers website chat. A visitor can ask about your service area or leave a callback request. We can start with one channel and share the answers your team has approved.</p>}
         <a href={`/blog/${s.guide}/`} data-cta={s.id+'_guide'}>{s.guideLabel}</a>
-        {s.id==='assistant' && <a href="/blog/how-to-test-an-ai-receptionist/" data-cta="assistant_test_guide">Test an AI receptionist with five calls</a>}
-        {s.id==='assistant' && <a href="/blog/ai-receptionist-vs-answering-service/" data-cta="compare_answering_cost">Compare AI and live answering costs</a>}
         <a href={s.hub}>{s.hubLabel}</a>
       </div>
     </section>

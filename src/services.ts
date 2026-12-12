@@ -1,20 +1,16 @@
 // Each example uses invented job details. The same catalog drives home, outreach and service pages.
 export const services = [
   {
-    id: "assistant", slug: "ai-assistant-setup", name: "AI assistant setup",
+    id: "assistant", slug: "ai-assistant-setup", name: "AI receptionist and website assistant setup",
     summary: "Answer common questions and catch new leads after hours.",
-    title: "AI Assistant Setup for Small Businesses",
-    description: "I set up an AI assistant for your website or phone line. It answers routine questions, takes callback requests and hands unusual cases to your team.",
-    opening: "When a customer reaches you after closing, I can set up a website or phone assistant that answers questions from your own policies and takes a message for the right person.",
-    cases: [
-      ["Routine question", "Do you cover Oxnard on Saturdays?", "The shop’s guide lists Oxnard and Saturday service.", "Yes, we serve Oxnard on Saturdays. Would you like the team to call you about a time?"],
-      ["Needs a person", "Can you promise a repair by 9 tomorrow?", "There’s no confirmed appointment in the schedule.", "I can’t confirm that slot. I can ask the dispatcher to call you about the earliest opening."]
-    ],
-    result: "Assistant reply", deliverable: "A working assistant on one channel",
+    title: "AI Receptionist Setup for Small Businesses",
+    description: "I set up AI receptionists for small businesses. Try four after-hours call examples, see how the office handles corrections and compare answering service costs.",
+    opening: "I set up an AI phone receptionist to answer after-hours questions and take callback requests. You decide what it can promise and when a person takes over.",
+    deliverable: "What I set up on your phone line",
     includes: [
-      ["Answers you approve", "We write down what the assistant can say about hours, service areas and pricing, and where it must stop."],
-      ["A handoff your team can use", "I connect the assistant to your inbox or customer system so the next person gets the question, contact details and next step."],
-      ["A test set for future changes", "You keep the questions and expected answers. We run them together before opening the channel to customers."]
+      ["A greeting and a set of approved answers", "We choose which calls the assistant should take, such as calls after closing or when the team is busy. I configure the greeting, hours, service area and the questions that need a person."],
+      ["One place to find callbacks", "I connect your inbox or customer system. We define what each message needs, who follows up and where a correction goes. A time request stays separate from a confirmed booking."],
+      ["A backup route and a test plan", "We check what happens if the inbox is down or a caller asks for a person. I help you test the fallback on your phone system and leave your team a checklist for the next time your hours change."]
     ],
     measure: "Compare missed inquiries, useful callbacks and incorrect answers over the same hours each week. If the issue is simply that your hours are hard to find, start by making them visible.",
     bring: "Bring five questions people ask every week and one you always want a person to handle.",

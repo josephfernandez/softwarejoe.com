@@ -1,0 +1,47 @@
+---
+type Props = {
+  heading: string;
+  accent: string;
+  summary: string;
+  experience: string;
+  action: string;
+  target: string;
+  cta: string;
+  demo: string;
+};
+const { heading, accent, summary, experience, action, target, cta, demo } = Astro.props;
+---
+<div class="service-intro">
+  <header>
+    <a class="joe" href="/about/" data-cta={demo + '_about'}>
+      <img src="/joe.jpg" alt="" width="66" height="66">
+      <span>Joe Fernandez<small>Software engineer · Oxnard, CA</small></span>
+    </a>
+    <h1>{heading} <span class="accent">{accent}</span></h1>
+    <p>{summary}</p>
+    <p class="experience">{experience}</p>
+    <div class="actions">
+      <a href="#book" class="cta-button" data-cta={cta}>Book a free 30-minute call</a>
+      <a href={target} data-cta={demo}>{action} ↓</a>
+    </div>
+  </header>
+  <slot />
+</div>
+<style>
+  .service-intro{display:grid;grid-template-columns:.96fr 1.04fr;align-items:center;gap:clamp(26px,3.2vw,42px);margin:clamp(30px,5vw,64px) auto 22px}
+  header{min-width:0}
+  .joe{display:inline-flex;align-items:center;gap:13px;margin-bottom:20px;font-weight:750;color:var(--text);line-height:1.35;text-decoration:none}
+  .joe:hover{text-decoration:underline}
+  .joe img{border-radius:50%;object-fit:cover;border:3px solid white;box-shadow:0 2px 6px #163b2c26}
+  .joe small{display:block;color:var(--text-muted);font-weight:500;font-size:.9rem}
+  h1{font-weight:800;letter-spacing:-.055em;font-size:clamp(2.26rem,4.95vw,3.25rem);line-height:1.04;margin-bottom:18px}
+  p{font-size:1.12rem;color:var(--text-muted);margin-bottom:14px}
+  .experience{font-size:1rem}
+  .actions{display:flex;align-items:center;gap:12px 18px;margin-top:24px;flex-wrap:wrap}
+  .actions a{text-align:center}
+  .actions a:last-child{color:var(--accent);font-weight:700;text-underline-offset:4px;font-size:1rem}
+  @media(max-width:825px){
+    .service-intro{grid-template-columns:minmax(0,1fr);max-width:580px;gap:32px}
+    h1{font-size:clamp(2.15rem,8.6vw,3rem)}
+  }
+</style>

@@ -45,8 +45,15 @@
       window.gtag?.('event', 'software_estimate_used');
     }
   }
+  function loadExample(index, manual = false) {
+    fields.forEach((field,j) => { field.value = manual && j === 1 ? 0 : samples[index][j]; });
+  }
+  const params = new URLSearchParams(window.location.search);
+  const preset = params.get('project') || '';
+  const requested = ['internal','mvp','portal'].indexOf(preset.replace(/-manual$/, ''));
+  if (requested >= 0) loadExample(requested, preset.endsWith('-manual'));
   buttons.forEach((button,i) => button.addEventListener('click', () => {
-    fields.forEach((field,j) => { field.value = samples[i][j]; });
+    loadExample(i);
     onEdit();
   }));
   root.addEventListener('input', onEdit);

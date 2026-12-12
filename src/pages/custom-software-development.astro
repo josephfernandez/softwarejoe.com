@@ -2,6 +2,8 @@
 import { getCollection } from 'astro:content';
 import { newestFirst } from '../post-order';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectScope from '../components/ProjectScope.astro';
+import ServiceIntro from '../components/ServiceIntro.astro';
 import ServiceScopes from '../components/ServiceScopes.astro';
 import Nav from '../components/Nav.astro';
 import Booking from '../components/Booking.astro';
@@ -14,32 +16,28 @@ const clusterPosts = (await getCollection('blog'))
 
 const title = 'Custom Software Development for Small Businesses | Software Joe';
 const description =
-  'Custom software development that fits your business exactly — web apps, internal tools, and automations built by a senior engineer. Book a free consultation.';
+  'Work directly with Joe Fernandez on a custom app, customer portal or startup MVP. Compare three sample budgets, download a project brief and plan a first version.';
 
 const faqs = [
   {
     q: 'What is custom software development?',
-    a: 'Custom software development is building an application specifically for your business instead of forcing your processes into off-the-shelf tools. You get exactly the features you need — a web app, internal tool, automation, or integration — and you own it.'
-  },
-  {
-    q: 'Custom software vs off-the-shelf — which is right for my business?',
-    a: 'Off-the-shelf wins when a cheap, common tool already does the job. Custom wins when the tool is a bottleneck, you\'re paying per-seat for software you barely use, you\'re gluing five apps together with manual work, or your edge depends on doing something the market tools can\'t. A consultation will tell you honestly which side you\'re on.'
+    a: 'A developer builds an application around a specific business process. For a service shop, that could mean a job board that keeps the approved estimate, technician notes and invoice together under one job number.'
   },
   {
     q: 'How much does custom software cost?',
-    a: 'It varies with scope, but every engagement starts with a free consultation and a fixed, scoped plan — so you see the cost and the ROI case before committing to a build. Small, focused tools cost far less than people expect; I scope to the smallest version that delivers the result.'
+    a: 'The examples on this page use an invented $125 hourly rate so you can compare scope. A real quote depends on the screens, integrations, data cleanup, testing and support you need. I separate the initial build from recurring costs.'
   },
   {
-    q: 'How long does it take to build custom software?',
-    a: 'A focused internal tool or automation can ship in weeks, not months. I start with the smallest useful version (an MVP), get it in your hands fast, then iterate — so you see value early instead of waiting on a giant launch.'
+    q: 'How long does a custom build take?',
+    a: 'I estimate a delivery schedule after we agree on the first task, the systems involved and who will review the work. A calendar connection that needs vendor approval can affect the schedule even when the programming itself is short.'
   },
   {
-    q: 'Do you build custom software for startups and small businesses?',
-    a: 'Yes — startups and small businesses are a core focus. I scope to your budget and stage, build lean, and hand off working software (with AI features where they genuinely help).'
+    q: 'What will my team receive at handoff?',
+    a: 'We agree on source code, deployment access, documentation and ongoing support in writing before work starts. I walk your team through a routine job and what to do when something goes wrong. Hosting and third-party tools can still have their own fees.'
   },
   {
     q: 'Do you work remotely and in Ventura County?',
-    a: 'Yes. I work with US and international clients remotely and can meet in person around Oxnard and Ventura. For projects across time zones, we agree on meeting times, written decisions and who will review each version.'
+    a: 'Yes. I work with US and international clients remotely and can meet around Oxnard and Ventura. For distributed teams we choose a reviewer and agree on meeting times and written decisions.'
   }
 ];
 ---
@@ -63,113 +61,36 @@ const faqs = [
   <Nav />
 
   <main id="top">
-    <header class="hero">
-      <div class="eyebrow">Custom Software</div>
-      <h1>Custom Software <span class="accent">Development</span></h1>
-      <p class="subtitle">
-        Custom software development that fits your business exactly — web apps, internal tools, and
-        automations built by a senior engineer, with AI layered in where it gives you a real edge.
-      </p>
-      <div class="hero-cta">
-        <a href="#book" class="cta-button" data-cta="customsw_hero_book">Book a free consultation</a>
-        <a href="/#build" class="cta-secondary" data-cta="customsw_services">See all services &rarr;</a>
-      </div>
-    </header>
-
-    <section class="value-grid">
-      <div class="value-card">
-        <div class="value-icon">&#129520;</div>
-        <h2>Fits exactly</h2>
-        <p>Software built around how you actually work — not your business bent to fit someone else's tool.</p>
-      </div>
-      <div class="value-card">
-        <div class="value-icon">&#9889;</div>
-        <h2>Kills manual work</h2>
-        <p>Replace the spreadsheets, copy-paste, and app-juggling with one tool that just does it.</p>
-      </div>
-      <div class="value-card">
-        <div class="value-icon">&#128081;</div>
-        <h2>You own it</h2>
-        <p>No per-seat fees forever, no vendor lock-in. It's your software, documented and handed off.</p>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="page">
-        <h2>What custom software development gets you</h2>
-        <p>Comparing estimates? Use the <a href="/blog/how-much-does-custom-software-cost/#software-estimate" data-cta="custom_cost_tool">custom software cost calculator</a> to separate upfront work from ongoing fees.</p>
-        <p>For example, a <a href="/quote-automation/">custom quoting tool</a> can turn job notes into an estimate and flag missing prices before a customer sees it.</p>
-        <p>
-          Most businesses don't need more SaaS subscriptions — they need one thing built right.
-          <strong>Custom software development</strong> means an application made for your workflow:
-          the features you need, none of the bloat, and no monthly per-seat tax on tools you barely use.
-          As a senior engineer I build and hand off:
-        </p>
-        <ul class="feature-list">
-          <li>Web &amp; internal apps, dashboards, and admin tools</li>
-          <li>Workflow automation &amp; integrations between the systems you already use</li>
-          <li>AI features — agents, assistants, data pipelines — where they earn their place</li>
-          <li><a href="/blog/custom-software-for-startups/" data-cta="customsw_startup_guide">Custom software for startups</a> — compare an app with a custom build and scope your first version</li>
-        </ul>
-
-        <ServiceScopes category="software" />
-        <h2>Custom software vs off-the-shelf</h2>
-        <p>
-          Off-the-shelf software is the right call when a cheap, common tool already does the job — and
-          I'll tell you when it does. <strong>Custom</strong> wins when the tool has become the bottleneck:
-          you're gluing five apps together by hand, paying for seats you don't use, or your edge depends on
-          doing something the market tools simply can't. Not sure which side you're on? That's exactly what the
-          <a href="/ai-consulting-for-small-business/">consultation</a> sorts out.
-        </p>
-
-        <h2>Who it's for</h2>
-        <p>
-          <strong>Startups, small businesses, and growing teams</strong> that have outgrown spreadsheets and
-          duct-taped tools. Whether you need a custom app, an internal tool, or automation that removes a daily
-          headache, I scope to your budget and stage. I work remotely across the US and worldwide, and in person in
-          <a href="/software-developer-ventura-county/">Ventura County</a> — Oxnard, Ventura, and nearby.
-        </p>
-
-        <p>If you already like your apps and just need them to work together, see <a href="/workflow-automation-consulting/">workflow automation consulting</a>.</p>
-        <h2>Why work with me</h2>
-        <p>
-          I'm Joe — a senior software engineer who builds, not just advises. You get dependable, well-built
-          software (with <a href="/ai-consulting-for-small-business/">AI where it gives you an edge</a>),
-          shipped lean and documented so it's truly yours. Software-first, no hype.
-        </p>
-      </div>
-    </section>
+    <ServiceIntro
+      heading="Custom software development" accent="for small businesses"
+      summary="I build internal apps, customer portals and first versions of startup products. Bring me the spreadsheet, email thread or paper form your team relies on."
+      experience="I’m Joe, a software engineer with experience at Meta and Dust Labs. At Software Joe, I work directly with you from the first sketch through handoff."
+      action="Scope a project" target="#project-scope" cta="customsw_hero_book" demo="customsw_scope"
+    >
+      <ProjectScope />
+    </ServiceIntro>
 
     <section id="process" class="section">
-      <div class="section-head">
-        <div class="card-label">How it works</div>
-        <h2>Simple, fast, no fluff.</h2>
-      </div>
-      <div class="process-grid">
-        <div class="process-step">
-          <div class="step-num">01</div>
-          <h3>Book a call</h3>
-          <p>Tell me what's slow, manual, or expensive. We scope the smallest build that fixes it.</p>
-        </div>
-        <div class="process-step">
-          <div class="step-num">02</div>
-          <h3>Get a plan</h3>
-          <p>A fixed, scoped plan with the cost and ROI up front — before any build work starts.</p>
-        </div>
-        <div class="process-step">
-          <div class="step-num">03</div>
-          <h3>Ship &amp; profit</h3>
-          <p>I build it, get it in your hands fast, and hand it off working and documented.</p>
-        </div>
+      <div class="page">
+        <h2>How I scope a custom web application</h2>
+        <p>Suppose customers keep calling to ask which estimate they signed. I’d start with a portal where a customer can see the current estimate, review what changed and approve one version. Payments and scheduling can stay in your existing apps.</p>
+        <p><strong>The test I’d run before launch.</strong> Send a sample customer an estimate, change the price, then open the old link. The customer should see that the offer changed. If they approve the new version, the office should be able to tell who accepted it, at what price and when.</p>
+        <h2>What changes the budget?</h2>
+        <p>In the sample portal above, manually uploading the estimates removes 60 integration hours. At the example rate that cuts $7,500 from the build. The office still has to upload every revision, so I’d ask how often the price changes and who checks for outdated files.</p>
+        <p>Try your own rates and hours in the <a href="/blog/how-much-does-custom-software-cost/#software-estimate">custom software cost calculator</a>. If you’re comparing bids, ask each developer to show what happens to an old approval link.</p>
+        <ServiceScopes category="software" />
+        <h2>When to build, buy or connect your apps</h2>
+        <p>If your current app already handles that approval test, try its built-in portal first. If your staff just retype the accepted price, a <a href="/workflow-automation-consulting/">connection between your existing apps</a> may cover the job. A custom build becomes useful when the team needs a review step the existing tools cannot support.</p>
+        <p>For a new product, I’d test one customer action with a working first version. Use the <a href="/blog/custom-software-for-startups/" data-cta="customsw_startup_guide">startup MVP worksheet</a> to choose what to build and what you can handle manually.</p>
+        <h2>What to bring to our first call</h2>
+        <p>A blank form or fictional job is enough. Show me who starts the work, where it stalls and who needs to trust the result. Keep customer details and passwords out of the example. I work remotely worldwide and locally in <a href="/software-developer-ventura-county/">Ventura County</a>.</p>
+        <a href="/#build" data-cta="customsw_services">See all services →</a>
       </div>
     </section>
 
     <section class="section">
       <div class="page">
-        <div class="section-head" style="text-align:left;">
-          <div class="card-label">FAQ</div>
-          <h2>Custom software questions, answered</h2>
-        </div>
+        <h2>Custom software development questions</h2>
         {faqs.map((f) => (
           <div class="faq-item">
             <h3>{f.q}</h3>

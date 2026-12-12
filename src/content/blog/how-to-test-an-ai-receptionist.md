@@ -4,12 +4,14 @@ description: "Try five sample calls and score the replies and handoffs. Catch fa
 focusKeyword: "how to test an AI receptionist"
 publishDate: 2026-12-12
 relatedHub: "/ai-assistant-setup/"
-relatedHubLabel: "Explore AI assistant setup"
+relatedHubLabel: "Explore AI receptionist setup"
 ---
 
 The first thing I’d check in an AI receptionist demo is **what shows up in the office the next morning**. The voice might sound great. If a customer changed the date twice and the dispatcher sees only the first date, the team still has a problem.
 
 Here’s a five-call test for a service business. You can run it against a vendor demo or a test line you control. Use a test inbox, a calendar with no real appointments and a callback number you control. You don’t need customer recordings.
+
+Before you run the test, [try the sample AI receptionist](/ai-assistant-setup/#call-demo). Choose the correction and the outage to compare what the caller hears with what the office needs to do.
 
 ## Give the receptionist a one-paragraph policy
 

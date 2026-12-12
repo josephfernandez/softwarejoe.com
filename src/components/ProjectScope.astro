@@ -1,0 +1,142 @@
+---
+import ServiceIcon from './ServiceIcon.astro';
+const projects = [
+  {
+    id: 'internal', name: 'Internal tool',
+    first: 'Give the office one screen to review incoming orders, flag duplicates and assign an owner.',
+    sync: 'Import orders from the sales app', manual: 'Staff enter each order by hand.',
+    test: 'Enter the same order twice. The reviewer should see a warning before a second job opens.',
+    core: 48, link: 12, testHours: 12, monthly: 125
+  },
+  {
+    id: 'mvp', name: 'Startup MVP',
+    first: 'Let a customer submit a service request and a dispatcher assign it to a worker. Leave billing for later.',
+    sync: 'Send assignments to a shared calendar', manual: 'The dispatcher updates the calendar by hand.',
+    test: 'Reassign a visit. The new worker should see it once and the previous worker should see it leave their list.',
+    core: 140, link: 32, testHours: 28, monthly: 200
+  },
+  {
+    id: 'portal', name: 'Customer portal',
+    first: 'Let customers sign in, upload files and approve the latest estimate for their job.',
+    sync: 'Pull revisions from the quoting app', manual: 'The office uploads each revised estimate by hand.',
+    test: 'Open an old approval link after a price change. The customer should be asked to review the new version.',
+    core: 260, link: 60, testHours: 80, monthly: 400
+  }
+];
+const rate = 125;
+const usd = (value: number) => '$' + value.toLocaleString('en-US');
+const calculator = '/blog/how-much-does-custom-software-cost/';
+---
+<section id="project-scope" aria-labelledby="scope-heading">
+  <div class="title">
+    <ServiceIcon name="software" />
+    <div><span>Sample project</span><h2 id="scope-heading">Scope a first version</h2></div>
+  </div>
+  <div class="pick" hidden>
+    <label for="project-type">What are you building?</label>
+    <select id="project-type">
+      {projects.map(p => <option value={p.id}>{p.name}</option>)}
+    </select>
+  </div>
+  {projects.map((p,i) => (
+    <article data-project={p.id} hidden={i !== 0}>
+      <h3>{p.name}</h3>
+      <p>{p.first}</p>
+      <label class="connect" hidden><input type="checkbox" checked />{p.sync}</label>
+      <div aria-live="polite" aria-atomic="true">
+        {[true,false].map(sync => {
+          const hours = p.core + (sync ? p.link : 0) + p.testHours;
+          const price = usd(hours * rate + p.monthly * 12);
+          return (
+            <div class="budget" hidden={!sync}>
+              <p>{sync ? p.link + ' integration hours included.' : p.manual}</p>
+              <div class="estimate">
+                <span>Example first year · USD</span>
+                <strong>{price}</strong>
+                <span>{hours} hours × ${rate} + ${p.monthly}/month for 12 months</span>
+              </div>
+              <a href={calculator+'?project='+p.id+(sync ? '' : '-manual')+'#software-estimate'} data-cta="custom_cost_tool">Adjust these numbers →</a>
+            </div>
+          );
+        })}
+      </div>
+    </article>
+  ))}
+  <p class="fine">Fictional budgets for comparison. I quote each project separately.</p>
+  <button type="button" hidden data-cta="customsw_brief">Download sample brief (.txt)</button>
+  <noscript>See <a href={calculator}>all three budgets and assumptions</a> in the cost guide.</noscript>
+  <script type="application/json" is:inline id="scope-data" set:html={JSON.stringify({projects,rate})}></script>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('#project-scope')!;
+  const picker = root.querySelector('select')!;
+  const panels = Array.from(root.querySelectorAll('article'));
+  const toggles = panels.map(panel => panel.querySelector('input')!);
+  const download = root.querySelector('button')!;
+  const {projects,rate} = JSON.parse(root.querySelector('#scope-data')!.textContent!);
+  let used = false;
+  function display() {
+    panels.forEach((panel,i) => {
+      panel.hidden = i !== picker.selectedIndex;
+      panel.querySelectorAll<HTMLElement>('.budget').forEach((budget,j) => {
+        budget.hidden = toggles[i].checked !== (j === 0);
+      });
+    });
+  }
+  function count() {
+    if (used) return;
+    used = true;
+    (window as Window & {gtag?: (...args: string[]) => void}).gtag?.('event','project_scope_used');
+  }
+  root.addEventListener('change', () => { display(); count(); });
+  download.addEventListener('click', () => {
+    const i = picker.selectedIndex;
+    const p = projects[i];
+    const sync = toggles[i].checked;
+    const hours = p.core + p.testHours + (sync ? p.link : 0);
+    const lines = [
+      'Software Joe | ' + p.name + ' | Sample brief', '',
+      'First version', p.first, sync ? p.sync + '.' : p.manual, '',
+      'Acceptance test', p.test, '',
+      'Fictional budget in USD. Request a separate quote for your project.',
+      p.core + ' hours for the core build, ' + (sync ? p.link : 0) + ' for integration and ' + p.testHours + ' for testing and training.',
+      hours + ' hours at $' + rate + ' plus $' + p.monthly + ' per month.',
+      'First year total $' + (hours*rate + p.monthly*12).toLocaleString('en-US'), '',
+      'Adapt this sample', 'Who owns the task?', 'Which system holds the current record?',
+      'Which exception must stop the job?', 'What can stay manual?', 'How will you measure success?', '',
+      'https://softwarejoe.com/custom-software-development/'
+    ];
+    const file = URL.createObjectURL(new Blob([lines.join('\r\n')], {type:'text/plain;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = file;
+    link.download = 'software-joe-' + p.id + '-brief.txt';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(file),30000);
+    count();
+  });
+  display();
+  root.querySelector<HTMLElement>('.pick')!.hidden = false;
+  root.querySelectorAll<HTMLElement>('.connect').forEach(label => label.hidden = false);
+  panels.forEach(panel => panel.querySelector('h3')!.hidden = true);
+  download.hidden = false;
+</script>
+<style>
+  #project-scope{background:white;border-radius:24px;padding:clamp(16px,2.4vw,26px);border:1px solid var(--border);box-shadow:0 7px #e9e5d9;scroll-margin-top:90px;line-height:1.4;min-width:0}
+  .title{display:flex;gap:12px;align-items:center}
+  .title :global(svg){background:#ffdbca;border-radius:16px;padding:6px;flex-shrink:0}
+  .title span,.estimate span:first-child{font-weight:750;letter-spacing:.08em;font-size:.74rem;text-transform:uppercase}
+  h2{font-size:clamp(1.26rem,3vw,1.55rem);line-height:1.15;letter-spacing:-.042em}
+  .pick,h3{margin:18px 0 10px}
+  label{font-weight:700;font-size:.95rem}
+  select{display:block;width:100%;margin-top:5px;color:var(--text);background:var(--bg);border:1px solid #98a59d;border-radius:10px;font:inherit;font-weight:650;padding:10px}
+  .connect:not([hidden]){display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;cursor:pointer}
+  input{accent-color:var(--accent);width:20px;height:20px;flex-shrink:0}
+  :is(input,select):focus-visible{outline:3px solid #1253b2;outline-offset:3px}
+  article p{font-size:1rem}
+  .budget p,.fine{font-size:.89rem;color:var(--text-muted)}
+  .estimate{display:grid;padding:14px 16px;background:#163e36;color:white;border-radius:14px;margin:14px 0 12px;font-size:.92rem}
+  .estimate strong{font-size:1.85rem;letter-spacing:-.045em;color:#ffdbca}
+  a,button{font:inherit;color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+  .fine{margin:8px 0 0}
+  button{background:transparent;min-height:44px;border:0;font-size:.97rem;text-align:left}
+</style>
