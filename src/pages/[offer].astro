@@ -66,6 +66,10 @@ const { service: s } = Astro.props;
         <p>Before choosing a provider, I’d check whether your phone system can forward calls on a schedule, how a caller reaches a person and what happens when a message fails. We’ll start on a test line with fictional requests.</p>
         <a href="/blog/how-to-test-an-ai-receptionist/#call-check" data-cta="assistant_test_guide">Run the five-call test with your team →</a>
       </>}
+      {s.id === 'entry' && <>
+        <h2>What happens after a correction?</h2>
+        <p>Process <a href="/blog/automate-order-entry/#office-demo" data-cta="entry_batch">five sample emails</a>, then <a href="/api-integration-services/" data-cta="entry_sync">send the corrected order to another app</a>. On the receiving side, <a href="/invoice-automation/" data-cta="entry_invoice">compare the bill with the delivery</a>.</p>
+      </>}
       <h2>{s.deliverable}</h2>
       {s.includes.map(([name,body])=><div class="part"><h3>{name}</h3><p>{body}</p></div>)}
       {s.id === 'assistant' ? <>

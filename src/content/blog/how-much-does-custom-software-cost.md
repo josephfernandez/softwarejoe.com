@@ -58,6 +58,8 @@ Pick the closest example and change any value. Include planning and design in th
 
 The numbers are examples you can edit. A supplier’s bid may also cover migration, support, licensing or training. Check the exclusions, especially who cleans existing data and who pays for changes to a connected system.
 
+<span id="integration-cost"></span>
+
 ## What does a custom integration cost?
 
 Imagine that your office wants approved estimates to appear on a job board. Two suppliers both put “connect the quoting app” on their proposals. Ask each one to walk through a customer changing an approved job.
@@ -66,7 +68,7 @@ Imagine that your office wants approved estimates to appear on a job board. Two 
 
 **Two-way updates.** The second supplier sends edits back, checks which address changed most recently and handles retries when one system is offline. A 32-hour allowance at the same rate is **$4,000**.
 
-That $2,500 difference buys specific behavior. If the address changes twice a year, a manual correction might be fine. If it changes several times a day, ask for a demonstration with a late edit and a duplicate before deciding. You can [try a duplicate order example](/data-entry-automation/) here.
+That $2,500 difference buys specific behavior. If the address changes twice a year, a manual correction might be fine. If it changes several times a day, ask for a demonstration with a late edit and a duplicate before deciding. Try a [duplicate order](/data-entry-automation/) and see [how an API integration handles a lost confirmation](/api-integration-services/#office-demo).
 
 <span id="who-builds-it-changes-the-custom-software-cost"></span>
 

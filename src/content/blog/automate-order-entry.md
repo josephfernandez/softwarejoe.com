@@ -1,6 +1,6 @@
 ---
-title: "How to test automated order entry with five emails"
-description: "Try five fictional purchase orders before connecting your inbox to an order system. Test duplicates, revisions, missing units and repeat deliveries."
+title: "Order entry automation you can test with five emails"
+description: "Try an interactive order entry automation demo. Process five fictional emails, review a correction and replay the batch to check for duplicate orders."
 focusKeyword: "how to automate order entry from email"
 publishDate: 2026-12-12
 relatedHub: "/data-entry-automation/"
@@ -28,6 +28,12 @@ In a real business, ask whether customers reuse numbers each year, split an orde
 5. **“North Yard, PO 1843, 4 filters.”** In this example you sell both single filters and boxes of four. Hold the request for clarification. A guessed unit could turn four filters into sixteen.
 
 After the reviewer approves the correction, you should have two usable draft orders, one unresolved request and a history of all five messages. Run the same batch again to simulate a retry. None of those counts should change.
+
+## Follow order 1842 into the next app
+
+The supplier now has one North Yard order for 14 bins. [Try sending that draft to the order app](/api-integration-services/#office-demo) and see what happens when the confirmation gets lost.
+
+Then take the buyer’s side. North Yard receives only 12 bins, but the supplier bills for all 14. [Run the invoice check](/invoice-automation/#office-demo) to spot the difference.
 
 ## Choose the simplest input that passes
 

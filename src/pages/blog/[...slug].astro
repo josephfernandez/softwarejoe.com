@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import SmallBusinessAI from '../../components/SmallBusinessAI.astro';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import OfficeDemo from '../../components/OfficeDemo.astro';
 
 export async function getStaticPaths() {
   const posts = (await getCollection('blog')).filter((p) => !p.data.draft);
@@ -22,5 +23,6 @@ const { Content } = await render(post);
   relatedHubLabel={post.data.relatedHubLabel}
 >
   {post.id === 'how-to-use-ai-in-your-business' && <SmallBusinessAI />}
+  {post.id === 'automate-order-entry' && <OfficeDemo mode="order" />}
   <Content />
 </ArticleLayout>

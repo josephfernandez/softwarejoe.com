@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import ServiceIntro from '../components/ServiceIntro.astro';
+import OfficeDemo from '../components/OfficeDemo.astro';
+import Booking from '../components/Booking.astro';
+import Footer from '../components/Footer.astro';
+
+export function getStaticPaths() {
+  return [
+    { params:{ office:'invoice-automation' }, props:{ mode:'invoice' } },
+    { params:{ office:'api-integration-services' }, props:{ mode:'sync' } }
+  ];
+}
+interface Props { mode: 'invoice' | 'sync' }
+const { mode } = Astro.props;
+const billing = mode === 'invoice';
+const heading = billing ? 'Invoice automation' : 'API integration services';
+const description = billing ?
+  'Try a three-way invoice match with a short delivery and a duplicate bill. Work with Joe Fernandez to automate invoice entry and route exceptions to your team.' :
+  'Connect the apps you already use. See how an order can survive a lost confirmation without creating a duplicate, then plan your integration with Joe Fernandez.';
+---
+<BaseLayout title={heading+' for Small Businesses | Software Joe'} description={description} image={'/og/'+Astro.params.office+'.png'}>
+  <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify({
+    "@context":"https://schema.org","@type":"Service","serviceType":heading,description,
+    url:new URL(Astro.url.pathname,Astro.site).href,areaServed:"Worldwide",
+    provider:{"@type":"ProfessionalService","@id":"https://softwarejoe.com/#business",name:"Software Joe"}
+  })} />
+  <Nav />
+  <main>
+    <ServiceIntro heading={heading} accent="for small businesses"
+      summary={billing ?
+        'Give your team a draft bill with the order and delivery count side by side. Let’s catch missing items and repeat bills before anyone approves them.' :
+        'Let’s get an order from your inbox into the app your team uses, even when the connection drops halfway through.'}
+      experience={billing ?
+        'I’m Joe. In this example, you ordered 14 bins and received 12. Try the invoice check, then see what happens when the last two arrive.' :
+        'I’m Joe. My first test for two connected apps is simple. If the order goes through but the reply gets lost, will your warehouse pack it twice?'}
+      action={billing ? 'Try a three-way match' : 'Try the connection'} target="#office-demo" cta={mode+'_intro_call'} demo={mode+'_try'}>
+      <OfficeDemo mode={mode} />
+    </ServiceIntro>
+    <section class="section">
+      <div class="page">
+        {billing ? <>
+          <h2>How does automated invoice processing work?</h2>
+          <p>Take the buyer’s side of a sample order. North Yard sends a purchase order for 14 blue bins. When the supplier’s invoice arrives, we can use the supplier name, invoice number and order reference to find the right records. A three-way match compares what you ordered, what arrived and what you were billed.</p>
+          <ol>
+            <li><strong>Purchase order 1842.</strong> North Yard agreed to pay $18 per bin. Fourteen bins come to $252.</li>
+            <li><strong>Receiving record.</strong> The warehouse counted 12 bins. At the agreed price, that accounts for $216.</li>
+            <li><strong>Invoice 708.</strong> The supplier billed $252. The order total looks right, but $36 of goods have yet to arrive.</li>
+          </ol>
+          <p>In this example, the reviewer holds the bill and checks with the warehouse. A partial delivery might be normal for your suppliers. We’ll agree on how your team handles split shipments, freight and credits before automating a decision.</p>
+          <h2>What I’d build for your accounts payable team</h2>
+          <p>We’ll start with one supplier and one inbox. I’ll map a sample PDF or export to your accounting fields and show the original beside the draft. If the supplier sends the same invoice twice, the second copy goes to review. Your team keeps control of approvals.</p>
+          <p>If you rarely issue purchase orders, we can instead route a bill to the person who requested the work. Where your accounting app already supports that step, I’ll check its settings with you before we plan custom software.</p>
+          <h2>Is it worth automating?</h2>
+          <p>Time ten bills from arrival to a checked draft. Count the time spent chasing missing receipts separately. If that’s the slow part, start by making deliveries easier to record. Use your own numbers in the <a href="/automation-roi-calculator/" data-cta="invoice_roi">automation savings calculator</a>.</p>
+          <p>For the other side of this order, <a href="/blog/automate-order-entry/#office-demo" data-cta="invoice_order">process the supplier’s five emails</a> or <a href="/api-integration-services/" data-cta="invoice_sync">try a lost confirmation</a>. If you already have the invoice and need to reconcile a deposit, try the <a href="/workflow-automation-consulting/#payment-example">payment matching examples</a>.</p>
+          <h2>Bring a blank invoice to our call</h2>
+          <p>Tell me which app receives the bill, who confirms delivery and which mismatch costs the most time. We can sketch the first review screen using made-up details.</p>
+        </> : <>
+          <h2>How do two business apps share one order?</h2>
+          <p>An API is a way for one app to ask another to read or update a record. In the demo, a supplier receives North Yard’s order for 14 bins. The order app saves it, but the confirmation never reaches the inbox. Sending a second “create order” request without checking could leave the warehouse with two jobs.</p>
+          <p>In this example, the buyer and PO number identify one order. We look up that pair before trying again. A different buyer can also have PO 1842. A later correction from North Yard needs a revision check so an old email can’t overwrite the new quantity.</p>
+          <h2>Which kind of integration do you need?</h2>
+          <dl>
+            <dt>Built-in connection</dt><dd>Try the connector your apps already offer. Test it with a corrected order. If it updates the right draft and gives the office a clear error history, you may be done.</dd>
+            <dt>Scheduled file transfer</dt><dd>If the warehouse plans tomorrow’s work each afternoon, a daily import may be enough. Check the record count and rejected rows after each batch.</dd>
+            <dt>Custom API integration</dt><dd>If dispatch needs changes within minutes, I’ll check whether your apps support that timing, how they identify records and whether we can safely repeat an interrupted request.</dd>
+          </dl>
+          <h2>What will your team receive?</h2>
+          <p>We’ll agree on which app owns each field. I’ll document the field mapping, connect one route and give the office a way to find failed transfers. If the receiving app can’t safely identify a prior request, an uncertain result should go to a person for review.</p>
+          <p>Before launch we’ll test a duplicate, a correction, a lost confirmation and two customers with the same PO number. We’ll also check what your team sees if access expires.</p>
+          <h2>What changes the cost?</h2>
+          <p>A one-way import has fewer decisions than a connection where both apps can edit the same order. See the <a href="/blog/how-much-does-custom-software-cost/#integration-cost" data-cta="sync_cost">sample integration costs</a> and decide who should resolve a conflict.</p>
+          <p><a href="/blog/automate-order-entry/#office-demo" data-cta="sync_order">Try the original five emails</a> or switch to the buyer’s side and <a href="/invoice-automation/" data-cta="sync_invoice">check the supplier’s invoice</a>. For a broader project, explore <a href="/workflow-automation-consulting/">workflow automation consulting</a>.</p>
+          <h2>Bring two app names and one example</h2>
+          <p>Show me the step someone repeats all day. A blank form or fictional record is enough to start. Keep passwords and customer information out of the example.</p>
+        </>}
+      </div>
+    </section>
+    <Booking />
+  </main>
+  <Footer />
+</BaseLayout>
+<style>
+  .page ol{padding-left:1.35rem;color:var(--text-muted);margin-bottom:1.3rem}
+  .page li{margin:.6rem 0;padding-left:.3rem}
+  .page li::marker{font-weight:800;color:var(--accent)}
+  dt{font-weight:750;font-size:1.1rem}
+  dd{color:var(--text-muted);margin:.3rem 0 1.2rem}
+</style>

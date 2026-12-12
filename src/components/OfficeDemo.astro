@@ -1,0 +1,204 @@
+---
+interface Props { mode: 'order' | 'sync' | 'invoice' }
+const { mode } = Astro.props;
+const title = {order:'Five emails, how many orders?',sync:'Did the order go through?',invoice:'Does the bill match?'}[mode];
+const sample = {order:'Order inbox',sync:'Order transfer',invoice:'Supplier invoice'}[mode];
+const action = {order:'Read the first email',sync:'Send order 1842',invoice:'Check the invoice'}[mode];
+---
+<section id="office-demo" data-mode={mode} aria-labelledby="office-title" tabindex="-1">
+  <header>
+    <div><small>{sample} · Demo</small><h2 id="office-title">{title}</h2></div>
+    <svg viewBox="0 0 90 92" aria-hidden="true" fill="none" stroke="#173c32" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
+      <circle cx="49" cy="46" r="38" fill="#ffce57" stroke="none"/>
+      <g transform="rotate(10 52 40)">
+        <path fill="#fffaf1" d="M29 9h42v57l-7-4-7 4-7-4-7 4-7-4-7 4z"/>
+        <path d="M38 20h24m-24 8h13m-13 9h8m10 0h6m-6 7h6m-24 0h8"/>
+      </g>
+      <path d="M9 53h50l-5 28H14z" fill="#83bce2"/><path d="M6 48h56v7H6z" fill="#c0e3f8"/>
+      <path d="M19 61l2 13m27-13-2 13"/><path d="M27 62h14v7H27z" fill="white"/>
+      <circle cx="68" cy="68" r="15" fill="#09684e"/><path d="m61 68 5 5 9-10" stroke="white" stroke-width="3"/>
+    </svg>
+  </header>
+  <div class="sheet">
+    {mode === 'invoice' ? <>
+      <div class="meta"><strong>North Yard</strong>Bill 708 · PO 1842</div>
+      <div class="line"><span>Ordered</span><b>14 bins × $18</b></div>
+      <div class="line"><span>Invoiced</span><b>14 bins · $252</b></div>
+      <div class="line" data-controls hidden>
+        <label for="received">Received</label>
+        <select id="received">
+          <option value="12">12 bins</option>
+          <option value="14">14 bins</option>
+          <option value="0">No receipt</option>
+        </select>
+      </div>
+      <label class="duplicate" data-controls hidden><input type="checkbox" id="repeat"/> Bill 708 is already on file</label>
+    </> : mode === 'sync' ? <>
+      <div class="meta"><strong>North Yard</strong>PO 1842 · Rev 2</div>
+      <div class="line"><span>Order inbox</span><b>14 blue bins</b></div>
+      <div class="line"><span>Order app</span><b id="app-count">0 drafts</b></div>
+      <div class="line"><span>Confirmation</span><b id="ack">Waiting</b></div>
+    </> : <>
+      <div class="meta"><strong id="progress">0 of 5 messages</strong><span id="totals">0 drafts · 0 on hold</span></div>
+      <div class="line"><span>North Yard · 1842</span><b id="north">—</b></div>
+      <div class="line"><span>East Yard · 1842</span><b id="east">—</b></div>
+      <div class="line"><span>North Yard · 1843</span><b id="hold">—</b></div>
+    </>}
+    <div class="result" aria-live="polite" aria-atomic="true">
+      {mode === 'invoice' ? <><h3>Two bins are still in transit</h3><p>Compare the invoice with the delivery. Then try a full delivery or a repeat bill.</p></> :
+        mode === 'sync' ? <><h3>Try losing a confirmation</h3><p>The app will save the order, but the reply won’t reach your inbox. Can you recover without a duplicate?</p></> :
+        <><h3>Start with an empty order book</h3><p>Process a repeat email, a correction and two more requests. Then replay the batch.</p></>}
+    </div>
+    <div class="controls" data-controls hidden>
+      <button type="button" id="run-example">{action}</button>
+      <button type="button" id="reset-example" hidden>Reset</button>
+    </div>
+    <noscript>Read the worked example below. Enable JavaScript to try different outcomes.</noscript>
+    <span class="fine">Fictional records · Nothing is sent or paid</span>
+  </div>
+</section>
+<script>
+  const demo = document.querySelector<HTMLElement>('#office-demo')!;
+  const mode = demo.dataset.mode!;
+  const find = (selector: string) => demo.querySelector<HTMLElement>(selector)!;
+  const run = demo.querySelector<HTMLButtonElement>('#run-example')!;
+  const reset = find('#reset-example');
+  const initial = [find('h3').textContent!, find('.result p').textContent!, run.textContent!];
+  const events = new Set<string>();
+  function track(stage: string) {
+    const event = mode + '_demo_' + stage;
+    if (events.has(event)) return;
+    events.add(event);
+    (window as Window & {gtag?: (...args: string[]) => void}).gtag?.('event',event);
+  }
+  function result(title:string, detail:string, done = false) {
+    find('h3').textContent = title;
+    find('.result p').textContent = detail;
+    find('.result').classList.toggle('done',done);
+  }
+  const received = demo.querySelector<HTMLSelectElement>('#received');
+  const repeat = demo.querySelector<HTMLInputElement>('#repeat');
+  function checkBill() {
+    const qty = Number(received!.value);
+    if (repeat!.checked) result('Possible duplicate · Hold', 'This supplier already has a bill numbered 708. Compare the original before creating another record.');
+    else if (!qty) result('Missing receipt · Hold', 'Ask the receiving team for a delivery count. An order alone can’t confirm that the bins arrived.');
+    else if (qty !== 14) result('Hold for review · $' + (14-qty)*18 + ' difference', 'The receipt accounts for $' + qty*18 + ' of $252. Check the remaining ' + (14-qty) + ' bins with the warehouse before approval.');
+    else result('Ready for human review', 'All 14 bins arrived. The $252 bill matches the order and receipt. A reviewer can now check the draft.', true);
+    run.textContent = 'Check again';
+    track('completed');
+  }
+  // Model the destination by a stable business key. Only the confirmation is lost.
+  const drafts = new Map<string,number>();
+  const key = 'North Yard/1842';
+  let step = 0;
+  function sync() {
+    const saved = drafts.has(key);
+    if (!saved) drafts.set(key,14);
+    find('#app-count').textContent = drafts.size + ' draft · 14 bins';
+    find('#ack').textContent = saved ? 'Confirmed' : 'Timed out';
+    if (saved) {
+      result('One draft confirmed', 'The app found the original North Yard order and returned its reference. Your team can continue with draft 1842.',true);
+      run.textContent = 'Retry the same order';
+      track('completed');
+    } else {
+      result('Reply lost · Check before retrying', 'The app saved one draft. Your inbox hasn’t heard back. Look up the customer and PO number before creating anything else.');
+      run.textContent = 'Check and retry safely';
+    }
+  }
+  const messages = [
+    ['North Yard · 12 blue bins','Create a draft for PO 1842. Keep the original email with it.'],
+    ['“Any update?”','The same buyer attached PO 1842 again. Link this follow-up to the existing draft.'],
+    ['“Make that 14.”','North Yard changed the quantity from 12 to 14. Check the old and new values before updating the draft.'],
+    ['East Yard · 3 blue bins','Another buyer also uses PO 1842. The customer is different, so this gets its own draft.'],
+    ['North Yard · 4 filters','Four individual filters or four boxes of four? Hold PO 1843 for clarification.']
+  ];
+  const seen = new Set<number>();
+  function applyMessage(index:number) {
+    if (seen.has(index)) return;
+    seen.add(index);
+    if (index===0) drafts.set(key,12);
+    if (index===3) drafts.set('East Yard/1842',3);
+  }
+  function renderOrders() {
+    const hold = seen.has(4);
+    find('#progress').textContent = seen.size + ' of 5 messages';
+    find('#totals').textContent = drafts.size + (drafts.size===1?' draft':' drafts') + (hold?' · 1 on hold':' · 0 on hold');
+    find('#north').textContent = drafts.has(key) ? drafts.get(key) + ' bins' : '—';
+    find('#east').textContent = drafts.has('East Yard/1842') ? '3 bins' : '—';
+    find('#hold').textContent = hold ? 'Check unit' : '—';
+  }
+  function order() {
+    if (step === 3 && drafts.get(key) === 12) {
+      drafts.set(key,14);
+      result('Correction accepted','North Yard now has one draft for 14 bins. Its earlier quantity was 12.');
+      run.textContent = 'Read email 4';
+    } else if (step < messages.length) {
+      applyMessage(step);
+      result(messages[step][0], messages[step][1]);
+      step++;
+      run.textContent = step===3?'Accept 14 bins':step===5?'Replay all five emails':'Read email '+(step+1);
+    } else {
+      messages.forEach((_,i)=>applyMessage(i));
+      result('Replay complete · No new orders','All five email references were already recorded. The two drafts, the correction and the question about units are intact.',true);
+      track('completed');
+    }
+    renderOrders();
+  }
+  run.onclick = () => {
+    reset.hidden = false;
+    track('used');
+    if (mode==='invoice') checkBill();
+    else if (mode==='sync') sync();
+    else order();
+  };
+  demo.addEventListener('change',()=>{
+    if (mode!=='invoice') return;
+    reset.hidden=false;
+    result('Ready to compare','Run the check with the new delivery and billing details.');
+    run.textContent = initial[2];
+  });
+  reset.onclick = () => {
+    step = 0;
+    drafts.clear();
+    seen.clear();
+    if (mode==='order') renderOrders();
+    if (mode==='sync') {
+      find('#app-count').textContent='0 drafts';
+      find('#ack').textContent='Waiting';
+    }
+    if (received && repeat) {received.value='12';repeat.checked=false;}
+    result(initial[0],initial[1]);
+    run.textContent=initial[2];
+    reset.hidden=true;
+    run.focus();
+  };
+  demo.querySelectorAll<HTMLElement>('[data-controls]').forEach(el=>el.hidden=false);
+</script>
+<style>
+  #office-demo{min-width:0;scroll-margin-top:90px;background:white;border:1px solid #ccded3;border-radius:24px;box-shadow:0 12px 36px #184c3917;overflow:hidden;font-size:1rem;line-height:1.42}
+  #office-demo[data-mode=order]{margin:8px auto 34px;max-width:580px}
+  [hidden]{display:none!important}
+  header{display:flex;align-items:center;justify-content:space-between;background:#d9eee5;padding:17px 6%;gap:8px}
+  [data-mode=sync] header{background:#dbeafb}
+  [data-mode=order] header{background:#ffedbd}
+  svg{width:24%;max-width:95px;flex:none}
+  small{font-weight:800;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:#16563f}
+  #office-demo h2{margin:4px 0 0;font-size:clamp(1.35rem,3vw,1.65rem);line-height:1.11;letter-spacing:-.04em}
+  .sheet{padding:18px 6% 15px}
+  .line,.meta,.controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px}
+  .meta{font-size:.9rem;color:var(--text-muted);padding-bottom:11px;border-bottom:1px dashed #b9c9bf}
+  #office-demo strong{color:var(--text);font-size:1.02rem;font-weight:750}
+  .line{margin:12px 0;font-size:.97rem}
+  .duplicate{display:flex;gap:10px;align-items:center;font-size:.94rem;cursor:pointer;min-height:44px}
+  input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+  select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid #779486;background:white;color:var(--text);min-height:44px}
+  .result{margin:14px 0;padding:15px;background:#fff4d7;border-radius:14px}
+  .result.done{background:#def3e6}
+  #office-demo h3{margin:0;font-size:1.04rem;font-weight:750}
+  #office-demo .result p{margin:5px 0 0;font-size:.95rem;color:var(--text)}
+  button{border:0;font:inherit;font-weight:720;border-radius:28px;cursor:pointer;min-height:46px}
+  #run-example{background:var(--accent);color:white;padding:12px;flex:1 1 175px}
+  #run-example:hover{background:var(--accent-hover)}
+  #reset-example{background:transparent;color:var(--accent);text-decoration:underline;text-underline-offset:3px;padding:6px}
+  .fine{display:block;text-align:center;color:var(--text-muted);font-size:.8rem;margin-top:12px}
+</style>
