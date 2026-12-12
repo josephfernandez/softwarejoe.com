@@ -40,7 +40,7 @@ const { service: s } = Astro.props;
       <a class="by" href="/about/"><img src="/joe.jpg" width="46" height="46" alt="" /> Work directly with Joe Fernandez</a>
       <a class="book-link" href="#book" data-cta={s.id+'_intro_call'}>Book a free 30-minute call →</a>
     </header>
-    <section class="example" style={{'--tint':s.color}}>
+    <section class="example" id={s.id==='quotes' ? 'quote-example' : undefined} style={{'--tint':s.color}}>
       <div class="label"><ServiceIcon name={s.id}/><h2>Try an example</h2></div>
       <p>Choose a sample scenario to see what changes.</p>
       <fieldset>
@@ -106,7 +106,7 @@ const { service: s } = Astro.props;
   .by,.label{display:flex;align-items:center;gap:14px}
   .by{margin-top:20px;font-size:.99rem;width:fit-content}.by img{border-radius:50%}
   .book-link{display:inline-block;margin-top:18px}
-  .example{background:var(--tint);padding:clamp(18px,4vw,38px);border-radius:24px}
+  .example{scroll-margin-top:90px;background:var(--tint);padding:clamp(18px,4vw,38px);border-radius:24px}
   fieldset{border:0;display:flex;gap:10px;flex-wrap:wrap;min-width:0;margin-top:16px}
   legend,input{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   label{display:flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:32px;cursor:pointer;border:1px solid;font-weight:650;text-align:center}

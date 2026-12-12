@@ -73,7 +73,7 @@ const faqs = [
       </p>
       <div class="hero-cta">
         <a href="#book" class="cta-button" data-cta="local_hero_book">Book a free consultation</a>
-        <a href="/#build" class="cta-secondary" data-cta="local_services">See all services &rarr;</a>
+        <a href="#shop-example" class="cta-secondary" data-cta="local_example">Try a local example ↓</a>
       </div>
       <div class="trust-row">
         <span>Serving:</span>
@@ -87,13 +87,25 @@ const faqs = [
 
     <section class="section">
       <div class="page">
-        <h2>Local software &amp; AI help for Ventura County businesses</h2>
-        <p>
-          Most software developers you'll find online are a faceless agency three time zones away. I'm a
-          <strong>senior software developer and AI consultant based in the Oxnard/Ventura area</strong> —
-          so Ventura County businesses get someone local who can sit down with you, understand the actual
-          problem, and build the fix. Custom software, automation, and AI, with the option to meet in person.
-        </p>
+        <section class="shop" id="shop-example" aria-labelledby="shop-title">
+          <div class="who">
+            <img src="/joe.jpg" alt="" width="54" height="54" />
+            <div><strong>Joe Fernandez</strong><span>Oxnard, California · Sample job</span></div>
+          </div>
+          <h2 id="shop-title">From a missed call to a written quote</h2>
+          <p>Imagine you run an installation shop in Oxnard. A customer calls after closing about two shelves, then calls again to change the day. Your office should open tomorrow with one callback and the right details.</p>
+          <ol>
+            <li>
+              <a href="/ai-assistant-setup/#call-demo" data-cta="local_receptionist">Try the AI receptionist →</a>
+              <p>Choose <strong>Correction</strong>. Check that the dispatcher sees Thursday afternoon as a preference and knows to confirm the visit.</p>
+            </li>
+            <li>
+              <a href="/quote-automation/#quote-example" data-cta="local_quote">Check the draft quote →</a>
+              <p>Two shelves and three hours of labor come to $360 in this example. Choose <strong>Missing price</strong> to see why a custom bracket should stop the quote.</p>
+            </li>
+          </ol>
+          <p>Which step slows you down? <a href="#book" data-cta="local_walkthrough">Walk me through it on a free call.</a></p>
+        </section>
 
         <h2>What I help local businesses with</h2>
         <ul class="feature-list">
@@ -103,20 +115,7 @@ const faqs = [
           <li>Honest, vendor-neutral advice — build vs. buy, what's worth it, what isn't</li>
         </ul>
 
-        <h2>Built for how Ventura County businesses actually work</h2>
-        <p>
-          Ventura County isn't one market — it's many. Oxnard runs on agriculture, logistics, and the port;
-          Ventura and Camarillo are thick with small retail, professional services, and trades; Thousand Oaks
-          and Simi Valley lean healthcare, biotech, and corporate offices. The common thread is businesses
-          drowning in manual work that off-the-shelf software never quite fit.
-        </p>
-        <p>
-          That's the sweet spot for custom software and practical AI: a grower or distributor automating
-          order and inventory paperwork; a clinic or firm replacing a tangle of spreadsheets with one tool;
-          a local shop wiring its booking, invoicing, and follow-ups together so nothing falls through. I
-          build the specific thing your business needs — and tell you honestly when an off-the-shelf tool
-          would serve you better.
-        </p>
+        <p>Start with <a href="/blog/automate-order-entry/#office-demo" data-cta="local_orders">a sample order from a distributor</a> or <a href="/#build" data-cta="local_services">browse all services</a>.</p>
 
         <h2>What we can cover at your shop or office</h2>
         <p>
@@ -126,12 +125,7 @@ const faqs = [
           We’ll separate time your staff spends working from time spent waiting, then use
           the <a href="/automation-roi-calculator/">automation ROI calculator</a> to see what a change could be worth.
         </p>
-        <p>
-          No big-agency overhead, no offshore handoffs, no surprise invoices. For local Ventura County
-          businesses I keep it simple: a free consultation, a fixed scoped quote, and software that's
-          documented and yours when it's done. Most engagements start small — one painful process fixed
-          well — and grow from there as the results prove out.
-        </p>
+        <p>Bring a blank form or use one of my examples. We’ll decide what your current tools already handle and what’s worth building. I’ll outline the scope, costs and handoff before you commit.</p>
       </div>
     </section>
 
@@ -155,3 +149,19 @@ const faqs = [
 
   <Footer />
 </BaseLayout>
+<style>
+  .hero{padding-bottom:0}
+  .shop{scroll-margin-top:90px;background:white;padding:clamp(18px,4vw,34px);border:1px solid var(--border);border-radius:24px}
+  .shop .who{display:flex;gap:12px;align-items:center;line-height:1.35}
+  .who img{border-radius:50%;object-fit:cover}
+  .who span{display:block;font-size:.9rem;color:var(--text-muted)}
+  .shop h2{margin:20px 0 12px}
+  .shop ol{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
+  .shop li{padding:18px;background:#d9eee5;border-radius:16px}
+  .shop li+li{background:#ffedbd}
+  .shop a{font-weight:750;text-underline-offset:3px}
+  .shop li a{display:block;color:var(--text);padding:8px 0;min-height:44px}
+  .shop li p{font-size:.98rem;color:var(--text)}
+  .shop p:last-child{margin:0}
+  @media(max-width:660px){.shop ol{grid-template-columns:minmax(0,1fr)}}
+</style>
