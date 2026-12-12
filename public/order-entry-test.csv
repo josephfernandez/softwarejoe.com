@@ -1,0 +1,7 @@
+Message,Customer,PO,Text,Expected result,Observed result,Passed
+1,North Yard,1842,12 blue bins,Create one draft,,
+2,North Yard,1842,Any update? Original order attached,Link to existing draft,,
+3,North Yard,1842,Correction - make that 14,Review revision and keep original,,
+4,East Yard,1842,3 blue bins,Create second draft,,
+5,North Yard,1843,4 filters,Hold for units,,
+6,,,Replay the five messages,No additional drafts or duplicate holds,,

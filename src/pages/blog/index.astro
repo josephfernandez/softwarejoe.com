@@ -8,7 +8,13 @@ const posts = (await getCollection('blog'))
   .filter((p) => !p.data.draft)
   .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
 
-const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+const shelves = [
+  { name: 'AI Setup', ids: ['ai-chatbot-for-small-business','how-to-use-ai-in-your-business'] },
+  { name: 'Business Automation', ids: ['automate-order-entry','how-to-automate-quotes'] },
+  { name: 'Custom Software', ids: ['custom-software-for-startups','build-vs-buy-software','how-much-does-custom-software-cost'] },
+  { name: 'Industry trends', ids: ['ai-adoption-business-tasks'] },
+];
+const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
 ---
 
 <BaseLayout
@@ -19,27 +25,39 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month:
   <Nav />
   <main id="top">
     <header class="hero">
-      <div class="eyebrow">Blog</div>
-      <h1>Software &amp; AI, <span class="accent">minus the hype</span></h1>
-      <p class="subtitle">Practical guides on custom software, automation, and AI for businesses — what's worth it, what isn't, and how to decide.</p>
+      <h1>Joe’s field notes</h1>
+      <p class="subtitle">Practical guides, examples and a closer look at what’s changing in small business software.</p>
+      <nav aria-label="Browse by topic">
+        {shelves.map((s,i) => <a href={'#topic'+i}>{s.name}</a>)}
+      </nav>
     </header>
-
-    <section class="section">
-      <div class="page">
-        <a class="post-card" href="/automation-roi-calculator/" data-cta="guides_calculator">
-          <h2>Free automation ROI calculator</h2>
-          <p>Estimate the weekly hours you could save and how long it would take to recover setup costs.</p>
-        </a>
-        {posts.length === 0 && <p>Articles coming soon.</p>}
-        {posts.map((post) => (
+    <div class="page">
+      {[...shelves,{name:'More guides',ids:posts.map(p=>p.id).filter(id=>!shelves.some(s=>s.ids.includes(id)))}].filter(group=>group.ids.length).map((group,i) => (
+        <section id={i===shelves.length?'other':'topic'+i}>
+        <h2>{group.name}</h2>
+        {posts.filter(p=>group.ids.includes(p.id)).map((post) => (
           <a class="post-card" href={`/blog/${post.id}/`}>
-            <h2>{post.data.title}</h2>
+            <h3>{post.data.title}</h3>
             <p>{post.data.description}</p>
             <span class="post-date">{fmt(post.data.publishDate)}</span>
           </a>
         ))}
-      </div>
-    </section>
+        </section>
+      ))}
+      <a class="post-card" href="/automation-roi-calculator/" data-cta="guides_calculator">
+        <h3>Try the free automation ROI calculator →</h3>
+      </a>
+    </div>
   </main>
   <Footer />
 </BaseLayout>
+<style>
+  nav{display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:center}
+  nav a{font-weight:650;color:var(--accent);text-underline-offset:4px}
+  .hero{padding-bottom:0}
+  section{scroll-margin-top:70px;padding:28px 0 0}
+  section h2{margin:0 0 14px;font-size:1.7rem}
+  .page .post-card h3{font-size:1.23rem;letter-spacing:-.025em;line-height:1.25;margin:0 0 7px}
+  .post-card{border-radius:18px}
+  .page{padding-bottom:55px}
+</style>

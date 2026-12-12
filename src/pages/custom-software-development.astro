@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ServiceScopes from '../components/ServiceScopes.astro';
 import Nav from '../components/Nav.astro';
 import Booking from '../components/Booking.astro';
 import Footer from '../components/Footer.astro';
@@ -95,6 +96,7 @@ const faqs = [
     <section class="section">
       <div class="page">
         <h2>What custom software development gets you</h2>
+        <p>For example, a <a href="/quote-automation/">custom quoting tool</a> can turn job notes into an estimate and flag missing prices before a customer sees it.</p>
         <p>
           Most businesses don't need more SaaS subscriptions — they need one thing built right.
           <strong>Custom software development</strong> means an application made for your workflow:
@@ -105,9 +107,10 @@ const faqs = [
           <li>Web &amp; internal apps, dashboards, and admin tools</li>
           <li>Workflow automation &amp; integrations between the systems you already use</li>
           <li>AI features — agents, assistants, data pipelines — where they earn their place</li>
-          <li>MVPs for startups: the smallest version that proves value, fast</li>
+          <li><a href="/blog/custom-software-for-startups/" data-cta="customsw_startup_guide">Custom software for startups</a> — compare an app with a custom build and scope your first version</li>
         </ul>
 
+        <ServiceScopes category="software" />
         <h2>Custom software vs off-the-shelf</h2>
         <p>
           Off-the-shelf software is the right call when a cheap, common tool already does the job — and

@@ -1,0 +1,36 @@
+---
+import { categories, type CategoryId } from '../categories';
+interface Props { category: CategoryId }
+const { category } = Astro.props;
+const group = categories[category];
+---
+<section class="scopes" aria-labelledby="scope-title">
+  <h2 id="scope-title">{group.name} projects</h2>
+  <p>Choose a project to see what I’d build first and how we could test it together.</p>
+  <nav aria-label="Project examples">
+    {group.jobs.map(job => <a href={'#'+job.id}>{job.name}</a>)}
+  </nav>
+  {group.jobs.map(job => (
+    <article id={job.id} tabindex="-1">
+      <h3>{job.name}</h3>
+      <p>{job.scope}</p>
+      <p><strong>Try it together.</strong> {job.test}</p>
+      <div>
+        {job.example && <a href={job.example[0]} data-cta={`example_${job.id}`}>{job.example[1]} →</a>}
+        <a href="#book" data-cta={`consult_${job.id}`}>Discuss this project</a>
+      </div>
+    </article>
+  ))}
+  <a href={group.guide[0]} data-cta={`guide_${category}`}>{group.guide[1]} →</a>
+</section>
+<style>
+  .scopes nav,article div{display:flex;gap:8px 20px;flex-wrap:wrap}
+  .scopes nav{margin:12px 0 20px}
+  .scopes a{text-underline-offset:4px;font-weight:650;color:var(--accent)}
+  article{background:white;border:1px solid var(--border);padding:22px;border-radius:18px;margin:14px 0;scroll-margin-top:90px}
+  article:target{box-shadow:inset 4px 0 var(--accent)}
+  article:focus{outline:none}
+  .scopes article h3{margin:0 0 12px;font-size:1.38rem;letter-spacing:-.035em}
+  .scopes article p{margin:0 0 14px;line-height:1.53}
+  @media(max-width:550px){article{padding:18px}.scopes nav{gap:10px 16px}}
+</style>

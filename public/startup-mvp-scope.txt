@@ -1,0 +1,47 @@
+SOFTWARE JOE   /   FIRST BUILD WORKSHEET
+https://softwarejoe.com/blog/custom-software-for-startups/
+
+Save a copy and fill in the blanks. Keep private records and passwords out.
+
+1. The decision
+   Who is doing the work?
+   What should that person be able to finish?
+   How is it done today?
+   What breaks? Give one concrete example.
+
+2. The numbers
+   Jobs per week ____     Working weeks per year ____
+   Active minutes per job today ____     After the change ____
+   Hourly staff cost ____    Currency ____
+   Current annual fees ____   New annual fees ____
+   Setup, training and migration costs ____
+
+   Hours recovered = jobs x weeks x minutes saved per job / 60
+   Year-one value = hours recovered x hourly cost + current annual fees
+                    - new annual fees - one-time costs
+   How would we use the hours recovered?
+   What if we save only half as much time?
+
+3. The smallest useful change
+   Keep these tools and handoffs:
+   Connect these two systems:
+   Build only this missing step:
+   Leave these features for later:
+   Who can see the data and approve the result?
+
+4. Acceptance tests
+   Example — When the same pickup event arrives twice, the dispatcher
+   sees one pickup and the customer receives only one confirmation.
+
+   Normal job          When ____ happens, I expect ____.
+   Repeated update     When ____ happens twice, I expect ____.
+   Missing information When ____ is absent, ____ must review the job.
+
+5. Handoff
+   Who owns the code, access and documentation?
+   Who handles support? What does that cost?
+   What old process can we fall back on?
+   Who will check the result, when and against which target?
+
+Bring your example to a working session with Joe Fernandez.
+https://softwarejoe.com/#book

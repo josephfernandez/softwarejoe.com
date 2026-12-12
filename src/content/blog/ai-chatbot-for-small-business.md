@@ -3,8 +3,8 @@ title: "AI Chatbot for Small Business: Worth It?"
 description: "An AI chatbot for small business can save hours on support — or annoy your customers. Where chatbots help, where they hurt, realistic cost, and how to start right."
 focusKeyword: "chatbot for small business"
 publishDate: 2026-06-20
-relatedHub: "/ai-consulting-for-small-business/"
-relatedHubLabel: "Explore AI consulting for small business"
+relatedHub: "/ai-assistant-setup/"
+relatedHubLabel: "See how I set up an AI assistant"
 ---
 
 An **AI chatbot for small business** can quietly handle a big chunk of your repetitive customer questions — or it can frustrate the people you're trying to win. The difference is entirely in *what you point it at*. Here's a straight take on where chatbots actually earn their keep, where they backfire, and what it costs to do right.
@@ -18,7 +18,7 @@ Modern AI chatbots (the LLM kind, not the old "press 1" scripts) can:
 - **Capture leads** — qualify a visitor and book a call or grab their details while interest is hot.
 - **Deflect repetitive support** so you only touch the conversations that actually need a human.
 
-Done well, it's like a tireless front-desk assistant that handles the easy 70% so you handle the important 30%.
+Try the [two sample conversations](/ai-assistant-setup/) to see when an assistant can answer and when someone on your team needs to step in.
 
 ## Where a chatbot for small business helps — and where it hurts
 

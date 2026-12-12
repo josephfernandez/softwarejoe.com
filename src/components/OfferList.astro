@@ -1,0 +1,67 @@
+---
+import { menu } from '../categories';
+import ServiceIcon from './ServiceIcon.astro';
+const { source = 'home' } = Astro.props;
+---
+<div class="service-menu">
+  <div class="offers">
+    {menu.map(([id, c]) => (
+      <a class="offer" id={`choose-${id}`} href={`#services-${id}`} aria-controls={`services-${id}`}
+         style={{'--tint': c.color}} data-cta={`${source}_category_${id}`}>
+        <ServiceIcon name={c.icon} />
+        <div><h3>{c.name}</h3><p>{c.description}</p></div>
+        <span aria-hidden="true">+</span>
+      </a>
+    ))}
+  </div>
+  {menu.map(([id,c]) => (
+    <section class="options" id={`services-${id}`} aria-labelledby={`heading-${id}`} tabindex="-1" style={{'--tint': c.color}}>
+      <a class="close" href={`#choose-${id}`} aria-label="Back to service categories">×</a>
+      <h3 id={`heading-${id}`}>{c.name}</h3>
+      <ul>
+        {c.jobs.map(job => (
+          <li>
+            <h4><a href={c.hub+'#'+job.id} data-cta={`${source}_scope_${job.id}`}>{job.name} →</a></h4>
+            <p>{job.outcome}</p>
+            {job.example && <a href={job.example[0]} data-cta={`${source}_example_${job.id}`}>{job.example[1]}</a>}
+          </li>
+        ))}
+      </ul>
+      <div class="options-footer">
+        <a class="cta-button" href={c.hub} data-cta={`${source}_hub_${id}`}>Explore {c.name} →</a>
+        <a href="#book" data-cta={`${source}_call_${id}`}>Talk to Joe</a>
+      </div>
+    </section>
+  ))}
+</div>
+<style>
+  .offers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .offer{position:relative;display:flex;flex-direction:column;gap:14px;padding:22px 24px 24px;border-radius:20px;background:var(--tint);color:var(--text);text-decoration:none;scroll-margin-top:100px}
+  .offer:hover,.offer:focus-visible{box-shadow:inset 0 0 0 2px var(--text)}
+  .offer h3{font-size:clamp(1.25rem,2.15vw,1.54rem);letter-spacing:-.04em;line-height:1.14;margin:0 0 8px}
+  .offer p{line-height:1.42;font-size:1.04rem;color:#30463f}
+  .offer span{position:absolute;right:19px;top:16px;font-size:1.7rem;line-height:1}
+  .options{display:none;scroll-margin-top:88px;margin-top:18px;padding:28px;border-radius:20px;border:1px solid var(--border);background:var(--surface)}
+  .options:target{display:block}
+  .options:focus{outline:none}
+  .options h3{font-size:1.85rem;letter-spacing:-.04em;line-height:1.2;margin-right:42px}
+  .options ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:22px 36px;margin:24px 0}
+  .options li{border-top:1px solid var(--border);padding-top:16px}
+  .options p{color:var(--text-muted);margin:6px 0;line-height:1.45}
+  .options a:not(.cta-button){color:var(--accent);text-underline-offset:4px;font-weight:650}
+  .options h4 a{color:var(--text);font-size:1.16rem;text-decoration:none}
+  .options h4 a:hover{text-decoration:underline}
+  .close{float:right;display:grid;place-items:center;background:var(--tint);border-radius:50%;width:44px;height:44px;font-size:1.5rem;text-decoration:none}
+  .options-footer{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+  @media(max-width:810px){
+    .offers{grid-template-columns:1fr;gap:10px}
+    .offer{flex-direction:row;align-items:center;gap:12px;padding:13px 32px 13px 14px;border-radius:15px}
+    .offer svg{flex:none;width:43px;height:43px}
+    .offer h3{font-size:1.21rem;margin-bottom:5px}
+    .offer p{font-size:.94rem}
+    .offer span{right:11px;top:14px;font-size:1.35rem}
+    .options{padding:18px}
+    .options ul{grid-template-columns:1fr;gap:12px}
+    .options h3{font-size:1.42rem}
+  }
+</style>

@@ -3,6 +3,7 @@
 // No main navigation: one job, get a call booked. Optional ?b=business-name greets them.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Booking from '../components/Booking.astro';
+import OfferList from '../components/OfferList.astro';
 ---
 
 <BaseLayout title="Hi from Joe — Software Joe" description="You heard from Sam, the AI assistant Joe built. Here's what it could do for your business." noindex={true}>
@@ -14,9 +15,9 @@ import Booking from '../components/Booking.astro';
   <div class="wrap">
     <header class="x-hero">
       <div>
-        <div class="x-label">// Hi<span id="biz"></span></div>
-        <h1>You just heard from Sam. I built Sam.</h1>
-        <p class="lead">Sam is the AI assistant that called you. I'm Joe Fernandez, a senior software engineer, and I build assistants like it for small businesses: answering calls after hours, turning job notes into quotes, and connecting the tools you already use.</p>
+        <img class="headshot" src="/joe.jpg" width="96" height="96" alt="Joe Fernandez" />
+        <h1>Hi<span id="biz"></span>, I’m Joe.</h1>
+        <p class="lead">I’m the engineer who built Sam, the AI assistant you heard on the phone. I set up AI tools, connect business apps and build custom software for small businesses.</p>
         <div class="x-actions">
           <a href="tel:+16508046179" class="cta-button" data-cta="hi_phone">Call Joe: 650-804-6179</a>
           <a href="#book" class="btn-outline" data-cta="hi_book">Book a free 30-min call</a>
@@ -33,7 +34,11 @@ import Booking from '../components/Booking.astro';
     </header>
   </div>
 
-  <main><Booking /></main>
+  <main>
+    <h2 style="margin-bottom:1rem">What can I help you with?</h2>
+    <OfferList source="hi" />
+    <Booking />
+  </main>
 
   <div class="callbar">
     <a href="tel:+16508046179" class="cta-button" data-cta="hi_bar_phone">Call Joe</a>

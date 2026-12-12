@@ -303,6 +303,24 @@ main {
 .article-body a { color: var(--accent); text-decoration: underline; }
 .article-body strong { color: var(--text); font-weight: 600; }
 
+.startup-example {
+    margin: 1.6rem 0;
+    padding: clamp(1rem, 4vw, 1.65rem);
+    border: 1px solid #acd5bc;
+    border-radius: 18px;
+    background: #eef9f1;
+    scroll-margin-top: 6rem;
+}
+.article-body .startup-example h3 { margin: 0 0 1rem; font-size: 1.25rem; }
+.startup-controls label, .startup-scale { display:flex; justify-content:space-between; align-items:center; }
+.startup-controls label { font-weight:600; }
+.startup-controls output { background:#fff; padding:.15rem .8rem; border-radius:8px; font-variant-numeric:tabular-nums; }
+.startup-controls input { display:block; width:100%; height:36px; accent-color:var(--accent); cursor:pointer; }
+.startup-scale { color:var(--text-muted); font-size:.8rem; }
+.startup-summary { padding:1rem; margin:1rem 0; background:#fff; border-radius:12px; }
+.article-body .startup-summary strong { display:block; font-size:1.35rem; line-height:1.25; margin-bottom:.4rem; }
+.article-body .startup-example p { margin:0; font-size:.95rem; }
+
 .article-cta {
     margin-top: 2.5rem;
     text-align: center;

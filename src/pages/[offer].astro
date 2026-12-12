@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Booking from '../components/Booking.astro';
+import Footer from '../components/Footer.astro';
+import Nav from '../components/Nav.astro';
+import ServiceIcon from '../components/ServiceIcon.astro';
+import { services } from '../services';
+
+export function getStaticPaths() {
+  return services.map(service => ({ params: { offer: service.slug }, props: { service } }));
+}
+type Props = { service: typeof services[number] };
+const { service: s } = Astro.props;
+---
+<BaseLayout title={s.title+' | Software Joe'} description={s.description} image={`/og/${s.slug}.png`}>
+  <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify({
+    "@context":"https://schema.org","@type":"Service",name:s.name,description:s.description,
+    url:new URL(Astro.url.pathname,Astro.site).href,areaServed:"Worldwide",
+    provider:{"@type":"ProfessionalService","@id":"https://softwarejoe.com/#business",name:"Software Joe"}
+  })}/>
+  <Nav />
+  <main>
+    <header>
+      <a class="back" href="/#build">← All services</a>
+      <h1>{s.name}</h1>
+      <p>{s.opening}</p>
+      <a class="by" href="/about/"><img src="/joe.jpg" width="46" height="46" alt="" /> Work directly with Joe Fernandez</a>
+      <a class="book-link" href="#book" data-cta={s.id+'_intro_call'}>Book a free 30-minute call →</a>
+    </header>
+    <section class="example" style={{'--tint':s.color}}>
+      <div class="label"><ServiceIcon name={s.id}/><h2>Try an example</h2></div>
+      <p>Choose a sample scenario to see what changes.</p>
+      <fieldset>
+        <legend>Sample scenario</legend>
+        {s.cases.map(([name,input,rule,result],i) => (
+          <Fragment>
+            <input name="scenario" type="radio" id={'case'+i} checked={i===0} aria-controls={'answer'+i} />
+            <label for={'case'+i}>{name}</label>
+            <div class="answer" id={'answer'+i}>
+              <div><h3>What comes in</h3><p>{input}</p><p class="rule">{rule}</p></div>
+              <div><h3>{s.result}</h3><p>{result}</p></div>
+            </div>
+          </Fragment>
+        ))}
+      </fieldset>
+    </section>
+    <section class="details">
+      <h2>{s.deliverable}</h2>
+      {s.includes.map(([name,body])=><div class="part"><h3>{name}</h3><p>{body}</p></div>)}
+      <h2>Is it worth building?</h2>
+      <p>{s.measure}</p>
+      <p>Use the <a href="/automation-roi-calculator/">free ROI calculator</a> to see how much time you’d need to save to cover setup and running costs.</p>
+      <h2>What to bring to our first call</h2>
+      <p>{s.bring} We’ll scope the first version and discuss what affects the price, including which tools you already use and how they connect.</p>
+      <a href="#book" class="cta-button" data-cta={s.id+'_book'}>Talk to Joe about {s.name} →</a>
+      <div class="links"><h2>More from Joe</h2>
+        <a href={`/blog/${s.guide}/`} data-cta={s.id+'_guide'}>{s.guideLabel}</a>
+        <a href={s.hub}>{s.hubLabel}</a>
+      </div>
+    </section>
+    <Booking/>
+  </main>
+  <Footer/>
+</BaseLayout>
+<style>
+  header,.details{max-width:740px;margin:auto;padding:44px 0}
+  h1{font-size:clamp(2.4rem,6.4vw,4.2rem);letter-spacing:-.065em;line-height:1.05;margin:18px 0}
+  h2{font-size:clamp(1.55rem,4vw,2.1rem);letter-spacing:-.045em;line-height:1.1}
+  p{margin:10px 0;color:var(--text-muted);font-size:1.12rem}
+  header p{font-size:1.21rem}
+  a:not(.cta-button){color:var(--accent);font-weight:650;text-underline-offset:4px}
+  .by,.label{display:flex;align-items:center;gap:14px}
+  .by{margin-top:20px;font-size:.99rem;width:fit-content}.by img{border-radius:50%}
+  .book-link{display:inline-block;margin-top:18px}
+  .example{background:var(--tint);padding:clamp(18px,4vw,38px);border-radius:24px}
+  fieldset{border:0;display:flex;gap:10px;flex-wrap:wrap;min-width:0;margin-top:16px}
+  legend,input{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  label{display:flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:32px;cursor:pointer;border:1px solid;font-weight:650;text-align:center}
+  input:checked+label{background:var(--text);color:white;border-color:var(--text)}
+  input:focus-visible+label{outline:3px solid #1253b2;outline-offset:3px}
+  .answer{order:3;flex:0 0 100%;display:none;grid-template-columns:1fr 1fr;gap:24px;padding:24px;border-radius:14px;background:var(--surface);margin-top:10px}
+  input:checked+label+.answer{display:grid}
+  .answer p{color:var(--text);margin-bottom:0}.answer .rule{font-size:1rem;color:var(--text-muted)}
+  .part{padding:20px 0 10px;border-bottom:1px solid var(--border)}
+  .details h2:not(:first-child),.links{margin-top:40px}
+  .links a{display:block;margin-top:15px}
+  .details .cta-button{margin-top:16px;text-align:center}
+  @media(max-width:640px){
+    main{padding-inline:17px}.answer{grid-template-columns:1fr;padding:16px;gap:16px}
+    label{flex:1;font-size:.93rem;padding:9px;line-height:1.25}p,header p{font-size:1.04rem}
+  }
+</style>

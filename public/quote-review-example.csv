@@ -1,0 +1,8 @@
+Version,Item,Quantity,Unit price USD,Extended price USD,Review
+Draft,Shelf,2,60,120,Check model
+Draft,Labor hours,3,80,240,Check hours
+Draft,Custom bracket,,,,Hold draft until supplier confirms price and quantity
+Reviewed,Shelf,2,60,120,Model confirmed
+Reviewed,Labor hours,3,80,240,Hours confirmed
+Reviewed,Custom bracket,4,9,36,Supplier confirmed
+Reviewed,Subtotal,,,396,Example only - review before sending

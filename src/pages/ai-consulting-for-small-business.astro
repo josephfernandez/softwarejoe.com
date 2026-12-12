@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ServiceScopes from '../components/ServiceScopes.astro';
 import Nav from '../components/Nav.astro';
 import Booking from '../components/Booking.astro';
 import Footer from '../components/Footer.astro';
@@ -100,6 +101,7 @@ const faqs = [
     <section class="section">
       <div class="page">
         <h2>What you get from AI consulting</h2>
+        <p>Want someone to answer routine questions after hours? Try the <a href="/ai-assistant-setup/">AI assistant setup examples</a> to see what the assistant handles and when a person takes over.</p>
         <p>
           Most small businesses don't need "an AI strategy" — they need to know which one or two
           things AI can fix that are actually costing them time or money. That's what this is.
@@ -113,6 +115,7 @@ const faqs = [
           <li>A clear action plan you can run yourself — or have me build</li>
         </ul>
 
+        <ServiceScopes category="ai" />
         <h2>Who it's for</h2>
         <p>
           This is built for <strong>small businesses, founders, and local service businesses</strong>
