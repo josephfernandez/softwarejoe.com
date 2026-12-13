@@ -6,6 +6,7 @@ import Booking from '../components/Booking.astro';
 
 import OfferList from '../components/OfferList.astro';
 import { menu } from '../categories';
+import { getPortrait } from '../portrait';
 
 const title = 'Software Joe | Custom Software & AI for Small Businesses';
 const description =
@@ -67,7 +68,7 @@ const description =
         </div>
       </div>
       <figure>
-        <img src="/joe.jpg" alt="Joe Fernandez, the engineer behind Software Joe" width="400" height="400" fetchpriority="high" />
+        <img src={(await getPortrait()).src} alt="Joe Fernandez, the engineer behind Software Joe" width="400" height="400" decoding="sync" fetchpriority="high" />
         <figcaption>Joe Fernandez</figcaption>
         <svg class="sun" viewBox="0 0 104 102" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="3.2" stroke-linecap="round">
           <path d="m47 11 1-8m19 13 6-10m9 22 12-7m-4 25 11-2m-13 22 11 4M74 82l8 11m-30-6v12M32 83l-6 10M17 70 6 76m5-27-9-1m16-18L7 24m26-7-7-10" />
@@ -103,7 +104,7 @@ const description =
   <Footer />
 </BaseLayout>
 <style>
-  .home{max-width:1140px}
+  .home{max-width:1140px;scroll-margin-top:100px}
   .intro{display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:auto auto;align-items:center;padding:clamp(44px,5.5vw,78px) 0;gap:20px 32px}
   .greeting{align-self:end}
   .greeting h1{font-size:clamp(4rem,7.9vw,6.4rem);letter-spacing:-.06em;line-height:1;font-weight:850}
@@ -119,7 +120,7 @@ const description =
   .story,.more a,.next a{color:var(--accent);font-weight:700;text-underline-offset:4px;text-decoration-thickness:1px}
   figure{position:relative;grid-area:1/2/3/3;justify-self:center;width:min(78%,308px);background:white;padding:13px 13px 6px;transform:rotate(4deg);box-shadow:0 13px 24px #3722141a,0 2px 5px #39261326}
   figure img{display:block;width:100%;height:auto}
-  figcaption{text-align:center;font:650 2.05rem/1.46 'Caveat',cursive}
+  figcaption{text-align:center;font:650 2.05rem/1.46 'Caveat',cursive;white-space:nowrap}
   .sun{position:absolute;top:-10%;right:-13%;width:33%;transform:rotate(10deg)}
   #build h2{margin-bottom:22px}
   .more{margin:24px auto 0;text-align:center;color:var(--text-muted);font-size:1rem}

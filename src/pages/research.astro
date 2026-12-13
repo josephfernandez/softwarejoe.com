@@ -1,4 +1,5 @@
 ---
+import { getPortrait } from '../portrait';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -15,7 +16,7 @@ const description = 'Explore Joe Fernandez’s research on AI adoption, administ
   <Nav />
   <main>
     <header>
-      <a class="byline" href="/about/"><img src="/joe.jpg" width="44" height="44" alt=""/>Research by Joe Fernandez</a>
+      <a class="byline" href="/about/"><img src={(await getPortrait()).src} width="44" height="44" alt=""/>Research by Joe Fernandez</a>
       <h1>Small business <span>research</span></h1>
       <p>I use public data to investigate questions that come up when planning software projects. Each study includes the numbers, how I calculated them and what they can tell you about your own team.</p>
       <nav aria-label="Research topics">

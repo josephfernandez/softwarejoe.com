@@ -1,4 +1,5 @@
 ---
+import { getPortrait } from '../portrait';
 type Props = {
   heading: string;
   accent: string;
@@ -14,7 +15,7 @@ const { heading, accent, summary, experience, action, target, cta, demo } = Astr
 <div class="service-intro">
   <header>
     <a class="joe" href="/about/" data-cta={demo + '_about'}>
-      <img src="/joe.jpg" alt="" width="66" height="66">
+      <img src={(await getPortrait()).src} alt="" width="66" height="66">
       <span>Joe Fernandez<small>Software engineer · Oxnard, CA</small></span>
     </a>
     <h1>{heading} <span class="accent">{accent}</span></h1>

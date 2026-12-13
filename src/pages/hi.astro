@@ -1,4 +1,5 @@
 ---
+import { getPortrait } from '../portrait';
 // Landing page for cold-outreach traffic (calls, voicemails, emails).
 // No main navigation: one job, get a call booked. Optional ?b=business-name greets them.
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -15,7 +16,7 @@ import OfferList from '../components/OfferList.astro';
   <div class="wrap">
     <header class="x-hero">
       <div>
-        <img class="headshot" src="/joe.jpg" width="96" height="96" alt="Joe Fernandez" />
+        <img class="headshot" src={(await getPortrait()).src} width="96" height="96" alt="Joe Fernandez" />
         <h1>Hi<span id="biz"></span>, I’m Joe.</h1>
         <p class="lead">I’m the engineer who built Sam, the AI assistant you heard on the phone. I set up AI tools, connect business apps and build custom software for small businesses.</p>
         <div class="x-actions">

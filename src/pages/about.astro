@@ -1,4 +1,5 @@
 ---
+import { getPortrait } from '../portrait';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Booking from '../components/Booking.astro';
@@ -30,7 +31,7 @@ const description =
 
   <main id="top">
     <header class="hero">
-      <img src="/joe.jpg" alt="Joe Fernandez" width="148" height="148" style="border-radius:50%;margin-bottom:1rem;border:5px solid white;box-shadow:0 4px 16px #17352e20" />
+      <img src={(await getPortrait()).src} alt="Joe Fernandez" width="148" height="148" fetchpriority="high" decoding="sync" style="border-radius:50%;margin-bottom:1rem;border:5px solid white;box-shadow:0 4px 16px #17352e20" />
       <h1>I'm Joe Fernandez, the engineer <span class="accent">behind Software Joe.</span></h1>
       <p class="subtitle">
         I work with small businesses in Ventura County and remotely worldwide.

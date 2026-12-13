@@ -1,4 +1,5 @@
 ---
+import { getPortrait } from '../portrait';
 import { getCollection } from 'astro:content';
 import { newestFirst } from '../post-order';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -72,7 +73,7 @@ const faqs = [
     <div class="intro">
       <header class="hero">
         <a class="author" href="/about/" data-cta="aiconsult_about">
-          <img src="/joe.jpg" alt="" width="66" height="66" />
+          <img src={(await getPortrait()).src} alt="" width="66" height="66" />
           <span>Joe Fernandez<small>Software engineer · Oxnard, CA</small></span>
         </a>
         <h1>AI consulting for <span class="accent">small business</span></h1>

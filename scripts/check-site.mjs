@@ -16,6 +16,12 @@ for (const file of fs.readdirSync('dist', {recursive:true}).filter(x=>x.endsWith
   const noindex = html.includes('content="noindex"');
   assert.equal(sitemap.includes(url.href),!noindex,'sitemap conflict '+url);
   if(noindex) continue;
+  if (url.pathname === '/') {
+    assert(!html.includes('rel="stylesheet"'), 'homepage has a render-blocking stylesheet');
+    assert(html.includes('src="data:image/webp;base64,'), 'homepage portrait must arrive with the markup');
+    assert(html.includes('href="#top" class="brand"'), 'logo should stay on the current homepage');
+    assert(!html.includes('/fonts/dm-sans.woff2') && (html.match(/data:font\/woff2;base64,/g)||[]).length >= 3, 'home fonts must be embedded');
+  }
   assert(html.includes('rel="canonical" href="'+url.href+'"'), 'canonical '+url);
   const title = html.match(/<title>(.*?)<\/title>/)?.[1];
   assert(title && !names.has(title),'duplicate or missing title '+url);

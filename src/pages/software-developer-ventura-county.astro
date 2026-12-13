@@ -1,4 +1,5 @@
 ---
+import { getPortrait } from '../portrait';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Booking from '../components/Booking.astro';
@@ -93,7 +94,7 @@ const faqs = [
       <div class="page">
         <section class="shop" id="shop-example" aria-labelledby="shop-title">
           <div class="who">
-            <img src="/joe.jpg" alt="" width="54" height="54" />
+            <img src={(await getPortrait()).src} alt="" width="54" height="54" />
             <div><strong>Joe Fernandez</strong><span>Oxnard, California · Sample job</span></div>
           </div>
           <h2 id="shop-title">From a missed call to a written quote</h2>

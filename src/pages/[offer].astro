@@ -1,4 +1,5 @@
 ---
+import { getPortrait } from '../portrait';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Booking from '../components/Booking.astro';
 import Footer from '../components/Footer.astro';
@@ -37,7 +38,7 @@ const { service: s } = Astro.props;
       <a class="back" href="/#build">← All services</a>
       <h1>{s.name}</h1>
       <p>{s.opening}</p>
-      <a class="by" href="/about/"><img src="/joe.jpg" width="46" height="46" alt="" /> Work directly with Joe Fernandez</a>
+      <a class="by" href="/about/"><img src={(await getPortrait()).src} width="46" height="46" alt="" /> Work directly with Joe Fernandez</a>
       <a class="book-link" href="#book" data-cta={s.id+'_intro_call'}>Book a free 30-minute call →</a>
     </header>
     <section class="example" id={s.id==='quotes' ? 'quote-example' : undefined} style={{'--tint':s.color}}>
