@@ -1,0 +1,78 @@
+Employees,Size code,Answer ID,Reason (short label),Percent of employers planning no AI use,SE pp,Rank by published share,Source
+1 to 4,A,1,Too expensive,6.7,0.14,7,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+1 to 4,A,2,Technology not mature enough,12.6,0.19,4,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+1 to 4,A,3,Unfamiliar with AI capabilities,21.2,0.24,2,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+1 to 4,A,4,Privacy or security concerns,20.1,0.27,3,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+1 to 4,A,5,Bias concerns,8.9,0.17,5,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+1 to 4,A,6,Lack of skilled workers,6.4,0.10,8,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+1 to 4,A,7,Lack of necessary data,5.0,0.08,9,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+1 to 4,A,8,Legal or regulatory limits,2.8,0.12,11,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+1 to 4,A,9,Earlier results fell short,3.3,0.06,10,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+1 to 4,A,10,AI does not apply to the business,63.3,0.32,1,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+1 to 4,A,11,Other,7.6,0.18,6,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+5 to 9,B,1,Too expensive,7.3,0.15,8,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+5 to 9,B,2,Technology not mature enough,13.6,0.36,4,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+5 to 9,B,3,Unfamiliar with AI capabilities,23.3,0.30,2,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+5 to 9,B,4,Privacy or security concerns,20.8,0.35,3,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+5 to 9,B,5,Bias concerns,8.4,0.26,5,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+5 to 9,B,6,Lack of skilled workers,7.8,0.18,7,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+5 to 9,B,7,Lack of necessary data,5.3,0.18,9,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+5 to 9,B,8,Legal or regulatory limits,2.6,0.13,11,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+5 to 9,B,9,Earlier results fell short,3.2,0.10,10,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+5 to 9,B,10,AI does not apply to the business,60.7,0.39,1,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+5 to 9,B,11,Other,7.9,0.26,6,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+10 to 19,C,1,Too expensive,7.3,0.21,8,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+10 to 19,C,2,Technology not mature enough,13.2,0.33,4,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+10 to 19,C,3,Unfamiliar with AI capabilities,23.0,0.31,2,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+10 to 19,C,4,Privacy or security concerns,21.5,0.37,3,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+10 to 19,C,5,Bias concerns,7.9,0.24,7,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+10 to 19,C,6,Lack of skilled workers,8.1,0.26,5,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+10 to 19,C,7,Lack of necessary data,5.3,0.19,9,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+10 to 19,C,8,Legal or regulatory limits,2.7,0.15,11,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+10 to 19,C,9,Earlier results fell short,3.1,0.14,10,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+10 to 19,C,10,AI does not apply to the business,59.7,0.53,1,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+10 to 19,C,11,Other,8.0,0.31,6,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+20 to 49,D,1,Too expensive,7.0,0.15,8,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+20 to 49,D,2,Technology not mature enough,13.5,0.21,4,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+20 to 49,D,3,Unfamiliar with AI capabilities,23.4,0.45,2,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+20 to 49,D,4,Privacy or security concerns,21.6,0.40,3,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+20 to 49,D,5,Bias concerns,8.0,0.24,7,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+20 to 49,D,6,Lack of skilled workers,8.6,0.27,5,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+20 to 49,D,7,Lack of necessary data,5.1,0.23,9,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+20 to 49,D,8,Legal or regulatory limits,2.8,0.18,10,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+20 to 49,D,9,Earlier results fell short,2.7,0.20,11,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+20 to 49,D,10,AI does not apply to the business,58.1,0.62,1,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+20 to 49,D,11,Other,8.5,0.28,6,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+50 to 99,E,1,Too expensive,7.6,0.45,8,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+50 to 99,E,2,Technology not mature enough,14.7,0.53,4,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+50 to 99,E,3,Unfamiliar with AI capabilities,25.0,0.73,2,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+50 to 99,E,4,Privacy or security concerns,23.8,0.66,3,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+50 to 99,E,5,Bias concerns,7.7,0.33,7,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+50 to 99,E,6,Lack of skilled workers,9.2,0.59,5,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+50 to 99,E,7,Lack of necessary data,5.2,0.33,9,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+50 to 99,E,8,Legal or regulatory limits,3.9,0.32,10,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+50 to 99,E,9,Earlier results fell short,2.4,0.24,11,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+50 to 99,E,10,AI does not apply to the business,51.4,1.01,1,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+50 to 99,E,11,Other,9.2,0.40,5,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+100 to 249,F,1,Too expensive,8.5,0.42,8,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+100 to 249,F,2,Technology not mature enough,17.0,0.89,4,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+100 to 249,F,3,Unfamiliar with AI capabilities,24.5,0.83,3,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+100 to 249,F,4,Privacy or security concerns,28.5,0.88,2,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+100 to 249,F,5,Bias concerns,9.9,0.42,5,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+100 to 249,F,6,Lack of skilled workers,9.2,0.49,7,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+100 to 249,F,7,Lack of necessary data,5.8,0.58,9,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+100 to 249,F,8,Legal or regulatory limits,4.1,0.24,10,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+100 to 249,F,9,Earlier results fell short,2.5,0.25,11,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+100 to 249,F,10,AI does not apply to the business,47.9,0.69,1,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+100 to 249,F,11,Other,9.7,0.45,6,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+250 or more,G,1,Too expensive,9.0,0.69,7,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+250 or more,G,2,Technology not mature enough,19.4,1.09,4,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+250 or more,G,3,Unfamiliar with AI capabilities,20.0,1.24,3,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+250 or more,G,4,Privacy or security concerns,29.7,1.46,2,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+250 or more,G,5,Bias concerns,9.1,0.88,6,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+250 or more,G,6,Lack of skilled workers,8.1,0.73,8,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+250 or more,G,7,Lack of necessary data,4.5,0.36,10,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+250 or more,G,8,Legal or regulatory limits,4.9,0.66,9,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+250 or more,G,9,Earlier results fell short,2.3,0.52,11,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+250 or more,G,10,AI does not apply to the business,42.2,1.40,1,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+250 or more,G,11,Other,14.6,1.06,5,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx

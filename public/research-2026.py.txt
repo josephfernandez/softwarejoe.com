@@ -1,0 +1,99 @@
+"""Software Joe | December 12, 2026 | https://softwarejoe.com/research/
+
+Save as research.py. Python 3.9+, standard library only. Writes CSV to stdout.
+  python research.py barriers AI_Supplement_Table_2026.xlsx > barriers.csv
+  python research.py admin > admin.csv
+  python research.py ventura > ventura.csv
+The last command uses the included BLS extract. To re-extract from BLS, put
+the 20 raw industry files in a folder, named YEAR-CODE.csv, and run
+  python research.py ventura FOLDER > checked.csv
+Raw file names and source URLs appear in the output. Later releases may revise data.
+"""
+import csv, hashlib, re, sys, zipfile
+from decimal import Decimal as D, ROUND_HALF_UP
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+CENSUS = 'https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx'
+OEWS = 'https://www.bls.gov/news.release/archives/ocwage_05152026.htm'
+SIZES = dict(zip('ABCDEFG', ['1 to 4','5 to 9','10 to 19','20 to 49','50 to 99','100 to 249','250 or more']))
+REASONS = ['Too expensive','Technology not mature enough','Unfamiliar with AI capabilities',
+           'Privacy or security concerns','Bias concerns','Lack of skilled workers',
+           'Lack of necessary data','Legal or regulatory limits','Earlier results fell short',
+           'AI does not apply to the business','Other']
+
+def barriers(file, writer):
+    if hashlib.sha256(file.read_bytes()).hexdigest() != '1220d39f0c44b77d85aaeb1849aeec12e86a88219df9700436f41aec4103eca7':
+        sys.exit('Workbook differs from the study snapshot. Check for revisions.')
+    tables=[]
+    with zipfile.ZipFile(file) as book:
+        strings=[''.join(x.itertext()) for x in ET.fromstring(book.read('xl/sharedStrings.xml'))]
+        for i in (7,8):
+            table={}
+            for row in ET.fromstring(book.read('xl/worksheets/sheet%d.xml'%i)).findall('.//{*}row'):
+                r={}
+                for cell in row.findall('{*}c'):
+                    v=cell.findtext('{*}v')
+                    r[re.sub('[0-9]+','',cell.get('r'))]=strings[int(v)] if v and cell.get('t')=='s' else v
+                if r.get('C')!='13' or r['A'] not in SIZES: continue
+                k=(r['A'],int(r['E']))
+                if r['B']!='6' or k in table or not r['G'].endswith('%'): raise ValueError(k)
+                table[k]=D(r['G'][:-1])
+            if len(table)!=77: raise ValueError('Missing Census estimates')
+            tables.append(table)
+    estimates,errors=tables
+    writer.writerow(['Employees','Size code','Answer ID','Reason (short label)','Percent of employers planning no AI use','SE pp','Rank by published share','Source'])
+    for code,label in SIZES.items():
+        for i,reason in enumerate(REASONS,1):
+            pct=estimates[code,i]
+            rank=1+sum(estimates[code,j]>pct for j in range(1,12))
+            writer.writerow([label,code,i,reason,pct,errors[code,i],rank,CENSUS])
+
+# May 2025 OEWS national table 1, selected occupations. Labels abbreviated.
+WAGES=[('Data entry keyers','19.88'),('Order clerks','22.20'),
+       ('Receptionists and information clerks','18.27'),('Billing and posting clerks','23.32'),
+       ('Bookkeeping and auditing clerks','24.36'),('Payroll and timekeeping clerks','28.01'),
+       ('Customer service representatives','21.53'),('Dispatchers excluding emergency services','24.20'),
+       ('Shipping and inventory clerks','21.76'),('Administrative assistants excluding specialist and executive roles','22.86')]
+
+def admin(writer):
+    writer.writerow(['Occupation','US median hourly wage USD','Records','Before minutes','After minutes including review','Hours released','Wage value USD','Source'])
+    for label,wage in WAGES:
+        for after in [1,2,3,4,5]:
+            hours=D(1000)*(4-after)/60
+            writer.writerow([label,wage,1000,4,after,hours.quantize(D('.01')),
+                             (hours*D(wage)).quantize(D('.01'),rounding=ROUND_HALF_UP),OEWS])
+
+# BLS QCEW private ownership (5), annual average jobs and establishments by year, 2022–25.
+SERIES=[
+ ('06111','5415','Ventura County',[(2849,403),(2939,392),(3054,408),(3022,435)]),
+ ('06000','5415','California',[(354008,33206),(338945,34346),(335825,35507),(323248,36837)]),
+ ('US000','5415','United States',[(2470894,379818),(2460334,405625),(2432884,418210),(2393049,419484)]),
+ ('06111','541511','Custom programming',[(1237,204),(1307,197),(1332,197),(1303,210)]),
+ ('06111','541512','Systems design',[(1460,164),(1503,157),(1588,171),(1584,187)]),
+ ('06111','541513','Computer facilities management',[(51,12),(51,13),(61,14),(74,14)]),
+ ('06111','541519','Other computer services',[(101,24),(78,25),(73,26),(61,24)])]
+
+def ventura(writer, folder):
+    writer.writerow(['Area FIPS','NAICS','Series','Year','Annual average private jobs','Annual average establishments','Job change vs 2022','Jobs percent change vs 2022','Establishments percent change vs 2022','Input file','Source'])
+    for area,code,label,points in SERIES:
+        for year,(jobs,sites) in enumerate(points,2022):
+            name=f'{year}-{code}.csv'
+            if folder:
+                with (folder/name).open(encoding='utf-8-sig',newline='') as f:
+                    row,=[r for r in csv.DictReader(f) if r['area_fips']==area and r['own_code']=='5']
+                    if row['industry_code']!=code or row['year']!=str(year) or row['disclosure_code'].strip():
+                        raise ValueError(name)
+                    jobs,sites=int(row['annual_avg_emplvl']),int(row['annual_avg_estabs'])
+            if year==2022: first_jobs,first_sites=jobs,sites
+            writer.writerow([area,code,label,year,jobs,sites,jobs-first_jobs,
+                             round(100*(jobs-first_jobs)/first_jobs,1),round(100*(sites-first_sites)/first_sites,1),
+                             name,f'https://data.bls.gov/cew/data/api/{year}/a/industry/{code}.csv'])
+
+if __name__=='__main__':
+    out=csv.writer(sys.stdout,lineterminator='\n')
+    args=sys.argv[1:]
+    if len(args)==2 and args[0]=='barriers': barriers(Path(args[1]),out)
+    elif args==['admin']: admin(out)
+    elif args[:1]==['ventura'] and len(args)<=2: ventura(out,Path(args[1]) if len(args)==2 else None)
+    else: sys.exit(__doc__)

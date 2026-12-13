@@ -20,6 +20,8 @@ To reproduce my counts, save the test code as `quote-review.mjs` and run `node q
 
 ## How far do these results travel?
 
+If your team is still looking for a task worth testing, [see why other businesses chose to wait](/blog/ai-adoption-barriers/). It’s worth settling the question of fit before comparing vendors.
+
 I wrote the examples and the rules together to expose failure modes. The sample deliberately includes tricky messages. It can’t tell you how often they occur in your business or how an AI model would perform. Neither rule checks the sender’s identity. The duplicate flag assumes your system already knows which messages it processed.
 
 For a real pilot I’d time the entire job, including how long the estimator spends looking for missed replies. You can use the [automation ROI calculator](/automation-roi-calculator/) to see how much review time you can afford. If the bigger issue is repeat attachments, [try processing the same five orders twice](/blog/automate-order-entry/).

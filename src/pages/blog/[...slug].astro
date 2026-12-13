@@ -7,6 +7,7 @@ import OfficeDemo from '../../components/OfficeDemo.astro';
 import Readiness from '../../components/Readiness.astro';
 import TradeEmployment from '../../components/TradeEmployment.astro';
 import AdoptionStudy from '../../components/AdoptionStudy.astro';
+import FieldResearch from '../../components/FieldResearch.astro';
 
 export async function getStaticPaths() {
   const posts = (await getCollection('blog')).filter((p) => !p.data.draft);
@@ -38,5 +39,6 @@ const worksheet = worksheets[post.id];
   {post.id === 'ai-readiness-assessment' && <Readiness />}
   {post.id === 'plumbing-hvac-employment' && <TradeEmployment />}
   {post.id === 'ai-adoption-business-tasks' && <AdoptionStudy />}
+  {['ventura-county-technology-report','cost-of-manual-data-entry','ai-adoption-barriers'].includes(post.id) && <FieldResearch slug={post.id} />}
   <Content />
 </ArticleLayout>

@@ -21,6 +21,8 @@ The largest observed size-group gap was **8.5 points among employers with 100 to
 
 ## Read the denominator first
 
+To understand what holds teams back, [compare the reasons businesses gave for having no plans to use AI](/blog/ai-adoption-barriers/). That question covers a narrower group of employers.
+
 The national gap of **6.7 percentage points** comes from subtracting 7.6 from 14.3. Some firms may have used AI in both departments. We can’t tell from these totals how many used it only for marketing. We also can’t tell whether a person reviewed each reply or an assistant spoke directly to customers.
 
 For a different view, [explore the Census results by task and team size](/blog/how-to-use-ai-in-your-business/#ai-by-size). Those task percentages cover only employers reporting employee use of generative AI. This comparison covers all employers in scope for each group and includes other forms of AI.

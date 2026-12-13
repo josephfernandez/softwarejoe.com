@@ -19,6 +19,8 @@ California reached 128,076 jobs in July. Here in Ventura County, employment rose
 
 ## What I’d check before changing phone coverage
 
+For another local hiring comparison, the [Ventura County technology report](/blog/ventura-county-technology-report/) tracks computer services over four years using the same BLS program.
+
 These figures count covered payroll jobs across plumbing and HVAC contractors combined. A company doing long construction projects and a residential repair shop can both contribute to the totals. The series can’t tell you how many calls a dispatcher missed or whether a change in staffing was caused by demand.
 
 To answer that question for your shop, group last year’s inbound requests by month. Count distinct jobs alongside total calls so that a customer who rang three times about the same appointment doesn’t look like three sales. Compare the busiest months for new requests with the months when callbacks waited longest.

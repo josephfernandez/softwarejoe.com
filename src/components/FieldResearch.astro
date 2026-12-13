@@ -1,0 +1,197 @@
+---
+import { readFileSync } from 'node:fs';
+import { studies } from '../studies';
+const study=studies.find(s=>s.slug===Astro.props.slug)!;
+const {id,csv}=study;
+// These three exports use short labels without commas. Reject unexpected columns.
+const [headers,...rows]=readFileSync('public/'+csv,'utf8').trim().split(/\r?\n/).map(r=>r.split(','));
+if(rows.some(row=>row.length!==headers.length)) throw Error('Unexpected columns in '+csv);
+const years=['2022','2023','2024','2025'];
+const bySeries=Array.from(new Set(rows.map(r=>r[2]))).map(label=>rows.filter(r=>r[2]===label));
+const cohorts=Array.from(new Set(rows.map(r=>r[0]))).map(label=>rows.filter(r=>r[0]===label));
+const fmt=(n:string)=>Number(n).toLocaleString('en-US');
+const inputs=[['Records','1000','1000000','1'],['Hourly wage ($)','19.88','10000','0.01'],['Minutes before','4','1440','0.01'],['Minutes after, including review','2','1440','0.01']];
+---
+{id==='ventura' && <p>Ventura County averaged <strong>3,022 private payroll jobs</strong> in computer systems design and related services in 2025. That’s 173 more than in 2022, but 32 fewer than at the 2024 peak. California and the U.S. both ended the period below their 2022 levels.</p>}
+{id==='barriers' && <p>Among employers with one to four employees who had no plans to use AI in the next six months, <strong>63.3% said AI didn’t apply to their business</strong>. Only 6.7% cited expense. I compared 11 reasons across seven employer sizes to see whether that pattern held as teams grew.</p>}
+{id==='admin' && <p>At the U.S. median hourly wage for data entry keyers, four minutes per record puts the wage cost of 1,000 entries at <strong>$1,325.33</strong>. Cutting the whole job to two minutes, including review, would free up 33 hours and 20 minutes worth $662.67 at that rate. The minutes are an example you can change.</p>}
+<section class="research-tool" id="study" data-study={id}>
+  <div class="eyeline">{study.source}</div>
+  {id==='ventura' && <>
+    <h2>How did the local industry change?</h2>
+    <label hidden>Compare annual averages
+      <select><option value="4">Private payroll jobs</option><option value="5">Establishments</option></select>
+    </label>
+    <div id="series" data-points={JSON.stringify(bySeries.slice(0,3))}>
+      <p id="scale">Change in jobs since 2022, in percent</p>
+      <div class="legend">{bySeries.slice(0,3).map(group=><span>{group[0][2]}</span>)}</div>
+      <svg viewBox="0 0 342 190" role="img" aria-label="Percentage change since 2022. Exact levels follow in the table.">
+        {[15,10,5,0,-5,-10].map(n=><g>
+          <text x="30" y={99-n*5.5} text-anchor="end">{n}%</text>
+          <path d={'M38 '+(95-n*5.5)+'H326'} stroke={n===0?'#516c61':'#d8e1dc'} stroke-width={n===0?1.4:1}/>
+        </g>)}
+        {years.map((y,i)=><text x={43+92*i} y="177" text-anchor="middle">{y}</text>)}
+        {bySeries.slice(0,3).map((group,i)=><g class="curve" stroke={['#09684e','#bd5021','#435ea3'][i]}>
+          <polyline fill="none" stroke-width="2.5" stroke-dasharray={['none','7 3','2 3'][i]} points={group.map((r,j)=>(43+92*j)+','+(95-Number(r[7])*5.5)).join(' ')}/>
+          {group.map((r,j)=><circle cx={43+92*j} cy={95-Number(r[7])*5.5} r="3" stroke-width="2" fill="white"/>)}
+        </g>)}
+      </svg>
+      <p class="reading" role="status">From 2022 to 2025, Ventura County gained 6.1% in jobs. California lost 8.7% and the U.S. lost 3.2%.</p>
+      <table>
+        <caption>Annual average private payroll jobs</caption>
+        <thead><tr><th>Year</th><th>Ventura County</th><th>California</th><th>U.S.</th></tr></thead>
+        <tbody>{years.map((yr,i)=><tr><th scope="row">{yr}</th>{bySeries.slice(0,3).map(group=><td>{fmt(group[i][4])}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+    <p>Each line starts at its own 2022 level. The three areas overlap geographically. The counts should never be added together.</p>
+    <a class="extra" href="/ventura-county-technology-report.pdf" data-cta="county_brief">Get the county brief (PDF) ↓</a>
+  </>}
+  {id==='barriers' && <>
+    <h2>Why employers planned to skip AI</h2>
+    <label hidden>Number of employees
+      <select>{cohorts.map((group,i)=><option value={i}>{group[0][0]}</option>)}</select>
+    </label>
+    <p id="population" role="status">Employers with 1 to 4 employees who reported no plans to use AI. Multiple answers allowed.</p>
+    {cohorts.map((group,i)=><div class="reasons" hidden={i!==0}>
+      {[...group].sort((a,b)=>Number(b[4])-Number(a[4])).map(r=><div class="reason">
+        <div><span>{r[3]}</span><b>{r[4]}%</b></div>
+        <div class="track" aria-hidden="true"><span style={{width:r[4]+'%'}}></span></div>
+      </div>)}
+      <details><summary>Standard errors in percentage points</summary>
+        {group.map(r=><div class="error"><span>{r[3]}</span><b>{r[5]}</b></div>)}
+      </details>
+    </div>)}
+    <p>Bars run from 0% to 100%. The survey measures reported reasons. It cannot tell us which projects would actually work.</p>
+  </>}
+  {id==='admin' && <>
+    <h2>Manual data entry cost calculator</h2>
+    <div id="entry-fields" hidden>
+      <label>Start with a U.S. median wage
+        <select>{cohorts.map(group=><option value={group[0][1]}>{group[0][0]}</option>)}<option value="custom">My hourly wage</option></select>
+      </label>
+      <div class="inputs">{inputs.map(([label,value,max,step])=><label>{label}<input required type="number" min="0" max={max} step={step} value={value} inputmode={step==='1'?'numeric':'decimal'}/></label>)}</div>
+      <button type="button" id="restore">Reset example</button>
+    </div>
+    <div class="result" role="status" aria-atomic="true">
+      <b>$662.67 in time released</b><span>33.33 hours freed across 1,000 records</span>
+      <span>Before $1,325.33 · After $662.67</span>
+    </div>
+    <p>Wage value only. This excludes benefits, overhead and technology costs. The difference uses unrounded totals. Payroll can stay the same even when the task gets faster.</p>
+    <details><summary>See all ten U.S. median hourly wages</summary>
+      {cohorts.map(group=><div class="error"><span>{group[0][0]}</span><b>$<span>{group[0][1]}</span></b></div>)}
+    </details>
+  </>}
+  <div class="files"><a href={'/'+csv} download data-cta={id+'_csv'}>Download the data (CSV)</a><a href={'/'+study.code} download data-cta={id+'_python'}>Python analysis</a></div>
+  <noscript>Use the data file for all comparisons. Interactive controls require JavaScript.</noscript>
+</section>
+<script>
+  const root=document.querySelector<HTMLElement>('.research-tool')!;
+  const kind=root.dataset.study!;
+  const select=root.querySelector('select')!;
+  let counted=false;
+  const track=()=>{
+    if(counted)return;
+    counted=true;
+    (window as Window & {gtag?:(...args:string[])=>void}).gtag?.('event',kind+'_study_used');
+  };
+  if(kind==='ventura'){
+    const series=root.querySelector<HTMLElement>('#series')!;
+    const data:string[][][]=JSON.parse(series.dataset.points!);
+    const draw=()=>{
+      const col=Number(select.value);
+      const label=col===4?'jobs':'establishments';
+      series.querySelector('#scale')!.textContent='Change in '+label+' since 2022, in percent';
+      series.querySelector('caption')!.textContent='Annual average '+(col===4?'private payroll jobs':'private establishments');
+      series.querySelectorAll('.curve').forEach((line,i)=>{
+        const coords=data[i].map((r,j)=>[43+j*92,95-Number(r[col+3])*5.5]);
+        line.querySelector('polyline')!.setAttribute('points',coords.map(p=>p.join(',')).join(' '));
+        line.querySelectorAll('circle').forEach((el,j)=>el.setAttribute('cy',String(coords[j][1])));
+      });
+      series.querySelectorAll('tbody tr').forEach((tr,j)=>tr.querySelectorAll('td').forEach((td,i)=>{
+        td.textContent=Number(data[i][j][col]).toLocaleString('en-US');
+      }));
+      series.querySelector('.reading')!.textContent='2022 to 2025 change in '+label+' · '+data.map(g=>{
+        const n=Number(g[3][col+3]);return g[0][2]+' '+(n>0?'+':'')+n.toFixed(1)+'%';
+      }).join(' · ');
+    };
+    window.addEventListener('pageshow',draw);
+    select.addEventListener('change',()=>{draw();track()});
+  }else if(kind==='barriers'){
+    const draw=()=>{
+      root.querySelectorAll<HTMLElement>('.reasons').forEach((el,i)=>el.hidden=i!==select.selectedIndex);
+      root.querySelector('#population')!.textContent='Employers with '+select.selectedOptions[0].textContent+' employees who reported no plans to use AI. Multiple answers allowed.';
+    };
+    window.addEventListener('pageshow',draw);
+    select.addEventListener('change',()=>{draw();track()});
+  }else{
+    const fields=Array.from(root.querySelectorAll('input'));
+    const [total,time,parts]=root.querySelectorAll<HTMLElement>('.result > *');
+    const money=(cents:number)=>(cents/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
+    function draw(){
+      fields.forEach(f=>f.setAttribute('aria-invalid',String(!f.validity.valid)));
+      const bad=fields.find(f=>!f.validity.valid);
+      if(bad){
+        total.textContent='Check inputs';
+        time.textContent=bad.parentElement!.textContent!.trim()+' must be between 0 and '+bad.max+'.';
+        parts.textContent=bad.step==='1'?'Use whole records.':'Use up to two decimal places.';
+        return false;
+      }
+      const [volume,rate,before,after]=fields.map(f=>f.valueAsNumber);
+      const diff=Math.round(before*100)-Math.round(after*100);
+      // Hundredths of a minute × cents, with one final rounding to whole cents.
+      const value=(minutes:number)=>money(Number((BigInt(volume)*BigInt(Math.round(rate*100))*BigInt(minutes)+3000n)/6000n));
+      const hours=volume*Math.abs(diff)/6000;
+      const change=value(Math.abs(diff));
+      total.textContent=hours&&rate?change+(diff>0?' in time released':' in extra work'):'No change in wage cost';
+      const duration=hours>0&&hours<0.01?'Under 0.01 hours':hours.toLocaleString('en-US',{maximumFractionDigits:2})+(hours===1?' hour':' hours');
+      time.textContent=duration+(diff<0?' added':' freed')+' across '+volume.toLocaleString('en-US')+(volume===1?' record':' records');
+      parts.textContent='Before '+value(Math.round(before*100))+' · After '+value(Math.round(after*100));
+      return true;
+    }
+    select.addEventListener('change',()=>{
+      if(select.value==='custom'){fields[1].focus();fields[1].select();return}
+      fields[1].value=select.value;if(draw())track();
+    });
+    fields.forEach(f=>f.addEventListener('input',()=>{if(f===fields[1])select.value='custom';if(draw())track()}));
+    root.querySelector('#restore')!.addEventListener('click',()=>{
+      fields.forEach(f=>f.value=f.defaultValue);select.selectedIndex=0;draw();
+    });
+    window.addEventListener('pageshow',draw);
+    root.querySelector<HTMLElement>('#entry-fields')!.hidden=false;
+  }
+  select.parentElement!.hidden=false;
+</script>
+<style>
+  .research-tool{margin:24px 0;padding:clamp(14px,3vw,28px);border-radius:20px;background:white;border:1px solid var(--border);font-variant-numeric:tabular-nums}
+  .eyeline{font-size:.84rem;color:var(--accent);font-weight:750}
+  #study h2{margin:8px 0 20px;font-size:1.5rem}
+  label{font-size:1rem;font-weight:700;line-height:1.3}
+  input,select,button{display:block;background:white;color:var(--text);font:inherit;font-size:1rem;padding:10px;width:100%;border:1px solid #688579;min-height:46px;border-radius:10px;margin:6px 0 14px}
+  [aria-invalid=true]{outline:2px solid #9b3318}
+  button{cursor:pointer;color:var(--accent);font-weight:700;width:auto;border-radius:30px;padding-inline:18px}
+  #study p,#study noscript{font-size:.96rem;line-height:1.5;margin:12px 0}
+  .files,.legend{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:.95rem;font-weight:700}
+  .files{border-top:1px solid var(--border);margin-top:14px;padding-top:8px}
+  .files a,.extra{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+  .legend{font-size:.86rem}
+  .legend span:before{content:'';display:inline-block;width:16px;border-top:3px solid #09684e;vertical-align:middle;margin-right:5px}
+  .legend span:nth-child(2):before{border-top:3px dashed #bd5021}
+  .legend span:last-child:before{border-top:3px dotted #435ea3}
+  svg{display:block;width:100%;max-width:560px;margin:12px auto 0;font:13px 'DM Sans',sans-serif;fill:var(--text)}
+  #study .reading{background:#dbf3e6;padding:12px;border-radius:10px;color:var(--text);font-weight:650}
+  #study table{width:100%;display:table;line-height:1.3;border-collapse:collapse;white-space:normal;font-size:clamp(.82rem,2.6vw,1rem);margin:20px 0}
+  #study :is(th,td){text-align:right;padding:10px 4px;border:0;border-bottom:1px solid var(--border);vertical-align:bottom}
+  #study :is(th,td):first-child,caption{text-align:left}
+  caption{margin-bottom:8px}
+  .reason{margin:14px 0}
+  .reason>div:first-child,.error{display:flex;align-items:baseline;justify-content:space-between;gap:12px;line-height:1.3;font-size:1rem}
+  .track,.track span{height:9px;border-radius:6px}
+  .track{margin-top:6px;background:#ebf1ea}
+  .track span{display:block;background:#09684e}
+  .error{padding:9px 0;border-top:1px dashed var(--border)}
+  summary{padding:10px 0;font-weight:700;cursor:pointer;font-size:1rem}
+  .inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:0 18px;align-items:end}
+  .result{display:grid;gap:7px;background:#123b32;color:white;padding:18px;border-radius:16px;line-height:1.4;font-size:.97rem;overflow-wrap:anywhere}
+  .result b{color:#ffe2a0;font-size:1.38rem;line-height:1.23}
+  @media(max-width:400px){#study :is(th,td){padding-inline:2px;font-size:.77rem}}
+</style>

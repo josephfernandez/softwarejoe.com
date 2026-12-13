@@ -1,6 +1,30 @@
 const census = 'https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx';
 export const studies = [
   {
+    slug:'ventura-county-technology-report', id:'ventura', heading:'Ventura County technology report',
+    source:'Bureau of Labor Statistics · 2022–2025 QCEW', original:'https://www.bls.gov/cew/additional-resources/open-data/',
+    finding:'+173 jobs', sub:'Change in annual average private payroll jobs in computer systems design and related services',
+    description:'Follow four years of Ventura County employment and establishment counts. Compare local computer services with California and the U.S., then examine four local subindustries.',
+    caveat:'This measures an industry. It includes nontechnical staff at these firms and misses technology roles in other industries.',
+    csv:'ventura-tech.csv', code:'research-2026.py.txt', period:'2022/2025'
+  },
+  {
+    slug:'ai-adoption-barriers', id:'barriers', heading:'Barriers to AI adoption by business size',
+    source:'Census Bureau · 2026 AI supplement', original:census,
+    finding:'63.3%', sub:'Cited a lack of fit among the smallest employers with no plans to use AI',
+    description:'Compare eleven reasons employers gave for having no plans to use AI over the next six months. View each of seven employee groups with standard errors.',
+    caveat:'The survey allowed multiple answers. These percentages describe only businesses that reported no plans to use AI.',
+    csv:'ai-adoption-barriers.csv', code:'research-2026.py.txt', period:'2025-11-17/2026-02-08'
+  },
+  {
+    slug:'cost-of-manual-data-entry', id:'admin', heading:'The cost of manual data entry',
+    source:'Bureau of Labor Statistics · May 2025 OEWS', original:'https://www.bls.gov/news.release/archives/ocwage_05152026.htm',
+    finding:'16 h 40 min', sub:'Time released by cutting one minute from each of 1,000 entries',
+    description:'Try ten national median wage benchmarks and five review-time scenarios. Enter your own volume, minutes and wage to see the labor value of a process change.',
+    caveat:'The wage estimates are observed. The time scenarios are illustrative. A reduction in effort may leave payroll unchanged.',
+    csv:'admin-time-cost.csv', code:'research-2026.py.txt', period:'2025-05'
+  },
+  {
     slug:'ai-adoption-business-tasks', id:'industry', heading:'AI adoption by industry',
     source:'Census Bureau · 2026 AI supplement', original:census,
     finding:'14.3% vs. 7.6%', sub:'Sales and marketing vs. customer service',

@@ -63,6 +63,6 @@ If buyers can send a standard export, try importing it first. If the same form a
 
 Time a normal batch and then the same work with draft orders. Include opening attachments, resolving exceptions and fixing errors. In a fictional batch of 20 orders, 60 minutes of typing replaced by 15 minutes of checking and 10 minutes of corrections saves **35 minutes per batch**. At five batches a week that’s 2 hours and 55 minutes.
 
-Use your own times in the [automation ROI calculator](/automation-roi-calculator/). If almost all the time goes into chasing missing units, try changing the order form before paying for an integration.
+Use the [manual entry cost worksheet](/blog/cost-of-manual-data-entry/) to put a value on review time. Then include software fees in the [automation ROI calculator](/automation-roi-calculator/). If almost all the time goes into chasing missing units, try changing the order form before paying for an integration.
 
 Before the purchase order arrives, [try a manufacturing RFQ with two quantities](/blog/manufacturing-quoting-software/) to see why the part revision and batch size matter.
