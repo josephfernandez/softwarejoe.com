@@ -1,0 +1,87 @@
+"""Reproduce Software Joe's AI adoption comparison with Python 3.9 or later.
+
+Download the Census workbook below and save this file as compare.py.
+Run python compare.py AI_Supplement_Table_2026.xlsx > comparison.csv
+Writes only to stdout. Uses the Python standard library and makes no requests.
+https://softwarejoe.com/blog/ai-adoption-business-tasks/
+"""
+import csv
+import hashlib
+import re
+import sys
+import xml.etree.ElementTree as ET
+import zipfile
+from decimal import Decimal
+from pathlib import Path
+
+SOURCE = 'https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx'
+SHA256 = '1220d39f0c44b77d85aaeb1849aeec12e86a88219df9700436f41aec4103eca7'
+SECTORS = {
+    '11': 'Agriculture and related industries (partial)',
+    '21': 'Mining and oil and gas extraction',
+    '22': 'Utilities', '23': 'Construction', '31': 'Manufacturing',
+    '42': 'Wholesale trade', '44': 'Retail trade',
+    '48': 'Transportation and warehousing', '51': 'Information',
+    '52': 'Finance and insurance', '53': 'Real estate and rental',
+    '54': 'Professional and technical services',
+    '55': 'Management of companies',
+    '56': 'Administrative and waste services',
+    '61': 'Educational services', '62': 'Health care and social assistance',
+    '71': 'Arts and recreation', '72': 'Accommodation and food services',
+    '81': 'Other services'
+}
+SIZES = dict(zip('ABCDEFG', ('1 to 4','5 to 9','10 to 19','20 to 49','50 to 99',
+                               '100 to 249','250 or more')))
+
+def extract(workbook, strings, sheet, groups, national):
+    """Read the Question 2 Yes columns, matching both IDs and answer labels."""
+    xml = ET.fromstring(workbook.read('xl/worksheets/sheet%d.xml' % sheet))
+    values = {}
+    for row in xml.findall('.//{*}row'):
+        cells = {}
+        for c in row.findall('{*}c'):
+            v = c.findtext('{*}v')
+            if v is not None and c.get('t') == 's':
+                v = strings[int(v)]
+            cells[re.sub(r'\d+', '', c.get('r'))] = v
+        group = 'US' if national else cells.get('A')
+        scope, question, answer, label, yes = 'ABDEG' if national else 'BCEFH'
+        if group not in groups or cells.get(question) != '2':
+            continue
+        i = cells.get(answer)
+        if i not in ('5','6'):
+            continue
+        expected = 'Sales and marketing' if i == '5' else 'Customer service'
+        key = (group, i)
+        if cells[scope] != '1' or cells[label].strip() != expected or key in values:
+            raise ValueError('Check scope, answer or duplicate row: %s' % (key,))
+        s = cells.get(yes) or ''
+        if not re.fullmatch(r'\d+(\.\d+)?%', s):
+            raise ValueError('Missing or suppressed estimate: %s' % (key,))
+        values[key] = Decimal(s[:-1])
+    return values
+
+def main(path):
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    if digest != SHA256:
+        sys.exit('Workbook differs from the December 12 snapshot. Check the file and any revisions before comparing.')
+    writer = csv.writer(sys.stdout, lineterminator='\n')
+    writer.writerow(['Group','Code','Label','Sales and marketing pct','Customer service pct',
+                     'Gap pp','Sales and marketing SE pp','Customer service SE pp',
+                     'Ranges overlap or touch at two SE','Field start','Field end','Source'])
+    with zipfile.ZipFile(path) as book:
+        strings = [''.join(s.itertext()) for s in ET.fromstring(book.read('xl/sharedStrings.xml'))]
+        for kind, sheet, groups in [('National',1,{'US':'All employers in scope'}),
+                                    ('Sector',3,SECTORS),('Employees',7,SIZES)]:
+            point, error = [extract(book, strings, i, groups, sheet == 1) for i in (sheet, sheet+1)]
+            for code, label in groups.items():
+                a, b = point[code,'5'], point[code,'6']
+                x, y = error[code,'5'], error[code,'6']
+                overlap = abs(a-b) <= 2*(x+y)
+                writer.writerow([kind,code,label,a,b,a-b,x,y,'Yes' if overlap else 'No',
+                                 '2025-11-17','2026-02-08',SOURCE])
+
+if __name__ == '__main__':
+    if len(sys.argv) != 2:
+        sys.exit('Pass the 2026 Census BTOS AI supplement workbook as the only argument.')
+    main(Path(sys.argv[1]))

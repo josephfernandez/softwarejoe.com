@@ -1,0 +1,28 @@
+Group,Code,Label,Sales and marketing pct,Customer service pct,Gap pp,Sales and marketing SE pp,Customer service SE pp,Ranges overlap or touch at two SE,Field start,Field end,Source
+National,US,All employers in scope,14.3,7.6,6.7,0.11,0.09,No,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+Sector,11,Agriculture and related industries (partial),4.9,2.3,2.6,0.80,0.84,Yes,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+Sector,21,Mining and oil and gas extraction,2.6,1.8,0.8,0.65,0.72,Yes,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+Sector,22,Utilities,7.2,6.9,0.3,1.85,1.79,Yes,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+Sector,23,Construction,7.7,4.4,3.3,0.30,0.26,No,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+Sector,31,Manufacturing,12.8,4.9,7.9,0.45,0.23,No,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+Sector,42,Wholesale trade,14.9,6.2,8.7,0.32,0.23,No,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+Sector,44,Retail trade,15.8,7.2,8.6,0.25,0.20,No,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+Sector,48,Transportation and warehousing,6.7,5.1,1.6,0.60,0.61,Yes,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+Sector,51,Information,25.5,12.2,13.3,1.06,0.61,No,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+Sector,52,Finance and insurance,20.6,16.2,4.4,0.29,0.56,No,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+Sector,53,Real estate and rental,22.9,9.8,13.1,0.95,0.52,No,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+Sector,54,Professional and technical services,17.7,10.0,7.7,0.15,0.13,No,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+Sector,55,Management of companies,10.5,10.3,0.2,4.49,3.95,Yes,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+Sector,56,Administrative and waste services,15.0,8.0,7.0,0.46,0.60,No,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+Sector,61,Educational services,27.4,13.0,14.4,1.50,0.82,No,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+Sector,62,Health care and social assistance,12.6,8.1,4.5,0.38,0.19,No,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+Sector,71,Arts and recreation,17.2,6.4,10.8,0.58,0.35,No,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+Sector,72,Accommodation and food services,12.0,5.4,6.6,0.41,0.19,No,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+Sector,81,Other services,10.1,6.6,3.5,0.33,0.30,No,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+Employees,A,1 to 4,13.1,7.1,6.0,0.17,0.14,No,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+Employees,B,5 to 9,15.2,7.9,7.3,0.25,0.13,No,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+Employees,C,10 to 19,15.8,8.0,7.8,0.22,0.32,No,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+Employees,D,20 to 49,17.4,9.0,8.4,0.29,0.18,No,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+Employees,E,50 to 99,18.0,9.9,8.1,0.39,0.50,No,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+Employees,F,100 to 249,19.5,11.0,8.5,0.81,0.53,No,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx
+Employees,G,250 or more,19.0,14.2,4.8,0.76,0.76,No,2025-11-17,2026-02-08,https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx

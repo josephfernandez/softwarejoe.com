@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { studies } from '../studies';
+const title = 'Small Business Research & Public Data | Software Joe';
+const description = 'Explore Joe Fernandez’s analyses of AI adoption and contractor employment. Read the findings and download data and Python code for all three studies.';
+---
+<BaseLayout title={title} description={description} image="/og/research.png">
+  <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify({
+    '@context':'https://schema.org','@type':'DataCatalog',url:'https://softwarejoe.com/research/',
+    name:title,description,dataset:studies.map(s=>({'@id':'https://softwarejoe.com/blog/'+s.slug+'/#dataset','@type':'Dataset',name:s.heading,url:'https://softwarejoe.com/blog/'+s.slug+'/'}))
+  })} />
+  <Nav />
+  <main>
+    <header>
+      <a class="byline" href="/about/"><img src="/joe.jpg" width="44" height="44" alt=""/>Research by Joe Fernandez</a>
+      <h1>Small business <span>research</span></h1>
+      <p>I use public data to investigate questions that come up when planning software projects. Each study includes the numbers, how I calculated them and what they can tell you about your own team.</p>
+    </header>
+    {studies.map(s=>(
+      <section id={s.id}>
+        <div class="source">{s.source}</div>
+        <h2><a href={'/blog/'+s.slug+'/'} data-cta={'study_'+s.id}>{s.heading} <span aria-hidden="true">→</span></a></h2>
+        <div class="summary">
+          <div class="stat"><strong>{s.finding}</strong>{s.sub}</div>
+          <div><p>{s.description}</p><p>{s.caveat}</p></div>
+        </div>
+        <div class="links">
+          <a href={'/'+s.csv} download data-cta={'data_'+s.id}>Data (CSV)</a>
+          <a href={'/'+s.code} download data-cta={'code_'+s.id}>Python code</a>
+          <a href={s.original}>Original source</a>
+          {s.id==='industry' && <a href="/ai-adoption-brief.pdf" data-cta="library_brief">Brief (PDF)</a>}
+          <button type="button" hidden data-cite={'Joe Fernandez. '+s.heading+'. Software Joe, December 12, 2026. https://softwarejoe.com/blog/'+s.slug+'/'}>Copy citation</button>
+        </div>
+        <div role="status"></div>
+      </section>
+    ))}
+    <aside>
+      <h2>Using this research</h2>
+      <p>These are my calculations using published federal estimates. I shortened some labels for readability. Each study links to its source and explains which groups are included. The files reflect the data available on December 12, 2026.</p>
+      <p>When citing a result, include the study link, source agency, survey period and population. A national average can hide important local differences. Check your own records before setting staffing or software budgets.</p>
+      <p>Found a discrepancy? <a href="mailto:joe@softwarejoe.com?subject=Research%20correction">Email Joe</a> with the study, row and source. Please leave customer information out of the message.</p>
+    </aside>
+  </main>
+  <Footer />
+</BaseLayout>
+<script>
+  let used=false;
+  for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-cite]')){
+    button.hidden=false;
+    button.addEventListener('click',async()=>{
+      const output=button.closest('section')!.querySelector('[role=status]')!;
+      try{
+        await navigator.clipboard.writeText(button.dataset.cite!);
+        output.textContent='Citation copied.';
+        if(!used){
+          used=true;
+          (window as Window & {gtag?:(...args:string[])=>void}).gtag?.('event','research_citation_copied');
+        }
+      }catch{
+        output.textContent=button.dataset.cite!;
+      }
+    });
+  }
+</script>
+<style>
+  main{max-width:930px}
+  header{padding:clamp(28px,6vw,64px) 0 32px;max-width:750px}
+  .byline{display:inline-flex;align-items:center;gap:12px;color:var(--accent);text-decoration:none}
+  img{border-radius:50%}
+  h1{font-size:clamp(2.4rem,5.8vw,4.25rem);line-height:1.04;letter-spacing:-.055em;margin:16px 0}
+  h1 span{color:var(--accent)}
+  header p{font-size:1.17rem}
+  section,aside{padding:30px 0;border-top:1px solid var(--border);scroll-margin-top:90px}
+  h2{font-size:clamp(1.5rem,3vw,2rem);line-height:1.18;letter-spacing:-.04em;margin:6px 0 20px}
+  .source{font-weight:700;color:var(--accent);font-size:.92rem}
+  .summary{display:grid;grid-template-columns:1fr 1.7fr;align-items:start;gap:26px}
+  .stat{display:grid;gap:8px;background:#133b32;color:#fffaf1;padding:24px;border-radius:18px;line-height:1.35}
+  .stat strong{font-size:clamp(1.75rem,3.7vw,2.1rem);line-height:1.1;letter-spacing:-.04em;color:#ffdf94}
+  p{color:var(--text-muted);line-height:1.5}
+  p+p{margin-top:12px}
+  .links{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;margin-top:14px}
+  a{font-weight:700;color:var(--accent);text-underline-offset:4px}
+  h2 a{color:var(--text);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .links a{display:inline-flex;min-height:44px;align-items:center;font-size:1rem}
+  button{background:white;border:1px solid var(--accent);border-radius:30px;min-height:44px;padding:8px 16px;color:var(--accent);cursor:pointer;font:700 1rem 'DM Sans',sans-serif}
+  [role=status]{font-size:.95rem;overflow-wrap:anywhere;user-select:all}
+  @media(max-width:690px){.summary{grid-template-columns:1fr;gap:18px}.stat{padding:18px}header p{font-size:1.05rem}}
+</style>

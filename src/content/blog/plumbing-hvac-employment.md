@@ -35,4 +35,6 @@ I used the [BLS Quarterly Census of Employment and Wages](https://www.bls.gov/ce
 
 This is a one-year snapshot. Growth during the year can shift the high toward December. Repeat the calculation across several years before treating a peak as seasonal.
 
+The [research library](/research/) includes the [Python code for this analysis](/plumbing-hvac-analysis.py.txt) and the data downloads.
+
 **Suggested citation** — Joe Fernandez, [Plumbing and HVAC contractor employment by state, 2025](/blog/plumbing-hvac-employment/), Software Joe, December 12, 2026. Calculations from BLS QCEW.

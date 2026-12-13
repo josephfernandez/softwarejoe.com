@@ -1,0 +1,110 @@
+---
+import { readFileSync } from 'node:fs';
+const rows = readFileSync('public/ai-adoption-by-industry.csv','utf8').trim().split(/\r?\n/).slice(1).map(line => {
+  const fields = line.split(',');
+  if (fields.length !== 12) throw new Error('Unexpected AI comparison row');
+  const [kind,code,label,sales,service,gap,se1,se2,overlap] = fields;
+  return {kind,code,label:kind==='Employees' ? label+' employees' : label,sales,service,gap,se1,se2,overlap};
+});
+const groups = ['National','Sector','Employees'];
+const national = rows[0];
+---
+<p>Where are businesses actually using AI? In the Census Bureau’s 2026 AI supplement, <strong>14.3% of employers in scope reported using AI for sales and marketing</strong> during the previous six months. For customer service, the estimate was <strong>7.6%</strong>.</p>
+<p>I compared those two answers across 19 industry sectors. Sales and marketing had the higher estimate in all 19. In five sectors the estimates were close enough, given the survey’s uncertainty, that I’d be cautious about the difference.</p>
+<section id="compare-ai" aria-labelledby="compare-heading">
+  <div class="kicker">Software Joe research · December 2026</div>
+  <h2 id="compare-heading">Where businesses use AI</h2>
+  <label hidden>Choose an industry or team size
+    <select>
+      {groups.map((kind,i) => <optgroup label={['National','By industry','By team size'][i]}>
+        {rows.filter(r=>r.kind===kind).map(r => <option value={r.code} data-row={JSON.stringify(r)}>{r.label}</option>)}
+      </optgroup>)}
+    </select>
+  </label>
+  <div class="panel" role="status" aria-atomic="true">
+    <h3>{national.label}</h3>
+    {['sales','service'].map((key,i) => (
+      <div class="series">
+        <div class="line"><span>{i?'Customer service':'Sales and marketing'}</span><b>{i?national.service:national.sales}%</b></div>
+        <div class="rail" aria-hidden="true"><div style={{width:Number(i?national.service:national.sales)/35*100+'%'}}></div></div>
+      </div>
+    ))}
+    <div class="scale"><span>0%</span><span>35% of employers</span></div>
+    <div class="gap"><strong>{national.gap} percentage points</strong><span> between the estimates</span></div>
+    <p class="errors">Standard errors in percentage points are 0.11 for sales and marketing and 0.09 for customer service.</p>
+    <p class="warning" hidden>The two ranges overlap. Treat this gap cautiously.</p>
+  </div>
+  <p>Each figure uses all employers in the selected group covered by the survey. A business can report both uses. Industry and team size are separate views.</p>
+  <div class="files">
+    <a href="/ai-adoption-brief.pdf" data-cta="research_pdf">Read the two-page brief (PDF)</a>
+    <a href="/ai-adoption-by-industry.csv" download data-cta="research_csv">Get all 27 comparisons (CSV)</a>
+  </div>
+  {groups.slice(1).map(kind => (
+    <details>
+      <summary>{kind==='Sector'?'All 19 industries':'All seven team sizes'}</summary>
+      <table>
+        <caption>Share reporting AI use in the previous six months. Gaps are in percentage points. An asterisk marks overlapping uncertainty ranges.</caption>
+        <thead><tr><th scope="col">{kind==='Sector'?'Sector':'Team'}</th><th scope="col">Sales &amp; marketing</th><th scope="col">Customer service</th><th scope="col">Gap</th></tr></thead>
+        <tbody>{rows.filter(r=>r.kind===kind).map(r=><tr>
+          <th scope="row">{r.label.replace('Accommodation','Accom\u00admodation').replace('Transportation','Trans\u00adportation').replace('Administrative','Admin\u00adistrative').replace('Manufacturing','Manu\u00adfacturing').replace('Professional','Profes\u00adsional')}</th><td>{r.sales}%</td><td>{r.service}%</td><td>{r.gap}{r.overlap==='Yes'?'*':''}</td>
+        </tr>)}</tbody>
+      </table>
+    </details>
+  ))}
+  <p class="credit">Source · U.S. Census Bureau, Business Trends and Outlook Survey, question 2. <a href="#method">Read the method and reproduce the results</a>.</p>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('#compare-ai')!;
+  const select = root.querySelector('select')!;
+  function showSelection(){
+    const row = JSON.parse(select.selectedOptions[0].dataset.row!);
+    root.querySelector('h3')!.textContent=row.label;
+    root.querySelectorAll('.series').forEach((series,i)=>{
+      const value=i?row.service:row.sales;
+      series.querySelector('b')!.textContent=value+'%';
+      series.querySelector<HTMLElement>('.rail div')!.style.width=(Number(value)/35*100)+'%';
+    });
+    root.querySelector('.gap strong')!.textContent=row.gap+' percentage points';
+    root.querySelector('.errors')!.textContent='Standard errors in percentage points are '+row.se1+' for sales and marketing and '+row.se2+' for customer service.';
+    root.querySelector<HTMLElement>('.warning')!.hidden=row.overlap!=='Yes';
+  }
+  select.parentElement!.hidden=false;
+  select.addEventListener('change',showSelection);
+  select.addEventListener('change',()=>{
+    (window as Window & {gtag?:(...args:string[])=>void}).gtag?.('event','industry_ai_compared');
+  },{once:true});
+  window.addEventListener('pageshow',showSelection);
+</script>
+<style>
+  #compare-ai{margin:24px 0;padding:clamp(14px,3vw,30px);border:1px solid var(--border);background:white;border-radius:22px}
+  .kicker{font-size:.83rem;color:var(--accent);font-weight:750;letter-spacing:.02em}
+  #compare-ai h2{margin:8px 0 20px;font-size:1.55rem}
+  label{font-weight:700;font-size:1rem}
+  select{width:100%;font:inherit;padding:10px;display:block;background:white;color:var(--text);min-height:46px;border-radius:10px;border:1px solid var(--text-muted);margin:6px 0 15px}
+  .panel{background:#123b32;color:#fffaf1;border-radius:15px;padding:clamp(14px,3vw,26px)}
+  #compare-ai h3{margin:0 0 15px;color:#fffaf1;line-height:1.2;font-size:1.28rem}
+  .line,.scale,.files{display:flex;align-items:center;justify-content:space-between;gap:6px 12px}
+  .line{font-weight:600;font-size:1rem;margin-top:10px;line-height:1.25}
+  .line b{font-variant-numeric:tabular-nums}
+  .rail{margin-top:8px;background:#ffffff21}
+  .rail,.rail div{height:13px;border-radius:3px}
+  .rail div{background:#ffda84}
+  .series+.series .rail div{background:#8ce1c1}
+  .scale{font-size:.8rem;margin-top:5px;color:#d0dfda}
+  .gap{border-top:1px solid #ffffff50;margin-top:18px;padding-top:14px;line-height:1.4}
+  #compare-ai .gap strong{color:#fff;font-size:1.16rem;font-weight:750}
+  #compare-ai p{font-size:.96rem;margin:14px 0 0;line-height:1.48}
+  #compare-ai .errors,#compare-ai .credit{font-size:.86rem}
+  #compare-ai .errors{color:#d0dfda;margin:10px 0 0}
+  #compare-ai .warning{background:#ffedbd;color:var(--text);padding:12px;border-radius:8px}
+  .files{flex-wrap:wrap;margin:14px 0;font-size:.98rem;font-weight:700}
+  .files a{display:flex;align-items:center;min-height:44px}
+  details{border-top:1px solid var(--border)}
+  summary{cursor:pointer;font-weight:700;color:var(--accent);padding:14px 0}
+  #compare-ai table{display:table;width:100%;table-layout:fixed;border-collapse:collapse;line-height:1.35;font-size:clamp(.81rem,2.3vw,1rem);margin-bottom:16px}
+  caption{text-align:left;margin-bottom:12px;color:var(--text-muted)}
+  #compare-ai :is(td,th){padding:9px 3px;text-align:right;vertical-align:top;overflow-wrap:anywhere;border:0;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
+  #compare-ai th:first-child{text-align:left;width:39%}
+  #compare-ai th:last-child{width:15%}
+  @media(max-width:450px){#compare-ai table{font-size:.79rem}#compare-ai th:first-child{width:34%}#compare-ai th:last-child{width:15%}#compare-ai th{hyphens:auto}}
+</style>

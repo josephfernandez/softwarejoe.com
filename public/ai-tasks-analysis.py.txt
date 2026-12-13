@@ -1,0 +1,47 @@
+"""Extract published BTOS small employer estimates from the archived 2026 workbook."""
+from pathlib import Path
+import re,csv,json,hashlib
+from decimal import Decimal
+out=Path(__file__).resolve().parent
+# Download the workbook from the source URL to a new directory beside this script.
+# Run python tasks.py with Python 3.9 or later to create tasks.csv.
+# https://softwarejoe.com/blog/how-to-use-ai-in-your-business/#ai-by-size
+source='https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx'
+import zipfile,xml.etree.ElementTree as et
+z=zipfile.ZipFile(out/'AI_Supplement_Table_2026.xlsx')
+strings=[''.join(v.itertext()) for v in et.fromstring(z.read('xl/sharedStrings.xml'))]
+def sheet(i):
+ for r in et.fromstring(z.read(f'xl/worksheets/sheet{i}.xml')).findall('.//{*}row'):
+    row={}
+    for c in r.findall('{*}c'):
+        s=c.findtext('{*}v')
+        row[re.sub('[0-9]+','',c.get('r'))]=strings[int(s)] if s and c.get('t')=='s' else s
+    yield row
+
+print('SHA256',hashlib.sha256((out/'AI_Supplement_Table_2026.xlsx').read_bytes()).hexdigest())
+def records(i):
+    return {(r['A'],r['C'],r['E']):r for r in sheet(i) if r.get('C') in ('9','10') and r['A'] in list('ABCDE')}
+est,se=records(7),records(8)
+labels=['Any employee use of generative AI at work','Paperwork or filing','Writing or editing','Document review or summaries','Customer support','Researching new projects or products','Finding information or technical help','Coding or debugging','Data analysis or visualization','Learning or training','Other tasks']
+sizes=['1–4','5–9','10–19','20–49','50–99']
+groups=[]
+export=[]
+for code,size in zip('ABCDE',sizes):
+    vals=[]
+    for i,label in enumerate(labels):
+        key=code,'10' if i else '9',str(i or 1)
+        r,err=est[key],se[key]
+        assert r['B']==err['B']==('4' if i else '1') and r['F']==err['F']
+        assert r['G'].endswith('%') and err['G'].endswith('%')
+        value=Decimal(r['G'][:-1])
+        assert 0<=value<=100
+        vals.append(value)
+        export.append(['US',size.replace('–',' to '),code,r['C'],r['E'],label,'Employers reporting generative AI use at work' if i else 'All employers in group',str(value),err['G'][:-1],'2025-11-17','2026-02-08',source])
+    assert vals[2]==max(vals[1:])
+    print(size, vals[0],vals[2],vals[4],vals[2]-vals[4])
+    groups.append(dict(size=size,adoption=float(vals[0]),tasks=[dict(label=labels[i],pct=float(vals[i])) for i in (2,6,3,1,4)]))
+assert len(export)==55
+with (out/'tasks.csv').open('x',newline='',encoding='utf8') as f:
+    w=csv.writer(f)
+    w.writerow(['Geography','Employees','Size code','Question ID','Answer ID','Short label','Base','Estimate percent','Standard error in percentage points','Field start','Field end','Source'])
+    w.writerows(export)

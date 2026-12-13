@@ -1,21 +1,29 @@
 ---
-title: "What AI adoption numbers miss about a day at work"
-description: "A look at the Census Bureau’s 2026 AI research through one service desk, one missed inquiry and a practical way to decide where an assistant fits."
-focusKeyword: "how businesses use AI in daily work"
+title: "AI adoption by industry in 2026 | Sales vs. customer service"
+description: "Compare AI use in sales and customer service across 19 industries and seven employer sizes. Explore Census estimates, uncertainty and downloadable data."
+focusKeyword: "AI adoption by industry"
 publishDate: 2026-12-12
 relatedHub: "/ai-assistant-setup/"
 relatedHubLabel: "See how I set up an AI assistant"
 ---
 
-A business owner can say “we use AI” because someone drafts a newsletter once a month. Another can give the same answer because every incoming job request gets summarized before the dispatcher sees it. Those two owners have very different things to worry about on Monday morning.
+## Where the differences were largest
+
+Educational services had the largest observed gap. An estimated **27.4%** of employers reported AI use in sales and marketing and **13.0%** in customer service, a difference of **14.4 percentage points**. Information followed at 13.3 points and real estate and rental at 13.1. The order could change with sampling variation.
+
+The contrast looks different in a construction office. There the estimates were 7.7% and 4.4%, a 3.3-point gap. In manufacturing they were 12.8% and 4.9%, a 7.9-point gap. These figures tell us where businesses said they used AI. They don’t measure the quality of the work or the return on a project.
+
+## Does the pattern hold for a small team?
+
+Yes, in each of the seven published employee groups. Among businesses with one to four employees, the estimates were 13.1% for sales and marketing and 7.1% for customer service. For employers with 250 or more, they were 19.0% and 14.2%.
+
+The largest observed size-group gap was **8.5 points among employers with 100 to 249 employees**. The next group up had the smallest gap at 4.8 points. These tables don’t tell us the rate for a four-person construction firm specifically. That would require an industry-by-size breakdown.
 
 ## Read the denominator first
 
-An [October 2026 Census Bureau working paper](https://www2.census.gov/ces/wp/2026/CES-WP-26-25R.pdf#page=3) looked at U.S. firms surveyed from November 2025 through January 2026. About 18% reported using AI in a business function. Weight the firms by employment and the figure rises to 32%.
+The national gap of **6.7 percentage points** comes from subtracting 7.6 from 14.3. Some firms may have used AI in both departments. We can’t tell from these totals how many used it only for marketing. We also can’t tell whether a person reviewed each reply or an assistant spoke directly to customers.
 
-That second figure gives larger employers more influence. It doesn’t tell you that 32% of workers personally used AI. Neither number tells a shop owner whether a customer can get an accurate answer at 6 p.m.
-
-For a closer look at the tasks themselves, [explore the Census results by team size](/blog/how-to-use-ai-in-your-business/#ai-by-size). That analysis asks about generative AI use over six months. The time window and question differ from the business function measure above.
+For a different view, [explore the Census results by task and team size](/blog/how-to-use-ai-in-your-business/#ai-by-size). Those task percentages cover only employers reporting employee use of generative AI. This comparison covers all employers in scope for each group and includes other forms of AI.
 
 ## One inquiry, three decisions
 
@@ -34,3 +42,23 @@ Take ten recent inquiries, remove identifying details and ask a teammate to mark
 Then time the review. A draft that takes longer to verify than to write is a good reason to narrow the assignment. A reliable summary that a dispatcher can scan between calls might be worth keeping.
 
 If you're considering a public-facing tool, start with [the questions a small business chatbot can handle](/blog/ai-chatbot-for-small-business/).
+
+<span id="method"></span>
+
+## How I calculated the gaps
+
+I used the [U.S. Census Bureau’s 2026 Business Trends and Outlook Survey AI supplement](https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx). The [field period](https://www.census.gov/newsroom/press-releases/2026/btos-june-18.html) ran from November 17, 2025 through February 8, 2026. Each respondent looked back six months. This is a snapshot across that survey window. It does not cover the full 2026 calendar year.
+
+1. Use question 2, scope 1, in the national, sector and employment tables. Match the “Yes” estimates for answer 5 (sales and marketing) and answer 6 (customer service) with the same cells in the standard error tables.
+2. Subtract customer service from sales and marketing using the published, rounded percentages. Use the national estimates directly. Each sector counts once in the 19-sector comparison. The separate XX category for companies spanning sectors or states is outside that count. The [survey methodology](https://www2.census.gov/data/experimental-data-products/business-trends-and-outlook-survey/methodology.pdf) lists excluded industries, including agricultural production.
+3. For a rough uncertainty check, place a range of two published standard errors on either side of each estimate. The ranges overlap in five sectors, including utilities, where the observed difference was only 0.3 points. In 14 they are separate. The workbook does not give the covariance between responses. This screen is descriptive and cannot establish significance for the paired differences.
+
+Sector labels are shortened. The data file includes the original codes. I selected this comparison after exploring the workbook. The result describes one pair of business functions.
+
+## Cite or reproduce this study
+
+Joe Fernandez, [AI adoption by industry in 2026, sales vs. customer service](https://softwarejoe.com/blog/ai-adoption-business-tasks/), Software Joe, December 12, 2026. Author’s calculations from the U.S. Census Bureau BTOS AI supplement.
+
+[Download the Python analysis](/ai-adoption-analysis.py.txt) and save it as `compare.py` beside the original Census workbook. Run `python compare.py AI_Supplement_Table_2026.xlsx > comparison.csv` with Python 3.9 or later. The script checks the source file against the December 12 snapshot and stops if it has changed.
+
+[Download the chart (SVG)](/ai-adoption-by-industry.svg) or [browse the research library](/research/) for the other studies, sources and correction contact.

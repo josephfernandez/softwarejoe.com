@@ -1,5 +1,5 @@
 ---
-const booking = Astro.url.pathname.replace(/\/$/, '') === '/blog' ? '/#book' : '#book';
+const booking = ['/blog','/research'].includes(Astro.url.pathname.replace(/\/$/, '')) ? '/#book' : '#book';
 ---
 <footer class="site-footer">
   <div class="footer-inner">

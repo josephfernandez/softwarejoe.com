@@ -31,6 +31,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month:
       <p class="subtitle">Compare software costs, test an AI receptionist or take a free worksheet back to your team.</p>
       <nav aria-label="Browse by topic">
         {shelves.map((s,i) => <a href={'#topic'+i}>{s.name}</a>)}
+        <a href="/research/" data-cta="guides_research">Research &amp; data</a>
       </nav>
     </header>
     <div class="page">

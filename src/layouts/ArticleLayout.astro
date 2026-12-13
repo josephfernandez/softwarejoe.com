@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import { newestFirst } from '../post-order';
+import { studies, dataRecord } from '../studies';
 import '../styles/guide-tools.css';
 import '../styles/workflow-example.css';
 import BaseLayout from './BaseLayout.astro';
@@ -20,6 +21,7 @@ export interface Props {
 
 const { title, description, slug, publishDate, updatedDate, relatedHub, relatedHubLabel } = Astro.props;
 const url = `https://softwarejoe.com/blog/${slug}/`;
+const study = studies.find(item=>item.slug===slug);
 
 // Cross-link siblings: same cluster (relatedHub) first, then fill with the most
 // recent other posts. Keeps every article linked to 2+ others so Google can crawl
@@ -35,6 +37,7 @@ const fmt = (d: Date) =>
 ---
 
 <BaseLayout title={`${title} | Software Joe`} description={description} image={`/og/${slug}.png`}>
+  {study && <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify(dataRecord(study))} />}
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify({
     "@context": "https://schema.org",
     "@type": "Article",
