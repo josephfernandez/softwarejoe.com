@@ -1,0 +1,115 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Booking from '../components/Booking.astro';
+import sheets from '../worksheets.json';
+
+const title = 'Free Small Business Excel Templates & Calculators | Software Joe';
+const description = 'Download eight Excel worksheets for client intake, change orders, manufacturing quotes and software tests. Get individual CSV files or try a calculator online.';
+const groups = [...new Set(sheets.map(s=>s.group))];
+const calculators = [
+  ['/automation-roi-calculator/','Automation ROI','Estimate hours saved and the time it takes to recover your setup cost.'],
+  ['/blog/ai-receptionist-vs-answering-service/#answering-cost','Answering service costs','Price the same calls by minute, per call or by distinct caller.'],
+  ['/blog/how-much-does-custom-software-cost/#compare-quotes','Software quote comparison','See which bid costs less after setup, monthly fees and staff time.'],
+  ['/blog/cost-of-manual-data-entry/#study','Manual data entry costs','Compare the cost of typing records with the cost of reviewing them.'],
+];
+---
+<BaseLayout title={title} description={description} image="/og/tools.png">
+  <Nav />
+  <main>
+    <header>
+      <div>
+        <h1>Free small business <span>templates</span></h1>
+        <p>Start with a client intake form, price a change order or check the software you’re about to buy. Get all eight worksheets in one Excel file. No sign-up required.</p>
+        <a class="cta-button" href="/small-business-templates.xlsx" download data-cta="tools_workbook">Download Excel workbook ↓</a>
+        <a class="jump" href="#sheets">Browse individual sheets</a>
+      </div>
+      <aside aria-label="Change order example from the workbook">
+        <div class="tab">02 &nbsp; / &nbsp; Change order</div>
+        <dl>
+          <div><dt>Approved estimate</dt><dd>$3,200</dd></div>
+          <div><dt>New materials</dt><dd>+$120</dd></div>
+          <div><dt>3 hours at $80</dt><dd>+$240</dd></div>
+          <div><dt>Delivery credit</dt><dd>−$60</dd></div>
+          <div><dt>Revised total</dt><dd>$3,500</dd></div>
+        </dl>
+        <a href="/blog/change-order-template/#workbench" data-cta="tools_preview">Try these numbers online →</a>
+      </aside>
+    </header>
+    <section id="sheets">
+      <h2>Pick a worksheet</h2>
+      <p>Use the yellow cells in Excel for your entries. The change order and manufacturing sheets calculate totals for you. The individual CSV files are plain worksheets you can open in a spreadsheet app.</p>
+      <nav aria-label="Find a worksheet">
+        {groups.map((g,i)=><a href={'#group-'+i}>{g}</a>)}
+        <a href="#calculators">Calculators</a>
+      </nav>
+      {groups.map((g,i)=><section class="group" id={'group-'+i}>
+        <h3>{g}</h3>
+        {sheets.filter(s=>s.group===g).map(s=><div class="item">
+          <div>
+            <h4><a href={'/blog/'+s.guide+'/'} data-cta={'tools_guide_'+s.id}>{s.title} →</a></h4>
+            <p>{s.summary}</p>
+          </div>
+          <a class="file" download href={'/'+s.id+'.csv'} aria-label={'Download '+s.title+' (CSV)'} data-cta={'tools_csv_'+s.id}>CSV ↓</a>
+        </div>)}
+      </section>)}
+    </section>
+    <section id="calculators">
+      <h2>Calculate a cost online</h2>
+      <div class="grid">
+        {calculators.map(([url,label,note],i)=><a href={url} data-cta={'tools_calc_'+i}><strong>{label} →</strong><span>{note}</span></a>)}
+      </div>
+    </section>
+    <section class="print">
+      <h2>Prefer paper?</h2>
+      <p>Print a <a href="/contractor-estimate-template/">blank contractor estimate</a> for a job walk. For a team meeting, try the <a href="/research/#worksheet">automation test worksheet</a> with three examples and an answer key.</p>
+    </section>
+    <Booking />
+  </main>
+  <Footer />
+</BaseLayout>
+<style>
+  main{max-width:1040px}
+  header{padding:clamp(28px,6vw,72px) 0;display:grid;grid-template-columns:1.36fr 1fr;align-items:center;gap:7%}
+  h1{font-size:clamp(2.4rem,5.5vw,4rem);line-height:1.04;letter-spacing:-.055em}
+  h1 span{color:var(--accent)}
+  h2{font-size:clamp(1.7rem,4vw,2.15rem);line-height:1.2;letter-spacing:-.04em;margin-bottom:12px}
+  header p{margin:18px 0 23px;font-size:1.15rem}
+  p,.grid span{color:var(--text-muted);line-height:1.52}
+  a:not(.cta-button){color:var(--accent);text-underline-offset:4px;font-weight:700}
+  a.jump{display:flex;width:fit-content;align-items:center;min-height:44px;margin-top:5px}
+  aside{border:1px solid var(--border);border-radius:18px;overflow:hidden;background:white;box-shadow:0 12px 28px #2e23150c}
+  .tab{padding:16px 20px;color:white;background:#123b32;font-weight:750;letter-spacing:-.02em}
+  dl div{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
+  dl div:last-child{font-weight:800;background:#dcf4e7}
+  dt,dd{padding:12px 18px}dd{text-align:right;min-width:110px;border-left:1px solid var(--border)}
+  dl div:not(:last-child) dd{background:#fff6d8}
+  aside a{display:block;padding:16px 18px}
+  #sheets,#calculators,.print{padding:32px 0;border-top:1px solid var(--border);scroll-margin-top:90px}
+  #sheets>p{max-width:760px}
+  nav{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:12px}
+  nav a{display:flex;align-items:center;min-height:44px}
+  .group{margin-top:32px;scroll-margin-top:96px}
+  h3{font-size:1.27rem;letter-spacing:-.025em;padding:10px 16px;border-radius:10px;background:#e6f2e9}
+  .item{padding:18px 16px;display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid var(--border)}
+  .item:last-child{border:0}
+  h4{font-size:1.12rem;margin-bottom:6px;line-height:1.35}
+  h4 a{display:inline-block;padding:4px 0}
+  .file{flex-shrink:0;padding:10px 18px;border:1px solid var(--accent);border-radius:28px;text-decoration:none;min-height:46px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid a{padding:20px;background:white;border:1px solid var(--border);border-radius:14px;text-decoration:none}
+  .grid strong{text-decoration:underline;font-size:1.1rem}
+  .grid span{display:block;font-weight:400;margin-top:6px}
+  .file:hover,.grid a:hover{background:var(--accent-dim)}
+  @media(max-width:770px){
+    header{display:block}header p{font-size:1.04rem}aside{margin-top:24px}
+    .item{padding:16px 4px;gap:10px;align-items:start}.file{padding:10px 12px}
+    .grid{grid-template-columns:1fr}
+  }
+  @media(max-width:460px){
+    dt,dd{padding:12px;font-size:.96rem}dd{min-width:80px}
+    .item{flex-direction:column}.file{padding:10px 18px}
+    .cta-button{font-size:.95rem;white-space:normal;text-align:center;padding:12px 14px}
+  }
+</style>

@@ -1,0 +1,10 @@
+[
+  {"id":"client-intake-form","name":"Client intake","title":"Client intake form","group":"Jobs and quotes","guide":"client-intake-form-template","summary":"Choose the right questions for a new project, a change request or a support issue."},
+  {"id":"contractor-change-order","name":"Change order","title":"Contractor change order","group":"Jobs and quotes","guide":"change-order-template","summary":"Record extra labor and materials, subtract credits and calculate the revised job total."},
+  {"id":"manufacturing-rfq","name":"Manufacturing RFQ","title":"Manufacturing quote request","group":"Jobs and quotes","guide":"manufacturing-quoting-software","summary":"Compare setup, materials and machine time at two order quantities."},
+  {"id":"ai-receptionist-test","name":"Receptionist","title":"AI receptionist test calls","group":"Calls and leads","guide":"how-to-test-an-ai-receptionist","summary":"Compare two providers on five calls, including a reschedule and a request for a person."},
+  {"id":"hvac-answering-service-test","name":"HVAC dispatch","title":"HVAC dispatch checklist","group":"Calls and leads","guide":"hvac-answering-service","summary":"Check how a service handles a second property, a date change and a failed handoff."},
+  {"id":"lead-follow-up-tests","name":"Lead follow-up","title":"Lead follow-up checklist","group":"Calls and leads","guide":"how-to-automate-lead-follow-up","summary":"Replay a duplicate request and a phone booking to see whether reminders stop in time."},
+  {"id":"order-entry-test","name":"Order entry","title":"Order entry test","group":"Orders and tracking","guide":"automate-order-entry","summary":"Send fictional purchase orders through a test system and compare the resulting drafts."},
+  {"id":"job-tracker-test","name":"Job tracker","title":"Job tracker comparison","group":"Orders and tracking","guide":"when-to-replace-excel-with-a-web-app","summary":"Run the same six steps in Excel and a proposed app to see where the job record gets out of sync."}
+]
