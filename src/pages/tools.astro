@@ -5,7 +5,7 @@ import Footer from '../components/Footer.astro';
 import Booking from '../components/Booking.astro';
 import sheets from '../worksheets.json';
 
-const title = 'Free Small Business Excel Templates & Calculators | Software Joe';
+const title = 'Free Calculators, Timesheets & Excel Templates | Software Joe';
 const description = 'Download eight Excel worksheets for client intake, change orders and quotes. Use free calculators for time cards, working days, job prices and software costs.';
 const groups = [...new Set(sheets.map(s=>s.group))];
 const calculators = [
@@ -25,26 +25,29 @@ const calculators = [
   <main>
     <header>
       <div>
-        <h1>Free small business <span>templates</span></h1>
-        <p>Start with a client intake form, price a change order or check the software you’re about to buy. Get all eight worksheets in one Excel file. No sign-up required.</p>
-        <a class="cta-button" href="/small-business-templates.xlsx" download data-cta="tools_workbook">Download Excel workbook ↓</a>
-        <nav aria-label="Jump to tools"><a href="#sheets">Individual sheets</a><a href="#calculators">Online calculators</a><a href="/timesheet-template/" data-cta="tools_timesheet">Timesheets →</a></nav>
+        <h1>Free tools and <span>templates</span></h1>
+        <p>Check your hours, plan a deadline or price a project. Use the calculators right here, without a login.</p>
+        <nav aria-label="Jump to tools"><a href="#calculators">Calculators</a><a href="#sheets">Excel worksheets</a><a href="/timesheet-template/" data-cta="tools_timesheet">Timesheets →</a></nav>
       </div>
-      <aside aria-label="Change order example from the workbook">
-        <div class="tab">02 &nbsp; / &nbsp; Change order</div>
-        <dl>
-          <div><dt>Approved estimate</dt><dd>$3,200</dd></div>
-          <div><dt>New materials</dt><dd>+$120</dd></div>
-          <div><dt>3 hours at $80</dt><dd>+$240</dd></div>
-          <div><dt>Delivery credit</dt><dd>−$60</dd></div>
-          <div><dt>Revised total</dt><dd>$3,500</dd></div>
-        </dl>
-        <a href="/blog/change-order-template/#workbench" data-cta="tools_preview">Try these numbers online →</a>
+      <aside aria-label="Everyday tools">
+        <div class="tab">What do you need to do?</div>
+        <a href="/time-card-calculator/" data-cta="quick_hours">Add up my shifts →</a>
+        <a href="/time-to-decimal/" data-cta="quick_decimal">Turn minutes into decimal hours →</a>
+        <a href="/business-days-calculator/" data-cta="quick_dates">Count workdays between dates →</a>
+        <a href="/sql-join-visualizer/" data-cta="quick_sql">Visualize a SQL join →</a>
       </aside>
     </header>
+    <section id="calculators">
+      <h2>Free time and cost calculators</h2>
+      <div class="grid">
+        {calculators.map(([url,label,note],i)=><a href={url} data-cta={'tools_calc_'+(['timecard','decimal'][i]??(i-2))}><strong>{label} →</strong><span>{note}</span></a>)}
+      </div>
+    </section>
     <section id="sheets">
-      <h2>Pick a worksheet</h2>
+      <h2>Small business Excel templates</h2>
+      <a class="cta-button" href="/small-business-templates.xlsx" download data-cta="tools_workbook">Download all eight worksheets ↓</a>
       <p>Use the yellow cells in Excel for your entries. The change order and manufacturing sheets calculate totals for you. The individual CSV files are plain worksheets you can open in a spreadsheet app.</p>
+      <p><a href="/blog/change-order-template/#workbench" data-cta="tools_preview">Try a sample change order online →</a></p>
       <nav aria-label="Find a worksheet">
         {groups.map((g,i)=><a href={'#group-'+i}>{g}</a>)}
         <a href="#calculators">Calculators</a>
@@ -60,11 +63,9 @@ const calculators = [
         </div>)}
       </section>)}
     </section>
-    <section id="calculators">
-      <h2>Free time and cost calculators</h2>
-      <div class="grid">
-        {calculators.map(([url,label,note],i)=><a href={url} data-cta={'tools_calc_'+(['timecard','decimal'][i]??(i-2))}><strong>{label} →</strong><span>{note}</span></a>)}
-      </div>
+    <section id="startup-kit">
+      <h2>Planning a software project?</h2>
+      <p><a href="/blog/custom-software-for-startups/#pickup-lab" data-cta="tools_startup">Try a working startup MVP →</a> Test a duplicate pickup, save the expected results and take the one-page test plan to a developer.</p>
     </section>
     <section class="print">
       <h2>Prefer paper?</h2>
@@ -86,12 +87,9 @@ const calculators = [
   a:not(.cta-button){color:var(--accent);text-underline-offset:4px;font-weight:700}
   aside{border:1px solid var(--border);border-radius:18px;overflow:hidden;background:white;box-shadow:0 12px 28px #2e23150c}
   .tab{padding:16px 20px;color:white;background:#123b32;font-weight:750;letter-spacing:-.02em}
-  dl div{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
-  dl div:last-child{font-weight:800;background:#dcf4e7}
-  dt,dd{padding:12px 18px}dd{text-align:right;min-width:110px;border-left:1px solid var(--border)}
-  dl div:not(:last-child) dd{background:#fff6d8}
-  aside a{display:block;padding:16px 18px}
-  #sheets,#calculators,.print{padding:32px 0;border-top:1px solid var(--border);scroll-margin-top:90px}
+  aside a{border-top:1px solid var(--border);display:block;padding:16px 18px}
+  #sheets,#calculators,#startup-kit,.print{padding:32px 0;border-top:1px solid var(--border);scroll-margin-top:90px}
+  #sheets .cta-button{margin:6px 0 20px}
   #sheets>p{max-width:760px}
   nav{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:12px}
   nav a{display:flex;align-items:center;min-height:44px}

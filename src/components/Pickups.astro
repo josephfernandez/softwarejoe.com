@@ -1,0 +1,174 @@
+---
+import {analyze,examples,signals} from '../lib/pickups.mjs';
+const start=analyze('AAB');
+---
+<p>A customer orders from two pickup locations. The first location checks in twice. Should your app tell the customer the entire order is ready?</p>
+<p><strong>Wait for both locations.</strong> That one rule gives us a useful first version to test. Try breaking it below, <a href="#startup-example">check when the build pays for itself</a> or <a href="/startup-mvp-kit.zip" download data-cta="pickup_kit">get the MVP test kit</a>.</p>
+<section id="pickup-lab" class="guide-tool" aria-labelledby="pickup-title">
+  <span class="kicker">Working prototype · Fictional orders</span>
+  <h2 id="pickup-title">Is order 42 ready?</h2>
+  <div class="tickets">
+    <div><strong>Oak · Order 42</strong><span>Needs North and South</span></div>
+    <div><strong>Elm · Order 42</strong><span>Needs North only</span></div>
+  </div>
+  <div class="inputs" hidden>
+    <label for="scenario">Choose a test</label>
+    <select id="scenario">
+      {examples.map(([code,name])=><option value={code}>{name} · {code}</option>)}
+      <option value="">Start empty</option>
+      <option value="custom" disabled>Custom sequence</option>
+    </select>
+    <div class="progress"><b>Add an update</b><span id="step-count">3 of 5</span></div>
+    <div class="events">
+      {Object.entries(signals).map(([ch,s])=><button type="button" data-add={ch}><b>{ch}</b> {s.label}</button>)}
+    </div>
+    <div class="tools"><button type="button" id="undo-pickup">Undo last</button><button type="button" id="clear-pickups">Clear all</button></div>
+  </div>
+  <noscript>In this example, North checks in twice before South checks in. Download the test kit to see all the other cases.</noscript>
+  <div class="log">
+    <h3>What gets queued at each step?</h3>
+    <p>Each column uses a different rule. A shop name means one new confirmation. Wait means no new message. A star marks a mistake.</p>
+    <table aria-label="Confirmation decisions by rule">
+      <thead><tr><th scope="col">Update</th><th scope="col">Count rows</th><th scope="col">Order ID only</th><th scope="col">Shop + ID</th></tr></thead>
+      <tbody id="actions">
+        {start.rows.map((r,i)=><tr><th scope="row">{i+1}. {r.ch}<small>{r.label}</small></th>
+          {r.values.map(v=><td class:list={{wrong:v!==r.values[2]}}>{v}{v!==r.values[2]?' *':''}</td>)}
+        </tr>)}
+      </tbody>
+    </table>
+    <div role="status" aria-atomic="true" id="finding"><b>Case AAB</b><p>{start.notes.join(' ')}</p></div>
+  </div>
+  <div class="export" hidden>
+    <button type="button" id="save-case">Save acceptance test (.md)</button>
+    <button type="button" id="copy-case">Copy link to this test</button>
+    <div role="status" id="copy-result"></div>
+  </div>
+  <p>This prototype runs in your browser. It only decides when to queue a message. Nothing is sent to a customer.</p>
+</section>
+<p><a href="/startup-mvp-kit.zip" download data-cta="pickup_kit_bottom"><strong>Download the startup MVP test kit (ZIP)</strong></a> with a printable brief, a worksheet, Python code and all 1,364 test sequences. <a href="#pickup-results">See the results and method</a>.</p>
+<script>
+  import {analyze,brief,examples,url,valid} from '../lib/pickups.mjs';
+  const root=document.querySelector<HTMLElement>('#pickup-lab')!;
+  const get=(id:string)=>document.getElementById(id)!;
+  const select=get('scenario') as HTMLSelectElement;
+  const adds=Array.from(root.querySelectorAll<HTMLButtonElement>('[data-add]'));
+  const prior=new URLSearchParams(location.search).get('pickups');
+  let code=prior&&valid(prior)?prior:'AAB';
+  const track=(name:string)=>(window as any).gtag?.('event',name);
+  let used=false;
+  const make=(tag:string,text:string)=>{
+    const el=document.createElement(tag);
+    el.textContent=text;
+    return el;
+  };
+  function render(next:string,interactive=true){
+    const {rows,notes}=analyze(next);
+    code=next;
+    select.value=examples.some(([key])=>key===code)||!code?code:'custom';
+    const count=code.length;
+    get('step-count').textContent=count+' of 5'+(count===5?' · Full':'');
+    for(const b of adds)b.disabled=count===5;
+    for(const id of ['undo-pickup','clear-pickups','save-case','copy-case']){
+      (get(id) as HTMLButtonElement).disabled=!count;
+    }
+    const body=get('actions');
+    body.replaceChildren();
+    rows.forEach((row,i)=>{
+      const tr=make('tr','');
+      const th=make('th',(i+1)+'. '+row.ch);
+      th.setAttribute('scope','row');
+      th.append(make('small',row.label));
+      tr.append(th);
+      for(const decision of row.values){
+        const wrong=decision!==row.values[2];
+        const td=make('td',decision+(wrong?' *':''));
+        td.classList.toggle('wrong',wrong);
+        tr.append(td);
+      }
+      body.append(tr);
+    });
+    get('finding').replaceChildren(make('b',count?'Case '+code:'No updates'),make('p',notes.join(' ')));
+    get('copy-result').replaceChildren();
+    if(interactive&&!used){track('pickup_test_used');used=true}
+  }
+  select.onchange=()=>render(select.value);
+  adds.forEach(b=>b.onclick=()=>{if(code.length<5)render(code+b.dataset.add!)});
+  get('clear-pickups').onclick=()=>render('');
+  get('undo-pickup').onclick=()=>render(code.slice(0,-1));
+  get('save-case').onclick=()=>{
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([brief(code)],{type:'text/markdown;charset=utf-8'}));
+    link.download='pickup-'+code+'.md';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+    track('pickup_spec_saved');
+  };
+  get('copy-case').onclick=async()=>{
+    const current=code;
+    const share=new URL(url(code));
+    share.searchParams.set('utm_source','mvp_case');
+    share.searchParams.set('utm_medium','referral');
+    share.searchParams.set('utm_campaign','pickup_test');
+    const href=share.href;
+    const result=get('copy-result');
+    try{
+      await navigator.clipboard.writeText(href);
+      if(current===code)result.textContent='Link copied for case '+code+'.';
+      track('pickup_link_copied');
+    }catch{
+      if(current!==code)return;
+      const a=document.createElement('a');
+      a.href=href;a.textContent=href;
+      result.replaceChildren('Copy this link manually. ',a);
+    }
+  };
+  document.querySelectorAll('a[href="/startup-mvp-kit.zip"]').forEach(a=>a.addEventListener('click',()=>track('pickup_kit_click')));
+  render(code,false);
+  root.querySelectorAll<HTMLElement>('.inputs,.export').forEach(div=>div.hidden=false);
+  window.addEventListener('pageshow',()=>render(code,false));
+</script>
+<style>
+  #pickup-lab{background:#e2f1e9;color:var(--text);font-size:1rem;line-height:1.45}
+  #pickup-lab [hidden]{display:none!important}
+  #pickup-lab h2{margin:3px 0 18px;font-size:clamp(1.6rem,4vw,2rem)}
+  #pickup-lab h3{font-size:1.16rem;margin:0}
+  .kicker{font-size:.9rem;color:#09684e;font-weight:750}
+  .tickets,.events{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .tickets{margin-bottom:16px}
+  .tickets div{background:#fffaf1;border-radius:10px;padding:13px;border-top:4px solid #eab545}
+  .tickets div+div{border-color:#73b0d4}
+  .tickets span{display:block;font-size:.93rem;margin-top:4px}
+  #scenario{margin:7px 0 15px}
+  .progress,.tools,.export{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .progress{justify-content:space-between;margin-bottom:8px}
+  .events button{border-radius:12px;display:flex;align-items:center;gap:9px;text-align:left;padding:9px}
+  .events b{background:#dbf3e6;display:grid;place-items:center;min-width:28px;height:28px;border-radius:8px}
+  #pickup-lab button:disabled{opacity:.6;cursor:default;text-decoration:none}
+  #pickup-lab .tools button{border:0;background:transparent;text-decoration:underline;text-underline-offset:4px;padding:5px}
+  .tools{justify-content:flex-end}
+  .log{background:white;border-radius:15px;padding:18px;margin-top:6px}
+  .log p{line-height:1.4}
+  #pickup-lab table{width:100%;table-layout:fixed;border-collapse:collapse;margin:14px 0}
+  #pickup-lab :global(:is(td,th)){padding:9px 4px;font-size:.93rem;line-height:1.24;border-bottom:1px solid #d2ded6;text-align:center;white-space:normal}
+  #pickup-lab :global(th:first-child){text-align:left;width:28%}
+  #pickup-lab :global(th){font-weight:750}
+  #pickup-lab :global(small){display:block;font-size:.85em;font-weight:500;margin-top:3px}
+  #pickup-lab :global(td:last-child){font-weight:750;background:#e2f1e9}
+  #pickup-lab :global(td.wrong){font-weight:750;background:#ffedb8;color:#823c0c}
+  #finding{background:#123b32;color:white;border-radius:10px;padding:13px}
+  #finding :global(b){color:#ffe29b}
+  #pickup-lab #finding :global(p){font-size:.98rem;color:white;margin:4px 0 0}
+  .export{margin-top:18px}
+  #save-case{color:white;background:#09684e}
+  #copy-result{overflow-wrap:anywhere}
+  @media(max-width:560px){
+    #pickup-lab{padding:12px}
+    .tickets div{padding:10px}
+    .log{padding:11px}
+    #pickup-lab :global(:is(th,td)){font-size:.81rem;padding:7px 2px}
+    .events button{padding:8px;font-size:.9rem;gap:6px}
+    .events b{min-width:23px;height:24px}
+    #pickup-lab table{margin-inline:-4px;width:calc(100% + 8px)}
+    .export button{width:100%}
+  }
+</style>

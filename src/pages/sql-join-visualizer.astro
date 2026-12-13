@@ -1,0 +1,223 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import {orders,pickups,joins,joinModel,explain} from '../lib/joins.mjs';
+const first=joinModel();
+const title='SQL Join Visualizer with Interactive Examples | Software Joe';
+const description='Trace INNER, LEFT, RIGHT, FULL and CROSS JOIN rows back to two tables. Fix duplicate matches, compare ON and WHERE, and download the SQL to practice.';
+const labels=['Keep matching pairs','Keep every order','Keep every pickup','Keep both sides','Pair every row'];
+---
+<BaseLayout title={title} description={description} image="/og/sql-join-visualizer.png">
+  <Nav />
+  <main>
+    <header>
+      <a href="/learn/">← Learn with Joe</a>
+      <h1>SQL join visualizer</h1>
+      <p>Two shops both have an order numbered 42. Can you join orders to pickups without mixing up the shops? <a href="#practice">Try three challenges</a>.</p>
+    </header>
+    <section id="lab" aria-label="SQL join examples">
+      <div id="choices" hidden>
+        <div class="switch" role="group" aria-label="Join type">
+          {joins.map((type,i)=><button type="button" data-kind={type} aria-pressed={i===0?'true':'false'}>{type}<span>{labels[i]}</span></button>)}
+        </div>
+        <div id="filters">
+          <label>Match on<select id="key"><option value="both">Order number + shop</option><option value="job">Order number alone</option></select></label>
+          <label>Pickup status<select id="filter"><option value="all">All pickups</option><option value="on">Ready in ON</option><option value="where">Ready in WHERE</option></select></label>
+        </div>
+        <a id="jump" href="#result">See 3 result rows ↓</a>
+      </div>
+      <noscript>Showing the INNER JOIN example. Download the tables or use the worked examples below to practice.</noscript>
+      <div class="desk">
+        <div class="source">
+          {[orders,pickups].map((rows,i)=><table>
+            <caption>{i?'Pickups':'Orders'} <span>{rows.length} rows</span></caption>
+            <thead><tr>{(i?['ID','Shop','Job','Place','State']:['ID','Shop','Job']).map(key=><th scope="col">{key}</th>)}</tr></thead>
+            <tbody>{rows.map((row,j)=><tr data-ref={(i?'P':'O')+row[0]} class:list={{active:j===0}}>
+              <th scope="row">{i?'P':'O'}{row[0]}</th>{row.slice(1).map(val=><td>{val}</td>)}
+            </tr>)}</tbody>
+          </table>)}
+          <small>Job is the order number. O and P label the two tables. The IDs in SQL are numbers.</small>
+        </div>
+        <div class="result" id="result">
+          <h2 id="out-title">INNER JOIN · 3 rows</h2>
+          <p id="hint" hidden>Select a pair to trace it.</p>
+          <div id="pairs">{first.result.map(([a,b])=><span>O{a} + P{b}</span>)}</div>
+          <p id="trace" role="status">{explain(first,first.result[0])}</p>
+        </div>
+      </div>
+      <div class="query">
+        <div><b>SQLite query</b><button id="copy-sql" hidden>Copy query</button></div>
+        <pre><code id="statement">{first.sql}</code></pre>
+      </div>
+      <div class="actions">
+        <a href="/sql-joins.sql" download data-cta="sql_setup">Download sample tables (.sql)</a>
+        <button id="file" hidden>Save tables + query</button>
+        <button id="share" hidden>Copy example link</button>
+      </div>
+      <p id="response" role="status"></p>
+    </section>
+    <section class="reading" id="practice">
+      <h2>SQL join practice</h2>
+      <p>Predict the result first. Open the example, then select a row to see why it appears. The answer under each question works without JavaScript.</p>
+      <article>
+        <h3>1. Why did three matches turn into six?</h3>
+        <p><a href="?key=job#lab">Join on order number alone</a>. Find a pickup assigned to the wrong shop. Which part of the match would you change?</p>
+        <details><summary>Check your answer</summary><p>O1 and O2 both have job 42. Each now matches P1, P2 and P3. That makes six pairs. O1 with P3 mixes Oak and Elm. Add <code>AND o.shop = p.shop</code> to get the three correct pairs. Using DISTINCT on the two row IDs would keep every wrong pair because each pair is unique.</p></details>
+      </article>
+      <article>
+        <h3>2. Where did order 77 go?</h3>
+        <p><a href="?join=LEFT&amp;filter=on#lab">Start with a LEFT JOIN</a>. Switch the Ready filter from ON to WHERE. Can you keep every order even if it has no ready pickup?</p>
+        <details><summary>Check your answer</summary><p>With the filter in ON, order O3 survives with a NULL pickup. Moving the filter to WHERE removes that row because its pickup state doesn’t equal Ready. You get two rows instead of three. Keep the filter in ON to retain all three orders.</p></details>
+      </article>
+      <article>
+        <h3>3. Which records have no partner?</h3>
+        <p><a href="?join=FULL#lab">Open the FULL JOIN</a>. Find both unmatched records. What changes when you switch to CROSS JOIN?</p>
+        <details><summary>Check your answer</summary><p>Oak order 77 has no pickup. Elm pickup P4 has no order for job 90. FULL JOIN keeps these two rows alongside three matching pairs. CROSS JOIN makes all 3 × 4 = 12 pairs, including unrelated ones.</p></details>
+      </article>
+      <h2>Five joins on the same tables</h2>
+      <p>With both keys and no status filter, INNER returns three pairs. LEFT adds one unmatched order, RIGHT adds one unmatched pickup, and FULL keeps both unmatched rows. CROSS skips the matching rule entirely.</p>
+      <p>To check my work, open the downloaded setup in a fresh SQLite database and run the displayed query. The visualizer models these examples in the browser. I checked all 25 combinations against SQLite. See the <a href="https://sqlite.org/lang_select.html">SQLite SELECT documentation</a> for join processing and use <a href="https://sqlite.org/releaselog/3_39_0.html">SQLite 3.39 or later</a> for RIGHT and FULL joins.</p>
+      <p>Why this matters in an app &nbsp;·&nbsp; <a href="/blog/custom-software-for-startups/?pickups=BCA#pickup-lab" data-cta="sql_mvp">See what happens to a customer’s confirmation when two shops share an order number.</a></p>
+      <p>Built by <a href="/about/">Joe Fernandez</a>. <a href="/learn/">Choose another lesson →</a></p>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+<script>
+  import {schema,joins,joinModel,explain,filters} from '../lib/joins.mjs';
+  const get=(id:string)=>document.getElementById(id)!;
+  const select=(id:string)=>get(id) as HTMLSelectElement;
+  const params=new URLSearchParams(location.search);
+  let kind=params.get('join')||'INNER';
+  if(!joins.includes(kind))kind='INNER';
+  const key=select('key'),filter=select('filter');
+  const buttons=[...document.querySelectorAll<HTMLButtonElement>('[data-kind]')];
+  key.value=params.get('key')==='job'?'job':'both';
+  filter.value=filters.find(v=>v===params.get('filter'))||'all';
+  const model=()=>joinModel(kind,key.value,filter.value);
+  const used=new Set<string>();
+  function track(event:string){
+    if(!used.has(event)){used.add(event);(window as any).gtag?.('event',event)}
+  }
+  let selected=0;
+  function highlight(i:number){
+    const m=model();
+    selected=i;
+    const [a,b]=m.result[i];
+    get('pairs').querySelectorAll('button').forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));
+    document.querySelectorAll<HTMLElement>('[data-ref]').forEach(el=>el.classList.toggle('active',el.dataset.ref==='O'+a||el.dataset.ref==='P'+b));
+    get('trace').textContent='Row '+(i+1)+'. '+explain(m,m.result[i]);
+    get('response').textContent='';
+  }
+  function render(row=0){
+    const m=model();
+    get('filters').hidden=kind==='CROSS';
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind===kind)));
+    get('out-title').textContent=m.kind+' JOIN · '+m.result.length+' rows';
+    get('jump').textContent='See '+m.result.length+' result rows ↓';
+    get('statement').textContent=m.sql;
+    get('pairs').replaceChildren();
+    m.result.forEach(([a,b],i)=>{
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=(a?'O'+a:'NULL')+' + '+(b?'P'+b:'NULL');
+      button.onclick=()=>{highlight(i);track('sql_row_traced')};
+      get('pairs').append(button);
+    });
+    highlight(Number.isInteger(row)&&row>=0&&row<m.result.length?row:0);
+  }
+  function change(){render();track('sql_join_used')}
+  for(const b of buttons)b.onclick=()=>{kind=b.dataset.kind!;change()};
+  key.onchange=filter.onchange=change;
+  async function copy(text:string,event:string){
+    const response=get('response');
+    try{await navigator.clipboard.writeText(text);response.textContent=event==='sql_link_copied'?'Example link copied.':'Query copied.';track(event)}
+    catch{response.textContent='Copy manually. '+text}
+  }
+  get('share').onclick=()=>{
+    const m=model();
+    const p=new URLSearchParams({join:m.kind,key:m.key,filter:m.filter,row:String(selected+1),utm_source:'sql_example',utm_medium:'referral',utm_campaign:'sql_joins'});
+    copy('https://softwarejoe.com/sql-join-visualizer/?'+p+'#lab','sql_link_copied');
+  };
+  get('copy-sql').onclick=()=>copy(model().sql,'sql_query_copied');
+  get('file').onclick=()=>{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([schema+'\n\n'+model().sql+'\n'],{type:'text/plain'}));
+    a.download='join-'+kind.toLowerCase()+'.sql';a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    track('sql_example_saved');
+  };
+  document.querySelectorAll('#practice details').forEach(d=>d.addEventListener('toggle',()=>{if(d.hasAttribute('open'))track('sql_answer_opened')}));
+  render(Number(params.get('row'))-1);
+  for(const id of ['choices','hint','copy-sql','file','share'])get(id).hidden=false;
+</script>
+<style>
+  main{max-width:1020px}
+  main [hidden]{display:none!important}
+  header{padding:42px 0 26px}
+  h1{font-size:clamp(2.2rem,5vw,3.8rem);letter-spacing:-.055em;line-height:1.07;margin:14px 0}
+  h2,h3{line-height:1.18;letter-spacing:-.035em}
+  h2{font-size:clamp(1.55rem,4vw,2.2rem)}
+  p{line-height:1.55;color:var(--text-muted);max-width:720px}
+  a,summary{font-weight:700;color:var(--accent);text-underline-offset:4px}
+  #jump{display:none}
+  #lab,#practice,#result{scroll-margin-top:90px}
+  #lab{background:#e2f1e9;border-radius:22px;padding:clamp(14px,3vw,28px);font-size:1rem}
+  .switch{display:flex;gap:7px;flex-wrap:wrap}
+  main :global(button),select{background:#fff;color:#123b32;border:1px solid #8cb6a7;border-radius:11px;min-height:44px;padding:9px 12px;font:700 1rem/1.25 'DM Sans',sans-serif;cursor:pointer}
+  main :global(button:hover){text-decoration:underline;text-underline-offset:3px}
+  .switch button{flex:1 0 auto}
+  .switch span{display:block;font-weight:500;font-size:.85rem;margin-top:4px}
+  .switch button[aria-pressed=true]{color:white;background:#123b32}
+  #filters,.desk{display:grid;grid-template-columns:1.12fr 1fr;gap:16px}
+  #filters{margin-top:16px}
+  label{font-weight:700}
+  select{display:block;width:100%;margin-top:5px;font-weight:500}
+  .desk{margin-top:20px;align-items:start}
+  .source,.result{background:white;border-radius:15px;padding:18px;min-width:0}
+  .result{background:#123b32;color:#fffaf1}
+  .result h2{font-size:1.37rem}
+  .result p{color:white;font-size:1rem;margin-top:10px}
+  #pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr));gap:7px;margin:16px 0}
+  #pairs :global(button),#pairs span{font:700 .95rem/1.2 monospace;padding:8px 2px}
+  #pairs :global(button[aria-pressed=true]),tr.active{background:#ffe59c;color:#123b32}
+  #pairs :global(button:focus-visible),.query button:focus-visible{outline-color:#ffdc78}
+  table{width:100%;font-size:.96rem;border-collapse:collapse}
+  table+table{margin-top:16px}
+  caption{text-align:left;font-weight:750;font-size:1.08rem;margin-bottom:6px}
+  caption span{float:right;color:#485f54;font-size:.86rem;font-weight:500}
+  th,td{padding:5px;text-align:left;border-bottom:1px solid #dae4dc}
+  thead{font-size:.92em;color:#485f54}
+  small{display:block;margin-top:13px;color:#485f54}
+  .query{background:#102622;color:white;padding:18px;border-radius:15px;margin-top:16px}
+  .query>div,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  pre,#response{margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+  pre{color:#ffefbd;font-size:1rem;line-height:1.55}
+  .actions{margin-top:18px;justify-content:start;gap:10px 16px}
+  .reading{max-width:740px;margin:45px auto 60px}
+  .reading h2{margin-top:36px}
+  .reading p{margin:12px 0 18px}
+  article{border-top:1px solid var(--border);padding:22px 0 14px}
+  summary{cursor:pointer;padding:9px 0}
+  @media(max-width:760px){
+    #jump{display:block;margin-top:12px}
+    .desk{grid-template-columns:minmax(0,1fr)}
+    .switch span{display:none}
+    .switch button{font-size:.9rem;padding:8px}
+    #filters{grid-template-columns:1fr 1fr;gap:9px}
+    select{min-width:0;padding:8px 2px}
+    label{min-width:0;font-size:.96rem}
+  }
+  @media(max-width:540px){
+    main{padding-inline:13px}header{padding:24px 4px 18px}
+    .source,.result,.query{padding:12px}
+    #filters{grid-template-columns:1fr}
+    select{padding:8px}
+    .desk{gap:10px;margin-top:12px}
+    table{font-size:clamp(.78rem,3.6vw,.95rem)}
+    td,th{padding:4px 2px}
+    #pairs{grid-template-columns:repeat(2,1fr)}
+    pre{font-size:.82rem}
+  }
+</style>

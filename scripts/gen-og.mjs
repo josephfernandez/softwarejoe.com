@@ -25,7 +25,7 @@ const pages = [
 // Blog articles from frontmatter
 const blogDir = path.join(ROOT, 'src', 'content', 'blog');
 for (const file of fs.readdirSync(blogDir).filter((f) => f.endsWith('.md'))) {
-  if (file === 'build-vs-buy-software.md') continue; // Custom comparison card.
+  if (['build-vs-buy-software.md','custom-software-for-startups.md'].includes(file)) continue; // Custom comparison card.
   const src = fs.readFileSync(path.join(blogDir, file), 'utf8');
   const title = (src.match(/^title:\s*["'](.+?)["']\s*$/m) || [])[1];
   if (title) {

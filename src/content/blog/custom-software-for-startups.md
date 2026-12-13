@@ -1,18 +1,38 @@
 ---
-title: "Custom Software for Startups: When to Build"
-description: "Compare a custom build with an off-the-shelf app using a worked example, an interactive break-even test and a free MVP scoping worksheet for founders."
+title: "Custom Software for Startups | A Working MVP Example"
+description: "Test a startup MVP on duplicate orders, compare build costs with staff time, and download a free scope template and acceptance tests to send to a developer."
 focusKeyword: "custom software for startups"
 publishDate: 2026-06-20
-updatedDate: 2026-12-12
+updatedDate: 2026-12-13
 relatedHub: "/custom-software-development/"
 relatedHubLabel: "Explore custom software development"
 ---
 
-Imagine a founder with a spreadsheet full of orders. Three people edit it, one person checks every row, and a customer just got two delivery confirmations. Should the team pay someone to build an app?
+<span id="pickup-results"></span>
 
-**I’d start by replaying the duplicate order.** If a setting in an existing tool prevents it, keep the tool. If the team has to make the same judgment call on every order, write down the rule and test whether software can handle it.
+## How one duplicate can fool a demo
 
-That’s how I’d evaluate custom software for startups. Below, you can [try the numbers](#startup-example) or <a href="/startup-mvp-scope.txt" download data-cta="startup_scope_download">download the one-page MVP worksheet</a>.
+In [case AAB](?pickups=AAB#pickup-lab), Oak’s North counter reports the same pickup twice. South reports once. Two different programs each queue one confirmation. A dashboard that only counts confirmations gives both programs a passing grade.
+
+Look at **when** each program acted. Counting rows queues the message on step two. The customer could leave home while half the order is still missing. Checking the pickup locations waits until step three.
+
+Then try [case BCA](?pickups=BCA#pickup-lab). Elm and Oak both have an order numbered 42. If the program marks 42 as handled when Elm finishes, Oak never gets a confirmation. This is why my test checks which shop got the message at each step. You can also [trace the mismatched rows in the SQL join visualizer](/sql-join-visualizer/?key=job#lab).
+
+### What I tested
+
+I tried every sequence of one through five updates drawn from four possibilities. A and B report Oak’s North and South pickups. C reports Elm’s only pickup. X lacks an order number and always goes to a dispatcher. Each sequence starts with two empty orders. One incorrect decision at any step fails the sequence.
+
+| Rule | Sequences with a wrong step |
+| --- | ---: |
+| Count rows separately for each shop | 522 of 1,364 |
+| Check locations but share order numbers across shops | 456 of 1,364 |
+| Check locations separately for each shop and order | 0 of 1,364 |
+
+The last rule keeps a set of completed pickup locations for each shop and order. It queues a single confirmation when every planned location appears. The SQLite example enforces one pending record per shop and order. I compared the decisions with a separate check that looks for the first C and the first point where both A and B have appeared.
+
+These counts describe the test cases. They can’t tell you how often a customer would encounter the problem. I assumed a fixed pickup list, one update at a time and no cancellations. A pending record also can’t tell you whether a message arrived. [Try the delivery failure tests](/blog/webhook-retries/) to see what happens when a system stops halfway through.
+
+Download the [results for all 1,364 sequences](/pickup-tests.csv) or save the [Python source](/pickup-tests.py.txt) as `pickup_tests.py`. Run `python pickup_tests.py AAB` to check the first example or `python pickup_tests.py` for the full CSV. The script uses Python 3.10 or newer with SQLite. The example data is fictional.
 
 ## When startups actually need custom software
 
@@ -28,15 +48,21 @@ If the software itself is the product, the first test might be a working prototy
 
 ## Start with an MVP you can test on real orders
 
-Imagine a startup coordinating deliveries for independent shops. A shop can split one order across two pickup locations. One customer should still get one confirmation. The spreadsheet has a row per pickup, so a simple “send on every new row” rule can send two messages.
-
-Here’s the minimum viable product (MVP) I’d test in that fictional business.
+For the delivery startup above, I’d limit the minimum viable product (MVP) to one decision a dispatcher makes every day.
 
 - **Keep** the order form, spreadsheet and messaging provider.
-- **Build** a small review screen that groups pickups by order number. Show the dispatcher which pickups are ready and whether a confirmation has already gone out.
+- **Build** a small review screen that groups pickups by shop and order number. Show the dispatcher which locations are ready and whether a confirmation is waiting to go out.
 - **Leave out** route optimization, a driver app and customer accounts until the team can demonstrate a need for each.
 
-Test a single pickup, a split pickup, a repeated update and an order with a missing number. The first two should produce one confirmation per order once all pickups are ready. A repeated update should produce no extra message. A missing number should send the order to a dispatcher for review.
+### How I’d spend the first week
+
+**Monday.** Ask the dispatcher to walk through one smooth pickup and one mistake. Record the decision after each update. Confirm which system owns the list of required locations.
+
+**Tuesday and Wednesday.** Build the read-only review screen against fictional orders. Give a developer [the five-step test](?pickups=AABCX#pickup-lab) and ask them to predict each decision before running it.
+
+**Thursday and Friday.** Replay a batch of past orders with customer details removed. Have the dispatcher compare the proposed messages with what actually happened. Leave sending turned off. For every disagreement, record whether the software, the source data or the original decision needs correction.
+
+I’d make the next funding decision after timing that review. If the existing tool can enforce the same rule with a setting, I’d keep the tool. If neither system knows which locations are required, I’d fix the order form first.
 
 I’ve worked on privacy, security and payments at Meta. Two questions I bring to this example are “What happens if the same update arrives twice?” and “Does the dispatcher need the customer’s full record to make this decision?” Try the [sample payment review](/workflow-automation-consulting/#payment-example) to see how a similar duplicate can show up in billing.
 
@@ -85,7 +111,7 @@ Before you ask a developer for a quote, give each candidate the same one-page br
 - What will the team measure before deciding whether to expand?
 - Who will own the accounts, source code and documentation, and who handles support?
 
-<a href="/startup-mvp-scope.txt" download data-cta="startup_scope_download">Download the editable MVP scoping worksheet</a>. It includes a sample acceptance test and a blank brief you can send to any developer.
+<a href="/startup-mvp-scope.txt" download data-cta="startup_scope_download">Download the editable MVP scoping worksheet</a> or [print the one-page test plan](/startup-mvp-plan.pdf). Pair it with a saved case from the [pickup prototype](#pickup-lab). Give both to each developer so you can compare their proposals against the same test.
 
 ## Bottom line
 

@@ -9,7 +9,7 @@ const directory = new URL('./src/content/blog/', import.meta.url);
 // tool. Keep deployment dates, styling and common navigation edits out of here.
 const changed = new Map([
   ['/', '2026-12-13'],
-  ['/about/', '2026-12-12'],
+  ['/about/', '2026-12-13'],
   ['/ai-assistant-setup/', '2026-12-12'],
   ['/ai-consulting-for-small-business/', '2026-12-12'],
   ['/api-integration-services/', '2026-12-12'],
@@ -22,6 +22,8 @@ const changed = new Map([
   ['/customer-portal-development/', '2026-12-12'],
   ['/data-entry-automation/', '2026-12-12'],
   ['/invoice-automation/', '2026-12-12'],
+  ['/learn/', '2026-12-13'],
+  ['/sql-join-visualizer/', '2026-12-13'],
   ['/markup-calculator/', '2026-12-13'],
   ['/quote-automation/', '2026-12-12'],
   ['/research/', '2026-12-13'],

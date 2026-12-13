@@ -1,0 +1,129 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+const lessons=[
+  {tag:'SQL',name:'Spot a bad join',question:'If two shops use order 42, which pickup belongs to which customer?',href:'/sql-join-visualizer/',action:'Trace the rows',check:'How many pairs does the INNER JOIN produce on job 42 alone?',choices:['Two','Three','Six'],correct:2,why:'Two orders match three pickups each. Add the shop to the match and six pairs become three.'},
+  {tag:'Python',name:'Catch a duplicate',question:'North checks in twice, then South checks in. When is the order ready?',href:'/blog/custom-software-for-startups/?pickups=AAB#pickup-lab',action:'Run the pickup test',check:'What proves both locations are ready?',choices:['Two reports','Both distinct locations','One order number'],correct:1,why:'Two updates from the same location look like two pickups to a row counter. Keep a set of the locations that reported in for that order.'},
+  {tag:'Systems',name:'Keep an order canceled',question:'A customer cancels. Then a delayed message asks for five units. Is the order open?',href:'/blog/webhook-retries/?sample=2#sample',action:'Compare four rules',check:'All three updates have different IDs. What keeps the late, older update from reopening this order?',choices:['Check the version','Skip repeated IDs','Accept the last arrival'],correct:0,why:'The cancellation is version 3. The late change is version 2. For this complete order snapshot, keeping the highest version preserves the cancellation.'},
+  {tag:'AI',name:'Find a reading error',question:'Someone crossed out 41 and wrote 36. Can a scanner read both numbers as one?',href:'/blog/invoice-ocr-accuracy/?sample=16#sample',action:'Inspect the invoice',check:'Why could 4,136 get through a basic quantity check?',choices:['It has no digits','It is a positive integer','It matches 36'],correct:1,why:'The scanner joined two quantities. A positive whole number can still be wrong. Compare it with the order and flag disagreements.'}
+];
+---
+<BaseLayout title="Learn Software Engineering with Interactive Examples | Software Joe" description="Practice SQL joins, Python logic, event ordering and AI error checking in four free lessons. Try a working example, then check your answer. No login required." image="/og/learn.png">
+  <Nav />
+  <main>
+    <header>
+      <a href="/about/">Learn with Joe Fernandez</a>
+      <h1>How does software <em>actually work?</em></h1>
+      <p>Follow an order from a database to a delivery. Try to break each example, then come back and check your reasoning. You can start anywhere, right in your browser.</p>
+      <div class="progress" hidden>
+        <progress max="4" value="0" aria-label="Questions solved"></progress>
+        <b id="count" role="status">0 of 4 solved</b>
+        <button id="again">Start over</button>
+      </div>
+      <small id="stored" hidden>Progress stays in this browser.</small>
+    </header>
+    {lessons.map((s,i)=><section id={'lesson-'+(i+1)} data-correct={s.correct}>
+      <div class="topic">
+        <span>0{i+1} &nbsp; / &nbsp; {s.tag}</span>
+        <h2>{s.name}</h2>
+        <p>{s.question}</p>
+        <a href={s.href} data-cta={'lesson_'+i}>{s.action} →</a>
+      </div>
+      <div class="exercise">
+        <h3 id={'question-'+i}>{s.check}</h3>
+        <div class="choices" hidden role="group" aria-labelledby={'question-'+i}>
+          {s.choices.map(c=><button type="button">{c}</button>)}
+        </div>
+        <div class="feedback" role="status"></div>
+        <p class="reason" hidden>{s.why}</p>
+        <noscript><details><summary>Show answer</summary><p>{s.why}</p></details></noscript>
+      </div>
+    </section>)}
+    <aside>
+      <h2>Take it further</h2>
+      <p>Change one input and write down what should happen before you run the code. If your prediction fails, you’ve found something worth investigating.</p>
+      <a href="/research/" data-cta="learn_data">Download data and Python examples →</a>
+      <a href="/automation-quiz/" data-cta="learn_quiz">Take the five-question automation quiz →</a>
+    </aside>
+  </main>
+  <Footer />
+</BaseLayout>
+<script>
+  const cards=Array.from(document.querySelectorAll<HTMLElement>('[data-correct]'));
+  const key='joe-lessons-v1';
+  let done=new Set<number>();
+  let storage=false;
+  try{
+    const raw=JSON.parse(localStorage.getItem(key)||'[]');
+    if(Array.isArray(raw))done=new Set(raw.filter(n=>Number.isInteger(n)&&n>=0&&n<cards.length));
+    storage=true;
+  }catch{}
+  const tracked=new Set<string>();
+  function track(name:string){
+    if(!tracked.has(name)){tracked.add(name);(window as any).gtag?.('event',name)}
+  }
+  function paint(){
+    document.querySelector('progress')!.value=done.size;
+    document.getElementById('count')!.textContent=done.size+' of 4 solved'+(done.size===4?' · Well done!':'');
+    cards.forEach((card,i)=>{
+      const ok=done.has(i);
+      const buttons=card.querySelectorAll('button');
+      buttons.forEach((b,j)=>{b.disabled=ok;b.classList.toggle('yes',ok&&j===Number(card.dataset.correct))});
+      card.querySelector<HTMLElement>('.reason')!.hidden=!ok;
+      card.querySelector<HTMLElement>('.feedback')!.textContent=ok?'Correct.':'';
+    });
+    document.getElementById('stored')!.hidden=!storage;
+  }
+  function save(){
+    try{localStorage.setItem(key,JSON.stringify([...done]))}catch{storage=false}
+    paint();
+  }
+  cards.forEach((card,i)=>{
+    card.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{
+      track('lesson_attempt');
+      if(j!==Number(card.dataset.correct)){
+        card.querySelector<HTMLElement>('.feedback')!.textContent='Try again. '+[
+          'Count the matching pickups for each shop separately.',
+          'Can one location report twice?',
+          'The messages arrived in the wrong order.',
+          'Consider what a check for a number greater than zero can detect.'
+        ][i];
+        return;
+      }
+      done.add(i);save();
+      if(done.size===4)track('lessons_finished');
+    });
+    card.querySelector<HTMLElement>('.choices')!.hidden=false;
+  });
+  document.getElementById('again')!.onclick=()=>{done.clear();save()};
+  document.querySelector<HTMLElement>('.progress')!.hidden=false;
+  paint();
+</script>
+<style>
+ main{max-width:990px}
+ main [hidden]{display:none!important}
+ header,aside{padding:clamp(32px,5vw,65px) 0}
+ h1{font-size:clamp(2.35rem,5vw,4rem);line-height:1.04;letter-spacing:-.055em;margin:12px 0 16px;max-width:780px}
+ em{font-style:normal;color:var(--accent)}
+ a,summary{color:var(--accent);font-weight:700;text-underline-offset:4px}
+ p{line-height:1.55;margin:10px 0 16px;color:var(--text-muted);max-width:685px}
+ .progress,.choices{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center}
+ progress{accent-color:var(--accent);width:min(220px,100%)}
+ small{color:var(--text-muted)}
+ button{border:1px solid #88b6a1;min-height:44px;border-radius:12px;background:white;color:var(--accent);padding:9px 13px;cursor:pointer;font:650 1rem/1.2 'DM Sans',sans-serif}
+ button:not(:disabled):hover{background:#d2eede}
+ button:disabled{cursor:default;color:var(--text-muted);border-color:#dbded2}
+ button.yes{background:#09684e;color:white}
+ #again{border:0;background:none;text-decoration:underline;text-underline-offset:4px}
+ section{display:grid;grid-template-columns:1fr 1.2fr;gap:6%;padding:28px 0;border-block-start:1px solid var(--border);scroll-margin-top:82px}
+ h2{line-height:1.14;font-size:1.8rem;letter-spacing:-.045em;margin-top:7px}
+ .topic span{color:var(--accent);font-weight:750}
+ .exercise{padding:22px;background:#e1f2e9;border-radius:18px}
+ section:nth-of-type(2n) .exercise{background:#ffefc6}
+ h3{font-size:1.09rem;line-height:1.33;margin-bottom:16px}
+ .feedback:not(:empty){font-weight:700;margin-top:14px}
+ .reason{font-size:1rem;margin-bottom:0}
+ aside a{display:block;padding:9px 0}
+ @media(max-width:740px){section{grid-template-columns:1fr;gap:20px}.exercise{padding:16px}.choices button{flex:auto}}
+</style>

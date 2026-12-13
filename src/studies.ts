@@ -23,6 +23,15 @@ export const rounding = {
 };
 export const studies = [
   {
+    slug:'custom-software-for-startups',id:'pickups',heading:'Split pickup confirmations across two shops',
+    source:'Software Joe · Python and SQLite · December 13, 2026',original:'/startup-mvp-kit.zip',
+    finding:'522 of 1,364',sub:'Sequences with a wrong decision when counting rows',
+    description:'Try the same order number at two shops. Compare confirmation decisions for every sequence of up to five reports drawn from four fictional updates.',
+    caveat:'These are simulated decisions with fixed pickup lists. The test excludes delivery, concurrent updates and cancellations.',
+    csv:'pickup-tests.csv',code:'pickup-tests.py.txt',period:'2026-12-13',
+    published:'2026-12-13',fragment:'#pickup-lab'
+  },
+  {
     slug:'how-much-does-custom-software-cost',id:'rates',heading:'Software developer hourly rates on federal contracts',
     source:'US General Services Administration · CALC+ · December 13, 2026',original:'https://api.gsa.gov/acquisition/calc/v3/api/ceilingrates/?search=labor_category:Software+Developer&export=y',
     finding:'$125.97',sub:'Median hourly ceiling across 222 listings',
@@ -113,7 +122,7 @@ export function dataRecord(study: typeof studies[number]) {
     creator:{'@type':'Person','@id':site+'/about/#joe',name:'Joe Fernandez',url:site+'/about/'},
     publisher:{'@type':'Organization','@id':site+'/#business',name:'Software Joe'},
     datePublished:study.published ?? '2026-12-12',temporalCoverage:study.period,
-    ...(['voice','document','webhook'].includes(study.id) ? {measurementTechnique:study.source} : {isBasedOn:study.original}), citation:study.source,
+    ...(['voice','document','webhook','pickups'].includes(study.id) ? {measurementTechnique:study.source} : {isBasedOn:study.original}), citation:study.source,
     distribution:{'@type':'DataDownload',encodingFormat:'text/csv',contentUrl:site+'/'+study.csv}
   };
 }

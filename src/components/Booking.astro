@@ -5,8 +5,10 @@
 <section id="book" class="section">
   <div class="card featured contact-card">
     
-    <h2>📅 Pick a time that works for you</h2>
-    <p>Free 30-minute chat over Zoom. Rather talk now? Call <a href="tel:+16508046179" data-cta="book_phone">650-804-6179</a>.</p>
+    <div class="meeting">Free 30-minute call with Joe · Zoom</div>
+    <h2>Let’s talk through your project.</h2>
+    <p class="agenda">Bring a question, a sketch or a task that takes too long. We’ll work out what’s worth building and what you can try first.</p>
+    <p>Prefer to call directly? <a href="tel:+16508046179" data-cta="book_phone">650-804-6179</a></p>
 
     <div class="booking-options">
       <a href="https://cal.com/softwarejoe/30min" data-cta="calendar_external" target="_blank" rel="noopener">Open calendar in a new tab ↗</a>
@@ -32,6 +34,12 @@
   </div>
 </section>
 <style>
+  #book{padding-top:28px}
+  .contact-card.featured{border:1px solid #bdd6ca;background:#ebf5ed;border-radius:22px}
+  .meeting{color:var(--accent);font-size:.96rem;font-weight:750}
+  .contact-card h2{margin-top:10px;font-size:clamp(1.6rem,3.6vw,2.2rem);font-weight:750;line-height:1.13;letter-spacing:-.04em}
+  .contact-card .agenda{max-width:535px;margin:0 auto 14px;font-size:1.04rem;line-height:1.5}
+  .contact-card .form-input{background:white;border-radius:10px}
   .booking-options{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px}
   .booking-options a{color:var(--accent);text-underline-offset:4px;font-weight:700;padding:10px 0}
   .contact-methods{display:flex;flex-direction:column}

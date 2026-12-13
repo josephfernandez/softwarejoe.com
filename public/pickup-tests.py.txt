@@ -1,0 +1,86 @@
+"""Software Joe | Split pickups. Requires Python 3.10+ with sqlite3.
+Save as pickup_tests.py. Run python pickup_tests.py > pickup-tests.csv
+To replay one case, run python pickup_tests.py AAB
+https://softwarejoe.com/blog/custom-software-for-startups/#pickup-lab
+
+Fictional inputs, no network. Each trace starts with empty state.
+The result is a sequence of decisions, not a log of sent messages.
+"""
+import csv
+import itertools
+import sqlite3
+import sys
+from collections import Counter
+
+# Both shops use order 42. Oak expects North and South. Elm expects North.
+EVENTS = {"A": ("Oak", 42, "North"), "B": ("Oak", 42, "South"),
+          "C": ("Elm", 42, "North"), "X": ("Oak", None, "North")}
+PLANS = {("Oak", 42): {"North", "South"}, ("Elm", 42): {"North"}}
+RULES = ("Count rows", "Order number only", "Shop and order")
+
+
+def expected(trace):
+    """Independent oracle: first step with BOTH A and B, first C, every X."""
+    first = {v: trace.find(v) for v in "ABC"}
+    oak = max(first["A"], first["B"]) if min(first["A"], first["B"]) >= 0 else -1
+    return ["Review" if v == "X" else "Oak" if i == oak else
+            "Elm" if i == first["C"] else "Wait" for i, v in enumerate(trace)]
+
+
+def replay(db, trace, rule):
+    # This is a serial simulation with one transaction per input.
+    with db:
+        db.execute("DELETE FROM reports")
+        db.execute("DELETE FROM pending")
+    decisions = []
+    for event in trace:
+        shop, order, pickup = EVENTS[event]
+        if order is None:
+            decisions.append("Review")
+            continue
+        key = "*" if rule == "Order number only" else shop
+        plan = PLANS[shop, order]
+        with db:
+            db.execute("INSERT INTO reports VALUES(?,?,?)", (key, order, pickup))
+            rows = [r[0] for r in db.execute(
+                "SELECT pickup FROM reports WHERE shop=? AND job=?", (key, order))]
+            ready = len(rows) >= len(plan) if rule == "Count rows" else plan.issubset(rows)
+            queued = ready and db.execute(
+                "INSERT OR IGNORE INTO pending VALUES(?,?)", (key, order)).rowcount
+            decisions.append(shop if queued else "Wait")
+    return decisions
+
+
+def run(writer, example=None):
+    counts = Counter()
+    writer.writerow(["Trace", "Expected", *RULES, "Replay"])
+    db = sqlite3.connect(":memory:")
+    try:
+        db.executescript("""
+        CREATE TABLE reports(shop TEXT, job INTEGER, pickup TEXT);
+        CREATE TABLE pending(shop TEXT, job INTEGER, PRIMARY KEY(shop,job));
+        """)
+        traces = [example] if example else (
+            "".join(s) for n in range(1, 6) for s in itertools.product(EVENTS, repeat=n))
+        for trace in traces:
+            target = expected(trace)
+            outputs = [replay(db, trace, rule) for rule in RULES]
+            if outputs[-1] != target:
+                raise AssertionError((trace, target, outputs))
+            for rule, result in zip(RULES, outputs):
+                counts[rule] += int(result != target)
+            url = "https://softwarejoe.com/blog/custom-software-for-startups/?pickups=" + trace
+            writer.writerow([trace, *(" / ".join(r) for r in [target, *outputs]), url + "#pickup-lab"])
+    finally:
+        db.close()
+    return counts
+
+
+if __name__ == "__main__":
+    case = sys.argv[1].upper() if len(sys.argv) > 1 else None
+    if case is not None and (not 1 <= len(case) <= 5 or set(case) - EVENTS.keys()):
+        raise SystemExit("Use one to five letters from A, B, C and X.")
+    sys.stdout.reconfigure(encoding="utf-8", newline="")
+    totals = run(csv.writer(sys.stdout, lineterminator="\n"), case)
+    if case is None:
+        print("Sequences with at least one wrong step:", dict(totals), file=sys.stderr)
