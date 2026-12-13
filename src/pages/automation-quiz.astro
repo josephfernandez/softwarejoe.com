@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import AutomationQuiz from '../components/AutomationQuiz.astro';
+const title='AI & Automation Quiz | Five Real Software Tests';
+const description='Can you predict what an invoice scanner, appointment bot and order system did? Try five questions, see the evidence and compare scores with your team.';
+const embed='<iframe src="https://softwarejoe.com/embed/automation-quiz/" title="Software Joe automation quiz" width="100%" height="800" style="border:0" loading="lazy" referrerpolicy="no-referrer"></iframe>';
+---
+<BaseLayout title={title} description={description} image="/og/automation-quiz.png">
+  <Nav />
+  <main class="practice">
+    <header>
+      <a href="/research/">Software Joe research</a>
+      <h1>Can you predict what the software did?</h1>
+      <p>Five questions from our AI and automation tests. The businesses are fictional. The results came from running the software.</p>
+      <noscript>Open each answer to check your prediction. Turn on JavaScript for multiple choice and automatic scoring.</noscript>
+    </header>
+    <AutomationQuiz />
+    <section id="team">
+      <h2>Try it with your team</h2>
+      <p>Give everyone the same five questions. Before revealing each answer, ask what they’d check before booking an appointment, approving a bill or sending an order to the warehouse.</p>
+      <div class="options">
+        <button type="button" data-copy="quiz" hidden>Copy a fresh quiz link</button>
+        <a href="/automation-quiz-slides.pdf" download data-cta="quiz_slides">Download the 11 slides (PDF) ↓</a>
+      </div>
+      <p role="status" id="quiz-status"></p>
+      <p>Project the first slide so everyone can scan the QR code. Each question has a separate answer slide. For a paper exercise, use the <a href="/automation-test-worksheet.pdf" data-cta="quiz_worksheet">two-page worksheet</a>.</p>
+      <details id="embed">
+        <summary>Add this quiz to a training page</summary>
+        <p>Paste this HTML where your site accepts an iframe. The quiz works in place. It has no analytics, answer collection or sign-up. Readers can open the supporting studies on Software Joe in a new tab.</p>
+        <label for="frame-code">Embed code</label>
+        <textarea id="frame-code" readonly rows="5" spellcheck="false">{embed}</textarea>
+        <div class="options">
+          <button type="button" data-copy="frame" hidden>Copy embed code</button>
+          <a href="/embed/automation-quiz/" target="_blank" rel="noopener">Preview in a new tab ↗</a>
+        </div>
+        <p role="status" id="frame-status"></p>
+      </details>
+    </section>
+    <section id="method">
+      <h2>Where the answers come from</h2>
+      <p>Each question is worth one point. We chose cases where a small difference changed the outcome. Your score reflects those five examples only. It cannot predict how another system or team will perform.</p>
+      <ul>
+        <li><a href="/blog/invoice-ocr-accuracy/">Invoice recognition and matching</a> uses fictional forms with known quantities and prices.</li>
+        <li><a href="/blog/ai-voice-agent-testing/">Appointment scheduling</a> tests a speech recognizer and a booking rule with synthetic voices.</li>
+        <li><a href="/blog/webhook-retries/">Order updates and retries</a> replays late messages and interruptions in local databases.</li>
+      </ul>
+      <p>The score stays in this tab. You choose whether to copy it. The link opens the same questions from the start.</p>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+<script>
+  const text={
+    quiz:'https://softwarejoe.com/automation-quiz/?utm_source=reader_share&utm_medium=referral&utm_campaign=automation_quiz',
+    frame:document.querySelector<HTMLTextAreaElement>('#frame-code')!.value
+  };
+  document.querySelector('[data-cta="quiz_slides"]')?.addEventListener('click',()=>{
+    (window as any).gtag?.('event','automation_quiz_slides_click');
+  },{once:true});
+  for(const button of document.querySelectorAll<HTMLButtonElement>('button[data-copy]')){
+    button.hidden=false;
+    const kind=button.dataset.copy as keyof typeof text;
+    const notice=document.getElementById(kind+'-status')!;
+    button.onclick=async()=>{
+      try{
+        await navigator.clipboard.writeText(text[kind]);
+        notice.textContent=kind==='frame'?'Embed code copied.':'Quiz link copied without a score.';
+        (window as any).gtag?.('event',kind==='frame'?'automation_quiz_embed_copied':'automation_quiz_link_copied');
+      }catch{
+        if(kind==='frame'){
+          document.querySelector<HTMLTextAreaElement>('#frame-code')!.select();
+          notice.textContent='Copy the selected code.';
+        }else notice.textContent=text.quiz;
+      }
+    };
+  }
+</script>
+<style>
+  .practice{max-width:790px;padding-block:32px}
+  header{margin-bottom:22px}
+  h1{font-size:clamp(2.14rem,6vw,3.32rem);letter-spacing:-.05em;line-height:1.04;margin:12px 0}
+  h2{font-size:clamp(1.42rem,4vw,1.82rem);letter-spacing:-.035em;line-height:1.15;margin-bottom:13px}
+  p,li,noscript{font-size:1.06rem;line-height:1.52;color:var(--text-muted)}
+  li{margin:12px 0 12px 22px}
+  a,button,summary{color:var(--accent);font-weight:700;text-underline-offset:4px}
+  section{margin:32px auto}
+  .options{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:14px}
+  button{background:white;cursor:pointer;font:700 1rem 'DM Sans',Arial,sans-serif;min-height:46px;border:1px solid var(--accent);border-radius:26px;padding:10px 16px}
+  button:hover{background:var(--accent-dim)}
+  summary{cursor:pointer;min-height:46px;padding:12px 0}
+  details{border-block:1px solid var(--border);margin-block:18px;padding:6px 0;scroll-margin-top:90px}
+  details[open]{padding-bottom:20px}
+  label{display:block;margin-top:14px;font-weight:700}
+  textarea{margin-top:6px;width:100%;border:1px solid #76978a;border-radius:10px;padding:10px;font:1rem/1.45 monospace}
+  [role=status]:not(:empty){overflow-wrap:anywhere;margin-top:12px}
+  #quiz-status+p{margin-top:14px}
+  @media(max-width:530px){.practice{padding:22px 14px}p,li{font-size:1rem}}
+</style>

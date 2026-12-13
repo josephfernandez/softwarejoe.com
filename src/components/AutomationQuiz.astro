@@ -1,0 +1,192 @@
+---
+import { quiz } from '../quiz';
+const { embedded=false }=Astro.props;
+const visit=(path:string)=>{
+  if(!embedded)return path;
+  const url=new URL(path,Astro.site);
+  url.searchParams.set('utm_source','training_widget');
+  url.searchParams.set('utm_medium','referral');
+  url.searchParams.set('utm_campaign','automation_quiz');
+  return url.href;
+};
+---
+<section id="challenge" class:list={['quiz',{embedded}]} aria-label="Five automation questions">
+  <div class="status">
+    <span id="where">Five cases</span>
+    <div aria-hidden="true">{quiz.map(()=><i></i>)}</div>
+    <span id="points" hidden>0 correct</span>
+  </div>
+  {quiz.map((q,i)=>
+    <section class="problem" aria-labelledby={'prompt-'+i} data-answer={q.correct}>
+      <p class="topic">{String(i+1).padStart(2,'0')} &nbsp; / &nbsp; {q.topic}</p>
+      <h2 id={'prompt-'+i} tabindex="-1">{q.prompt}</h2>
+      <p>{q.setup}</p>
+      {q.image&&<img src={q.image} width="880" height="520" alt="Fictional invoice 04. The printed 41 has a line through it. A blue 36 sits to the right."/>}
+      {q.evidence&&<dl>{q.evidence.map(([key,value])=><div><dt>{key}</dt><dd>{value}</dd></div>)}</dl>}
+      <div class="choices" hidden role="group" aria-labelledby={'prompt-'+i}>
+        {q.choices.map((answer,j)=><button type="button"><span>{'ABC'[j]}</span>{answer}</button>)}
+      </div>
+      <details class="explanation">
+        <summary>See answer</summary>
+        <h3 tabindex="-1">{q.choices[q.correct]}</h3>
+        <p>{q.lesson}</p>
+        <a href={visit(q.url)} target="_blank" rel={embedded?'nofollow noopener noreferrer':'noopener'}>{q.proof} ↗</a>
+      </details>
+      <button type="button" class="advance solid" hidden>{i===quiz.length-1?'See my results':'Next question'} →</button>
+    </section>
+  )}
+  <section id="final" hidden>
+    <p class="topic">Round complete</p>
+    <h2 tabindex="-1"></h2>
+    <p>Which check would have caught the most expensive mistake at your workplace?</p>
+    <ol>{quiz.map(q=><li><span></span><a href={visit(q.url)} rel={embedded?'nofollow noopener noreferrer':'noopener'} target="_blank">{q.topic} ↗</a></li>)}</ol>
+    <div class="actions">
+      {!embedded&&<button class="solid" id="copy-score" type="button">Copy score and quiz link</button>}
+      <button id="restart" type="button">Try again</button>
+    </div>
+    <p role="status" id="score-notice"></p>
+  </section>
+  {embedded&&<a class="origin" href={visit('/automation-quiz/')} rel="nofollow noreferrer noopener" target="_blank">Open the full quiz at Software Joe ↗</a>}
+</section>
+<script>
+  const root=document.getElementById('challenge')!;
+  const items=Array.from(root.querySelectorAll<HTMLElement>('.problem'));
+  const marks=root.querySelectorAll('i');
+  const where=document.getElementById('where')!;
+  const points=document.getElementById('points')!;
+  const final=document.getElementById('final')!;
+  const notice=document.getElementById('score-notice')!;
+  const finished=final.querySelector('h2')!;
+  const emitted=new Set<string>();
+  function event(name:string){
+    if(!root.classList.contains('embedded')&&!emitted.has(name)){
+      emitted.add(name);
+      (window as any).gtag?.('event',name);
+    }
+  }
+  const picked:boolean[]=[];
+  const score=()=>picked.filter(Boolean).length;
+  function focusStep(el:HTMLElement){
+    el.focus({preventScroll:true});
+    if(root.classList.contains('embedded')){
+      window.scrollTo({top:0,behavior:'instant'});
+    }else{
+      const top=root.getBoundingClientRect().top;
+      if(top<76||top>180)root.scrollIntoView({block:'start',behavior:'instant'});
+    }
+  }
+  function show(index:number,move=true){
+    const done=index===items.length;
+    items.forEach((step,i)=>{
+      step.hidden=i!==index;
+      step.querySelector<HTMLElement>('.choices')!.hidden=false;
+      step.querySelector('details')!.hidden=true;
+      step.querySelector('summary')!.hidden=true;
+      step.querySelector<HTMLElement>('.advance')!.hidden=true;
+      marks[i].classList.toggle('current',i===index);
+      if(i>=picked.length)marks[i].removeAttribute('data-hit');
+    });
+    where.textContent=done?'Results':'Question '+(index+1)+' of '+items.length;
+    points.hidden=false;
+    points.textContent=score()+' correct';
+    final.hidden=!done;
+    if(done){
+      finished.textContent='You got '+score()+' out of '+items.length;
+      final.querySelectorAll('li span').forEach((el,i)=>el.textContent=picked[i]?'Correct':'Missed');
+    }
+    if(move)focusStep(done?finished:items[index].querySelector('h2')!);
+  }
+  items.forEach((item,i)=>{
+    const choices=item.querySelector<HTMLElement>('.choices')!;
+    const expl=item.querySelector('details')!;
+    const next=item.querySelector<HTMLButtonElement>('.advance')!;
+    const result=expl.querySelector('h3')!;
+    const answer=result.textContent;
+    choices.querySelectorAll('button').forEach((btn,j)=>{
+      btn.onclick=()=>{
+        if(picked.length!==i)return;
+        const right=Number(item.dataset.answer)===j;
+        picked.push(right);
+        marks[i].dataset.hit=String(right);
+        points.textContent=score()+' correct';
+        choices.hidden=true;
+        expl.hidden=false;
+        expl.open=true;
+        result.textContent=(right?'Correct · ':'Answer · ')+answer;
+        next.hidden=false;
+        event('automation_quiz_started');
+        if(picked.length===items.length)event('automation_quiz_completed');
+        result.focus({preventScroll:true});
+        if(next.getBoundingClientRect().bottom>innerHeight||result.getBoundingClientRect().top<80)
+          result.scrollIntoView({block:'center',behavior:'instant'});
+      };
+    });
+    next.onclick=()=>show(i+1);
+  });
+  document.getElementById('restart')!.onclick=()=>{
+    picked.length=0;
+    notice.textContent='';
+    show(0);
+  };
+  document.getElementById('copy-score')?.addEventListener('click',async()=>{
+    const message='I got '+score()+'/5 on Software Joe’s automation quiz. Can you spot where the software got it wrong? https://softwarejoe.com/automation-quiz/?utm_source=reader_share&utm_medium=referral&utm_campaign=automation_quiz';
+    try{
+      await navigator.clipboard.writeText(message);
+      notice.textContent='Score and link copied.';
+      event('automation_quiz_score_copied');
+    }catch{notice.textContent=message}
+  });
+  show(0,false);
+</script>
+<style>
+  .quiz{scroll-margin-top:86px;background:white;border:1px solid #c9dcd1;border-radius:22px;overflow:hidden;color:#142f2b;font-family:'DM Sans',Arial,sans-serif;line-height:1.44;font-size:1rem}
+  .quiz [hidden]{display:none!important}
+  .status{display:flex;align-items:center;gap:18px;padding:16px 26px;background:#123b32;color:white;font-size:.95rem;font-weight:700}
+  .status div{display:flex;flex:1;gap:6px}
+  i{flex:1;background:#53756c;height:7px;border-radius:6px}
+  i.current{background:#ffdc7a}
+  i[data-hit=true]{background:#94e9bb}
+  i[data-hit=false]{background:#ff987b}
+  .problem,#final{padding:clamp(16px,3vw,28px)}
+  .problem+.problem{border-top:1px solid var(--border)}
+  h2{font-size:clamp(1.37rem,4.5vw,1.94rem);line-height:1.13;letter-spacing:-.04em;margin:8px 0}
+  h3{font-size:1.17rem;line-height:1.25;margin-bottom:7px}
+  h2:focus-visible,h3:focus-visible{outline:2px solid #09684e;outline-offset:3px;border-radius:3px}
+  .topic{font-size:.9rem;letter-spacing:.045em;font-weight:750;text-transform:uppercase;color:#09684e}
+  img{display:block;width:100%;margin:14px auto 0;max-width:380px;height:auto;border:1px solid #c9dcd1;border-radius:10px}
+  dl{margin-top:16px;background:#fff7dd;border-radius:12px;padding:8px 16px}
+  dl div,li{display:grid;grid-template-columns:1fr 2fr;gap:10px;align-items:baseline;padding:9px 0}
+  dl div+div,li+li{border-top:1px solid #142f2b23}
+  dt,li span{font-size:.9rem;font-weight:650}
+  dd{font-weight:650}
+  .choices{display:grid;gap:9px;margin-top:20px}
+  button{cursor:pointer;display:flex;gap:12px;align-items:center;font:680 1rem/1.3 'DM Sans',Arial,sans-serif;color:#09684e;padding:11px 14px;min-height:46px;background:white;border:1px solid #78a695;border-radius:12px;text-align:left}
+  button span{display:grid;place-items:center;flex:0 0 28px;height:28px;background:#e4f3ea;border-radius:50%;font-size:.9rem}
+  button:hover{background:#ebf8ef}
+  button.solid{background:#09684e;color:white;border-color:#09684e}
+  button.solid:hover{background:#094737}
+  details{margin-top:16px;padding:16px 18px;border-radius:14px;background:#ecf6ee}
+  summary,a{cursor:pointer;font-weight:700;color:#09684e;text-underline-offset:4px}
+  summary{margin-bottom:8px}
+  details a{display:inline-block;padding:10px 0 2px}
+  .advance,.actions{margin-top:16px}
+  .actions{display:flex;flex-wrap:wrap;gap:10px}
+  ol{padding:6px 0}
+  #score-notice{overflow-wrap:anywhere;margin-top:12px}
+  .origin{display:block;text-align:center;padding:10px 14px 18px;font-size:.95rem}
+  .embedded .problem,.embedded #final{padding:16px 20px}
+  .embedded img{max-width:310px}
+  .embedded h2{font-size:1.4rem}
+  @media(max-width:520px){
+    .status{font-size:.85rem;gap:10px;padding:14px}
+    .status div{gap:3px}
+    .choices{gap:8px;margin-top:14px}
+    .choices button{padding:8px 10px}
+    .embedded .problem,.embedded #final{padding:14px}
+    .embedded{font-size:.96rem}
+    dl div{grid-template-columns:1fr;gap:3px}
+    .embedded dl div{gap:1px;padding-block:5px}
+    li{grid-template-columns:68px 1fr}
+    details{padding:14px}
+  }
+</style>

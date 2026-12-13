@@ -14,6 +14,7 @@ const changed = new Map([
   ['/ai-consulting-for-small-business/', '2026-12-12'],
   ['/api-integration-services/', '2026-12-12'],
   ['/automation-roi-calculator/', '2026-12-13'],
+  ['/automation-quiz/', '2026-12-13'],
   ['/blog/', '2026-12-13'],
   ['/business-days-calculator/', '2026-12-13'],
   ['/contractor-estimate-template/', '2026-12-13'],
@@ -77,7 +78,7 @@ export default defineConfig({
         return lastmod ? { ...entry, lastmod } : entry;
       },
       // Exclude noindex pages (thank-you, etc.) from the sitemap.
-      filter: (page) => !/^\/(hi|thanks|404)\/?$/.test(new URL(page).pathname),
+      filter: (page) => !/^\/(?:embed\/|(?:hi|thanks|404)\/?$)/.test(new URL(page).pathname),
     }),
   ],
   // Static output (default). Vercel serves dist/ and deploys /api/* as functions.

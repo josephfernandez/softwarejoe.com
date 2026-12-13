@@ -1,0 +1,26 @@
+---
+import AutomationQuiz from '../../components/AutomationQuiz.astro';
+import '../../styles/global.css';
+import '../../styles/joe.css';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Software Joe automation quiz</title>
+    <style>
+      body{background:transparent;min-height:0}
+      main{padding:0;max-width:720px}
+      h1{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Software Joe automation quiz</h1>
+      <AutomationQuiz embedded />
+    </main>
+  </body>
+</html>
