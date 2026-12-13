@@ -40,6 +40,10 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month:
       {[...shelves,{name:'More guides',ids:posts.map(p=>p.id).filter(id=>!shelves.some(s=>s.ids.includes(id)))}].filter(group=>group.ids.length).map((group,i) => (
         <section id={i===shelves.length?'other':'topic'+i}>
         <h2>{group.name}</h2>
+        {group.name==='Field worksheets' && <a class="post-card" href="/contractor-estimate-template/" data-cta="guide_estimate">
+          <h3>Free contractor estimate template</h3>
+          <p>Price a sample job, download an Excel worksheet or print a blank PDF.</p>
+        </a>}
         {posts.filter(p=>group.ids.includes(p.id)).map((post) => (
           <a class="post-card" href={`/blog/${post.id}/`}>
             <h3>{post.data.title}</h3>

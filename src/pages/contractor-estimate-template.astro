@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Booking from '../components/Booking.astro';
+
+const title = 'Free Contractor Estimate Template (Excel & PDF) | Software Joe';
+const description = 'Download a printable contractor estimate or an Excel worksheet with automatic totals. Price a sample installation and see how one missing rate changes the job.';
+const fields = [
+  ['Labor hours', 18], ['Hourly rate ($)', 80],
+  ['Material sets', 10], ['Price per set ($)', 170],
+  ['Delivery ($)', 60]
+] as const;
+---
+<BaseLayout title={title} description={description}>
+  <Nav />
+  <main>
+    <div class="estimate">
+      <header>
+        <a href="/blog/#topic5">Field worksheets</a>
+        <h1>Free contractor estimate template</h1>
+        <p>Use the Excel sheet at your desk or take a one-page PDF to the job site. Both have 12 rows for labor, materials and other charges, plus space for the work you’re leaving out.</p>
+        <div class="downloads">
+          <a href="/contractor-estimate.xlsx" class="cta-button" download data-cta="estimate_excel">Download Excel</a>
+          <a href="/contractor-estimate.pdf" class="btn-outline" download data-cta="estimate_pdf">Get printable PDF</a>
+        </div>
+      </header>
+      <section aria-labelledby="example">
+        <h2 id="example">What would you charge for ten shelves?</h2>
+        <p>In this example, each set includes one shelf, brackets and hardware. The crew bills 18 hours in total. Delivery is a flat fee. Try changing the hours or setting delivery to zero for customer pickup.</p>
+        <form id="bid" hidden autocomplete="off">
+          <div class="numbers">
+            {fields.map(([name,value])=><label>{name}<input type="number" min="0" max="100000" step="0.01" inputmode="decimal" value={value} required /></label>)}
+            <button type="reset">Reset example</button>
+          </div>
+          <div class="totals">
+            <h3>Estimate before tax</h3>
+            <output aria-live="polite" aria-atomic="true"></output>
+            <dl>{['Labor','Materials','Delivery'].map(label=><div><dt>{label}</dt><dd></dd></div>)}</dl>
+            <p>Example prices in US dollars. Your entries stay on this page.</p>
+          </div>
+        </form>
+        <noscript>18 hours at $80 plus 10 sets at $170 and $60 delivery comes to $3,200 before tax.</noscript>
+      </section>
+      <section>
+        <h2>How to use the worksheet</h2>
+        <ol>
+          <li><strong>Describe the finished job.</strong> For example, “Install ten oak shelves on the east wall. Customer clears the room. Painting and wall repairs excluded.” Include the site, date and estimate number so you can find this version later.</li>
+          <li><strong>Count crew hours.</strong> Two people working nine hours each give you 18 hours. At $80 per hour, that’s $1,440. Enter 18 for quantity and 80 for unit price.</li>
+          <li><strong>Group materials that sell together.</strong> Ten shelf sets at $170 add $1,700. If the brackets are already in the set, remove any separate bracket charge.</li>
+          <li><strong>Separate one-time fees.</strong> One delivery at $60 brings this estimate to $3,200 before tax. Save a dated copy before you send it.</li>
+        </ol>
+        <h2>What if a price is missing?</h2>
+        <p>Clear the material price in the calculator. A total of $1,500 would look plausible, but it would leave out every shelf. The calculator pauses until you fill in the price. In Excel, an incomplete line shows “Check row” and holds the total. Enter zero only when the item really is included at no charge.</p>
+        <h2>When a customer changes the order</h2>
+        <p>Keep the original estimate. If the customer adds two shelves and picks up the materials, show the extra work and the $60 delivery credit separately. The <a href="/blog/change-order-template/">change order worksheet</a> starts with the same $3,200 job.</p>
+        <p>If your crew retypes the same rates every week, see <a href="/blog/how-to-automate-quotes/">how to turn job notes into an estimate</a> or <a href="/quote-automation/" data-cta="estimate_service">try a custom quoting workflow</a>.</p>
+      </section>
+    </div>
+    <Booking />
+  </main>
+  <Footer />
+</BaseLayout>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#bid')!;
+  const inputs = [...form.querySelectorAll('input')];
+  const total = form.querySelector('output')!;
+  const lines = form.querySelectorAll('dd');
+  const usd = new Intl.NumberFormat('en-US', {style:'currency',currency:'USD'});
+  function update() {
+    const missing = inputs.find(el=>!el.validity.valid);
+    if (missing) {
+      total.textContent = 'Check ' + missing.labels![0].textContent!.trim().toLowerCase();
+      lines.forEach(line=>line.textContent='—');
+      return;
+    }
+    const [hours,rate,sets,price,delivery] = inputs.map(el=>Math.round(el.valueAsNumber*100));
+    const cents = [Math.round(hours*rate/100),Math.round(sets*price/100),delivery];
+    lines.forEach((line,i)=>line.textContent=usd.format(cents[i]/100));
+    total.textContent = usd.format(cents.reduce((a,b)=>a+b,0)/100);
+  }
+  form.addEventListener('input',update);
+  form.addEventListener('reset',()=>requestAnimationFrame(update));
+  form.addEventListener('submit',event=>event.preventDefault());
+  form.hidden=false;
+  update();
+</script>
+<style>
+  .estimate{max-width:820px;margin:auto;padding:48px 16px 0}
+  header,section{padding-bottom:32px}
+  header a:not(.cta-button,.btn-outline),section a{color:var(--accent);font-weight:700;text-underline-offset:4px}
+  h1{font-size:clamp(2.2rem,6vw,3.7rem);letter-spacing:-.055em;line-height:1.05;margin:16px 0}
+  h2{font-size:clamp(1.55rem,4vw,2rem);line-height:1.18;letter-spacing:-.04em;margin:22px 0 14px}
+  p,li{color:var(--text-muted);font-size:1.1rem;line-height:1.6;margin-bottom:12px}
+  ol{padding-left:22px}
+  .downloads{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+  form:not([hidden]){display:grid;grid-template-columns:1.25fr 1fr;gap:24px;margin-top:24px}
+  .numbers,.totals{padding:24px;border:1px solid var(--border);border-radius:20px;background:white}
+  .numbers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  label,button,input{line-height:1.4;font-family:inherit;font-weight:650;font-size:1rem}
+  label{display:flex;flex-direction:column;justify-content:space-between}
+  input{background:#fffaf1;color:var(--text);border:1px solid #879d91;padding:11px 9px;width:100%;border-radius:8px;margin-top:4px}
+  input:invalid{border-color:#a43120}
+  button{align-self:end;border:0;background:none;color:var(--accent);text-decoration:underline;min-height:48px;cursor:pointer}
+  .totals{background:#123b32;color:white;min-width:0}
+  .totals h3{font-size:1rem;color:#c7f9e1}
+  output{display:block;font-size:clamp(1.7rem,4vw,2.1rem);font-weight:700;letter-spacing:-.04em;line-height:1.2;margin:8px 0 18px;overflow-wrap:anywhere}
+  dl div{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;border-top:1px solid #ffffff50;padding:7px 0}
+  .totals p{color:white;font-size:.9rem;margin:15px 0 0}
+  @media(max-width:740px){form:not([hidden]){grid-template-columns:100%;gap:12px}.numbers{padding:16px;gap:12px}.estimate{padding-top:28px}}
+  @media(max-width:430px){.downloads a{width:100%;text-align:center}}
+</style>

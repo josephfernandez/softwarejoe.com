@@ -3,6 +3,7 @@ title: "How to automate quotes and keep control of prices"
 description: "Walk through a sample estimate from job notes to approved quote, including what to do when a part has no current price."
 focusKeyword: "how to automate quotes and estimates"
 publishDate: 2026-12-12
+updatedDate: 2026-12-13
 relatedHub: "/quote-automation/"
 relatedHubLabel: "Explore quote automation"
 ---
@@ -18,6 +19,8 @@ Take a recent estimate and mark every piece of information that changes. For a s
 Keep the customer's wording in the notes. Put the numbers used for calculations into separate fields so someone can check them quickly.
 
 ## Work through a simple estimate
+
+To price a job of your own, use the [free contractor estimate template](/contractor-estimate-template/). Leave a price blank to see how the Excel sheet flags the missing amount.
 
 Here are invented figures for a first draft.
 

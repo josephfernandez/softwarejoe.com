@@ -3,6 +3,7 @@ title: "Contractor change order template and cost calculator"
 description: "Download a blank change order worksheet and calculate the revised job total. Try an example with extra labor, new materials and a credit for removed work."
 focusKeyword: "change order template"
 publishDate: 2026-12-12
+updatedDate: 2026-12-13
 relatedHub: "/quote-automation/"
 relatedHubLabel: "See how I automate contractor estimates"
 ---
@@ -14,6 +15,8 @@ A customer wants two extra shelves. Your crew needs three more hours at $80 per 
 That last line is why I’d start with the approved estimate. If an estimator simply adds $360, the office can end up charging for a delivery that nobody made.
 
 ## How to use the change order template
+
+Still pricing the original job? Start with the [contractor estimate template in Excel or PDF](/contractor-estimate-template/). The example there shows where the $3,200 came from.
 
 The [blank CSV worksheet](/contractor-change-order.csv) opens in a spreadsheet. Save a new copy for each request so you can still see the last approved price. The calculator above exports only the cost breakdown. Use the worksheet for the rest of the job record.
 

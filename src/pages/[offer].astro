@@ -92,6 +92,7 @@ const { service: s } = Astro.props;
       <div class="links"><h2>{s.id==='assistant' ? 'Need an AI assistant for your website?' : 'More from Joe'}</h2>
         {s.id==='assistant' && <p>My AI assistant setup also covers website chat. A visitor can ask about your service area or leave a callback request. We can start with one channel and share the answers your team has approved.</p>}
         <a href={`/blog/${s.guide}/`} data-cta={s.id+'_guide'}>{s.guideLabel}</a>
+        {s.id==='quotes' && <a href="/contractor-estimate-template/" data-cta="quotes_estimate">Get the free estimate template</a>}
         <a href={s.hub}>{s.hubLabel}</a>
       </div>
     </section>
