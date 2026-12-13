@@ -11,7 +11,7 @@ const home = Astro.url.pathname === '/';
   </div>
 </nav>
 <style>
-.nav{max-width:1140px;background:var(--bg);border-color:#193b3426;padding:15px 24px}
+.nav{max-width:1140px;background:var(--bg);border-color:#193b3426;padding:15px 24px;flex-wrap:wrap;column-gap:10px}
 .brand{font-size:1.48rem;letter-spacing:-.065em;line-height:1;white-space:nowrap}
 .brand span{font:700 1.59em/.85 'Caveat',cursive;color:var(--accent);margin-left:2px;letter-spacing:-.05em}
 .nav .nav-links a{display:inline-flex;align-items:center;min-height:42px;font-weight:650;color:var(--text);font-size:1rem}
@@ -22,5 +22,9 @@ const home = Astro.url.pathname === '/';
   .nav{padding:9px 16px}.nav .nav-links{gap:15px}.nav .nav-links a{font-size:.89rem}
   .brand{font-size:1.24rem}.nav .nav-links .nav-cta{display:none}
 }
-@media(max-width:360px){.nav{padding-inline:10px}.nav .nav-links{gap:10px}.brand{font-size:1.05rem}}
+@media(max-width:360px){
+  .nav{padding-inline:10px}
+  .nav .nav-links{gap:10px;flex:1 0 auto;justify-content:space-between}
+  .brand{font-size:1.05rem;margin-inline:auto}
+}
 </style>

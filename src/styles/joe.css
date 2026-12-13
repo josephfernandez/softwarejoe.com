@@ -7,12 +7,13 @@
 :root{--bg:#fffaf1;--text:#142f2b;--accent:#09684e;--accent-hover:#094737;--text-muted:#495d56;--border:#dbded2;--accent-dim:#dbf3e6}
 body{background:var(--bg);font-family:'DM Sans',Arial,sans-serif;color:var(--text)}
 h1,h2,h3{font-family:'DM Sans',Arial,sans-serif;text-wrap:balance}
-a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1253b2;outline-offset:4px}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #1253b2;outline-offset:4px}
+:where(a,button,summary,input,select,textarea):focus-visible{scroll-margin-block:90px}
 .eyebrow,.crumbs{font-family:'DM Sans',Arial,sans-serif;font-weight:700}
 .hero h1,.article-title{letter-spacing:-.05em;line-height:1.06}
 .cta-button,.btn-outline{border-radius:28px;font-family:inherit}
 .article-body h2,.page h2{letter-spacing:-.03em;line-height:1.22}
 #build,#book{scroll-margin-top:85px}
 .callbar{background:var(--bg)}
-.callbar a{border-radius:28px;font-family:inherit}
+.callbar a{border-radius:28px;font-family:inherit;min-width:0;text-align:center;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
