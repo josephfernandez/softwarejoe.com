@@ -1,0 +1,107 @@
+---
+import {readFileSync} from 'node:fs';
+import {studies} from '../studies';
+const study=studies.find(s=>s.slug===Astro.props.slug)!;
+const voice=study.id==='voice', docs=study.id==='document';
+// These exports have quoted fields and one physical line per case.
+const [columns,...records]=readFileSync('public/'+study.csv,'utf8').trim().split(/\r?\n/).map(line=>
+  Array.from(line.matchAll(/(?:^|,)("(?:[^"]|"")*"|[^,]*)/g),m=>m[1].startsWith('"')?m[1].slice(1,-1).replaceAll('""','"'):m[1]));
+if(records.length!==(voice?72:48)||records.some(r=>r.length!==columns.length))throw Error('Check '+study.csv);
+const rows=records.map(values=>Object.fromEntries(columns.map((name,i)=>[name,values[i]])));
+const groups=voice?['Quiet','Noise','Overlap']:docs?['Print','Reduced','Pen','Correction']:['Arrival','Dedup','Version','Reconcile'];
+const labels=voice?['Caller alone','Added noise','Overlapping reply']:docs?['Printed','Reduced resolution','Drawn digits','Crossed out and replaced']:['Last arrival wins','Skip repeated IDs','Newest version wins','Version + source check'];
+const scores=groups.map((key,i)=>{
+  const sample=voice||docs?rows.filter(r=>r.Condition===key):rows;
+  return {name:labels[i],n:sample.length,correct:sample.filter(r=>voice?r.Result==='Final':docs?r['All exact']==='1':r[key]===r.Expected).length};
+});
+const cases=rows.map(r=>{
+  const num=r.Case.padStart(2,'0');
+  const option=num+' · '+(voice?r.Voice+' · '+r.Condition:docs?r.Condition:r.Sequence.replaceAll(' > ',' → '));
+  const image=docs?'/test-forms/'+num+'-'+r.Condition+'.png':'';
+  const lines=voice?[
+    ['Caller script',r.Script],['Transcript',r.Transcript],['Requested time',r.Requested],['Proposed time',r.Proposed]
+  ]:docs?[
+    ['Reference',r.Reference+' → '+(r['Read reference']||'blank')],['Units',r.Units+' → '+(r['Read units']||'blank')],['Total',r.Total+' → '+(r['Read total']||'blank')]
+  ]:groups.map((key,i)=>[labels[i],r[key]+' · '+r[key+' writes']+(r[key+' writes']==='1'?' write':' writes')]);
+  const summary=voice?(r.Result==='Final'?'Corrected time captured':'Original time kept'):docs?(r['All exact']==='1'?'All three fields matched':'Review needed'):'Expected result · Canceled';
+  return {option,image,lines,summary};
+});
+const start=voice?50:docs?15:1;
+const selected=cases[start];
+---
+{voice?<p>The caller changed Thursday at five to Monday at ten. With a second voice speaking over the correction, the system kept Thursday. In <strong>13 of 24 overlapping clips</strong>, the original appointment survived the change. All 24 quiet clips and all 24 noise clips produced the requested time.</p>
+:docs?<p>On invoice 04, someone crossed out 41 and wrote 36 beside it. The automated reading came back as <strong>4136</strong>. I tested 48 synthetic forms to see which changes broke a simple document extraction process.</p>
+:<p>Skipping duplicate messages cut database writes from <strong>174 to 138</strong>. It still left the wrong final order in 32 of 48 delivery sequences. Checking the order version cut that to two.</p>}
+<section id="experiment" data-kind={study.id} data-cases={JSON.stringify(cases)} aria-labelledby="score-title">
+  <div class="source">{study.source}</div>
+  <h2 id="score-title">{voice?'Did the final time survive?':docs?'How many forms matched exactly?':'Did the order stay canceled?'}</h2>
+  {scores.map(s=><div class="score">
+    <div>{s.name}<b>{s.correct} / {s.n}</b></div>
+    <div class="bar" aria-hidden="true"><div style={{width:(100*s.correct/s.n)+'%'}}></div></div>
+  </div>)}
+  <p>{voice?'Each condition uses the same 12 scripts in two synthetic voices. The score covers weekday and hour only.':docs?'A pass requires the reference, quantity and total to match. Each row uses the same 12 fictional documents.':'Each rule received the same 48 sequences. Version 1 opens the order, 2 changes the quantity and 3 cancels it.'}</p>
+  <div class="reader">
+    <h3>{voice?'Read a transcript':docs?'Inspect a form':'Replay a delivery sequence'}</h3>
+    <label hidden>{voice?'Script, voice and condition':docs?'Form and condition':'Case and delivery order'}
+      <select>{cases.map((row,i)=><option value={i} selected={i===start}>{row.option}</option>)}</select>
+    </label>
+    {docs&&<><a class="form" href={selected.image}><img src={selected.image} alt="Open the selected fictional form at full size" width="880" height="520"/></a>
+      <p>Expected value → extracted value</p></>}
+    <div role="status" aria-atomic="true">
+      <dl>{selected.lines.map(([name,value])=><div><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+      <div class="verdict">{selected.summary}</div>
+    </div>
+    <noscript>All cases are available in the CSV.</noscript>
+  </div>
+  <div class="downloads">
+    <a href={'/'+study.csv} download data-cta={study.id+'_results'}>All results (CSV)</a>
+    <a href={'/'+study.code} download data-cta={study.id+'_code'}>Python code</a>
+    {docs&&<a href="/document-fixtures.zip" download data-cta="document_forms">48 forms (ZIP)</a>}
+  </div>
+</section>
+<script>
+  const panel=document.querySelector<HTMLElement>('#experiment')!;
+  const cases=JSON.parse(panel.dataset.cases!);
+  const select=panel.querySelector('select')!;
+  let used=false;
+  function render(){
+    const entry=cases[select.selectedIndex];
+    const img=panel.querySelector('img');
+    if(img){img.src=entry.image;img.closest('a')!.href=entry.image}
+    panel.querySelectorAll('dd').forEach((node,index)=>node.textContent=entry.lines[index][1]);
+    panel.querySelector('.verdict')!.textContent=entry.summary;
+  }
+  select.parentElement!.hidden=false;
+  select.addEventListener('change',()=>{
+    render();
+    if(used)return;
+    used=true;
+    (window as Window & {gtag?:(...args:string[])=>void}).gtag?.('event',panel.dataset.kind+'_case_viewed');
+  });
+  window.addEventListener('pageshow',render);
+</script>
+<style>
+  #experiment{background:white;border:1px solid #cddad3;border-radius:21px;padding:clamp(14px,3vw,28px);margin:24px 0;font-size:1rem;line-height:1.45;font-variant-numeric:tabular-nums}
+  .source{color:var(--accent);font-weight:750;font-size:.85rem}
+  #experiment h2{margin:6px 0 24px;font-size:1.55rem}
+  .score{margin-bottom:17px}
+  .score>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  b{white-space:nowrap}
+  .bar,.bar div{height:10px;border-radius:8px;background:#e4eee8}
+  .bar{margin-top:5px}
+  .bar div{background:#09684e}
+  #experiment p{font-size:.96rem;margin:10px 0}
+  .reader{background:#f6f6ee;padding:clamp(12px,3vw,22px);border-radius:15px;margin:22px 0 12px}
+  #experiment h3{font-size:1.23rem;letter-spacing:-.03em;margin:0 0 14px}
+  label,dt{font-weight:700;font-size:.91rem}
+  select{display:block;width:100%;min-height:48px;background:white;color:var(--text);border:1px solid #6d8278;border-radius:9px;font:inherit;font-size:1rem;padding:8px;margin:5px 0 14px}
+  .form,img{display:block;width:100%;height:auto}
+  img{border-radius:8px;border:1px solid #ccd7cf}
+  dl>div{padding:10px 0;border-top:1px solid #cbd8cd}
+  dt{color:#39564c}
+  dd{margin:3px 0;overflow-wrap:anywhere}
+  .verdict{padding:12px 14px;border-radius:10px;background:#153b32;color:white;font-weight:700}
+  .downloads{display:flex;flex-wrap:wrap;gap:2px 18px}
+  .downloads a{display:flex;align-items:center;min-height:44px;text-underline-offset:4px;font-weight:700}
+  @media(max-width:370px){select{padding-inline:3px}.reader{margin-inline:-6px}}
+</style>

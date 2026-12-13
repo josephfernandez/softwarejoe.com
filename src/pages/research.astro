@@ -4,9 +4,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { studies } from '../studies';
-const topics: Record<string,string> = {ventura:'Ventura County',barriers:'AI barriers',admin:'Office costs',industry:'AI by industry',trades:'Trade jobs',tasks:'AI tasks'};
-const title = 'Small Business Research & Public Data | Software Joe';
-const description = 'Explore Joe Fernandez’s research on AI adoption, administrative costs and Ventura County technology jobs. Download public data, charts, briefs and Python code.';
+const experiments: Record<string,string> = {voice:'Voice testing',document:'Invoice OCR',webhook:'Webhook retries'};
+const topics: Record<string,string> = {...experiments,ventura:'Ventura County',barriers:'AI barriers',admin:'Office costs',industry:'AI by industry',trades:'Trade jobs',tasks:'AI tasks'};
+const title = 'Small Business Software Research & Tests | Software Joe';
+const description = 'Inspect AI call transcripts, invoice OCR mistakes and webhook retry tests. Explore public data on AI and jobs. Download the cases, results and Python code.';
 ---
 <BaseLayout title={title} description={description} image="/og/research.png">
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify({
@@ -18,7 +19,7 @@ const description = 'Explore Joe Fernandez’s research on AI adoption, administ
     <header>
       <a class="byline" href="/about/"><img src={(await getPortrait()).src} width="44" height="44" alt=""/>Research by Joe Fernandez</a>
       <h1>Small business <span>research</span></h1>
-      <p>I use public data to investigate questions that come up when planning software projects. Each study includes the numbers, how I calculated them and what they can tell you about your own team.</p>
+      <p>What happens when a caller interrupts, someone corrects an invoice or an order arrives twice? Explore the tests, inspect individual mistakes and take the examples back to your team.</p>
       <nav aria-label="Research topics">
         {studies.map(s=><a href={'#'+s.id}>{topics[s.id]}</a>)}
       </nav>
@@ -34,7 +35,8 @@ const description = 'Explore Joe Fernandez’s research on AI adoption, administ
         <div class="links">
           <a href={'/'+s.csv} download data-cta={'data_'+s.id}>Data (CSV)</a>
           <a href={'/'+s.code} download data-cta={'code_'+s.id}>Python code</a>
-          <a href={s.original}>Original source</a>
+          <a href={s.original}>{experiments[s.id] ? 'Software reference' : 'Original source'}</a>
+          {s.id==='document' && <a href="/document-fixtures.zip" download data-cta="document_examples">48 forms (ZIP)</a>}
           {s.id==='industry' && <a href="/ai-adoption-brief.pdf" data-cta="library_brief">Brief (PDF)</a>}
           {s.id==='ventura' && <a href="/ventura-county-technology-report.pdf" data-cta="local_report_pdf">County brief (PDF)</a>}
           <button type="button" hidden data-cite={'Joe Fernandez. '+s.heading+'. Software Joe, December 12, 2026. https://softwarejoe.com/blog/'+s.slug+'/'}>Copy citation</button>
@@ -44,8 +46,8 @@ const description = 'Explore Joe Fernandez’s research on AI adoption, administ
     ))}
     <aside>
       <h2>Using this research</h2>
-      <p>These are my calculations using published federal estimates. I shortened some labels for readability. Each study links to its source and explains which groups are included. The files reflect the data available on December 12, 2026.</p>
-      <p>When citing a result, include the study link, source agency, survey period and population. A national average can hide important local differences. Check your own records before setting staffing or software budgets.</p>
+      <p>The engineering tests use fictional examples designed to expose specific failures. Cite the version, conditions and number of trials. A test score cannot tell you how often a problem will occur in your business.</p>
+      <p>The public data studies use federal estimates available on December 12, 2026. Include the source agency, survey period and population when citing a result. Each study explains the calculation and its limits.</p>
       <p>Found a discrepancy? <a href="mailto:joe@softwarejoe.com?subject=Research%20correction">Email Joe</a> with the study, row and source. Please leave customer information out of the message.</p>
     </aside>
   </main>

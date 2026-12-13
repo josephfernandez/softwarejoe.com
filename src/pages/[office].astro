@@ -43,6 +43,7 @@ const description = billing ?
       <div class="page">
         {billing ? <>
           <h2>How does automated invoice processing work?</h2>
+          <p>What if the original quantity is crossed out? <a href="/blog/invoice-ocr-accuracy/">Inspect an invoice where OCR turned 36 into 4136</a> before deciding which fields to review.</p>
           <p>Take the buyer’s side of a sample order. North Yard sends a purchase order for 14 blue bins. When the supplier’s invoice arrives, we can use the supplier name, invoice number and order reference to find the right records. A three-way match compares what you ordered, what arrived and what you were billed.</p>
           <ol>
             <li><strong>Purchase order 1842.</strong> North Yard agreed to pay $18 per bin. Fourteen bins come to $252.</li>
@@ -60,6 +61,7 @@ const description = billing ?
           <p>Tell me which app receives the bill, who confirms delivery and which mismatch costs the most time. We can sketch the first review screen using made-up details.</p>
         </> : <>
           <h2>How do two business apps share one order?</h2>
+          <p><a href="/blog/webhook-retries/">Replay 48 delivery sequences</a> to see how a late message can reopen a canceled order.</p>
           <p>An API is a way for one app to ask another to read or update a record. In the demo, a supplier receives North Yard’s order for 14 bins. The order app saves it, but the confirmation never reaches the inbox. Sending a second “create order” request without checking could leave the warehouse with two jobs.</p>
           <p>In this example, the buyer and PO number identify one order. We look up that pair before trying again. A different buyer can also have PO 1842. A later correction from North Yard needs a revision check so an old email can’t overwrite the new quantity.</p>
           <h2>Which kind of integration do you need?</h2>

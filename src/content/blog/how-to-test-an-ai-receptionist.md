@@ -92,3 +92,5 @@ These five calls test the fictional shop’s rules. Before taking real calls, ad
 For a field crew, try the [contractor call routing worksheet](/blog/answering-service-for-contractors/) with an estimate request, a schedule change and a delivery at the wrong gate.
 
 If your customers mostly type their questions, try the [website chatbot budget and ten-question test](/blog/ai-chatbot-for-small-business/).
+
+For a scheduling test, [read the transcripts from 72 synthetic audio clips](/blog/ai-voice-agent-testing/). Watch what happens to the second time when the assistant starts talking.

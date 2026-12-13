@@ -1,0 +1,49 @@
+Case,Condition,Sequence,Expected,Arrival,Dedup,Version,Reconcile,Arrival writes,Dedup writes,Version writes,Reconcile writes
+1,Ordered,1 > 2 > 3,Canceled,Canceled,Canceled,Canceled,Canceled,3,3,3,3
+2,Reordered,1 > 3 > 2,Canceled,Open x 5,Open x 5,Canceled,Canceled,3,3,2,2
+3,Reordered,2 > 1 > 3,Canceled,Canceled,Canceled,Canceled,Canceled,3,3,2,2
+4,Reordered,2 > 3 > 1,Canceled,Open x 2,Open x 2,Canceled,Canceled,3,3,2,2
+5,Reordered,3 > 1 > 2,Canceled,Open x 5,Open x 5,Canceled,Canceled,3,3,1,1
+6,Reordered,3 > 2 > 1,Canceled,Open x 2,Open x 2,Canceled,Canceled,3,3,1,1
+7,One retry,1 > 1 > 2 > 3,Canceled,Canceled,Canceled,Canceled,Canceled,4,3,3,3
+8,One retry,1 > 1 > 3 > 2,Canceled,Open x 5,Open x 5,Canceled,Canceled,4,3,2,2
+9,One retry,1 > 2 > 1 > 3,Canceled,Canceled,Canceled,Canceled,Canceled,4,3,3,3
+10,One retry,1 > 2 > 3 > 1,Canceled,Open x 2,Canceled,Canceled,Canceled,4,3,3,3
+11,One retry,1 > 3 > 1 > 2,Canceled,Open x 5,Open x 5,Canceled,Canceled,4,3,2,2
+12,One retry,1 > 3 > 2 > 1,Canceled,Open x 2,Open x 5,Canceled,Canceled,4,3,2,2
+13,One retry,2 > 1 > 1 > 3,Canceled,Canceled,Canceled,Canceled,Canceled,4,3,2,2
+14,One retry,2 > 1 > 3 > 1,Canceled,Open x 2,Canceled,Canceled,Canceled,4,3,2,2
+15,One retry,2 > 3 > 1 > 1,Canceled,Open x 2,Open x 2,Canceled,Canceled,4,3,2,2
+16,One retry,3 > 1 > 1 > 2,Canceled,Open x 5,Open x 5,Canceled,Canceled,4,3,1,1
+17,One retry,3 > 1 > 2 > 1,Canceled,Open x 2,Open x 5,Canceled,Canceled,4,3,1,1
+18,One retry,3 > 2 > 1 > 1,Canceled,Open x 2,Open x 2,Canceled,Canceled,4,3,1,1
+19,One retry,1 > 2 > 2 > 3,Canceled,Canceled,Canceled,Canceled,Canceled,4,3,3,3
+20,One retry,1 > 2 > 3 > 2,Canceled,Open x 5,Canceled,Canceled,Canceled,4,3,3,3
+21,One retry,1 > 3 > 2 > 2,Canceled,Open x 5,Open x 5,Canceled,Canceled,4,3,2,2
+22,One retry,2 > 1 > 2 > 3,Canceled,Canceled,Canceled,Canceled,Canceled,4,3,2,2
+23,One retry,2 > 1 > 3 > 2,Canceled,Open x 5,Canceled,Canceled,Canceled,4,3,2,2
+24,One retry,2 > 2 > 1 > 3,Canceled,Canceled,Canceled,Canceled,Canceled,4,3,2,2
+25,One retry,2 > 2 > 3 > 1,Canceled,Open x 2,Open x 2,Canceled,Canceled,4,3,2,2
+26,One retry,2 > 3 > 1 > 2,Canceled,Open x 5,Open x 2,Canceled,Canceled,4,3,2,2
+27,One retry,2 > 3 > 2 > 1,Canceled,Open x 2,Open x 2,Canceled,Canceled,4,3,2,2
+28,One retry,3 > 1 > 2 > 2,Canceled,Open x 5,Open x 5,Canceled,Canceled,4,3,1,1
+29,One retry,3 > 2 > 1 > 2,Canceled,Open x 5,Open x 2,Canceled,Canceled,4,3,1,1
+30,One retry,3 > 2 > 2 > 1,Canceled,Open x 2,Open x 2,Canceled,Canceled,4,3,1,1
+31,One retry,1 > 2 > 3 > 3,Canceled,Canceled,Canceled,Canceled,Canceled,4,3,3,3
+32,One retry,1 > 3 > 2 > 3,Canceled,Canceled,Open x 5,Canceled,Canceled,4,3,2,2
+33,One retry,1 > 3 > 3 > 2,Canceled,Open x 5,Open x 5,Canceled,Canceled,4,3,2,2
+34,One retry,2 > 1 > 3 > 3,Canceled,Canceled,Canceled,Canceled,Canceled,4,3,2,2
+35,One retry,2 > 3 > 1 > 3,Canceled,Canceled,Open x 2,Canceled,Canceled,4,3,2,2
+36,One retry,2 > 3 > 3 > 1,Canceled,Open x 2,Open x 2,Canceled,Canceled,4,3,2,2
+37,One retry,3 > 1 > 2 > 3,Canceled,Canceled,Open x 5,Canceled,Canceled,4,3,1,1
+38,One retry,3 > 1 > 3 > 2,Canceled,Open x 5,Open x 5,Canceled,Canceled,4,3,1,1
+39,One retry,3 > 2 > 1 > 3,Canceled,Canceled,Open x 2,Canceled,Canceled,4,3,1,1
+40,One retry,3 > 2 > 3 > 1,Canceled,Open x 2,Open x 2,Canceled,Canceled,4,3,1,1
+41,One retry,3 > 3 > 1 > 2,Canceled,Open x 5,Open x 5,Canceled,Canceled,4,3,1,1
+42,One retry,3 > 3 > 2 > 1,Canceled,Open x 2,Open x 2,Canceled,Canceled,4,3,1,1
+43,One missing,1 > 2,Canceled,Open x 5,Open x 5,Open x 5,Canceled,2,2,2,3
+44,One missing,1 > 3,Canceled,Canceled,Canceled,Canceled,Canceled,2,2,2,2
+45,One missing,2 > 1,Canceled,Open x 2,Open x 2,Open x 5,Canceled,2,2,1,2
+46,One missing,2 > 3,Canceled,Canceled,Canceled,Canceled,Canceled,2,2,2,2
+47,One missing,3 > 1,Canceled,Open x 2,Open x 2,Canceled,Canceled,2,2,1,1
+48,One missing,3 > 2,Canceled,Open x 5,Open x 5,Canceled,Canceled,2,2,1,1

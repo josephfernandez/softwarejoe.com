@@ -1,6 +1,30 @@
 const census = 'https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx';
 export const studies = [
   {
+    slug:'ai-voice-agent-testing',id:'voice',heading:'AI voice agent testing with overlapping speech',
+    source:'Software Joe · 72 synthetic audio trials',original:'https://huggingface.co/Systran/faster-whisper-base.en',
+    finding:'13 of 24',sub:'Overlapping clips where the proposed appointment stayed at the original time',
+    description:'Compare transcripts for 12 scheduling corrections with two synthetic voices, background noise and an overlapping reply.',
+    caveat:'One speech recognizer and one time extraction rule. No calls to a commercial receptionist.',
+    csv:'voice-test.csv',code:'voice-test.py.txt',period:'2026-12-12'
+  },
+  {
+    slug:'invoice-ocr-accuracy',id:'document',heading:'Invoice OCR accuracy on corrected forms',
+    source:'Software Joe · 48 synthetic forms',original:'https://pypi.org/project/rapidocr-onnxruntime/1.2.3/',
+    finding:'2 of 12',sub:'Forms with a crossed-out quantity where all three fields matched',
+    description:'See the images, expected values and OCR readings for six fictional invoices and six purchase orders in four conditions.',
+    caveat:'One fixed layout and programmatically drawn digits. The results cannot measure real handwriting accuracy.',
+    csv:'document-test.csv',code:'document-test.py.txt',period:'2026-12-12'
+  },
+  {
+    slug:'webhook-retries',id:'webhook',heading:'Webhook retries and out-of-order updates',
+    source:'Software Joe · 48 local SQLite replays',original:'https://www.sqlite.org/lang_upsert.html',
+    finding:'46 of 48',sub:'Delivery sequences that ended correctly when the newest order version won',
+    description:'Replay a creation, quantity change and cancellation across duplicate, late and missing deliveries. Compare four ways of updating one record.',
+    caveat:'Each event contains a complete order snapshot. The test measures final state and writes, with no live services or external actions.',
+    csv:'webhook-test.csv',code:'webhook-test.py.txt',period:'2026-12-12'
+  },
+  {
     slug:'ventura-county-technology-report', id:'ventura', heading:'Ventura County technology report',
     source:'Bureau of Labor Statistics · 2022–2025 QCEW', original:'https://www.bls.gov/cew/additional-resources/open-data/',
     finding:'+173 jobs', sub:'Change in annual average private payroll jobs in computer systems design and related services',
@@ -58,7 +82,7 @@ export function dataRecord(study: typeof studies[number]) {
     creator:{'@type':'Person','@id':site+'/about/#joe',name:'Joe Fernandez',url:site+'/about/'},
     publisher:{'@type':'Organization','@id':site+'/#business',name:'Software Joe'},
     datePublished:'2026-12-12',temporalCoverage:study.period,
-    isBasedOn:study.original, citation:study.source,
+    ...(['voice','document','webhook'].includes(study.id) ? {measurementTechnique:study.source} : {isBasedOn:study.original}), citation:study.source,
     distribution:{'@type':'DataDownload',encodingFormat:'text/csv',contentUrl:site+'/'+study.csv}
   };
 }

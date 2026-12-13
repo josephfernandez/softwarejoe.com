@@ -93,4 +93,6 @@ Suppose the office handles 25 jobs a week. Saving eight minutes per job frees 20
 
 Use the [automation ROI calculator](/automation-roi-calculator/) with your own figures. If most of your delay comes from waiting for approvals, start by making the revised price and the next decision easy to find.
 
+If orders travel between two apps, [replay a cancellation followed by a late update](/blog/webhook-retries/). Checking for duplicates alone can leave the order open.
+
 I can help you map one job across the apps you already use. For a [workflow automation consultation](/workflow-automation-consulting/), bring a sample estimate and one example of a change your team had to fix by hand.

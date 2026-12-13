@@ -1,0 +1,95 @@
+"""Software Joe, 12 Dec 2026. Save as documents.py. Python 3.13.
+Standard library: python documents.py --verify (with document-test.csv)
+OCR replay: unpack document-fixtures.zip next to this script, then
+pip install rapidocr-onnxruntime==1.2.3 onnxruntime==1.32.0 numpy==2.5.5 opencv-python==5.1.0.95 pillow==13.0.0
+python documents.py
+To recreate forms too, add --render (Arial and Arial Bold on Windows).
+"""
+import csv, hashlib, json, sys, zipfile
+from pathlib import Path
+from collections import Counter
+base=Path('forms')
+conditions=['Print','Reduced','Pen','Correction']
+fields=['Reference','Units','Total']
+# Original line segments for stylized digits, not samples of human handwriting.
+paths=['6,0 2,1 0,6 0,10 4,12 7,9 8,3 6,0','2,3 6,0 4,12',
+       '0,3 3,0 7,1 7,4 0,12 8,11','0,1 8,0 3,5 7,6 7,10 3,12 0,11',
+       '5,0 0,8 9,7 / 8,3 6,12','8,0 2,0 1,6 5,5 8,7 6,11 2,12 0,11',
+       '7,0 3,2 0,8 1,11 5,12 8,8 7,6 4,5 1,7','0,1 8,0 2,12 / 2,6 7,6',
+       '4,6 1,4 2,1 6,0 8,3 4,6 0,9 1,12 6,11 7,8 4,6','7,5 4,6 0,5 1,1 5,0 8,2 6,8 2,12']
+def truth(i):
+    qty=[12,48,70,36,25,89,16,57,32,64,93,20][i]
+    cents=qty*[1250,739,325,1805,439,586,2470,1080,921,435,777,1850][i]
+    return [('INV' if i<6 else 'PO')+str(71039+173*i),str(qty),f'{cents//100}.{cents%100:02d}']
+def draw(i,condition,path):
+    from PIL import Image,ImageDraw,ImageFont
+    im=Image.new('RGB',(880,520),'white')
+    pen=ImageDraw.Draw(im)
+    def text(x,y,s,px=32,bold=False):
+        font=ImageFont.truetype('arialbd.ttf' if bold else 'arial.ttf',px)
+        pen.text((x,y),s,font=font,fill='#122f2b',anchor='lm')
+    text(42,53,'INVOICE' if i<6 else 'PURCHASE ORDER',34,True)
+    text(588,53,'TEST COPY   /   '+str(i+1).zfill(2),21)
+    for k,(name,val) in enumerate(zip(fields,truth(i))):
+        y=170+110*k
+        pen.line((40,y-55,840,y-55),fill='#c9d2cf',width=2)
+        text(44,y,name,26)
+        if k==1 and condition in ('Pen','Correction'):
+            if condition=='Correction':
+                text(395,y,str(int(val)+5))
+                pen.line((380,y+8,453,y-5),fill='#174a9a',width=4)
+            for j,c in enumerate(val):
+                for stroke in paths[int(c)].split(' / '):
+                    points=[tuple(map(int,p.split(','))) for p in stroke.split()]
+                    pen.line([(510+33*j+3*x,y-18+3*t+(i%3-1)*j) for x,t in points],fill='#174a9a',width=4,joint='curve')
+        else:
+            text(510 if k==1 else 395,y,val)
+    text(44,481,'Fictional document   /   Software Joe research',18)
+    if condition=='Reduced':
+        im=im.resize((220,130),Image.Resampling.BOX).resize(im.size,Image.Resampling.BILINEAR)
+    im.save(path)
+def extract(tokens):
+    found=[[] for _ in fields]
+    for x,y,word in tokens:
+        for k in range(3):
+            if 330<x<840 and abs(y-(170+110*k))<55:
+                found[k].append((x,word))
+    return [''.join(''.join(w.split()) for x,w in sorted(g)) for g in found]
+def grade(i,read):
+    return [int(a==b) for a,b in zip(truth(i),read)]
+def run():
+    from rapidocr_onnxruntime import RapidOCR
+    model=RapidOCR()
+    base.mkdir(exist_ok=True)
+    with open('document-test.csv','w',encoding='utf8',newline='') as f:
+        w=csv.writer(f)
+        w.writerow(['Case','Type','Condition',*fields,'Read reference','Read units','Read total','Ref exact','Units exact','Total exact','All exact','Tokens','Image SHA256'])
+        for i in range(12):
+            for cond in conditions:
+                p=base/f'{i+1:02}-{cond}.png'
+                if '--render' in sys.argv: draw(i,cond,p)
+                result,_=model(str(p))
+                tokens=[[round(sum(pt[0] for pt in box)/4,2),round(sum(pt[1] for pt in box)/4,2),word] for box,word,score in (result or [])]
+                read=extract(tokens)
+                ok=grade(i,read)
+                w.writerow([i+1,'Invoice' if i<6 else 'Purchase order',cond,*truth(i),*read,*ok,int(all(ok)),json.dumps(tokens,ensure_ascii=False),hashlib.sha256(p.read_bytes()).hexdigest()])
+                f.flush()
+    if '--render' in sys.argv:
+        with zipfile.ZipFile('document-fixtures.zip','w',zipfile.ZIP_DEFLATED) as z:
+            for p in sorted(base.glob('*.png')): z.write(p)
+def verify():
+    rows=list(csv.DictReader(open('document-test.csv',encoding='utf-8-sig')))
+    assert len(rows)==48 and {(int(r['Case']),r['Condition']) for r in rows}=={(i+1,c) for i in range(12) for c in conditions}
+    for r in rows:
+        i=int(r['Case'])-1
+        read=extract(json.loads(r['Tokens']))
+        assert read==[r[k] for k in ['Read reference','Read units','Read total']]
+        assert truth(i)==[r[k] for k in fields]
+        ok=grade(i,read)
+        assert ok+[int(all(ok))]==[int(r[k]) for k in ['Ref exact','Units exact','Total exact','All exact']]
+        p=base/('{:02}-{}.png'.format(i+1,r['Condition']))
+        if p.is_file():assert hashlib.sha256(p.read_bytes()).hexdigest()==r['Image SHA256']
+    print(Counter((r['Condition'],r['All exact']) for r in rows))
+if __name__=='__main__':
+    if '--verify' not in sys.argv: run()
+    verify()

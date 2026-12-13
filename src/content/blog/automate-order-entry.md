@@ -66,3 +66,5 @@ Time a normal batch and then the same work with draft orders. Include opening at
 Use the [manual entry cost worksheet](/blog/cost-of-manual-data-entry/) to put a value on review time. Then include software fees in the [automation ROI calculator](/automation-roi-calculator/). If almost all the time goes into chasing missing units, try changing the order form before paying for an integration.
 
 Before the purchase order arrives, [try a manufacturing RFQ with two quantities](/blog/manufacturing-quoting-software/) to see why the part revision and batch size matter.
+
+For the next step, [inspect the OCR readings from 48 forms](/blog/invoice-ocr-accuracy/) and see how an old quantity can get mixed into the new one.

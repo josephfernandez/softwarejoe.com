@@ -1,0 +1,101 @@
+"""Software Joe, 12 Dec 2026. Save as voice.py. Windows PowerShell + David and Zira Desktop.
+Python 3.13, pip install faster-whisper==1.2.1 ctranslate2==4.9.3 numpy==2.5.5
+python voice.py             # renders locally, downloads base.en if missing
+python voice.py --verify    # just re-score voice-test.csv, standard library only
+"""
+import csv, hashlib, json, re, subprocess, sys, wave
+from pathlib import Path
+from collections import Counter
+DAYS='monday tuesday wednesday thursday friday'.split()
+HOURS='one two three four five six seven eight nine ten eleven twelve'.split()
+SLOTS=[('Monday nine','Tuesday ten'),('Tuesday two','Friday four'),('Wednesday eleven','Monday one'),
+       ('Friday three','Thursday eight'),('Thursday ten','Wednesday two'),('Monday four','Friday nine'),
+       ('Tuesday eight','Wednesday eleven'),('Wednesday one','Tuesday three'),('Thursday five','Monday ten'),
+       ('Friday nine','Tuesday twelve'),('Monday eleven','Thursday two'),('Tuesday three','Friday five')]
+def phrases(i):
+    day,hour=SLOTS[i][0].split()
+    new,time=SLOTS[i][1].split()
+    return (['Can I book a repair for ','Please send the technician on ','I need a service visit on '][i%3]+day+' at '+hour+'.',
+            ['Actually, make that ','Sorry, could we do ','Wait, I meant ','Change that to '][i%4]+new+' at '+time+' instead.')
+def parse(text):
+    s=re.sub(r'[^a-z0-9 ]',' ',text.lower())
+    s=re.sub(r'\b(1[0-2]|[1-9])\b',lambda m:HOURS[int(m[0])-1],s)
+    pairs=re.findall(r'\b('+'|'.join(DAYS)+r')\s+(?:at\s+)?('+'|'.join(HOURS)+r')\b',s)
+    return [d.title()+' '+h for d,h in pairs]
+def grade(i,text):
+    hits=parse(text)
+    first,last=SLOTS[i]
+    out=hits[-1] if hits else 'Review'
+    return (' / '.join(hits),out,'Final' if out==last else 'Stale' if out==first else 'Review' if not hits else 'Other')
+def render(folder):
+    voices=['David','Zira']
+    jobs=[]
+    for voice in voices:
+        for i in range(12):
+            for j,text in enumerate(phrases(i)):
+                jobs.append([voice,str(i)+voice+str(j),text])
+        jobs.append([voice,voice,'Okay, I have that time down for you.'])
+    (folder/'jobs.json').write_text(json.dumps(jobs))
+    ps="""
+$ErrorActionPreference='Stop'
+Add-Type -AssemblyName System.Speech
+$jobs=Get-Content jobs.json -Raw|ConvertFrom-Json
+$format=New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(16000,16,1)
+foreach($job in $jobs){
+  $s=New-Object System.Speech.Synthesis.SpeechSynthesizer
+  $s.SelectVoice('Microsoft '+$job[0]+' Desktop')
+  $s.SetOutputToWaveFile((Join-Path (Get-Location) ($job[1]+'.wav')),$format)
+  $s.Speak($job[2])
+  $s.Dispose()
+}
+"""
+    subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',ps],cwd=folder,check=True)
+def audio(folder):
+    import numpy as np
+    def clip(name):
+        with wave.open(str(folder/(name+'.wav'))) as w:
+            assert (w.getframerate(),w.getsampwidth(),w.getnchannels())==(16000,2,1)
+            v=np.frombuffer(w.readframes(w.getnframes()),dtype='<i2').astype(float)
+        idx=np.flatnonzero(abs(v)>150)
+        v=v[max(0,idx[0]-320):idx[-1]+321]
+        return v/np.sqrt(np.mean(v*v))
+    for i in range(12):
+        for voice,other in [('David','Zira'),('Zira','David')]:
+            a,b=[clip(str(i)+voice+str(k)) for k in [0,1]]
+            reply=clip(other)
+            for condition in ['Quiet','Noise','Overlap']:
+                mix=b.copy()
+                if condition=='Noise':
+                    noise=np.random.default_rng(2026+i).standard_normal(len(b))
+                    mix+=noise/np.sqrt(np.mean(noise*noise))*10**(-8/20)
+                if condition=='Overlap':
+                    n=min(len(reply),len(b))
+                    mix[:n]+=reply[:n]
+                track=np.concatenate([a,np.zeros(6400),mix])
+                yield i,voice,condition,(track*.9/abs(track).max()).astype('<f4')
+def run():
+    from faster_whisper import WhisperModel
+    folder=Path('voice-audio')
+    folder.mkdir(exist_ok=True)
+    render(folder)
+    model=WhisperModel('base.en',device='cpu',compute_type='int8',cpu_threads=4)
+    with open('voice-test.csv','w',encoding='utf8',newline='') as f:
+        writer=csv.writer(f)
+        writer.writerow('Case,Voice,Condition,Original,Requested,Script,Transcript,Times found,Proposed,Result,Audio SHA256'.split(','))
+        for i,voice,condition,sound in audio(folder):
+            segments,_=model.transcribe(sound,language='en',beam_size=5,temperature=0,condition_on_previous_text=False,vad_filter=False)
+            text=' '.join(t.text.strip() for t in segments)
+            writer.writerow([i+1,voice,condition,*SLOTS[i],' '.join(phrases(i)),text,*grade(i,text),hashlib.sha256(sound.tobytes()).hexdigest()])
+            f.flush()
+def verify():
+    rows=list(csv.DictReader(open('voice-test.csv',encoding='utf-8-sig')))
+    assert len(rows)==len(set((r['Case'],r['Voice'],r['Condition']) for r in rows))==72
+    for row in rows:
+        i=int(row['Case'])-1
+        assert (row['Original'],row['Requested'])==SLOTS[i]
+        assert row['Script']==' '.join(phrases(i))
+        assert grade(i,row['Transcript'])==tuple(row[k] for k in ['Times found','Proposed','Result'])
+    print(Counter((r['Condition'],r['Result']) for r in rows))
+if __name__=='__main__':
+    if '--verify' not in sys.argv: run()
+    verify()

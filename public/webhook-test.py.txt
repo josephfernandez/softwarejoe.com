@@ -1,0 +1,53 @@
+"""Software Joe. Python 3.13 standard library. Save as events.py.
+python events.py > webhook-test.csv
+No external requests. Each input is a complete snapshot of one order.
+"""
+import csv, itertools, sqlite3, sys
+
+states={1:'Open x 2',2:'Open x 5',3:'Canceled'}
+def cases():
+    base=(1,2,3)
+    yield 'Ordered',base
+    for seq in itertools.permutations(base):
+        if seq!=base: yield 'Reordered',seq
+    for v in base:
+        for seq in sorted(set(itertools.permutations(base+(v,)))):
+            yield 'One retry',seq
+    for seq in itertools.permutations(base,2):
+        yield 'One missing',seq
+
+def replay(seq):
+    with sqlite3.connect(':memory:') as db:
+        db.executescript("""
+        CREATE TABLE seen(event_id INTEGER PRIMARY KEY);
+        CREATE TABLE orders(policy TEXT, order_id TEXT, version INTEGER, label TEXT,
+                            PRIMARY KEY(policy,order_id));
+        """)
+        writes=[0,0,0,0]
+        def apply(i,v):
+            sql="""INSERT INTO orders VALUES(?, 'O17', ?, ?)
+            ON CONFLICT(policy,order_id) DO UPDATE SET version=excluded.version,label=excluded.label"""
+            if i>=2: sql+=' WHERE excluded.version>orders.version'
+            writes[i]+=db.execute(sql,(str(i),v,states[v])).rowcount
+        for v in seq:
+            apply(0,v)
+            if db.execute('INSERT OR IGNORE INTO seen VALUES(?)',(v,)).rowcount: apply(1,v)
+            apply(2,v)
+            apply(3,v)
+        # Simulate a final successful read from the order source. This costs a read even if no write follows.
+        apply(3,max(states))
+        results=[r[0] for r in db.execute('SELECT label FROM orders ORDER BY policy')]
+    db.close()
+    assert results==[states[seq[-1]],states[list(dict.fromkeys(seq))[-1]],states[max(seq)],states[3]]
+    return results+writes
+
+def export(f):
+    tests=list(cases())
+    assert len(tests)==len(set(seq for _,seq in tests))==48
+    w=csv.writer(f,lineterminator='\n')
+    w.writerow(['Case','Condition','Sequence','Expected','Arrival','Dedup','Version','Reconcile',
+                'Arrival writes','Dedup writes','Version writes','Reconcile writes'])
+    for i,(label,seq) in enumerate(tests,1):
+        w.writerow([i,label,' > '.join(map(str,seq)),states[3],*replay(seq)])
+
+if __name__=='__main__': export(sys.stdout)
