@@ -4,6 +4,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Booking from '../components/Booking.astro';
 import ResearchPreview from '../components/ResearchPreview.astro';
+import OrderTest from '../components/OrderTest.astro';
 
 import OfferList from '../components/OfferList.astro';
 import { menu } from '../categories';
@@ -11,7 +12,7 @@ import { getPortrait } from '../portrait';
 
 const title = 'Software Joe | Custom Software & AI for Small Businesses';
 const description =
-  'Let’s turn missed calls into new jobs and job notes into quotes. I’m Joe Fernandez. I’ve built software since 2018, including at Meta.';
+  'Work directly with Joe Fernandez, a senior software engineer who worked at Meta. Try his tests for order automation, invoice scanning and AI receptionists.';
 ---
 
 <BaseLayout title={title} description={description} image="/og/home.png">
@@ -58,14 +59,14 @@ const description =
     <header class="intro">
       <div class="greeting">
         <h1>Hi, I’m <span>Joe.<svg viewBox="0 0 170 24" aria-hidden="true"><path d="M4 19Q64 -1 165 10Q118 9 46 21" fill="none" stroke="#ed693e" stroke-linecap="round" stroke-width="6"/></svg></span></h1>
-        <h2>Let’s build software that saves your team time.</h2>
+        <h2>I build software for the jobs that don’t go as planned.</h2>
       </div>
       <div class="bio">
-        <p>Show me where work slows down. Together, we can set up an AI receptionist, turn job notes into quotes or give customers a portal to track progress.</p>
-        <p class="experience">You’ll work directly with me. I’ve built software since 2018, including work on payments and AI training data at Meta.</p>
+        <p>A customer changes a quote. A supplier sends the same invoice twice. I build custom software and AI tools that help small teams catch those changes before they cost money.</p>
+        <p class="experience">I’m <a href="/about/" data-cta="hero_about">Joe Fernandez</a>, a senior software engineer. I worked on payments and AI training data at Meta. Here, you work directly with me.</p>
         <div class="actions">
           <a class="cta-button" href="#book" data-cta="hero_book">Book a free 30-min call <span aria-hidden="true">→</span></a>
-          <a class="story" href="/about/" data-cta="hero_about">Get to know me</a>
+          <a class="story" href="#engineering" data-cta="hero_engineering">Try an engineering test ↓</a>
         </div>
       </div>
       <figure>
@@ -78,13 +79,15 @@ const description =
         </svg>
       </figure>
     </header>
+    <OrderTest />
     <section id="build" aria-labelledby="offer-title">
+      <span id="services" aria-hidden="true"></span>
       <h2 id="offer-title">What can I help you with?</h2>
       <OfferList />
       <p class="more">Unsure where to start? <a href="#book" data-cta="home_consult">Walk me through one task on a free call →</a></p>
     </section>
-    <section class="next">
-      <div>
+    <section class="next" id="process">
+      <div id="how">
         <h2>Show me one task.</h2>
         <p>Bring a blank form, an old quote or a question your team gets every day. On our first call, we’ll walk through it together and decide what’s worth changing.</p>
         <p>I’m based in <a href="/software-developer-ventura-county/">Ventura County, California</a> and work remotely worldwide.</p>
@@ -92,7 +95,7 @@ const description =
       </div>
       <aside>
         <h2>Worth automating?</h2>
-        <p>Enter how often a task happens and how long it takes to see when the setup could pay for itself. Weighing two options? <a href="/blog/build-vs-buy-software/" data-cta="home_build_buy">Compare building with buying.</a></p>
+        <p>Enter how often a task happens and how long it takes to see when the setup could pay for itself. Weighing a software purchase? <a href="/blog/build-vs-buy-software/" data-cta="home_build_buy">Compare buying, connecting and building.</a></p>
         <a href="/automation-roi-calculator/" data-cta="home_calculator">Try the free ROI calculator →</a>
         <p>Planning a build? <a href="/blog/how-much-does-custom-software-cost/#developer-rates" data-cta="home_rates">See what 222 developer rates mean for your budget.</a></p>
       </aside>
@@ -127,6 +130,7 @@ const description =
   h2{font-size:clamp(1.65rem,3vw,2.15rem);letter-spacing:-.05em;line-height:1.15}
   .bio{align-self:start}.bio p{font-size:1.17rem;color:var(--text-muted);line-height:1.49;max-width:550px}
   .bio .experience{margin-top:12px;font-size:1rem;line-height:1.45}
+  .experience a{font-weight:700;color:var(--accent);text-underline-offset:3px}
   .actions{display:flex;align-items:center;gap:26px;margin-top:26px}
   .actions .cta-button{font-size:1.03rem;gap:14px;font-weight:700;padding:.72rem 1.4rem}
   .cta-button span{font-size:1.36rem;line-height:1}
@@ -136,6 +140,8 @@ const description =
   figcaption{text-align:center;font:650 2.05rem/1.46 'Caveat',cursive;white-space:nowrap}
   .sun{position:absolute;top:-10%;right:-13%;width:33%;transform:rotate(10deg)}
   #build h2{margin-bottom:22px}
+  #services{display:block}
+  #services,#process,#how{scroll-margin-top:96px}
   .more{margin:24px auto 0;text-align:center;color:var(--text-muted);font-size:1rem}
   .next{display:grid;grid-template-columns:1.4fr 1fr;align-items:center;gap:8%;border-top:1px solid var(--border);margin-top:60px;padding:56px 0 0}
   .next p{margin:14px 0;color:var(--text-muted)}aside{border:1px solid var(--border);padding:32px;border-radius:20px;background:var(--surface)}

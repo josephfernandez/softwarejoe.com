@@ -8,6 +8,15 @@ const sitemap = [...read('sitemap-0.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(
 const dates = new Map([...read('sitemap-0.xml').matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)]
   .map(([,url,date])=>[url,date.slice(0,10)]));
 const names = new Set();
+const index=read('sitemap-index.xml');
+assert.equal(read('sitemap.xml'),(index.match(/<loc>/g)||[]).length===1?read('sitemap-0.xml'):index);
+const bookmarks={
+  '/':['services','how','process'],
+  '/blog/how-to-use-ai-in-your-business/':['the-shortcut'],
+  '/blog/build-vs-buy-software/':['the-default-should-be-buy','build-vs-buy-the-real-cost-comparison',
+    'five-signs-youve-outgrown-off-the-shelf','build-vs-buy-software-a-60-second-checklist',
+    'build-doesnt-mean-build-everything','where-ai-fits','bottom-line']
+};
 const linked = new Set();
 const pages = new Map();
 for (const file of fs.readdirSync('dist', {recursive:true}).filter(x=>x.endsWith('.html'))) {
@@ -16,6 +25,9 @@ for (const file of fs.readdirSync('dist', {recursive:true}).filter(x=>x.endsWith
   const noindex = html.includes('content="noindex"');
   assert.equal(sitemap.includes(url.href),!noindex,'sitemap conflict '+url);
   if(noindex) continue;
+  for(const id of bookmarks[url.pathname]||[]){
+    assert.equal(html.split(' id="'+id+'"').length,2,'missing or duplicate bookmark '+url+'#'+id);
+  }
   const lastmod = dates.get(url.href);
   if(lastmod) {
     assert.equal(new Date(lastmod).toISOString().slice(0,10),lastmod,'invalid sitemap date '+url);

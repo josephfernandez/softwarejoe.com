@@ -190,7 +190,7 @@ When comparing an agency with an independent developer, ask who will actually de
 3. **Check renewal terms.** Ask for the price after a discount expires and what happens if you add five users.
 4. **Test the business case.** Put the upfront cost and monthly fees into the [automation ROI calculator](/automation-roi-calculator/). Include the time a person still needs for review.
 
-If your existing software can already handle the example, start there. This [build versus buy guide](/blog/build-vs-buy-software/) can help you weigh that option.
+If your existing software can already handle the example, start there. Use the [build vs buy calculator](/blog/build-vs-buy-software/#decision) to compare all three options at once or download the Excel decision matrix.
 
 <span id="the-fastest-way-to-a-real-number"></span>
 

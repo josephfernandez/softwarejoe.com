@@ -1,20 +1,26 @@
 ---
-title: "Build vs Buy Software | A Three-Year Cost Comparison"
-description: "Compare buying an app, building custom software and connecting your existing tools. Try the numbers over three years and test a vendor with one changed order."
+title: "Build vs Buy Software Calculator & Excel Decision Matrix"
+description: "Compare buying software, connecting existing apps and building a custom tool. Find when the lowest-cost option changes and download the free Excel checklist."
 focusKeyword: "build vs buy software"
 publishDate: 2026-06-20
-updatedDate: 2026-12-12
+updatedDate: 2026-12-13
 relatedHub: "/custom-software-development/"
 relatedHubLabel: "Explore custom software development"
 ---
 
 A shop pays $250 a month for software that handles almost every order. When a customer changes an approved quote, someone has to update the schedule by hand. Should the owner switch apps, commission a custom system or fix that single handoff?
 
+<span id="the-default-should-be-buy"></span>
+
 I’d ask the dispatcher to replay the last correction with made-up names. If the dispatcher can do it in the existing app by changing one setting, that’s the first thing I’d try. If the workaround survives, we can put a price on it.
+
+<span id="build-vs-buy-the-real-cost-comparison"></span>
 
 ## Build vs buy over three years
 
 Here are three fictional proposals in US dollars. Each assumes the shop already owns its customer records and can export them. I’ve included time to check and correct jobs at $40 per staff hour.
+
+**Total cost = setup + months × (monthly fees + monthly hours × hourly cost).** The calculator rounds monthly staff cost to the nearest cent. It assumes fees and workload stay flat and leaves out financing. Add any one-time exit or migration charges to setup.
 
 - **Buy an app.** Setup and migration cost $600. Add $250 a month for licenses and six hours of manual work a month. Over 36 months the total is **$18,240**.
 - **Build a custom tool.** Setup costs $12,000. Add $100 a month for hosting and maintenance and one hour of review a month. The total is **$17,040**.
@@ -27,6 +33,26 @@ Here are three fictional proposals in US dollars. Each assumes the shop already 
 The connector wins by just $360 over three years against a custom build. An extra 15 minutes of staff work each month costs $10, or $360 over three years. That would erase its entire advantage. I’d time the work on both a quiet day and a busy one before choosing.
 
 If those hours can’t be put to another use, run the comparison again with the staff rate set to zero. That separates the payments you’ll make from the value you assign to time. Include only future costs you can change. Count any contract payments you still owe under each option.
+
+<span id="five-signs-youve-outgrown-off-the-shelf"></span>
+
+## Five signs it’s time to price a change
+
+1. The dispatcher has to retype every revised order.
+2. Customers can still approve a price you’ve withdrawn.
+3. Retrying an update can create a second job.
+4. Only one employee knows which spreadsheet has the latest changes.
+5. The next hire pushes the whole team onto a higher subscription tier.
+
+Take the most expensive problem to your current supplier first. Ask them to demonstrate the fix on your plan and quote any extra charges. That gives you a realistic price to beat.
+
+<span id="build-vs-buy-software-a-60-second-checklist"></span>
+
+## A 60-second build vs buy checklist
+
+For each option, mark **Yes**, **No** or **Unknown** in the [Excel decision matrix](/build-vs-buy.xlsx). Can it handle a revised quote? Does a retry leave just one job? Can you export the full history? Is someone responsible for fixes? Do you have the renewal price in writing?
+
+Use each unknown as a question for the demo. If an option fails a requirement, price the fix before comparing totals.
 
 ## What I’d ask the vendor to show
 
@@ -41,10 +67,16 @@ Give each supplier the same fictional job. The customer approves a $360 estimate
 
 **Buy** if the existing product handles your hardest case and the renewal price works at the team size you expect. Ask for a written price at today’s seat count and at your next hiring milestone.
 
+<span id="build-doesnt-mean-build-everything"></span>
+
 **Connect** if each app does its own job well and the gap sits between them. Ask who will investigate a failed update, how the office will spot it and whether repairs are covered.
 
 **Build** if the process itself is hard to reproduce in an existing product. Put one complete job and one exception into the [project scope worksheet](/custom-software-development/#project-scope). Include training, access to the code, maintenance and the handoff in the proposal.
 
+<span id="where-ai-fits"></span>
+
 If a supplier suggests AI for reading the changes, [test it with fictional messages](/blog/ai-readiness-assessment/#trial) before it can touch the schedule. A polished summary can still miss a cancellation.
+
+<span id="bottom-line"></span>
 
 Bring a blank job form and two sets of figures to a <a href="#book" data-cta="build_buy_review">free call with me</a>. We can check which assumption matters most and decide what to test first.

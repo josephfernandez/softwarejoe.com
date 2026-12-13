@@ -51,6 +51,7 @@
       "destination": "https://softwarejoe.com/:path*",
       "permanent": true
     },
+    { "source": "/thanks.html", "destination": "/thanks/", "permanent": true },
     { "source": "/meeting", "destination": "https://cal.com/softwarejoe/30min", "permanent": false }
   ]
 }

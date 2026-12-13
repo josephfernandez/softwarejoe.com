@@ -113,6 +113,8 @@ If an existing assistant produces a reliable draft and a person can finish the j
 
 <span id="when-a-draft-gets-the-quantity-wrong"></span>
 
+<span id="the-shortcut"></span>
+
 ## When to get help with AI implementation
 
 If corrections keep getting lost, try the [sample AI assessment](/ai-consulting-for-small-business/#assessment) with a changed order, a forwarded message and an unclear request. Decide which ones you’d let through before connecting an assistant to the order system.

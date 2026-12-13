@@ -1,7 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 
 // Use editorial dates only. Omit undated pages so a deploy never resets every URL.
 const directory = new URL('./src/content/blog/', import.meta.url);
@@ -80,6 +80,18 @@ export default defineConfig({
       // Exclude noindex pages (thank-you, etc.) from the sitemap.
       filter: (page) => !/^\/(?:embed\/|(?:hi|thanks|404)\/?$)/.test(new URL(page).pathname),
     }),
+    {
+      // The pre-Astro robots.txt advertised /sitemap.xml. Serve crawlers the
+      // current list at that URL too, without maintaining a second inventory.
+      name: 'legacy-sitemap',
+      hooks: {
+        'astro:build:done': ({dir}) => {
+          const index = new URL('sitemap-index.xml', dir);
+          const single = (readFileSync(index, 'utf8').match(/<loc>/g) || []).length === 1;
+          copyFileSync(single ? new URL('sitemap-0.xml', dir) : index, new URL('sitemap.xml', dir));
+        },
+      },
+    },
   ],
   // Static output (default). Vercel serves dist/ and deploys /api/* as functions.
 });

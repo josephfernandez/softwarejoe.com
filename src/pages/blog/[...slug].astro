@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import SmallBusinessAI from '../../components/SmallBusinessAI.astro';
+import BuildBuy from '../../components/BuildBuy.astro';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
 import IndustryWorksheet from '../../components/IndustryWorksheet.astro';
 import OfficeDemo from '../../components/OfficeDemo.astro';
@@ -38,6 +39,7 @@ const followUp=(Object.keys(tests) as Kind[]).find(k=>tests[k].slug===post.id);
   relatedHubLabel={post.data.relatedHubLabel}
 >
   {post.id === 'how-to-use-ai-in-your-business' && <SmallBusinessAI />}
+  {post.id === 'build-vs-buy-software' && <BuildBuy />}
   {post.id === 'automate-order-entry' && <OfficeDemo mode="order" />}
   {worksheet && <IndustryWorksheet kind={worksheet} />}
   {post.id === 'ai-readiness-assessment' && <Readiness />}

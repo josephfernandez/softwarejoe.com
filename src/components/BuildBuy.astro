@@ -1,0 +1,132 @@
+---
+import { compare, examples } from '../lib/build-buy.mjs';
+const start=compare(examples,40,36);
+const money=(c:number)=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+---
+<p>In this example, buying software costs the least for the first 21 months. Connecting two existing apps takes the lead in month 22. Building a custom tool becomes cheapest in month 38. Try your own numbers or <a href="/build-vs-buy.xlsx" download data-cta="buy_excel_top">download the Excel decision matrix</a>.</p>
+<section class="guide-tool" id="decision" aria-labelledby="compare-heading">
+  <h2 id="compare-heading">Build vs buy calculator</h2>
+  <p>Compare one-time setup, monthly fees and the staff time each option still needs. The starting figures are fictional US dollar amounts.</p>
+  <div id="choices" hidden>
+    <div class="budget-fields">
+      <label>Months to compare<input type="number" min="1" max="60" step="1" inputmode="numeric" value="36" required id="term" /></label>
+      <label>Staff cost per hour ($)<input type="number" min="0" max="100000" step="0.01" inputmode="decimal" value="40" required id="wage" /></label>
+    </div>
+    {examples.map(o=><fieldset>
+      <legend>{o.name}</legend>
+      <label>Setup ($)<input type="number" required inputmode="decimal" min="0" step="0.01" max="100000000" value={o.setup} /></label>
+      <label>Fees / month ($)<input type="number" required inputmode="decimal" min="0" step="0.01" max="1000000" value={o.fees} /></label>
+      <label>Hours / month<input type="number" required inputmode="decimal" min="0" step="0.01" max="10000" value={o.hours} /></label>
+    </fieldset>)}
+    <div class="controls"><button type="button" id="cash">Exclude staff time</button><button type="button" id="restore">Reset example</button></div>
+    <p id="cash-note" hidden>Hours and hourly cost are saved but excluded from these totals.</p>
+    <p role="alert" id="problem"></p>
+  </div>
+  <div id="comparison">
+    <div class="budget-result" role="status" aria-atomic="true">
+      <span id="horizon">Lowest total after 36 months</span>
+      <strong id="best">{start.label}</strong>
+      <span id="gap">{money(start.gap)} less than the next option</span>
+    </div>
+    <table aria-label="Costs by option">
+      <thead><tr><th scope="col">Option</th><th scope="col">Monthly</th><th scope="col">Total</th></tr></thead>
+      <tbody>{start.rows.map((r,i)=><tr><th scope="row">{r.name}</th><td>{money(r.monthly)}</td><td>{money(start.totals[i])}</td></tr>)}</tbody>
+    </table>
+    <h3>When does the lowest-cost option change?</h3>
+    <div id="strip" aria-hidden="true">{start.spans.map(s=><span data-name={s.label} style={'flex:'+ (s.end-s.start+1)}></span>)}</div>
+    <div id="windows">{start.spans.map(s=><div data-name={s.label}>Months {s.start}–{s.end} · {s.label}</div>)}</div>
+    <p>Each period compares the total cost since month one, including setup. Monthly costs stay flat. The chart looks ahead five years.</p>
+  </div>
+  <noscript>Showing the 36-month example. Use the Excel version to change the assumptions.</noscript>
+</section>
+<p><a href="/build-vs-buy.xlsx" download data-cta="buy_excel">Get the Excel calculator and decision checklist ↓</a> The workbook starts with this example. Enter your own figures in the yellow cells. Use the checklist to record which options meet your requirements.</p>
+<script>
+  import { compare, examples } from '../lib/build-buy.mjs';
+  const root=document.getElementById('decision')!;
+  const el=(id:string)=>document.getElementById(id)!;
+  const controls=Array.from(root.querySelectorAll('input'));
+  const [term,wage]=controls;
+  const cash=el('cash') as HTMLButtonElement;
+  const money=(n:number)=>(n/100).toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:n%100?2:0});
+  let used=false;
+  function render(track=false){
+    const invalid=controls.find(f=>!f.validity.valid);
+    for(const input of controls)input.setAttribute('aria-invalid',String(!input.validity.valid));
+    el('problem').textContent=invalid?(invalid===term?'Choose 1 to 60 whole months.':'Enter a value from 0 to '+Number(invalid.max).toLocaleString('en-US')+' with up to two decimal places in the marked field.'):'';
+    el('comparison').hidden=!!invalid;
+    cash.disabled=!wage.validity.valid;
+    if(invalid)return;
+    const options=Array.from(root.querySelectorAll('fieldset')).map((group,i)=>{
+      const [setup,fees,hours]=Array.from(group.querySelectorAll('input'),f=>f.valueAsNumber);
+      return {name:examples[i].name,setup,fees,hours};
+    });
+    const m=term.valueAsNumber;
+    const result=compare(options,cash.getAttribute('aria-pressed')==='true'?0:wage.valueAsNumber,m);
+    el('horizon').textContent='Lowest total after '+m+(m===1?' month':' months');
+    el('best').textContent=result.label;
+    el('gap').textContent=result.tie?'These options tie at '+money(Math.min(...result.totals)):money(result.gap)+' less than the next option';
+    root.querySelectorAll('tbody tr').forEach((tr,i)=>{
+      const [monthly,total]=tr.querySelectorAll('td');
+      monthly.textContent=money(result.rows[i].monthly);
+      total.textContent=money(result.totals[i]);
+    });
+    el('windows').replaceChildren();
+    el('strip').replaceChildren();
+    for(const s of result.spans){
+      const bar=document.createElement('span');
+      bar.style.flex=String(s.end-s.start+1);
+      bar.dataset.name=s.label;
+      el('strip').append(bar);
+      const line=document.createElement('div');
+      line.dataset.name=s.label;
+      line.textContent=(s.start===s.end?'Month '+s.start:'Months '+s.start+'–'+s.end)+' · '+s.label+(s.tie?' (tie)':'');
+      el('windows').append(line);
+    }
+    if(track&&!used){used=true;(window as any).gtag?.('event','build_buy_used')}
+  }
+  function toggle(off:boolean){
+    cash.setAttribute('aria-pressed',String(off));
+    el('cash-note').hidden=!off;
+    cash.textContent=off?'Include staff time':'Exclude staff time';
+    el('compare-heading').textContent=off?'Build vs buy · cash costs only':'Build vs buy calculator';
+  }
+  cash.onclick=()=>{toggle(cash.getAttribute('aria-pressed')!=='true');render(true)};
+  el('restore').onclick=()=>{controls.forEach(input=>input.value=input.defaultValue);toggle(false);render()};
+  el('choices').oninput=()=>render(true);
+  el('choices').hidden=false;
+  toggle(false);
+  render();
+  window.addEventListener('pageshow',()=>render());
+  for(const anchor of document.querySelectorAll('a[href="/build-vs-buy.xlsx"]')){
+    anchor.addEventListener('click',()=>(window as any).gtag?.('event','build_buy_excel_click'));
+  }
+</script>
+<style>
+  #decision [hidden]{display:none!important}
+  #decision{font-variant-numeric:tabular-nums}
+  #decision h2,#decision h3{margin:0}
+  #decision h3{font-size:1.18rem}
+  .budget-fields{margin-top:16px}
+  fieldset{border:0;border-top:1px solid #9dbfb0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 0;min-width:0}
+  legend{font-weight:750;color:var(--accent);padding:0 12px 6px 0}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
+  #problem:not(:empty){color:#962919;font-weight:bold}
+  #decision table{table-layout:fixed}
+  #decision table :is(td,th){white-space:normal;overflow-wrap:anywhere;text-align:right}
+  #decision table th:first-child{text-align:left;width:26%}
+  #decision table td:last-child{font-weight:bold}
+  #strip{display:flex;height:15px;border-radius:20px;overflow:hidden;margin:14px 0}
+  #windows{font-size:1rem;font-weight:650}
+  #windows :global(div)::before{content:'';display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:9px}
+  #strip :global(span),#windows :global(div)::before{background:var(--shade,#795ba6)}
+  #decision :global([data-name=Buy]){--shade:#11664f}
+  #decision :global([data-name=Connect]){--shade:#c56d16}
+  #decision :global([data-name=Build]){--shade:#3662a7}
+  @media(max-width:530px){
+    #decision{padding:14px}
+    fieldset{grid-template-columns:1fr;gap:7px}
+    #decision label{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 39%;gap:8px;font-size:.94rem}
+    #decision input{padding:8px;min-height:44px;font-size:1rem}
+    #decision table :is(td,th){font-size:.85rem;padding:8px 3px}
+  }
+</style>

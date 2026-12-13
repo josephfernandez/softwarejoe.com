@@ -1,16 +1,28 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
 ---
 
-<BaseLayout title="Page not found — Software Joe" description="That page doesn't exist." noindex={true}>
+<BaseLayout title="Page not found | Software Joe" description="Find Software Joe’s tools, research and guides." noindex={true}>
+  <Nav />
   <main>
-    <header class="hero">
-      <div class="eyebrow">404</div>
-      <h1>Lost the thread. <span class="accent">Let's get you back.</span></h1>
-      <p class="subtitle">That page doesn't exist — but the good stuff does.</p>
-      <div class="hero-cta">
-        <a href="/" class="cta-button">Back to home</a>
-      </div>
-    </header>
+    <p>Error 404</p>
+    <h1>We couldn’t find that page.</h1>
+    <p>Try one of these starting points or <a href="/">go to the homepage</a>.</p>
+    <nav aria-label="Find another page">
+      <a href="/tools/" data-cta="missing_tools">Calculators and templates <span>Time cards, job prices and Excel worksheets →</span></a>
+      <a href="/blog/" data-cta="missing_guides">Business guides <span>Software costs, AI and automation →</span></a>
+      <a href="/research/" data-cta="missing_research">Research <span>Original tests and downloadable data →</span></a>
+      <a href="/#build" data-cta="missing_services">Work with Joe <span>Services, project examples and booking →</span></a>
+    </nav>
   </main>
 </BaseLayout>
+<style>
+  main{max-width:780px;padding-block:clamp(32px,7vw,80px)}
+  h1{font-size:clamp(2rem,5.4vw,3.1rem);letter-spacing:-.05em;line-height:1.12;margin:8px 0 16px}
+  p{color:var(--text-muted)}
+  a{font-weight:700;color:var(--accent);text-underline-offset:4px}
+  nav{margin-top:24px}
+  nav a{display:block;border-top:1px solid var(--border);padding:16px 0;font-size:1.15rem}
+  nav span{display:block;margin-top:5px;color:var(--text-muted);font-weight:500;font-size:1rem}
+</style>

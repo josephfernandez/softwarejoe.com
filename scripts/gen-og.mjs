@@ -14,7 +14,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const pages = [
   { slug: 'workflow-automation-consulting', eyebrow: 'Consulting', title: 'Workflow automation for small businesses' },
   { slug: 'automation-roi-calculator', eyebrow: 'Free business tool', title: 'Automation ROI calculator' },
-  { slug: 'home', eyebrow: 'Software that moves your business', title: 'Custom software &amp; AI that makes business faster, leaner, more profitable.' },
+  // The homepage uses a custom preview with the engineer's portrait.
   { slug: 'ai-consulting-for-small-business', eyebrow: 'AI Consulting', title: 'AI Consulting for Small Business' },
   { slug: 'custom-software-development', eyebrow: 'Custom Software', title: 'Custom Software Development' },
   { slug: 'software-developer-ventura-county', eyebrow: 'Ventura County, CA', title: 'Software Developer in Ventura County' },
@@ -25,6 +25,7 @@ const pages = [
 // Blog articles from frontmatter
 const blogDir = path.join(ROOT, 'src', 'content', 'blog');
 for (const file of fs.readdirSync(blogDir).filter((f) => f.endsWith('.md'))) {
+  if (file === 'build-vs-buy-software.md') continue; // Custom comparison card.
   const src = fs.readFileSync(path.join(blogDir, file), 'utf8');
   const title = (src.match(/^title:\s*["'](.+?)["']\s*$/m) || [])[1];
   if (title) {
