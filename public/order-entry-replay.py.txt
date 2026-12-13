@@ -1,0 +1,59 @@
+"""Replay the fixed Software Joe order-entry exercise with Python 3.
+
+Keep this file alongside order-entry-test.csv. Run
+python order-entry-replay.py.txt > my-results.csv
+The extra checklist row instructs us to replay the original five message IDs.
+These rules and the review decision apply only to the fictional examples.
+"""
+import csv
+from pathlib import Path
+import re
+import sys
+
+
+def replay(messages):
+    drafts = {}
+    held = set()
+    seen = set()
+    po_only = {}
+    rows = 0
+    for batch in (1, 2):
+        for item in messages:
+            rows += 1
+            buyer, po, text = item['Customer'], item['PO'], item['Text']
+            key = (buyer, po)
+            message_id = item['Message']
+            # A first-row-wins import uses just the PO number.
+            prior = po_only.setdefault(po, buyer)
+            collision = 'different buyer ignored' if prior != buyer else ''
+            # Our review policy uses the buyer and PO, plus a separate message log.
+            if message_id in seen:
+                action = 'Already processed'
+            elif text.startswith('Any update?') and key in drafts:
+                action = 'Attach follow-up'
+            elif text.startswith('Correction') and key in drafts:
+                new_qty = int(text.split()[-1])
+                # Assume the reviewer accepted this fixture's one correction.
+                drafts[key].append(new_qty)
+                action = 'Accept correction'
+            elif re.fullmatch(r'[1-9][0-9]* blue bins', text) and key not in drafts:
+                drafts[key] = [int(text.split()[0])]
+                action = 'Create draft'
+            else:
+                held.add(message_id)
+                action = 'Hold for review'
+            seen.add(message_id)
+            yield [batch, message_id, rows, len(po_only), collision, action,
+                   len(drafts), len(held), ' to '.join(map(str, drafts.get(('North Yard','1842'), []))),
+                   ' to '.join(map(str, drafts.get(('East Yard','1842'), [])))]
+
+
+if __name__ == '__main__':
+    with Path(__file__).with_name('order-entry-test.csv').open(encoding='utf-8-sig', newline='') as f:
+        sample = [r for r in csv.DictReader(f) if r['Customer'] and r['PO']]
+    if [r['Message'] for r in sample] != ['1','2','3','4','5']:
+        raise ValueError('Use the five original messages in order.')
+    writer = csv.writer(sys.stdout, lineterminator='\n')
+    writer.writerow(['Pass','Message','Append-only drafts','PO-only drafts','PO-only collision',
+                     'Review action','Reviewed drafts','Review holds','North Yard 1842 bins','East Yard 1842 bins'])
+    writer.writerows(replay(sample))

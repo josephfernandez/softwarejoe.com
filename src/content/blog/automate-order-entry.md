@@ -29,6 +29,24 @@ In a real business, ask whether customers reuse numbers each year, split an orde
 
 After the reviewer approves the correction, you should have two usable draft orders, one unresolved request and a history of all five messages. Run the same batch again to simulate a retry. None of those counts should change.
 
+## Two drafts can still be the wrong two
+
+I ran the five fictional messages through three simple import rules, then sent the same five message IDs through again. Two rules finished with two drafts. Only one kept both buyers’ orders.
+
+**One draft per email.** Five messages created five drafts. Replaying them brought the total to ten. Even “Any update?” opened a new order.
+
+**Keep the first row for each PO number.** The count stayed at two on both passes. Look closer and you’ll see why I wouldn’t ship it. North Yard’s order stayed at 12 bins, East Yard’s three bins disappeared, and the request for filters went straight into the order book without a unit check.
+
+**Check the buyer, PO number and message history.** Both passes ended with two drafts and one question for the office. North Yard’s quantity changed from 12 to 14, East Yard kept its three bins and the filters stayed on hold.
+
+### How to reproduce the comparison
+
+[Download the row-by-row results (CSV)](/order-entry-results.csv). Look at message four for the buyer mix-up, then compare the last line of each pass. In your own test, check the customer and quantity on every draft before trusting the totals.
+
+For a repeatable run, save the [five-message worksheet](/order-entry-test.csv) and the [Python test script (plain text)](/order-entry-replay.py.txt) in the same folder. With Python 3 installed, run `python order-entry-replay.py.txt` there.
+
+This exercise starts with structured rows and assumes a reviewer accepts the one correction. It tests the rules we chose for these messages. It doesn’t measure how accurately a tool reads PDFs or how much time a real team would save.
+
 ## Follow order 1842 into the next app
 
 The supplier now has one North Yard order for 14 bins. [Try sending that draft to the order app](/api-integration-services/#office-demo) and see what happens when the confirmation gets lost.
