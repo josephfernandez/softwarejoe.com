@@ -1,8 +1,9 @@
 ---
-title: "Webhook retries | 48 ways an order can arrive"
-description: "Can a late webhook reopen a canceled order? Compare duplicate filtering, version checks and reconciliation in 48 reproducible SQLite delivery tests."
+title: "Webhook retries and the transactional outbox pattern"
+description: "Does saving pending work stop duplicate tickets? Replay 23 delivery failures and controls with four SQLite strategies, plus the original 48 order sequences."
 focusKeyword: "webhook retries"
 publishDate: 2026-12-12
+updatedDate: 2026-12-13
 relatedHub: "/api-integration-services/"
 relatedHubLabel: "Plan a reliable app integration"
 ---

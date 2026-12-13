@@ -4,15 +4,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { studies } from '../studies';
+import { tests, followUpRecord, type Kind } from '../recovery';
+const updates=(Object.keys(tests) as Kind[]).map(followUpRecord);
 const experiments: Record<string,string> = {voice:'Voice testing',document:'Invoice OCR',webhook:'Webhook retries'};
 const topics: Record<string,string> = {...experiments,ventura:'Ventura County',barriers:'AI barriers',admin:'Office costs',industry:'AI by industry',trades:'Trade jobs',tasks:'AI tasks'};
 const title = 'Small Business Software Research & Tests | Software Joe';
-const description = 'Inspect AI call transcripts, invoice OCR mistakes and webhook retry tests. Explore public data on AI and jobs. Download the cases, results and Python code.';
+const description = 'Test appointment confirmation, invoice validation and webhook recovery. Explore 12 datasets with case examples, public data, downloadable results and Python code.';
 ---
 <BaseLayout title={title} description={description} image="/og/research.png">
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify({
     '@context':'https://schema.org','@type':'DataCatalog',url:'https://softwarejoe.com/research/',
-    name:title,description,dataset:studies.map(s=>({'@id':'https://softwarejoe.com/blog/'+s.slug+'/#dataset','@type':'Dataset',name:s.heading,url:'https://softwarejoe.com/blog/'+s.slug+'/'}))
+    name:title,description,dataset:[...updates.map(r=>({'@id':r['@id'],'@type':'Dataset',name:r.name,url:r.url})),...studies.map(s=>({'@id':'https://softwarejoe.com/blog/'+s.slug+'/#dataset','@type':'Dataset',name:s.heading,url:'https://softwarejoe.com/blog/'+s.slug+'/'}))]
   })} />
   <Nav />
   <main>
@@ -24,10 +26,23 @@ const description = 'Inspect AI call transcripts, invoice OCR mistakes and webho
         {studies.map(s=><a href={'#'+s.id}>{topics[s.id]}</a>)}
       </nav>
     </header>
+    <section class="updates" aria-labelledby="follow-ups">
+      <h2 id="follow-ups">What worked when we tried a fix?</h2>
+      <p>December 13, 2026 · Compare the results of three follow-up tests.</p>
+      {updates.map((r,i)=><div>
+        <h3><a href={r.url}>{r.name} →</a></h3>
+        <p>{Object.values(tests)[i].result}</p>
+        <div class="links">
+          <a href={new URL(r.distribution.contentUrl).pathname} download>Results (CSV)</a>
+          <button type="button" hidden data-cite={'Joe Fernandez. '+r.name+'. Software Joe, December 13, 2026. '+r.url}>Copy citation</button>
+        </div>
+        <div role="status"></div>
+      </div>)}
+    </section>
     {studies.map(s=>(
       <section id={s.id}>
         <div class="source">{s.source}</div>
-        <h2><a href={'/blog/'+s.slug+'/'} data-cta={'study_'+s.id}>{s.heading} <span aria-hidden="true">→</span></a></h2>
+        <h2><a href={'/blog/'+s.slug+'/'+(experiments[s.id]?'#first-test':'')} data-cta={'study_'+s.id}>{s.heading} <span aria-hidden="true">→</span></a></h2>
         <div class="summary">
           <div class="stat"><strong>{s.finding}</strong>{s.sub}</div>
           <div><p>{s.description}</p><p>{s.caveat}</p></div>
@@ -58,7 +73,7 @@ const description = 'Inspect AI call transcripts, invoice OCR mistakes and webho
   for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-cite]')){
     button.hidden=false;
     button.addEventListener('click',async()=>{
-      const output=button.closest('section')!.querySelector('[role=status]')!;
+      const output=button.closest('.links')!.nextElementSibling as HTMLElement;
       try{
         await navigator.clipboard.writeText(button.dataset.cite!);
         output.textContent='Citation copied.';
@@ -74,6 +89,11 @@ const description = 'Inspect AI call transcripts, invoice OCR mistakes and webho
 </script>
 <style>
   main{max-width:930px}
+  .updates>div{padding:18px 0;border-bottom:1px dashed #93a99f}
+  #follow-ups{scroll-margin-top:110px}
+  .updates>div:last-child{border:0;padding-bottom:0}
+  .updates h3{font-size:1.16rem;margin-bottom:6px}
+  .updates .links{margin-top:3px}
   header{padding:clamp(28px,6vw,64px) 0 32px;max-width:750px}
   .byline{display:inline-flex;align-items:center;gap:12px;color:var(--accent);text-decoration:none}
   img{border-radius:50%}

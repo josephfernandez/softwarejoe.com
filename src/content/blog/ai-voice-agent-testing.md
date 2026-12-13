@@ -1,8 +1,9 @@
 ---
-title: "AI voice agent testing | 72 appointment corrections"
-description: "Explore 72 synthetic calls with a scheduling correction. Compare quiet, noisy and overlapping speech, read the transcripts and reproduce the test."
+title: "AI voice agent testing | Appointment confirmation"
+description: "See when a second voice request fixes an appointment and when it fails. Compare transcripts, interruptions and 240 scripted confirmation pairings."
 focusKeyword: "AI voice agent testing"
 publishDate: 2026-12-12
+updatedDate: 2026-12-13
 relatedHub: "/ai-assistant-setup/"
 relatedHubLabel: "Plan an AI receptionist with Joe"
 ---

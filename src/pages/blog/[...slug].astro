@@ -9,6 +9,8 @@ import TradeEmployment from '../../components/TradeEmployment.astro';
 import AdoptionStudy from '../../components/AdoptionStudy.astro';
 import FieldResearch from '../../components/FieldResearch.astro';
 import Benchmark from '../../components/Benchmark.astro';
+import Recovery from '../../components/Recovery.astro';
+import {tests, type Kind} from '../../recovery';
 
 export async function getStaticPaths() {
   const posts = (await getCollection('blog')).filter((p) => !p.data.draft);
@@ -23,6 +25,7 @@ const worksheets: Record<string, 'change' | 'rfq' | 'intake'> = {
   'client-intake-form-template': 'intake',
 };
 const worksheet = worksheets[post.id];
+const followUp=(Object.keys(tests) as Kind[]).find(k=>tests[k].slug===post.id);
 ---
 
 <ArticleLayout
@@ -41,6 +44,6 @@ const worksheet = worksheets[post.id];
   {post.id === 'plumbing-hvac-employment' && <TradeEmployment />}
   {post.id === 'ai-adoption-business-tasks' && <AdoptionStudy />}
   {['ventura-county-technology-report','cost-of-manual-data-entry','ai-adoption-barriers'].includes(post.id) && <FieldResearch slug={post.id} />}
-  {['ai-voice-agent-testing','invoice-ocr-accuracy','webhook-retries'].includes(post.id) && <Benchmark slug={post.id} />}
+  {followUp && <><Recovery kind={followUp}/><h2 id="first-test">The original test · December 12, 2026</h2><Benchmark slug={post.id} /></>}
   <Content />
 </ArticleLayout>

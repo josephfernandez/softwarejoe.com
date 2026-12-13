@@ -1,8 +1,9 @@
 ---
-title: "Invoice OCR accuracy | A test of 48 forms"
-description: "Compare OCR readings with the original quantities on 48 synthetic invoices and purchase orders. Inspect crossed-out numbers and download every example."
+title: "Invoice OCR accuracy and invoice validation tests"
+description: "Try an invoice review and compare three validation rules on 60 synthetic invoices. Inspect the earlier 48 OCR tests, including crossed-out quantities."
 focusKeyword: "invoice OCR accuracy"
 publishDate: 2026-12-12
+updatedDate: 2026-12-13
 relatedHub: "/invoice-automation/"
 relatedHubLabel: "Try an invoice matching workflow"
 ---

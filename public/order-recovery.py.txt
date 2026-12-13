@@ -1,0 +1,93 @@
+"""Software Joe, December 13, 2026. Save as recovery.py and run python recovery.py.
+Python 3.13 standard library. Writes order-recovery.csv in the current directory.
+No network or external actions. Each policy starts with two fresh SQLite files.
+"""
+from pathlib import Path
+import csv, sqlite3, tempfile
+from collections import Counter
+
+policies=['Direct','Outbox','Keyed','Repair']
+faults=['No stop','Before commit','Before send','After send']
+def cases():
+    for seq in [(1,2,3),(3,2,1),(1,2,3,3),(2,1,3,2),(1,3)]:
+        for fault in faults: yield seq,fault
+    for seq in [(1,2),(2,1),(1,2,2)]:yield seq,'Missing release'
+
+class Stop(Exception): pass
+
+def replay(directory,seq,fault,policy):
+    # Each message is a complete order snapshot. Only v3 authorizes a packing ticket.
+    sender=directory/'orders.db'
+    receiver=directory/'packing.db'
+    def connect():
+        return sqlite3.connect(sender),sqlite3.connect(receiver)
+    a,b=connect()
+    a.executescript("""
+        CREATE TABLE orders(version INTEGER);
+        INSERT INTO orders VALUES (0);
+        CREATE TABLE jobs(ticket TEXT PRIMARY KEY, pending INTEGER);
+    """)
+    b.executescript("""
+        CREATE TABLE tickets(ticket TEXT);
+        CREATE TABLE attempts(ticket TEXT);
+    """)
+    key='O81-release-3'
+    if policy in ('Keyed','Repair'):
+        b.execute('CREATE UNIQUE INDEX once_per_release ON tickets(ticket)')
+    stopped=False
+    def interrupt(point):
+        nonlocal stopped
+        if not stopped and fault==point:
+            stopped=True
+            raise Stop()
+    def send():
+        interrupt('Before send')
+        with b:
+            b.execute('INSERT INTO attempts VALUES(?)',(key,))
+            b.execute('INSERT OR IGNORE INTO tickets VALUES(?)',(key,))
+        interrupt('After send')
+        if policy!='Direct':
+            with a:a.execute('UPDATE jobs SET pending=0 WHERE ticket=?',(key,))
+    def receive(v):
+        newer=a.execute('UPDATE orders SET version=? WHERE version<?',(v,v)).rowcount
+        release=newer and v==3
+        if release:
+            if policy!='Direct':
+                a.execute('INSERT INTO jobs VALUES(?,1)',(key,))
+            interrupt('Before commit')
+        a.commit()
+        if release and policy=='Direct':send()
+        if a.execute('SELECT 1 FROM jobs WHERE pending=1').fetchone():send()
+    for v in seq:
+        try:receive(v)
+        except Stop:
+            # Closing rolls back uncommitted work. Only the interrupted event is retried.
+            a.close()
+            b.close()
+            a,b=connect()
+            receive(v)
+    if policy=='Repair':
+        # One final read of a simulated always-available source, including on healthy runs.
+        receive(3)
+    version=a.execute('SELECT version FROM orders').fetchone()[0]
+    attempts=b.execute('SELECT count(*) FROM attempts').fetchone()[0]
+    count=b.execute('SELECT count(*) FROM tickets').fetchone()[0]
+    assert stopped==(fault in faults[1:]) and a.execute('SELECT count(*) FROM jobs WHERE pending=1').fetchone()[0]==0
+    a.close()
+    b.close()
+    result='Missing' if not count else 'Duplicate' if count>1 else 'Correct' if version==3 else 'Stale'
+    return [version,attempts,count,result]
+
+def run():
+    rows=[]
+    for i,(seq,fault) in enumerate(cases(),1):
+        for policy in policies:
+            with tempfile.TemporaryDirectory() as folder:
+                rows.append([i,' > '.join(map(str,seq)),fault,policy,*replay(Path(folder),seq,fault,policy),int(policy=='Repair')])
+    assert len(rows)==92
+    with open('order-recovery.csv','w',newline='',encoding='utf8') as f:
+        w=csv.writer(f)
+        w.writerow(['Case','Sequence','Fault','Policy','Version','Attempts','Tickets','Result','Source reads'])
+        w.writerows(rows)
+    print(Counter((r[3],r[7]) for r in rows))
+if __name__=='__main__':run()

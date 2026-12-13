@@ -1,13 +1,9 @@
 ---
-import {readFileSync} from 'node:fs';
+import {results} from '../recovery';
 import {studies} from '../studies';
 const study=studies.find(s=>s.slug===Astro.props.slug)!;
 const voice=study.id==='voice', docs=study.id==='document';
-// These exports have quoted fields and one physical line per case.
-const [columns,...records]=readFileSync('public/'+study.csv,'utf8').trim().split(/\r?\n/).map(line=>
-  Array.from(line.matchAll(/(?:^|,)("(?:[^"]|"")*"|[^,]*)/g),m=>m[1].startsWith('"')?m[1].slice(1,-1).replaceAll('""','"'):m[1]));
-if(records.length!==(voice?72:48)||records.some(r=>r.length!==columns.length))throw Error('Check '+study.csv);
-const rows=records.map(values=>Object.fromEntries(columns.map((name,i)=>[name,values[i]])));
+const rows=results(study.csv,voice?72:48);
 const groups=voice?['Quiet','Noise','Overlap']:docs?['Print','Reduced','Pen','Correction']:['Arrival','Dedup','Version','Reconcile'];
 const labels=voice?['Caller alone','Added noise','Overlapping reply']:docs?['Printed','Reduced resolution','Drawn digits','Crossed out and replaced']:['Last arrival wins','Skip repeated IDs','Newest version wins','Version + source check'];
 const scores=groups.map((key,i)=>{

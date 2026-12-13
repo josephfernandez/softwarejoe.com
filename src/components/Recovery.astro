@@ -1,0 +1,207 @@
+---
+import { tests, results, type Kind } from '../recovery';
+const kind:Kind=Astro.props.kind;
+const spec=tests[kind];
+const rows=results(spec.file+'.csv',spec.count);
+const voice=kind==='voice', docs=kind==='document';
+const keys=voice?['Original rule','Agreement','Repeat']:docs?['Format','Order','Receipt']:['Direct','Outbox','Keyed','Repair'];
+const policies=voice?['First turn only','Require agreement','Use clear repeat']:docs?['Format only','Full order + price','Receipt + price']:['Send directly','Save pending work','Add a unique key','Check the source too'];
+const headings=voice?['Right','Wrong','Held']:docs?['Good pass','Bad pass','Review']:['Correct','Missing','Duplicate'];
+const score=keys.map((k,i)=>{
+  const sample=voice?rows.filter(r=>r.Sound==='Overlap'&&r.Reply==='Full'):docs?rows:rows.filter(r=>r.Policy===k);
+  const values=sample.map(r=>voice?(r[k]==='Hold'?2:r[k]===r.Goal?0:1):docs?(r[k]==='Correct pass'?0:r[k]==='Wrong pass'?1:2):['Correct','Missing','Duplicate'].indexOf(r.Result));
+  return {name:policies[i],counts:headings.map((_,j)=>values.filter(v=>v===j).length)};
+});
+const options=voice?['Full','Partial','Refusal','Paraphrase','Interrupted']:docs?['Print','Pen','Correction']:['Sequence'];
+const choices=rows.filter(r=>voice?r.Reply==='Full':docs?r.Condition==='Print':r.Policy==='Direct')
+  .map(r=>r.Case.padStart(2,'0')+' · '+(voice?r.Voice+' · '+r.Sound:docs?r.Reference:r.Fault));
+const labels=voice?['Caller’s original request and correction','First transcript','Reply script','Reply transcript','Expected action']:
+  docs?['Expected invoice ID','Ordered / received','Agreed unit price','OCR reference','OCR units','OCR total']:['Order versions received','Interruption'];
+const format=(s:string)=>s.replace(/^(\w+)\s(\w+)$/,'$1 at $2');
+const views=rows.filter(r=>kind!=='webhook'||r.Policy==='Direct').map(r=>{
+  const fields=voice?[r.Script,r['First text'],r['Reply script'],r['Reply text'],format(r.Goal)]:
+    docs?[r.Reference,r.Ordered+' / '+r.Received,'$'+(Number(r['Cents per unit'])/100).toFixed(2),r['Read reference']||'blank',r['Read units']||'blank',r['Read total']||'blank']:[r.Sequence.replaceAll(' > ',' → '),r.Fault];
+  const outcomes=keys.map(k=>{
+    if(voice)return format(r[k]);
+    if(docs)return r[k];
+    const row=rows.find(s=>s.Case===r.Case&&s.Policy===k)!;
+    return row.Tickets+(row.Tickets==='1'?' ticket':' tickets')+' · '+row.Attempts+(row.Attempts==='1'?' send':' sends');
+  });
+  const image=docs?'/review-forms/'+r.Case.padStart(2,'0')+'-'+r.Condition+'.png':'';
+  const safe=docs&&['Correct pass','Extra review'].includes(r.Receipt);
+  const reason=!docs?'':r.Reference!==r['Read reference']||r.Units!==r['Read units']||r.Total!==r['Read total']?
+    'The form reads '+r.Reference+', '+r.Units+' units, $'+r.Total+'. At least one extracted value differs.':
+    r.Shipment==='Short receipt'?'The invoice bills more units than arrived.':
+    r.Shipment==='Price mismatch'?'The total is higher than the received units times the agreed price.':
+    r.Shipment==='Split shipment'?'The delivery is partial. The invoice matches what arrived at the agreed price.':'All three fields and the receipt agree.';
+  return {fields,outcomes,image,safe,reason};
+});
+if(views.length!==choices.length*options.length)throw Error('Case count mismatch');
+const start=voice?1:docs?2:3;
+const current=views[start*options.length];
+---
+<section id="follow-up" data-kind={kind} data-views={JSON.stringify(views)} aria-labelledby="follow-title">
+  <div class="stamp">Follow-up test · December 13, 2026</div>
+  <h2 id="follow-title">{spec.title}</h2>
+  {voice?<p>When two voices overlapped, the first transcript gave the right time in just 8 of 24 clips. Asking the caller to repeat the request in a quiet turn recovered the other 16. <strong>The catch was how the caller said it.</strong> The same rule held all 24 clearly intended requests phrased differently.</p>
+  :docs?<p>An invoice for 33 units matched the order perfectly. The receiving team counted 30. In 60 new invoice tests, adding a receipt and price check stopped all 24 incorrect passes from the format check. <strong>That left 40 forms for a person to review.</strong></p>
+  :<p>A packing ticket can go missing after the order is saved. Saving the pending ticket alongside the order fixed five missed sends in these replays, but created five duplicates. <strong>The packing desk also needed a way to recognize the same ticket twice.</strong></p>}
+  <div class="scorecard">
+    <h3>{voice?'24 interruptions with a clear repeat':docs?'60 invoices, three validation rules':'23 sequences, four delivery rules'}</h3>
+    {score.map(s=><div class="measure"><b>{s.name}</b>
+      <div class="track" aria-hidden="true">{s.counts.map(n=><span style={{flex:n}}></span>)}</div>
+      <div class="legend">{headings.map((text,i)=><span>{text} <b>{s.counts[i]}</b></span>)}</div>
+    </div>)}
+    <p>{voice?'Held means the calendar stays unchanged. Both confirmation rules use one extra caller turn.':docs?'A good pass requires correct data and a valid charge. A bad pass allows an error through. Reviews include both flagged mistakes and valid invoices held back.':'Correct means the order reached version 3 and produced exactly one ticket. A duplicate means the desk recorded two tickets.'}</p>
+  </div>
+  <div class="example">
+    <h3>{voice?'Change what the caller says':docs?'Would you release this invoice?':'See where the retry landed'}</h3>
+    <div class="pickers" hidden>
+      <label>{voice?'Script, caller and first turn':docs?'Invoice number':'Case and stopping point'}
+        <select>{choices.map((choice,i)=><option selected={i===start}>{choice}</option>)}</select>
+      </label>
+      {options.length>1&&<label>{voice?'Confirmation reply':'Document style'}
+        <select>{options.map(option=><option>{option}</option>)}</select>
+      </label>}
+    </div>
+    {docs&&<a class="source-image" href={current.image}><img src={current.image} width="880" height="520" alt="Open this fictional invoice at full size"/></a>}
+    {!docs&&!voice&&<p>1 opens the order. 2 changes it. 3 authorizes a single packing ticket. Each number is a complete snapshot.</p>}
+    <dl>{labels.map((label,i)=><div><dt>{label}</dt><dd>{current.fields[i]}</dd></div>)}</dl>
+    {docs&&<div class="decision" hidden>
+      <button type="button" value="pass">Pass</button>
+      <button type="button" value="hold">Send to review</button>
+    </div>}
+    <div class="outcomes" role="status" aria-atomic="true">
+      {docs&&<div class="answer">{current.reason}</div>}
+      {policies.map((label,i)=><div class="policy-result">{label}<b>{current.outcomes[i]}</b></div>)}
+    </div>
+    <noscript>The full set of cases is in the CSV.</noscript>
+  </div>
+  <div class="method">
+    {voice&&<>
+      <h3>What counts as a confirmed appointment?</h3>
+      <p>In the first example, the recognizer heard “one day at 2” instead of “Monday at two.” The last complete weekday and hour left in the transcript was Friday at eight. Requiring both turns to agree held the request. Accepting the second, explicit instruction recovered Monday at two.</p>
+      <p>Both confirmation rules accept only “Book” or “Please book” followed by a weekday, “at” and an hour from one through twelve. A missing day, refusal or unrecognized phrase leaves the calendar alone. Agreement also requires the first turn to propose that time.</p>
+      <h3>What happens if the second turn is difficult?</h3>
+      <p>After seeing the initial results, I added two stress tests without changing the rule. With the first turn interrupted, <strong>“Use clear repeat” held 24 of 24 paraphrases</strong>, including “Book Wednesday at nine, please.” When the second turn was interrupted too, it recovered 4 of 24 and held 20. Both checks held all 24 partial answers and all 24 refusals.</p>
+      <p>I’d show the proposed time to the caller and ask them to resolve a conflict before writing a booking. If a second turn stays unclear, route it to a person. An apparently successful transcript can still contain the wrong time.</p>
+      <details><summary>Audio method and reproduction</summary>
+        <p>These are 12 new appointment changes read by two Windows voices. Each has a quiet and overlapping first turn. Each of those 48 clips is paired with five scripted responses, making 240 pairings. The same responses recur across conditions, so the rows are related. The original rule ignores the response. It cannot detect a refusal.</p>
+        <p>The setup below describes the audio mix and speech model. Here, a second interruption uses the same competing voice during the confirmation. The clips are separate recordings with no live caller, phone network or calendar. This tests a narrow English rule. The full repeats follow its expected wording by design.</p>
+        <p>Save the code as <code>confirm.py</code> next to the CSV. Run <code>python confirm.py --verify</code> to score the stored transcripts. For new audio, follow the Windows instructions in the file.</p>
+      </details>
+    </>}
+    {docs&&<>
+      <h3>Which invoices belong in the review queue?</h3>
+      <p>The order check let 12 incorrect readings or charges through and held 10 valid partial shipments. Try invoice 02 in print. The order is for 61 units, but only 54 arrived. Billing 54 at the agreed price is correct for that delivery.</p>
+      <p>The receipt check sent 40 forms to review. Thirty had a short receipt or a price discrepancy, and ten more had extraction errors on otherwise valid invoices. Compared with manually inspecting all 60, it removed 20 checks. At an illustrative 90 seconds per review, that would free 30 minutes. No reviewer was timed or scored.</p>
+      <h3>How the invoice validation rules work</h3>
+      <p>Format checks that the reference looks like an invoice ID, the units are positive whole digits and the total has two decimal places. Order matching also looks up the reference and requires the full ordered quantity and price. Receipt matching allows a partial shipment if the units match the receipt, stay within the order and multiply out at the agreed price.</p>
+      <p>For a real exception queue, show the invoice beside the receiving record. Let the reviewer fix a misread number, flag a missing delivery or ask the supplier to correct the charge. <a href="https://learn.microsoft.com/en-us/dynamics365/finance/accounts-payable/accounts-payable-invoice-matching">Microsoft’s guide to invoice matching</a> explains the underlying three-way comparison.</p>
+      <details><summary>Form design and reproduction</summary>
+        <p>I created 20 new fictional invoices with five examples each of a complete delivery, partial shipment, short receipt and price mismatch. Each was rendered as print, line-drawn digits and a crossed-out quantity with a replacement. I ran the OCR and field reader described below. A correct pass requires all three extracted fields to match and a valid charge.</p>
+        <p>These ledgers contain one order per invoice with complete, reliable receiving data and no tax or freight. Results can change with missing records, tolerances or several receipts. Decisions in this exercise stay in the browser.</p>
+        <p>Save the code as <code>review.py</code> beside the CSV and run <code>python review.py --verify</code> to recompute every rule. The ZIP contains all 60 images for a fresh OCR run.</p>
+      </details>
+    </>}
+    {!docs&&!voice&&<>
+      <h3>How one retry can produce two tickets</h3>
+      <p>In case 04 the packing desk saves a ticket. The sender stops before recording success. When the sender starts again, it still sees pending work and sends the same ticket. A unique release key at the desk lets both attempts refer to one record.</p>
+      <p>Saving pending work with the order is the <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">transactional outbox pattern</a>. In this test the outbox and keyed receiver both made 25 send attempts. The receiver key reduced the ticket count from 25 to 20. A final source check recovered three missing releases at a cost of 23 extra reads.</p>
+      <h3>What I’d ask the receiving team</h3>
+      <p>Can they look up a ticket by the same release ID after a timeout? If they cannot, check the destination before resending. A clean order history alone cannot tell you whether the warehouse started packing twice.</p>
+      <details><summary>Stopping points and reproduction</summary>
+        <p>I used two separate SQLite files, one for orders and one for packing. Five delivery sequences ran with no interruption and with a single stop at each of three points. Those points were before the order commit, after commit but before sending, and after the receiver committed but before the sender recorded success. Three more cases omitted the release. Four policies on 23 sequences give 92 runs.</p>
+        <p>A simulated stop closes both connections, opens them again and retries the interrupted event. A pending job can be retried on receipt of a repeated event. The last policy also reads a simulated source that always returns the release. These controlled stops do not test concurrent workers, hardware failure or real shipments.</p>
+        <p>Save the code as <code>recovery.py</code> and run <code>python recovery.py</code> in an empty folder to recreate the CSV using Python’s standard library.</p>
+      </details>
+    </>}
+  </div>
+  <div class="files">
+    <a href={'/'+spec.file+'.csv'} download data-cta={kind+'_follow_data'}>Results (CSV)</a>
+    <a href={'/'+spec.file+'.py.txt'} download data-cta={kind+'_follow_code'}>Python code</a>
+    {docs&&<a href="/review-forms.zip" download data-cta="review_images">60 invoices (ZIP)</a>}
+    <a href="/research/#follow-ups">Cite this test</a>
+  </div>
+</section>
+<script>
+  const root=document.querySelector<HTMLElement>('#follow-up')!;
+  const views=JSON.parse(root.dataset.views!);
+  const [choice,style]=root.querySelectorAll('select');
+  const decision=root.querySelector<HTMLElement>('.decision');
+  const outcomes=root.querySelector<HTMLElement>('.outcomes')!;
+  const current=()=>views[choice.selectedIndex*(style?.options.length??1)+(style?.selectedIndex??0)];
+  function draw(){
+    const item=current();
+    root.querySelectorAll('dd').forEach((el,i)=>el.textContent=item.fields[i]);
+    root.querySelectorAll('.policy-result b').forEach((el,i)=>el.textContent=item.outcomes[i]);
+    if(decision){
+      const img=root.querySelector('img')!;
+      img.src=item.image;
+      img.closest('a')!.href=item.image;
+      decision.hidden=false;
+      outcomes.hidden=true;
+    }
+  }
+  let tracked=false;
+  function track(){
+    if(tracked)return;
+    tracked=true;
+    (window as Window & {gtag?:(...args:string[])=>void}).gtag?.('event',root.dataset.kind+'_recovery_used');
+  }
+  decision?.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{
+    const item=current();
+    const match=(btn.value==='pass')===item.safe;
+    root.querySelector('.answer')!.textContent=(match?'Your call matches the test. ':item.safe?'This invoice can pass. ':'This invoice needs review. ')+item.reason;
+    outcomes.hidden=false;
+    track();
+  }));
+  root.querySelectorAll('select').forEach(s=>s.addEventListener('change',()=>{draw();track()}));
+  root.querySelector<HTMLElement>('.pickers')!.hidden=false;
+  draw();
+  window.addEventListener('pageshow',draw);
+</script>
+<style>
+  #follow-up,#follow-up :is(select,button){font-size:1rem}
+  :global(#first-test){scroll-margin-top:110px}
+  #follow-up{scroll-margin-top:110px;line-height:1.54;font-variant-numeric:tabular-nums}
+  #follow-up [hidden]{display:none}
+  .stamp{color:var(--accent);font-size:.89rem;font-weight:750}
+  #follow-up h2{font-size:clamp(1.48rem,4vw,2rem);margin:.35rem 0 1rem}
+  #follow-up h3{font-size:1.26rem;line-height:1.2;letter-spacing:-.025em;margin:1.65rem 0 .85rem}
+  #follow-up p{font-size:1.05rem;line-height:1.6}
+  .example,.scorecard{background:white;border:1px solid #cbd9d2;padding:clamp(14px,3vw,26px);border-radius:18px;margin:18px 0}
+  #follow-up :is(.example,.scorecard) h3{margin-top:0}
+  #follow-up :is(.scorecard,.example) p{font-size:.96rem;margin:.5rem 0 0}
+  .measure{margin:18px 0}
+  .track,.legend,.decision,.files,.policy-result{display:flex}
+  .track{height:12px;border-radius:9px;overflow:hidden;margin:6px 0}
+  .track span,.legend span::before{background:#09684e}
+  .track span:nth-child(2),.legend span:nth-child(2)::before{background:#b94729}
+  .track span:last-child,.legend span:last-child::before{background:#dda736}
+  .legend,.decision,.files{flex-wrap:wrap;gap:4px 14px}
+  .legend{font-size:.9rem}
+  .legend span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+  .example{background:#f3f5ec}
+  .pickers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:12px;margin-bottom:12px;align-items:end}
+  label,dt{font-weight:700;font-size:.92rem}
+  select{display:block;width:100%;border:1px solid #657a70;border-radius:10px;min-height:48px;font:inherit;color:var(--text);background:white;margin-top:5px;padding:8px}
+  img,.source-image{display:block;width:100%;height:auto;border-radius:10px}
+  dl{margin:10px 0}
+  dl>div,.policy-result{border-top:1px solid #cdd8ce;padding:.52rem 0}
+  dt{color:#41564e}
+  dd{margin:2px 0;overflow-wrap:anywhere}
+  button{border:1px solid var(--accent);cursor:pointer;background:white;color:var(--accent);border-radius:30px;padding:9px 15px;min-height:46px;font:inherit;font-weight:700}
+  button:hover{background:var(--accent);color:white}
+  .decision{gap:8px;margin-bottom:12px}
+  .outcomes{border-radius:14px;background:#143b33;padding:8px 16px;color:white}
+  .policy-result{border-color:#ffffff40;gap:3px 12px;flex-wrap:wrap;justify-content:space-between}
+  .policy-result:first-child{border:0}
+  .policy-result b{color:#ffdf94}
+  @media(max-width:500px){[data-kind="webhook"] .policy-result{display:grid;gap:1px}}
+  .answer{padding:.6rem 0}
+  summary,.files a{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px;text-underline-offset:4px}
+  .files{border-block:1px solid #c8d0cb;margin:16px 0}
+  code{overflow-wrap:anywhere;white-space:normal}
+  @media(max-width:430px){.legend{gap:4px 10px}.decision button{padding-inline:11px}}
+</style>

@@ -1,0 +1,131 @@
+"""Software Joe, December 13 2026. Save as review.py. Python 3.13.
+python review.py --verify   # rescore invoice-review.csv without dependencies
+For a fresh run unpack review-forms.zip in an empty folder and install:
+pip install rapidocr-onnxruntime==1.2.3 onnxruntime==1.32.0 numpy==2.5.5 opencv-python==5.1.0.95 pillow==13.0.0
+python review.py        # OCR from the provided forms
+python review.py --render   # also draw the forms using Arial and Arial Bold on Windows
+"""
+import re
+import csv, hashlib, json, sys, zipfile
+from pathlib import Path
+from collections import Counter
+base=Path('review-forms')
+conditions=['Print','Pen','Correction']
+fields=['Reference','Units','Total']
+# Original line segments for stylized digits, not samples of human handwriting.
+paths=['6,0 2,1 0,6 0,10 4,12 7,9 8,3 6,0','2,3 6,0 4,12',
+       '0,3 3,0 7,1 7,4 0,12 8,11','0,1 8,0 3,5 7,6 7,10 3,12 0,11',
+       '5,0 0,8 9,7 / 8,3 6,12','8,0 2,0 1,6 5,5 8,7 6,11 2,12 0,11',
+       '7,0 3,2 0,8 1,11 5,12 8,8 7,6 4,5 1,7','0,1 8,0 2,12 / 2,6 7,6',
+       '4,6 1,4 2,1 6,0 8,3 4,6 0,9 1,12 6,11 7,8 4,6','7,5 4,6 0,5 1,1 5,0 8,2 6,8 2,12']
+
+types=['Complete','Split shipment','Short receipt','Price mismatch']
+def ledger(i):
+    units=[17,54,33,61,28,95,42,83,59,64,18,75,39,47,68,96,81,34,29,52][i]
+    scenario=i%4
+    ordered=units+(7 if scenario==1 else 0)
+    received=units-(3 if scenario==2 else 0)
+    price=[415,827,1120,1575,2115][i//4]
+    return 'INV'+str(81421+103*i),ordered,received,price
+def truth(i):
+    ref,ordered,received,price=ledger(i)
+    units=ordered-(7 if i%4==1 else 0)
+    cents=units*(price+(50 if i%4==3 else 0))
+    return [ref,str(units),f'{cents//100}.{cents%100:02d}']
+def draw(i,condition,path):
+    from PIL import Image,ImageDraw,ImageFont
+    im=Image.new('RGB',(880,520),'white')
+    pen=ImageDraw.Draw(im)
+    def text(x,y,s,px=32,bold=False):
+        font=ImageFont.truetype('arialbd.ttf' if bold else 'arial.ttf',px)
+        pen.text((x,y),s,font=font,fill='#122f2b',anchor='lm')
+    text(42,53,'INVOICE',34,True)
+    text(588,53,'TEST COPY   /   '+str(i+1).zfill(2),21)
+    for k,(name,val) in enumerate(zip(fields,truth(i))):
+        y=170+110*k
+        pen.line((40,y-55,840,y-55),fill='#c9d2cf',width=2)
+        text(44,y,name,26)
+        if k==1 and condition in ('Pen','Correction'):
+            if condition=='Correction':
+                text(395,y,str(int(val)+5))
+                pen.line((380,y+8,453,y-5),fill='#174a9a',width=4)
+            for j,c in enumerate(val):
+                for stroke in paths[int(c)].split(' / '):
+                    points=[tuple(map(int,p.split(','))) for p in stroke.split()]
+                    pen.line([(510+33*j+3*x,y-18+3*t+(i%3-1)*j) for x,t in points],fill='#174a9a',width=4,joint='curve')
+        else:
+            text(510 if k==1 else 395,y,val)
+    text(44,481,'Fictional document   /   Software Joe research',18)
+    im.save(path)
+def extract(tokens):
+    found=[[] for _ in fields]
+    for x,y,word in tokens:
+        for k in range(3):
+            if 330<x<840 and abs(y-(170+110*k))<55:
+                found[k].append((x,word))
+    return [''.join(''.join(w.split()) for x,w in sorted(g)) for g in found]
+
+
+rules=['Format','Order','Receipt']
+def policies(read):
+    ref,qty,total=read
+    valid=bool(re.fullmatch(r'INV[0-9]{5}',ref) and re.fullmatch(r'[1-9][0-9]*',qty) and re.fullmatch(r'[0-9]+\.[0-9]{2}',total))
+    order=receipt=False
+    # A lookup by recognized reference. No access to the test case number or expected fields.
+    records={r[0]:r[1:] for r in map(ledger,range(20))}
+    if valid and ref in records:
+        cap,received,price=records[ref]
+        amount=int(total.replace('.',''))
+        order=int(qty)==cap and amount==price*cap
+        receipt=int(qty)==received<=cap and amount==price*received
+    return ['Pass' if b else 'Review' for b in [valid,order,receipt]]
+def score(i,read):
+    eligible=i%4 in [0,1] and read==truth(i)
+    return [
+            ('Correct pass' if eligible else 'Wrong pass') if choice=='Pass' else
+            ('Extra review' if eligible else 'Needed review') for choice in policies(read)]
+def run():
+    import rapidocr_onnxruntime.utils as util
+    from rapidocr_onnxruntime import RapidOCR
+    # Bound thread use on a desktop CPU.
+    make_options=util.SessionOptions
+    def limited():
+        opt=make_options()
+        opt.intra_op_num_threads=3
+        opt.inter_op_num_threads=1
+        return opt
+    util.SessionOptions=limited
+    model=RapidOCR()
+    base.mkdir(exist_ok=True)
+    with open('invoice-review.csv','w',encoding='utf8',newline='') as f:
+        w=csv.writer(f)
+        w.writerow(['Case','Condition','Shipment','Ordered','Received','Cents per unit','Reference','Units','Total','Read reference','Read units','Read total',*rules,'Tokens','Image SHA256'])
+        for i in range(20):
+            for cond in conditions:
+                p=base/f'{i+1:02}-{cond}.png'
+                if '--render' in sys.argv:draw(i,cond,p)
+                result,_=model(str(p))
+                tokens=[[round(sum(pt[0] for pt in box)/4,2),round(sum(pt[1] for pt in box)/4,2),word] for box,word,confidence in (result or [])]
+                read=extract(tokens)
+                w.writerow([i+1,cond,types[i%4],*ledger(i)[1:],*truth(i),*read,*score(i,read),json.dumps(tokens,ensure_ascii=False),hashlib.sha256(p.read_bytes()).hexdigest()])
+                f.flush()
+    if '--render' in sys.argv:
+        with zipfile.ZipFile('review-forms.zip','w',zipfile.ZIP_DEFLATED) as z:
+            for i in range(20):
+                for cond in conditions:z.write(base/f'{i+1:02}-{cond}.png')
+def verify():
+    rows=list(csv.DictReader(open('invoice-review.csv',encoding='utf-8-sig')))
+    assert len(rows)==60 and {(int(r['Case']),r['Condition']) for r in rows}=={(i+1,c) for i in range(20) for c in conditions}
+    for r in rows:
+        i=int(r['Case'])-1
+        read=extract(json.loads(r['Tokens']))
+        assert read==[r[k] for k in ['Read reference','Read units','Read total']]
+        assert truth(i)==[r[k] for k in fields]
+        assert [int(r[k]) for k in ['Ordered','Received','Cents per unit']]==list(ledger(i)[1:])
+        assert score(i,read)==[r[k] for k in rules]
+        p=base/('{:02}-{}.png'.format(i+1,r['Condition']))
+        if p.is_file():assert hashlib.sha256(p.read_bytes()).hexdigest()==r['Image SHA256']
+    for k in rules:print(k,Counter(r[k] for r in rows))
+if __name__=='__main__':
+    if '--verify' not in sys.argv:run()
+    verify()
