@@ -175,6 +175,10 @@ In this example, A costs $1,500 less to launch. B saves $225 each month, so it p
 </section>
 <script src="/compare-software.js" defer></script>
 
+### How do I estimate the staff hours in a bid?
+
+Ask each developer to walk you through the work left after a typical order. For a week, time the work of checking orders and fixing exceptions. If you do that in one block each day, log the start and end times on a [weekly timesheet](/timesheet-template/). Suppose the new tool still needs three hours of review in a typical week. Across 52 weeks, that averages 13 hours per month. At $30 an hour, enter $390 a month in your budget, or use 13 hours and $30 in the comparison above. Count that cost once.
+
 ### How much should I allow for software maintenance?
 
 Ask what the monthly fee covers when a connected app changes. Does the developer fix the connection, rerun failed updates and check for duplicates? In a fictional $125 monthly plan, four extra hours a year at $150 an hour add $600. Enter $175 a month to include that annual allowance. Leave it at $125 if those hours are already covered.

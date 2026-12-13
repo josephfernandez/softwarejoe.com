@@ -3,7 +3,7 @@ title: "AI Chatbot for Small Business: Is It Worth the Cost?"
 description: "Compare a simple FAQ with a website chatbot. Try a worked monthly budget, a ten-question test and a handoff plan before paying for software."
 focusKeyword: "AI chatbot for small business"
 publishDate: 2026-06-20
-updatedDate: 2026-12-12
+updatedDate: 2026-12-13
 relatedHub: "/ai-assistant-setup/"
 relatedHubLabel: "See how I set up an AI assistant"
 ---
@@ -63,6 +63,8 @@ For each answer, mark **correct**, **needs editing** or **should have gone to a 
 For example, try “Can you come Saturday?” followed by “Actually, Sunday.” If Sunday is outside the shop’s published hours, the system should explain that and offer a callback. Check whether the staff note still says Saturday.
 
 You can [try two sample conversations](/ai-assistant-setup/) or use my [five-call AI receptionist test](/blog/how-to-test-an-ai-receptionist/) if most inquiries come in by phone.
+
+For a crew in the field, I’d test one more thing. Send a change through chat, then call about the same job. Does the dispatcher get one updated request or two separate jobs? Use the [contractor call routing worksheet](/blog/answering-service-for-contractors/) to decide who owns the callback.
 
 ## Off-the-shelf vs. custom
 
