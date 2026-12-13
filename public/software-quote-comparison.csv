@@ -5,6 +5,10 @@ Migration and training,Included,Included,,,Who cleans the source data and trains
 Monthly fees,350,125,,,Which subscriptions and support hours are included?
 Annual recurring costs,4200,1500,,,Multiply monthly fees by 12
 First year total,11700,10500,,,Add one-time costs and annual recurring costs once
+Three year total,20100,13500,,,Assumes flat fees and no extra staff work
+Monthly staff hours,0,0,,,How much work will remain each month?
+Cost per staff hour,40,40,,,Multiply by monthly staff hours and months to include time
+Months with lower total cost,1 to 6,7 onward,,,When does the higher setup price pay off?
 Duplicate record test,Ask,Ask,,,What happens if I send the same order twice?
 Access and handoff,Ask,Ask,,,Who owns the accounts and how can I export my data?
 Excluded work,Ask,Ask,,,What triggers an additional charge?

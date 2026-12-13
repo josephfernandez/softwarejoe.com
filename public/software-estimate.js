@@ -21,6 +21,8 @@
     const invalid = fields.filter(input => !input.validity.valid);
     for (const input of fields) input.setAttribute('aria-invalid', String(invalid.includes(input)));
     if (invalid.length) {
+      delete root.dataset.setupCents;
+      delete root.dataset.monthlyCents;
       const field = invalid[0];
       total.textContent = 'Check inputs';
       parts.textContent = field.parentElement.textContent.trim() + ' must be between 0 and ' + field.max + '.';
@@ -32,6 +34,8 @@
     const hours = core + integration + test;
     const upfront = hours * rateCents + Math.round(setup * 100);
     const recurring = Math.round(monthly * 100) * 12;
+    root.dataset.setupCents = String(upfront);
+    root.dataset.monthlyCents = String(recurring / 12);
     total.textContent = money(upfront + recurring);
     parts.textContent = hours + (hours === 1 ? ' hour' : ' hours') + ' · ' + money(upfront) + ' upfront + ' + money(recurring) + ' recurring';
     detail.textContent = rateCents === 0 ? 'Only setup and monthly fees are included at a zero hourly rate.'

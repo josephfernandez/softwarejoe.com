@@ -1,4 +1,20 @@
 .article-body :is(h2,h3,[id]) {scroll-margin-top:5.5rem}
+#compare-quotes h3 {margin:0;font-size:1.4rem;letter-spacing:-.035em}
+#compare-quotes .presets,.bid-actions:not([hidden]) {margin:18px 0 12px;display:flex;gap:8px;flex-wrap:wrap}
+.bid-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.bid-grid fieldset {min-width:0;border:0;display:grid;grid-template-rows:auto auto auto;gap:12px}
+.bid-grid legend {font-weight:800;color:var(--accent);font-size:1.15rem;margin-bottom:8px}
+#compare-quotes .bid-rate {margin:18px 0 14px}
+#bid-note:empty {display:none}
+#bid-totals,#bid-switch {display:block;overflow-wrap:anywhere}
+#bid-switch {border-top:1px solid #ffffff45;padding-top:12px;margin-top:12px}
+#bid-download {background:var(--accent);color:white}
+#bid-download:disabled {opacity:.55;cursor:default}
+@media(max-width:520px) {
+  .bid-grid {gap:10px}
+  #compare-quotes .bid-grid label {font-size:.9rem}
+  #compare-quotes .bid-grid input {padding:6px;font-size:1rem}
+}
 #email-check h3{margin:0;font-size:1.25rem;letter-spacing:-.03em}
 #review-choices{border:none;margin:20px 0 0;min-width:0}
 #review-choices legend{font-weight:750;color:var(--accent);margin-bottom:9px}

@@ -1,67 +1,50 @@
 ---
-title: "Build vs Buy Software: How to Actually Decide"
-description: "Build vs buy software? A practical framework for when custom software beats off-the-shelf — weighing cost, time, risk, and the questions that actually matter."
+title: "Build vs Buy Software | A Three-Year Cost Comparison"
+description: "Compare buying an app, building custom software and connecting your existing tools. Try the numbers over three years and test a vendor with one changed order."
 focusKeyword: "build vs buy software"
 publishDate: 2026-06-20
+updatedDate: 2026-12-12
 relatedHub: "/custom-software-development/"
 relatedHubLabel: "Explore custom software development"
 ---
 
-Every growing business hits it eventually: the **build vs buy software** decision. Do you pay for an off-the-shelf tool, or build something custom that fits exactly how you work? Get it right and you save years and thousands of dollars. Get it wrong and you either drown in subscriptions that don't quite fit, or sink months into building something you could have bought for $30 a month.
+A shop pays $250 a month for software that handles almost every order. When a customer changes an approved quote, someone has to update the schedule by hand. Should the owner switch apps, commission a custom system or fix that single handoff?
 
-Here's a practical framework for deciding — no vendor bias, because I build custom software *and* I'll happily tell you when to just buy the tool.
+I’d ask the dispatcher to replay the last correction with made-up names. If the dispatcher can do it in the existing app by changing one setting, that’s the first thing I’d try. If the workaround survives, we can put a price on it.
 
-If you're comparing two quotes, run each through the [automation ROI calculator](/automation-roi-calculator/). Include setup, monthly fees and staff time for each option.
+## Build vs buy over three years
 
-## The default should be "buy"
+Here are three fictional proposals in US dollars. Each assumes the shop already owns its customer records and can export them. I’ve included time to check and correct jobs at $40 per staff hour.
 
-Start here: **buy unless you have a clear reason not to.** Off-the-shelf software is cheaper upfront, available today, maintained by someone else, and battle-tested by thousands of other companies. For solved, common problems — email, accounting, CRM, scheduling, payments — buying is almost always right. You will not out-build QuickBooks or Calendly on a small budget, and you shouldn't try.
+- **Buy an app.** Setup and migration cost $600. Add $250 a month for licenses and six hours of manual work a month. Over 36 months the total is **$18,240**.
+- **Build a custom tool.** Setup costs $12,000. Add $100 a month for hosting and maintenance and one hour of review a month. The total is **$17,040**.
+- **Connect the existing tools.** The connector costs $3,000 to build. Keeping the app and maintaining the connection costs $300 a month. With two hours of review a month the total is **$16,680**.
 
-The build conversation only starts when buying stops working.
+[Compare buying with building](/blog/how-much-does-custom-software-cost/?compare=buy#compare-quotes) or [compare the connector with a custom build](/blog/how-much-does-custom-software-cost/?compare=connect#compare-quotes). The calculator opens with the figures above. Switch to one year and the app costs $6,480, the connector costs $7,560 and the custom tool costs $13,680.
 
-## Five signs you've outgrown off-the-shelf
+### The assumption that changes my answer
 
-You should seriously consider building custom software when:
+The connector wins by just $360 over three years against a custom build. An extra 15 minutes of staff work each month costs $10, or $360 over three years. That would erase its entire advantage. I’d time the work on both a quiet day and a busy one before choosing.
 
-1. **The tool has become the bottleneck.** You're changing *your* process to fit the software's limitations, not the other way around.
-2. **You're gluing five apps together by hand.** Copy-pasting between tools, re-keying data, exporting CSVs to import elsewhere — that manual glue is a custom tool waiting to happen.
-3. **You're paying per-seat for software you barely use.** When subscription costs scale with headcount but you only need 10% of the features, custom can pay for itself fast.
-4. **Your edge depends on it.** If the thing that makes you different is *how* you do something, an off-the-shelf tool that everyone else also uses can't give you an advantage.
-5. **No tool actually fits.** You've evaluated the options and they're all 70% right — and that missing 30% is exactly the part that matters.
+If those hours can’t be put to another use, run the comparison again with the staff rate set to zero. That separates the payments you’ll make from the value you assign to time. Include only future costs you can change. Count any contract payments you still owe under each option.
 
-If two or more of these are true, custom is worth pricing out.
+## What I’d ask the vendor to show
 
-## Build vs buy: the real cost comparison
+Give each supplier the same fictional job. The customer approves a $360 estimate, then adds another shelf. Someone in the office opens the old approval link after the estimator sends a new price.
 
-Most build-vs-buy math only compares sticker prices and gets the decision wrong. Weigh all four:
+1. **Show the customer’s view.** Can they tell which version is current? [Try the example portal](/customer-portal-development/#portal-demo).
+2. **Show the dispatcher’s view.** Does the job stay on hold until the new price is approved? Can anyone tell which items changed?
+3. **Send the same update twice.** Check that one job reaches the schedule. [Replay a lost confirmation](/api-integration-services/#office-demo) to see how a connection can handle retries.
+4. **Export the record.** Ask for both versions, the approval history and the attachments. Find out who can run the export if you change suppliers.
 
-- **Money.** Buy = predictable monthly fee, forever, often rising with seats. Build = larger one-time cost, then low maintenance, and you own the asset.
-- **Time.** Buy = live today. Build = weeks to months. (This gap is smaller than people think when you build a focused MVP instead of a moonshot.)
-- **Fit.** Buy = you adapt to the tool. Build = the tool adapts to you.
-- **Risk.** Buy = vendor can raise prices, kill features, or shut down. Build = you control it, but you're responsible for it.
+## When I’d buy, connect or build
 
-A useful gut-check: add up what the off-the-shelf stack will cost over **three years**, including the human hours spent working around its gaps. Compare *that* to the cost of building. The manual-workaround hours are where buying quietly gets expensive.
+**Buy** if the existing product handles your hardest case and the renewal price works at the team size you expect. Ask for a written price at today’s seat count and at your next hiring milestone.
 
-## "Build" doesn't mean "build everything"
+**Connect** if each app does its own job well and the gap sits between them. Ask who will investigate a failed update, how the office will spot it and whether repairs are covered.
 
-The smartest answer is usually **hybrid**: buy the commodity pieces, build the part that's uniquely yours, and connect them. You don't rebuild email or payments — you build the one workflow tool that ties your stack together and removes the manual work. That's where [custom software development](/custom-software-development/) delivers the most value for the least cost: a focused tool, not a platform.
+**Build** if the process itself is hard to reproduce in an existing product. Put one complete job and one exception into the [project scope worksheet](/custom-software-development/#project-scope). Include training, access to the code, maintenance and the handoff in the proposal.
 
-And start small. The fastest way to lose money on a build is to spec a giant system up front. Build the **smallest version that delivers the result** (an MVP), get it in people's hands, and expand only where it earns its keep.
+If a supplier suggests AI for reading the changes, [test it with fictional messages](/blog/ai-readiness-assessment/#trial) before it can touch the schedule. A polished summary can still miss a cancellation.
 
-## Where AI fits
-
-"Should we build AI into it?" is really the same decision in disguise — buy the model, build the workflow around it. AI is genuinely useful for the repetitive, judgment-light tasks (drafting, triage, extraction, lookups) and a distraction everywhere else. The honest version of this lives in [AI consulting for small business](/ai-consulting-for-small-business/): figure out where it pays off *before* you build.
-
-## Build vs buy software: a 60-second checklist
-
-- Is this a common, solved problem? → **Buy.**
-- Does a tool fit 90%+ of your need at a reasonable price? → **Buy.**
-- Are you doing manual work to bridge tools, or paying for features you don't use? → **Price a build.**
-- Is this workflow your competitive edge? → **Build (the custom part).**
-- Either way: start with the smallest version that proves value.
-
-## Bottom line
-
-Build vs buy software isn't ideological — it's a fit-and-ROI question. Buy the commodity, build the differentiator, keep it small, and tie the cost comparison to three years and real hours saved. When you do build, build the focused tool that removes the manual work — not a platform you'll regret.
-
-If you want a straight, no-pressure read on which side of the line *your* problem falls on, that's exactly what a [free consultation](/#book) is for.
+Bring a blank job form and two sets of figures to a <a href="#book" data-cta="build_buy_review">free call with me</a>. We can check which assumption matters most and decide what to test first.

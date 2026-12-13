@@ -1,6 +1,6 @@
 ---
 title: "How Much Does Custom Software Cost? Free Calculator"
-description: "Estimate the first-year cost of an internal tool, startup MVP or customer portal. Change the hours, integration work and monthly costs, then compare quotes."
+description: "Estimate a custom software build from hours and rates. Compare two quotes over one, three or five years, including maintenance, subscriptions and staff time."
 focusKeyword: "custom software cost"
 publishDate: 2026-06-20
 updatedDate: 2026-12-12
@@ -12,9 +12,11 @@ A small internal tool can cost **$9,000 to build and $10,500 in its first year**
 
 These are fictional budgets in US dollars. I chose a single example rate so you can see the effect of scope. Use your own figures to compare bids.
 
+Already have prices? [Compare two software quotes side by side](#compare-quotes) to see when monthly fees outweigh a cheaper build.
+
 <span id="what-actually-drives-custom-software-cost"></span>
 
-## Custom software cost calculator
+## Software development cost calculator
 
 Pick the closest example and change any value. Include planning and design in the core hours. Put recurring hosting, subscriptions and ongoing support in the monthly field.
 
@@ -74,6 +76,66 @@ That $2,500 difference buys specific behavior. If the address changes twice a ye
 
 ## How to compare a custom software quote
 
+Ask both developers to price the **same finished job**. Suppose your team approves a revised estimate. Does the new price appear in the customer portal? Can the customer still accept the old price? Who fixes a failed update? If one developer leaves those checks to your staff, include that time below.
+
+## What will the software cost over three years?
+
+In this example, A costs $1,500 less to launch. B saves $225 each month, so it pulls ahead in month seven. By the end of year three, B costs **$6,600 less**. Try adding five hours of monthly staff work to B at $40 an hour. That reduces the monthly savings to $25 and pushes the tie out to month 60.
+
+<section id="compare-quotes" class="guide-tool" aria-labelledby="compare-title">
+  <h3 id="compare-title">Software ownership cost calculator</h3>
+  <p>Enter each bid in US dollars. Include migration and training in setup. Combine support, hosting and subscriptions in the monthly fee. Add only staff time that remains after launch.</p>
+  <div id="bid-controls" hidden>
+    <label class="bid-rate">Start with an example
+      <select id="bid-scenario">
+        <option value="bids">Two build quotes</option>
+        <option value="buy">Buy vs build</option>
+        <option value="connect">Connect vs build</option>
+        <option value="edited" disabled>My comparison</option>
+      </select>
+    </label>
+    <div class="presets" role="group" aria-label="Comparison period">
+      <button type="button" data-months="12" aria-pressed="false">1 year</button>
+      <button type="button" data-months="36" aria-pressed="true">3 years</button>
+      <button type="button" data-months="60" aria-pressed="false">5 years</button>
+    </div>
+    <div class="bid-grid">
+      <fieldset>
+        <legend>Quote A</legend>
+        <label>Setup ($)<input type="number" min="0" max="100000000000" step="0.01" inputmode="decimal" required value="7500"></label>
+        <label>Fees per month ($)<input type="number" min="0" max="1000000" step="0.01" inputmode="decimal" required value="350"></label>
+        <label>Staff hours per month<input type="number" min="0" max="10000" step="0.01" inputmode="decimal" required value="0"></label>
+      </fieldset>
+      <fieldset>
+        <legend>Quote B</legend>
+        <label>Setup ($)<input type="number" min="0" max="100000000000" step="0.01" inputmode="decimal" required value="9000"></label>
+        <label>Fees per month ($)<input type="number" min="0" max="1000000" step="0.01" inputmode="decimal" required value="125"></label>
+        <label>Staff hours per month<input type="number" min="0" max="10000" step="0.01" inputmode="decimal" required value="0"></label>
+      </fieldset>
+    </div>
+    <label class="bid-rate">Cost per staff hour for both quotes ($)<input type="number" min="0" max="100000" step="0.01" inputmode="decimal" required value="40"></label>
+    <button type="button" id="bid-import">Copy the estimate above into B</button>
+    <p id="bid-note" role="status"></p>
+  </div>
+  <div class="budget-result" role="status" aria-atomic="true">
+    <span id="bid-period">36 months including staff time</span>
+    <strong id="bid-difference">B costs $6,600 less</strong>
+    <span id="bid-totals">A $20,100 · B $13,500</span>
+    <span id="bid-switch">B first costs less in month 7.</span>
+  </div>
+  <div class="bid-actions" hidden>
+    <button type="button" id="bid-download" data-cta="quote_compare_export">Download comparison (.csv)</button>
+    <button type="button" id="bid-reset">Reset examples</button>
+  </div>
+  <p>For each quote, add setup to the number of months times the monthly fees and staff cost combined. This assumes flat fees and usage. It excludes financing, price increases and exit costs. Staff time represents the value of work and may never become cash savings.</p>
+  <noscript>Use the worksheet below to compare your own bids. The interactive fields require JavaScript.</noscript>
+</section>
+<script src="/compare-software.js" defer></script>
+
+### How much should I allow for software maintenance?
+
+Ask what the monthly fee covers when a connected app changes. Does the developer fix the connection, rerun failed updates and check for duplicates? In a fictional $125 monthly plan, four extra hours a year at $150 an hour add $600. Enter $175 a month to include that annual allowance. Leave it at $125 if those hours are already covered.
+
 [Download the two-quote comparison sheet (CSV)](/software-quote-comparison.csv). Give each developer the same ordinary job and one tricky exception. Ask each to describe what happens, who takes over if it fails and which parts are included in the price.
 
 When comparing an agency with an independent developer, ask who will actually design, build, test and support the tool. A lower hourly rate can still cost more if the estimate leaves out testing or requires your staff to migrate every record.
@@ -82,11 +144,11 @@ When comparing an agency with an independent developer, ask who will actually de
 
 1. **Separate the first release from later ideas.** Ask what you can remove and still complete the whole job once.
 2. **Specify the handoff.** Who controls the accounts, who can change a rate and how does someone export the records?
-3. **Check ongoing costs.** A $7,500 build with $350 monthly fees costs $11,700 in year one. A $9,000 build with $125 monthly fees costs $10,500. Compare the scope before choosing.
+3. **Check renewal terms.** Ask for the price after a discount expires and what happens if you add five users.
 4. **Test the business case.** Put the upfront cost and monthly fees into the [automation ROI calculator](/automation-roi-calculator/). Include the time a person still needs for review.
 
 If your existing software can already handle the example, start there. This [build versus buy guide](/blog/build-vs-buy-software/) can help you weigh that option.
 
 <span id="the-fastest-way-to-a-real-number"></span>
 
-If you’d like a second pair of eyes on a proposal, [book a free call](/#book). Bring a blank form or a sample job with identifying details removed.
+If you’d like a second pair of eyes on a proposal, <a href="#book" data-cta="pricing_review">book a free call</a>. Bring a blank form or a sample job with identifying details removed. In Ventura County, we can also [walk through a job at your shop](/software-developer-ventura-county/#local-work).

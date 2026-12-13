@@ -24,4 +24,6 @@ I wrote the examples and the rules together to expose failure modes. The sample 
 
 For a real pilot I’d time the entire job, including how long the estimator spends looking for missed replies. You can use the [automation ROI calculator](/automation-roi-calculator/) to see how much review time you can afford. If the bigger issue is repeat attachments, [try processing the same five orders twice](/blog/automate-order-entry/).
 
+If your team works in Ventura County, [try an Oxnard dispatch example](/software-developer-ventura-county/#local-ai) before we meet.
+
 **Suggested citation** — Joe Fernandez, [Software Joe quote approval routing test, version 1](/blog/ai-readiness-assessment/#trial), December 12, 2026.

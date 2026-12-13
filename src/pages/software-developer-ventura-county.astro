@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Booking from '../components/Booking.astro';
 import Footer from '../components/Footer.astro';
+import LocalWork from '../components/LocalWork.astro';
 
 const title = 'Custom Software Development in Ventura County | Software Joe';
 const description =
@@ -27,7 +28,7 @@ const faqs = [
   },
   {
     q: 'What does it cost to hire a local software developer?',
-    a: 'Every engagement starts with a free consultation and a fixed, scoped quote — no hourly surprises. Small, focused projects cost far less than a big agency; I scope to your budget and start with the highest-ROI piece, then expand from there.'
+    a: 'The first 30-minute call is free. I quote a fixed price for an agreed scope. A job that reads orders from a spreadsheet takes different work from one that also updates inventory and handles corrections. I separate setup, ongoing fees and any work your team will still do.'
   }
 ];
 ---
@@ -120,13 +121,10 @@ const faqs = [
 
         <p>Start with <a href="/blog/automate-order-entry/#office-demo" data-cta="local_orders">a sample order from a distributor</a> or <a href="/#build" data-cta="local_services">browse all services</a>.</p>
 
-        <h2>Bring one job to our first conversation</h2>
-        <p>Here are three fictional jobs we can try together. You can download a blank worksheet for each one.</p>
-        <ul class="feature-list">
-          <li><a href="/blog/change-order-template/" data-cta="local_change">Contractors</a> · Update a job price after a customer adds two shelves and removes delivery.</li>
-          <li><a href="/blog/manufacturing-quoting-software/" data-cta="local_rfq">Machine shops</a> · Price the same part at 10 and 100 pieces and see what another setup costs.</li>
-          <li><a href="/blog/client-intake-form-template/" data-cta="local_intake">Consultants</a> · Keep a new project separate from a change to an existing one.</li>
-        </ul>
+        <LocalWork />
+        <h2 id="local-ai">AI consulting in Oxnard</h2>
+        <p>Before we connect an AI assistant to your inbox, we can test it together with a made-up customer request. Try “We moved the install from Ventura to Oxnard. Same day if possible.” The draft should flag the new address and ask the dispatcher to confirm availability. It shouldn’t promise the old time.</p>
+        <p><a href="/blog/ai-readiness-assessment/" data-cta="local_ready">Make a free AI test plan</a> or <a href="#book" data-cta="local_ai_call">bring one example to a free 30-minute call</a>. If an existing app setting handles the change, I’ll show you where I’d start.</p>
         <h2>What we can cover at your shop or office</h2>
         <p>
           If you’re in Oxnard or Ventura, we can arrange a walkthrough after the first call.
@@ -135,7 +133,7 @@ const faqs = [
           We’ll separate time your staff spends working from time spent waiting, then use
           the <a href="/automation-roi-calculator/">automation ROI calculator</a> to see what a change could be worth.
         </p>
-        <p>Bring a blank form or use one of my examples. We’ll decide what your current tools already handle and what’s worth building. I’ll outline the scope, costs and handoff before you commit.</p>
+        <p>I’ll outline the scope, costs and handoff before you commit. If you’re already collecting bids, <a href="/blog/how-much-does-custom-software-cost/#compare-quotes" data-cta="local_compare_bids">compare what each proposal costs over three years</a>.</p>
       </div>
     </section>
 
@@ -161,6 +159,7 @@ const faqs = [
 </BaseLayout>
 <style>
   .hero{padding-bottom:0}
+  #local-ai{scroll-margin-top:90px}
   .shop{scroll-margin-top:90px;background:white;padding:clamp(18px,4vw,34px);border:1px solid var(--border);border-radius:24px}
   .shop .who{display:flex;gap:12px;align-items:center;line-height:1.35}
   .who img{border-radius:50%;object-fit:cover}
