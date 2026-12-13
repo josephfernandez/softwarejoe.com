@@ -32,15 +32,14 @@
         }
     } catch (e) {}
 
-    // 2. Carry attribution through to the scheduling link(s).
-    document.querySelectorAll('[data-cta="book"]').forEach(function (a) {
-        var href = a.getAttribute('href') || '';
-        if (href.indexOf('REPLACE') !== -1 || href.charAt(0) === '#') return; // skip placeholder / anchor
-        try {
-            var url = new URL(href, window.location.origin);
-            Object.keys(attribution).forEach(function (k) { url.searchParams.set(k, attribution[k]); });
-            a.setAttribute('href', url.toString());
-        } catch (e) {}
+    // 2. Only forward campaign tags to the external calendar.
+    document.querySelectorAll('a[data-cta="calendar_external"]').forEach(function (a) {
+        if (a.origin !== 'https://cal.com') return;
+        var url = new URL(a.href);
+        Object.keys(attribution).forEach(function (k) {
+            if (k.startsWith('utm_')) url.searchParams.set(k, attribution[k]);
+        });
+        a.href = url.href;
     });
 
     // 3. Attach attribution to the contact form as hidden fields.

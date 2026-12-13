@@ -1,0 +1,40 @@
+<section class="lab" aria-labelledby="lab-title">
+  <div>
+    <a href="/research/" data-cta="home_research">Joe’s research library →</a>
+    <h2 id="lab-title">How many units do you see?</h2>
+    <p>I crossed out a quantity on a test invoice and wrote in a correction. Then I let a scanner read it.</p>
+    <img src="/test-forms/04-Correction.png" width="880" height="520" loading="lazy" decoding="async"
+      alt="Test invoice 04. In the units field, 41 is crossed out and 36 is handwritten beside it." />
+    <details>
+      <summary data-cta="home_invoice_reveal">See what the scanner read</summary>
+      <p><strong>4,136 units.</strong> The software joined the old 41 to the new 36. It’s a perfectly valid number, so I’d check it against the purchase order before accepting it.</p>
+    </details>
+  </div>
+  <div class="links">
+    <h3>Try the experiments</h3>
+    <p>Each test uses fictional examples. You can inspect individual cases and download the results.</p>
+    <a href="/blog/invoice-ocr-accuracy/" data-cta="home_invoice_study">
+      <span>Invoice OCR · 48 forms</span><u>Which corrections fooled the scanner?</u>
+    </a>
+    <a href="/blog/ai-voice-agent-testing/" data-cta="home_voice_study">
+      <span>AI receptionist · 72 audio clips</span><u>Did the caller get Monday or Thursday?</u>
+    </a>
+    <a href="/blog/webhook-retries/" data-cta="home_webhook_study">
+      <span>Webhook retries · 48 delivery sequences</span><u>Why did a canceled order reopen?</u>
+    </a>
+  </div>
+</section>
+<style>
+  .lab{margin-top:52px;padding:42px 0 12px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8%}
+  h2,h3{font-size:clamp(1.55rem,3vw,2rem);line-height:1.13;letter-spacing:-.04em;margin:12px 0}
+  p{color:var(--text-muted);font-size:1rem;line-height:1.5}
+  img{display:block;width:100%;height:auto;border:1px solid var(--border);border-radius:12px;margin:16px 0 8px}
+  a,summary{color:var(--accent);font-weight:700;text-underline-offset:4px}
+  summary{cursor:pointer;padding:12px 0}
+  summary:hover{text-decoration:underline}
+  details p{padding-top:10px}
+  .links a{display:block;padding:17px 0;border-top:1px solid var(--border);line-height:1.4;font-size:1.1rem;text-decoration:none}
+  .links p{margin-bottom:21px}
+  .links span{display:block;color:var(--text-muted);font-size:.9rem;font-weight:500;margin-bottom:5px}
+  @media(max-width:810px){.lab{display:block;margin-top:32px;padding-top:28px}.links{margin-top:24px}}
+</style>

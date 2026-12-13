@@ -33,6 +33,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month:
       <nav aria-label="Browse by topic">
         {shelves.map((s,i) => <a href={'#topic'+i}>{s.name}</a>)}
         <a href="/research/" data-cta="guides_research">Research &amp; data</a>
+        <a href="/rss.xml" data-cta="guides_rss">RSS feed</a>
       </nav>
     </header>
     <div class="page">
