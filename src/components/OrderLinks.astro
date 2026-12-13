@@ -1,0 +1,24 @@
+---
+interface Props { source:string }
+const { source } = Astro.props;
+const steps = [
+  ['entry','Process emails','/blog/automate-order-entry/#office-demo'],
+  ['sync','Connect apps','/api-integration-services/#office-demo'],
+  ['invoice','Check a bill','/invoice-automation/#office-demo']
+];
+---
+<nav class="order-links" aria-label="Follow a sample order">
+  <strong>Try one order from inbox to invoice</strong>
+  <div>
+    {steps.map(([key,label,href],i) => <a href={href} data-cta={source+'_order_'+key}><span aria-hidden="true">{i+1}</span>{label} →</a>)}
+  </div>
+</nav>
+<style>
+  .order-links{margin:18px 0 24px;border-radius:16px;padding:16px 18px;background:#fff1cb}
+  .order-links strong{font-size:1.06rem;color:var(--text);letter-spacing:-.02em;font-weight:750}
+  .order-links div{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:5px}
+  .order-links a{color:var(--accent);font-weight:720;display:inline-flex;align-items:center;gap:8px;min-height:44px;text-decoration:none;font-size:1rem}
+  .order-links a:hover{text-decoration:underline}
+  .order-links span{display:inline-grid;place-items:center;color:white;background:var(--accent);width:23px;height:23px;border-radius:50%;font-size:.84rem}
+  @media(max-width:640px){.order-links div{display:grid}.order-links{padding:14px 16px}}
+</style>

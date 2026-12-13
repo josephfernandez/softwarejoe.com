@@ -68,8 +68,19 @@
         if (window.plausible) window.plausible('CTA: ' + name);
     }
 
+    // Count the first visit to each step per page view, separately from accepted leads.
+    var intentSeen = new Set();
     document.querySelectorAll('[data-cta]').forEach(function (el) {
-        el.addEventListener('click', function () { track(el.getAttribute('data-cta')); });
+        el.addEventListener('click', function () {
+            track(el.getAttribute('data-cta'));
+            var href = el.getAttribute('href');
+            var event = href === '#book' ? 'booking_intent' :
+                href === '/quote-automation/#quote-example' ? 'quote_example_open' : '';
+            if (event && window.gtag && !intentSeen.has(event)) {
+                intentSeen.add(event);
+                window.gtag('event', event);
+            }
+        });
     });
 
     if (form) {

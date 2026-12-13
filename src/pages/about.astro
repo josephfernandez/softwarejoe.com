@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Booking from '../components/Booking.astro';
+import OrderLinks from '../components/OrderLinks.astro';
 import Footer from '../components/Footer.astro';
 
 const title = 'Joe Fernandez | Software Joe, Ventura County Software Engineer';
@@ -36,12 +37,16 @@ const description =
       </p>
       <div class="hero-cta">
         <a href="#book" class="cta-button" data-cta="about_hero_book">Book a free consultation</a>
-        <a href="/#build" class="cta-secondary" data-cta="about_services">See what I do &rarr;</a>
+        <a href="#examples" class="cta-secondary" data-cta="about_examples">Try my work ↓</a>
       </div>
     </header>
 
     <section class="section">
       <div class="page">
+        <h2 id="examples" style="scroll-margin-top:96px">What could we build together?</h2>
+        <p>Try a job your team might recognize. <a href="/ai-assistant-setup/#call-demo" data-cta="about_receptionist">Take an after-hours call</a>, <a href="/quote-automation/#quote-example" data-cta="about_quote">check a draft quote</a> or <a href="/customer-portal-development/#portal-demo" data-cta="about_portal">approve a revised estimate</a> as the customer. All the details are fictional.</p>
+        <OrderLinks source="about" />
+        <p><a href="/#build" data-cta="about_services">Explore all services →</a></p>
         <h2>From Ventura County to Meta</h2>
         <p>
           My name is Joseph Fernandez. I go by Joe. I’m a senior software engineer based in Oxnard,

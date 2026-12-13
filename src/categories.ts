@@ -31,7 +31,7 @@ export const categories = {
         outcome: 'Catch missed calls and give your team a clear callback list.',
         scope: 'I set up an after-hours call flow with your greeting, approved answers and a route to a person. Each message includes who called, what they need and when to call back.',
         test: 'Ask for a time that hasn’t been confirmed. The assistant should take a request and leave the calendar alone.',
-        example: ['/ai-assistant-setup/', 'Try the sample conversation']
+        example: ['/ai-assistant-setup/#call-demo', 'Try the sample conversation']
       },
       {
         id: 'website-chat', name: 'Website assistant',
@@ -73,7 +73,7 @@ export const categories = {
         outcome: 'Turn job notes and a price list into an estimate you can approve.',
         scope: 'I build a short job form, connect your labor and material rates, and produce a draft in your format. You decide when it goes to the customer.',
         test: 'Remove a part from the price list. The draft should flag the missing amount before anyone sends it.',
-        example: ['/quote-automation/', 'Try the quote example']
+        example: ['/quote-automation/#quote-example', 'Try the quote example']
       },
       {
         id: 'follow-up', name: 'Lead follow-up',
@@ -109,7 +109,7 @@ export const categories = {
         outcome: 'Give customers a place to upload files, approve estimates and check progress.',
         scope: 'We start with one reason customers call the office. I build a sign-in page, a project view and an approval step that records who accepted which version.',
         test: 'Use two fictional customer accounts. Each should see only its own projects and the current estimate.',
-        example: ['/customer-portal-development/', 'Try the customer portal demo']
+        example: ['/customer-portal-development/#portal-demo', 'Try the customer portal demo']
       },
       {
         id: 'field-app', name: 'Field service apps',
