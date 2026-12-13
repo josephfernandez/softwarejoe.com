@@ -44,3 +44,5 @@ Before committing to software, use the [automation ROI calculator](/automation-r
 I’d begin with the handoff from notes to draft. A shared form and a protected price sheet might be enough for one estimator. When several people update rates or copy approved quotes into scheduling and invoicing tools, [connecting those steps](/workflow-automation-consulting/) becomes more useful.
 
 For a week, log when each visit ends, when the customer gets a quote and why the draft waited. If the queue is mostly waiting for supplier replies, start with a list of outstanding price requests. Faster document formatting won’t get a reply from a supplier.
+
+If the customer changes the job after approval, [try the change order template](/blog/change-order-template/). For a shop quoting the same part at several quantities, [compare two batch sizes](/blog/manufacturing-quoting-software/).

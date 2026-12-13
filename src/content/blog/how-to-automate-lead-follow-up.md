@@ -71,3 +71,5 @@ For each new request, record the time it arrived and the first useful human resp
 At the end of the week, count requests with no owner, overdue first responses, duplicate reminders and reminders sent after a booking. Inspect the oldest unanswered request before changing the timing for everyone.
 
 If the first contact happens by phone, use the [AI receptionist test calls](/blog/how-to-test-an-ai-receptionist/) to check what reaches the office. If the delay begins after the visit, look at [how estimates move from job notes to a quote](/blog/how-to-automate-quotes/).
+
+If your team handles both new projects and changes for existing clients, [use the client intake checklist](/blog/client-intake-form-template/) to decide who should receive each follow-up.

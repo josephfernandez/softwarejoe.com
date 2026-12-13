@@ -1,0 +1,180 @@
+---
+interface Props { kind: 'change' | 'rfq' | 'intake' }
+const {kind} = Astro.props;
+const cards = {
+  change: {
+    label:'Contractor worksheet', title:'What changed on the job?',
+    note:'A customer adds two shelves and drops a delivery. Change the sample prices to update the draft.',
+    fields:[['Approved total ($)',3200],['Extra labor hours',3],['Rate ($/hour)',80],['Added materials ($)',120],['Credit for removed work ($)',60]],
+    amount:'$3,500.00', result:'Revised estimate', detail:'$240.00 labor + $120.00 materials − $60.00 credit. Net change +$300.00.',
+    template:'/contractor-change-order.csv', download:'Blank change order template (CSV)'
+  },
+  rfq: {
+    label:'Manufacturing worksheet', title:'Compare two batch sizes',
+    note:'One setup per batch. Compare two quantities for the same part revision using your own example costs.',
+    fields:[['Setup per batch ($)',240],['Material per piece ($)',6],['Run time per piece (min)',4],['Shop rate ($/hour)',90],['First quantity',10],['Second quantity',100]],
+    amount:'$36.00 vs. $14.40', result:'Cost per piece', detail:'10 pieces cost $360.00 in total. 100 pieces cost $1,440.00 in total.',
+    template:'/manufacturing-rfq.csv',download:'Blank manufacturing RFQ template (CSV)'
+  },
+  intake: {
+    label:'Professional services worksheet',title:'Build a client intake checklist',
+    note:'Choose a request and mark what the office already knows. Use a fictional case. No personal details are needed.',
+    fields:[],amount:'Check the request',result:'Next step',detail:'Collect the missing details, then assign a person to follow up.',
+    template:'/client-intake-form.csv',download:'Blank client intake form (CSV)'
+  }
+};
+const card=cards[kind];
+const intake=[
+  ['New project','Desired outcome','Target date','Decision maker','Next contact'],
+  ['Existing client change','Project reference','Requested change','Effect on timing','Person who can approve'],
+  ['Support request','Service affected','What changed','People affected','Callback contact']
+];
+---
+<section id="workbench" data-kind={kind} aria-labelledby="worksheet-title">
+  <header>
+    <small>{card.label}</small>
+    <h2 id="worksheet-title">{card.title}</h2>
+    <p>{card.note}</p>
+  </header>
+  <div class="paper">
+    <div hidden data-controls>
+      {kind==='intake' ?
+        <div class="intake">
+          <label>Request type<select id="request-type">{intake.map(row=><option>{row[0]}</option>)}</select></label>
+          {intake.map(([type,...fields],i)=><fieldset hidden={i>0}>
+            <legend>Details on file for this request</legend>
+            {fields.map(field=><label><input type="checkbox" />{field}</label>)}
+          </fieldset>)}
+        </div> :
+        <div class="figures">
+          {card.fields.map(([label,amount],i)=>{
+            const qty=kind==='rfq' && i>=4;
+            return <label>{label}<input type="number" required inputmode={qty?'numeric':'decimal'} step={qty?1:0.01} min={qty?1:0} max={qty?1000000:100000} value={amount} /></label>;
+          })}
+        </div>}
+    </div>
+    <div class="answer" role="status" aria-atomic="true">
+      <span>{card.result}</span>
+      <strong>{card.amount}</strong>
+      <p>{card.detail}</p>
+    </div>
+    <div class="actions" hidden data-controls>
+      <button type="button" class="export" data-cta={kind+'_export'}>Save my example (.csv)</button>
+      <button type="button" class="restore">Reset</button>
+    </div>
+    <a href={card.template} download data-cta={kind+'_template'}>{card.download} ↓</a>
+    <noscript>Use the blank worksheet and the worked example below, or enable JavaScript to edit the example here.</noscript>
+    <p class="foot">{kind==='intake'?'Choose the fields you need before sharing a form.':'Illustrative figures in USD.'} Edits stay in this browser tab and clear on reload.</p>
+  </div>
+</section>
+
+<script>
+  const panel = document.querySelector<HTMLElement>('#workbench');
+  if(panel){
+    const kind=panel.dataset.kind;
+    const inputs=Array.from(panel.querySelectorAll('input'));
+    const selector=panel.querySelector('select');
+    const save=panel.querySelector<HTMLButtonElement>('.export')!;
+    const display=panel.querySelector('.answer strong')!;
+    const detail=panel.querySelector('.answer p')!;
+    const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+    const dollars=(cents:number)=>money.format(cents/100);
+    let used=false;
+    function update():string[][] {
+      if(selector){
+        const fields=Array.from(panel!.querySelectorAll('fieldset'));
+        fields.forEach((f,i)=>f.hidden=i!==selector.selectedIndex);
+        const active=Array.from(fields[selector.selectedIndex].querySelectorAll('input'));
+        const missing=active.filter(x=>!x.checked).map(x=>x.parentElement!.textContent!.trim());
+        const owner=['project lead','account lead','support lead'][selector.selectedIndex];
+        display.textContent=missing.length ? missing.length+' detail'+(missing.length===1?'':'s')+' missing' : 'Ready for the '+owner;
+        detail.textContent=missing.length ? 'Ask for '+missing.join(', ').toLowerCase()+'.' : 'Assign the request to the '+owner+' for review. No commitments have been made.';
+        return [['Request',selector.value],['Reviewer',owner],...active.map(x=>[x.parentElement!.textContent!.trim(),x.checked?'On file':'Missing'])];
+      }
+      const bad=inputs.find(el=>!el.validity.valid);
+      save.disabled=!!bad;
+      if(bad){
+        display.textContent='Check your inputs';
+        detail.textContent=bad.parentElement!.textContent!.trim()+' — '+bad.validationMessage;
+        return [];
+      }
+      const values=inputs.map(el=>el.valueAsNumber);
+      const rows=inputs.map(el=>[el.parentElement!.textContent!.trim(),String(el.valueAsNumber)]);
+      const cents=(n:number)=>Math.round(n*100);
+      if(kind==='change'){
+        const [base,hours,rate,materials,credit]=values;
+        const labor=Math.round(cents(hours)*cents(rate)/100);
+        const delta=labor+cents(materials)-cents(credit);
+        const total=cents(base)+delta;
+        if(total<0){
+          save.disabled=true;
+          display.textContent='Check the credit';
+          detail.textContent='The credit would make this estimate negative.';
+          return [];
+        }
+        display.textContent=dollars(total);
+        detail.textContent=dollars(labor)+' labor + '+dollars(cents(materials))+' materials − '+dollars(cents(credit))+' credit. Net change '+(delta>0?'+':'')+dollars(delta)+'.';
+        return [['Draft change','USD'],...rows,['Added labor',(labor/100).toFixed(2)],['Net change',(delta/100).toFixed(2)],['Revised estimate',(total/100).toFixed(2)]];
+      }
+      const [setup,material,minutes,rate,...quantities]=values;
+      const totals=quantities.map(q=>cents(setup)+q*cents(material)+Math.round(q*cents(minutes)*cents(rate)/6000));
+      const pieces=totals.map((total,i)=>Math.round(total/quantities[i]));
+      display.textContent=pieces.map(dollars).join(' vs. ');
+      detail.textContent=quantities.map((q,i)=>q+(q===1?' piece costs ':' pieces cost ')+dollars(totals[i])+' in total.').join(' ');
+      return [['Sample manufacturing cost','USD'],...rows,...quantities.flatMap((q,i)=>[['Batch '+(i+1)+' total',(totals[i]/100).toFixed(2)],['Batch '+(i+1)+' per piece',(pieces[i]/100).toFixed(2)]])];
+    }
+    panel.addEventListener('input',()=>{
+      if(update().length && !used){
+        used=true;
+        (window as Window & {gtag?:(...a:string[])=>void}).gtag?.('event',kind+'_worksheet_used');
+      }
+    });
+    panel.querySelector<HTMLButtonElement>('.restore')!.onclick=()=>{
+      inputs.forEach(el=>{if(el.type==='checkbox')el.checked=false;else el.value=el.defaultValue;});
+      if(selector)selector.selectedIndex=0;
+      update();
+    };
+    save.onclick=()=>{
+      const rows=update();
+      if(!rows.length)return;
+      const csv=rows.map(row=>row.map(v=>'"'+v.replaceAll('"','""')+'"').join(',')).join('\r\n');
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+      link.download=kind+'-example.csv';
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),1500);
+    };
+    update();
+    panel.querySelectorAll<HTMLElement>('[data-controls]').forEach(el=>el.hidden=false);
+  }
+</script>
+
+<style>
+  #workbench{--wash:#ffedb8;scroll-margin-top:94px;border:1px solid #d2ded2;overflow:hidden;box-shadow:0 9px 24px #204b3310;background:white;border-radius:22px;margin:8px 0 32px}
+  #workbench[data-kind=rfq]{--wash:#ddecfb}
+  #workbench[data-kind=intake]{--wash:#d7eee4}
+  [hidden]{display:none!important}
+  header,.paper{padding:clamp(16px,4vw,28px)}
+  header{background:var(--wash)}
+  small{font-size:.78rem;text-transform:uppercase;letter-spacing:.075em;color:#12523d;font-weight:800}
+  #workbench h2{margin:6px 0 8px;font-size:clamp(1.35rem,4vw,1.8rem);line-height:1.14}
+  #workbench p{margin:0;line-height:1.45;color:#304b41;font-size:1rem}
+  .figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end}
+  label,legend{font-size:.96rem;font-weight:650;line-height:1.3;display:block}
+  input[type=number],select{margin:7px 0 0;font:inherit;font-size:1rem;display:block;width:100%;min-width:0;min-height:46px;padding:10px;border:1px solid #84a297;color:var(--text);background:#fffcf6;border-radius:10px}
+  input:focus-visible,select:focus-visible{outline:3px solid #1253b2;outline-offset:2px}
+  fieldset{border:0;padding:0;min-width:0;margin-top:16px}
+  legend{margin-bottom:6px}
+  .intake fieldset label{display:flex;align-items:center;min-height:44px;gap:12px;cursor:pointer;font-weight:500}
+  input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+  .answer{background:#eef6f1;border-radius:14px;padding:16px 18px;margin:20px 0 14px}
+  .answer span{color:#315247;font-size:.86rem;font-weight:700}
+  #workbench .answer strong{display:block;font-size:clamp(1.25rem,4vw,1.65rem);line-height:1.18;letter-spacing:-.04em;color:#09563e;overflow-wrap:anywhere;margin:5px 0;font-weight:800}
+  .actions{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:8px}
+  button{background:var(--accent);color:white;min-height:46px;border:none;font:inherit;font-size:.98rem;font-weight:700;border-radius:28px;padding:10px 18px;cursor:pointer}
+  button:disabled{opacity:.5;cursor:default}
+  .restore{background:transparent;color:var(--accent);text-decoration:underline}
+  #workbench a{font-size:1rem;display:inline-block;padding:9px 0;font-weight:700;text-underline-offset:3px}
+  #workbench .foot{font-size:.84rem;color:var(--text-muted)}
+  @media(max-width:480px){.figures{grid-template-columns:1fr;gap:11px}.figures label{display:grid;grid-template-columns:minmax(0,1fr) 42%;align-items:center;gap:8px}.figures input{margin:0}}
+</style>

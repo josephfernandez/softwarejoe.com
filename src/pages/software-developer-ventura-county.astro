@@ -36,12 +36,15 @@ const faqs = [
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify({
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
-    "name": "Software Joe — Software Developer & AI Consultant",
+    "@id": "https://softwarejoe.com/#business",
+    "name": "Software Joe",
     "description": description,
-    "url": "https://softwarejoe.com/software-developer-ventura-county/",
+    "url": "https://softwarejoe.com/",
+    "mainEntityOfPage": "https://softwarejoe.com/software-developer-ventura-county/",
     "email": "joe@softwarejoe.com",
     "telephone": "+16508046179",
-    "image": "https://softwarejoe.com/og-image.png",
+    "image": "https://softwarejoe.com/og/software-developer-ventura-county.png",
+    "logo": "https://softwarejoe.com/apple-touch-icon.png",
     "address": { "@type": "PostalAddress", "addressLocality": "Oxnard", "addressRegion": "CA", "addressCountry": "US" },
     "areaServed": [
       { "@type": "City", "name": "Oxnard" },
@@ -52,7 +55,7 @@ const faqs = [
       { "@type": "AdministrativeArea", "name": "Ventura County, California" }
     ],
     "knowsAbout": ["Custom Software Development", "AI Consulting", "Workflow Automation", "Web Applications"],
-    "founder": { "@type": "Person", "name": "Joe Fernandez", "alternateName": "Software Joe" }
+    "founder": { "@type": "Person", "@id": "https://softwarejoe.com/about/#joe", "name": "Joseph Fernandez", "alternateName": "Joe Fernandez", "url": "https://softwarejoe.com/about/" }
   })} />
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify({
     "@context": "https://schema.org",
@@ -117,6 +120,13 @@ const faqs = [
 
         <p>Start with <a href="/blog/automate-order-entry/#office-demo" data-cta="local_orders">a sample order from a distributor</a> or <a href="/#build" data-cta="local_services">browse all services</a>.</p>
 
+        <h2>Bring one job to our first conversation</h2>
+        <p>Here are three fictional jobs we can try together. You can download a blank worksheet for each one.</p>
+        <ul class="feature-list">
+          <li><a href="/blog/change-order-template/" data-cta="local_change">Contractors</a> · Update a job price after a customer adds two shelves and removes delivery.</li>
+          <li><a href="/blog/manufacturing-quoting-software/" data-cta="local_rfq">Machine shops</a> · Price the same part at 10 and 100 pieces and see what another setup costs.</li>
+          <li><a href="/blog/client-intake-form-template/" data-cta="local_intake">Consultants</a> · Keep a new project separate from a change to an existing one.</li>
+        </ul>
         <h2>What we can cover at your shop or office</h2>
         <p>
           If you’re in Oxnard or Ventura, we can arrange a walkthrough after the first call.

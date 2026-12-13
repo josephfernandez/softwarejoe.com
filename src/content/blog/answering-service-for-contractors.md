@@ -54,3 +54,5 @@ Check staff time separately. If your dispatcher spends four minutes cleaning up 
 ## What I can set up for your business
 
 I’m Joe Fernandez. I help you choose the call rules, connect the phone service to your inbox or job system and test what your crew receives. Your provider answers the calls. Bring a blank job sheet to our first conversation and we’ll map one call from the first ring to the person responsible for calling back.
+
+When a callback changes the scope of a job, [calculate the change to the approved estimate](/blog/change-order-template/) before promising a new total.

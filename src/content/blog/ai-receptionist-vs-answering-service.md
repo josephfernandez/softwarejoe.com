@@ -1,6 +1,6 @@
 ---
-title: "AI Receptionist vs. Answering Service: Cost Calculator"
-description: "Compare monthly costs for an AI receptionist and a live answering service. Enter call volume, minutes, included usage and overages, then test a busy month."
+title: "Answering service cost calculator for AI and live plans"
+description: "Price the same 80 calls with two published plans. Compare AI and live answering costs by caller, call or minute and download the sample log."
 focusKeyword: "AI receptionist vs answering service"
 publishDate: 2026-12-12
 relatedHub: "/ai-assistant-setup/"
@@ -9,22 +9,30 @@ relatedHubLabel: "Explore AI receptionist setup"
 
 If you need someone to capture after-hours requests and answer a few well-defined questions, I’d test an AI receptionist first. If the person answering needs to negotiate a time, calm an upset customer or call several people to solve a problem, I’d test a live service first. For either one, check what the dispatcher actually receives.
 
-A useful way to compare two proposals is to price **the same month of calls**. One company might count calls while another counts minutes. For example, [Smith.ai describes per-call billing](https://smith.ai/pricing/ai-receptionist) and [Ruby lists receptionist plans by included minutes](https://www.ruby.com/plans-and-pricing/). The numbers below are invented examples. Enter the terms from your quotes.
+**What does an answering service cost for 80 calls?** In my fictional call log, the estimated base and usage charges were **$79 for Goodcall Starter** and **$356.96 for PATLive’s 200-minute plan**. The AI plan counts distinct callers. The live plan bills receptionist time. Those totals don’t tell you which service can resolve a customer’s problem.
+
+[See the call log and math](#sample-month) or load either month below. The calculator opens with invented rates so you can compare your own quotes. The provider buttons replace those figures with the US prices I checked on December 12, 2026.
 
 ## AI receptionist vs. live answering service calculator
 
-Imagine a repair shop forwarding 80 calls a month. Calls average three billable minutes. That’s 80 calls or 240 minutes, depending on the plan.
+The editable example starts with 80 calls and three billed minutes per call. The two published-plan examples use a mix of short and long calls.
 
 <section id="answering-cost" class="guide-tool" aria-label="Answering service cost comparison">
+  <div id="phone-presets" hidden>
+    <strong>Goodcall Starter and PATLive 200</strong>
+    <div><button type="button" data-load="1">Load 80 calls</button> <button type="button" data-load="2">Load 160 calls</button></div>
+    <p id="phone-context">Custom example · Fictional prices</p>
+  </div>
   <div id="phone-inputs" hidden>
     <div class="budget-fields">
       <label>Calls per month<input id="phone-volume" type="number" value="80" min="0" max="100000" step="1" required inputmode="numeric"></label>
       <label>Billable minutes per call<input id="phone-duration" type="number" value="3" min="0.01" max="240" step="0.01" required inputmode="decimal"></label>
     </div>
+    <label id="unique-label" hidden>Distinct billable callers<input id="phone-unique" type="number" min="0" value="60" step="1" required inputmode="numeric" disabled></label>
     <fieldset data-plan="ai">
       <legend>AI plan</legend>
       <div class="budget-fields">
-        <label>Billing unit<select><option value="call">Calls</option><option value="minute">Minutes</option></select></label>
+        <label>Billing unit<select><option value="call">Calls</option><option value="minute">Minutes</option><option value="caller">Distinct callers</option></select></label>
         <label>Base fee ($)<input type="number" value="120" min="0" max="100000" step="0.01" required inputmode="decimal"></label>
         <label>Units included<input type="number" value="60" min="0" max="24000000" step="1" required inputmode="numeric"></label>
         <label>Per extra ($)<input type="number" value="2" min="0" max="1000" step="0.01" required inputmode="decimal"></label>
@@ -33,7 +41,7 @@ Imagine a repair shop forwarding 80 calls a month. Calls average three billable 
     <fieldset data-plan="live">
       <legend>Live plan</legend>
       <div class="budget-fields">
-        <label>Billing unit<select><option value="minute">Minutes</option><option value="call">Calls</option></select></label>
+        <label>Billing unit<select><option value="minute">Minutes</option><option value="call">Calls</option><option value="caller">Distinct callers</option></select></label>
         <label>Base fee ($)<input type="number" value="180" min="0" max="100000" step="0.01" required inputmode="decimal"></label>
         <label>Units included<input type="number" value="200" min="0" max="24000000" step="1" required inputmode="numeric"></label>
         <label>Per extra ($)<input type="number" value="1.50" min="0" max="1000" step="0.01" required inputmode="decimal"></label>
@@ -54,7 +62,22 @@ Imagine a repair shop forwarding 80 calls a month. Calls average three billable 
 
 The formula for each plan is **monthly base + (units above the allowance × extra unit price)**. If the plan uses minutes, multiply the number of calls by the average billed minutes per call. Use the billed duration from a statement if the service rounds each call up. A total of several short conversations can cost more than one long conversation.
 
-In the sample month, the AI service charges $120 plus $40 for 20 extra calls. The live service charges $180 plus $60 for 40 extra minutes.
+In the initial fictional example, the AI service charges $120 plus $40 for 20 extra calls. The live service charges $180 plus $60 for 40 extra minutes.
+
+<span id="sample-month"></span>
+
+## A month of 80 calls, priced two ways
+
+[Download the fictional call log (CSV)](/answering-service-call-log.csv). It contains two batches of 80 calls. Use the first batch for the normal month and both together for the busy month. Each batch has 60 distinct caller IDs, including 20 callers who call back once.
+
+- **[Goodcall Starter](https://www.goodcall.com/pricing)** lists $79 per month for up to 100 unique customers and $0.79 per additional customer. A repeat call from the same number in the month doesn’t add a customer. Our 60 caller IDs stay inside the allowance.
+- **[PATLive’s live 200-minute plan](https://www.patlive.com/pricing/)** lists $349 per month plus $1.99 per extra minute. Its [billing terms](https://www.patlive.com/terms-of-use/) count time from answer to receptionist disconnect, including time spent trying a transfer. Each call has a one-minute minimum and six-second billing increments.
+
+I modeled 20 calls lasting 30 seconds, 40 lasting 125 seconds and 20 lasting five minutes. Rounding each call up to the next billing increment gives 20 + 84 + 100 = **204 billed minutes**. Four extra minutes add $7.96. Dividing 11,600 raw seconds by 60 instead would incorrectly put the month under the allowance.
+
+In the **160-call month** there are 120 distinct callers and 408 billed minutes. Goodcall comes to $79 + 20 × $0.79 = **$94.80**. PATLive comes to $349 + 208 × $1.99 = **$762.92**. Both examples use the same two plans throughout. Another tier may cost less.
+
+These are estimates from published rates, not provider invoices or tests of call quality. I assumed all calls were eligible, with no spam, wrong numbers, special services or transfer charges outside the recorded time. Verify separate platform fees, forwarding, taxes and any handoff charges before you buy. After loading a preset, edit the **billed** average or distinct caller count to match your own records.
 
 ## What happens when the calls get shorter?
 

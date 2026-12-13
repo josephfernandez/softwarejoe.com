@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import SmallBusinessAI from '../../components/SmallBusinessAI.astro';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import IndustryWorksheet from '../../components/IndustryWorksheet.astro';
 import OfficeDemo from '../../components/OfficeDemo.astro';
 
 export async function getStaticPaths() {
@@ -11,6 +12,12 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
+const worksheets: Record<string, 'change' | 'rfq' | 'intake'> = {
+  'change-order-template': 'change',
+  'manufacturing-quoting-software': 'rfq',
+  'client-intake-form-template': 'intake',
+};
+const worksheet = worksheets[post.id];
 ---
 
 <ArticleLayout
@@ -24,5 +31,6 @@ const { Content } = await render(post);
 >
   {post.id === 'how-to-use-ai-in-your-business' && <SmallBusinessAI />}
   {post.id === 'automate-order-entry' && <OfficeDemo mode="order" />}
+  {worksheet && <IndustryWorksheet kind={worksheet} />}
   <Content />
 </ArticleLayout>
