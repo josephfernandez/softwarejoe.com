@@ -1,0 +1,27 @@
+---
+import GradePlanner from '../../components/GradePlanner.astro';
+import '../../styles/global.css';
+import '../../styles/joe.css';
+import '../../styles/grades.css';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Final grade calculator by Software Joe</title>
+    <style>
+      main{padding:0;max-width:1020px}
+      h1{font-size:1.48rem;letter-spacing:-.04em;margin:10px 12px}
+      body{min-height:0;background:transparent}
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Final grade calculator</h1>
+      <GradePlanner embedded />
+    </main>
+  </body>
+</html>

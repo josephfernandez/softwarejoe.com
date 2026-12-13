@@ -1,0 +1,70 @@
+---
+const {embedded=false}=Astro.props;
+const methods=[['current','Current grade'],['weighted','Weighted grades'],['points','Total points']];
+---
+<section id="grades" class:list={{embedded}} aria-label="Final exam score planner">
+  <div id="planner" hidden>
+    <div class="methods" role="group" aria-label="Choose a grading method">
+      {methods.map(([id,title],i)=><button type="button" data-mode={id} aria-pressed={i===0?'true':'false'}>{title}</button>)}
+    </div>
+    <div class="split">
+      <div id="entry">
+        <div class="two">
+          <label id="current-label">Current grade (%)<input id="current" inputmode="decimal" value="87" /></label>
+          <label>Target grade (%)<input id="target" inputmode="decimal" value="90" /></label>
+          <label id="weight-label">Final weight (%)<input id="weight" inputmode="decimal" value="30" /></label>
+          <label id="size-label">Equal questions <small>Optional</small><input id="size" inputmode="numeric" value="50" placeholder="Leave blank" /></label>
+          <label data-points hidden>Points earned<input id="earned" inputmode="decimal" value="448" /></label>
+          <label data-points hidden>Possible so far<input id="possible" inputmode="numeric" value="500" /></label>
+          <label data-points hidden>Final exam points<input id="exam" inputmode="numeric" value="100" /></label>
+        </div>
+        <p id="assumption">Your current grade covers completed work. The final is the only score left.</p>
+        <div id="extras">
+          <div id="items"></div>
+          <div class="actions"><button id="add-grade" type="button">+ Add a pending grade</button></div>
+        </div>
+      </div>
+      <div>
+        <div id="warning" role="alert" hidden></div>
+        <div id="answer" role="status" aria-atomic="true">
+          <span id="result-title">Minimum on the final</span>
+          <strong id="needed">97%</strong>
+          <p id="amount">49 of 50 correct · You can miss 1</p>
+          <div class="track" aria-hidden="true"><i id="bar"></i></div>
+          <p id="threshold" hidden></p>
+          <p id="summary">A 100% final would give you 90.9% overall.</p>
+        </div>
+        <div id="try">
+          <label for="trial">What if I score <output id="score" for="trial">90%</output>?</label>
+          <input type="range" id="trial" value="90" min="0" max="100" step="1" />
+          <div class="scale"><span>0%</span><span>100%</span></div>
+          <p id="outcome"></p>
+          <p id="partial" hidden>That percentage requires partial credit.</p>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="solid" id="pin">Compare this plan</button>
+      <button type="button" id="reset-grade">Reset example</button>
+      {!embedded&&<button type="button" id="print-grade">Print or save PDF</button>}
+    </div>
+    <div id="compare" hidden>
+      <h2>Plans to compare</h2>
+      <p>Change an input and add another plan. These snapshots last until you leave or reload the page.</p>
+      <div id="plans"></div>
+      <button type="button" id="clear-plans">Clear comparisons</button>
+    </div>
+    <p class="small" id="pin-status" role="status"></p>
+    <details id="math">
+      <summary>Show my calculation</summary>
+      <p id="work"></p>
+      <p>Minimum percentages round up to the next hundredth when needed. The question count assumes equally weighted questions and no partial credit. In points mode the minimum whole points round up.</p>
+    </details>
+    <p class="small">Examples use a 0–100 scale without a curve, extra credit or dropped scores. Your course rules may differ. Grade calculations stay on this device.</p>
+  </div>
+  <noscript><p>With an 87% current grade and a final worth 30%, you need 97% on the exam to reach 90% overall. Enable JavaScript to change the inputs.</p></noscript>
+  {embedded&&<a class="back" href="https://softwarejoe.com/final-grade-calculator/?utm_source=grade_widget&utm_medium=referral&utm_campaign=final_grade" rel="nofollow noopener noreferrer" target="_blank">Open the full calculator at Software Joe ↗</a>}
+</section>
+<script>
+  import '../lib/planner.js';
+</script>

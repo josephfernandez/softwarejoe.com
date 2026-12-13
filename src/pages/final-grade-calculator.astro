@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import GradePlanner from '../components/GradePlanner.astro';
+import '../styles/grades.css';
+const title='Final Grade Calculator | What Do I Need on My Final?';
+const description='Find the exam score you need and how many questions you can miss. Compare pending projects, weighted grades and total points. Free, with no sign-up.';
+const frame='<iframe title="Final grade calculator" src="https://softwarejoe.com/embed/final-grade-calculator/" width="100%" height="940" style="border:0" loading="lazy" referrerpolicy="no-referrer"></iframe>';
+---
+<BaseLayout title={title} description={description} image="/og/final-grade-calculator.png">
+  <Nav />
+  <main class="grade-page">
+    <header>
+      <a href="/tools/">Free tools</a>
+      <h1>Final grade calculator</h1>
+      <p>What do you need on your final? Enter your current grade, your goal and the exam weight. If a project is still ungraded, try a few scores and compare the results.</p>
+    </header>
+    <GradePlanner />
+    <div class="grade-notes">
+      <section id="share-grade">
+        <h2>Studying together?</h2>
+        <p>Share a fresh calculator with a classmate. The link leaves out your grades and saved comparisons.</p>
+        <button type="button" data-copy="link" hidden>Copy calculator link</button>
+        <p role="status" id="link-feedback"></p>
+        <p><a id="grade-sheet" href="/grade-practice.pdf">Download the grade planning worksheet and answer key (PDF)</a>. Use page one for practice and page two to check your reasoning.</p>
+        <details>
+          <summary>Put the calculator on a class website</summary>
+          <p>This version has no analytics or login. It runs inside your page. Paste the HTML where your site supports an iframe, or <a href="/embed/final-grade-calculator/" target="_blank" rel="noopener">preview the embedded version ↗</a>.</p>
+          <label for="embed-code">Embed code</label>
+          <textarea id="embed-code" rows="5" readonly spellcheck="false">{frame}</textarea>
+          <button type="button" data-copy="frame" hidden>Copy embed code</button>
+          <p role="status" id="frame-feedback"></p>
+        </details>
+      </section>
+      <section>
+        <h2>How to calculate the grade you need</h2>
+        <p>Subtract the contribution of your completed work from your target. Divide the gap by the final’s weight as a decimal.</p>
+        <p class="formula">Required final score = (target − current grade × (1 − final weight)) ÷ final weight</p>
+        <p>Say your grade is <strong>87%</strong> and the final is worth <strong>30%</strong>. You want <strong>90%</strong> in the course. Your completed work contributes 87 × 0.70 = 60.9 percentage points. The exam needs to contribute another 29.1. Divide 29.1 by 0.30 to get <strong>97% on the final</strong>.</p>
+        <h3>How many questions can I miss?</h3>
+        <p>On a 50-question exam with equally weighted questions, 97% means 48.5 correct. You need at least 49 correct, so you can miss one. If questions carry different point values, leave the question count blank and plan by percentage.</p>
+      </section>
+      <section>
+        <h2>What if I still have a project due?</h2>
+        <p>Suppose the 87% average covers half the course. Your project counts for 20% and the final counts for 30%. Compare the exam scores needed to finish with 90%.</p>
+        <table>
+          <thead><tr><th scope="col">Project score</th><th scope="col">Final needed</th><th scope="col">Correct out of 50</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">85%</th><td>98.34%</td><td>50</td></tr>
+            <tr><th scope="row">90%</th><td>95%</td><td>48</td></tr>
+            <tr><th scope="row">95%</th><td>91.67%</td><td>46</td></tr>
+          </tbody>
+        </table>
+        <p>A five-point improvement on this project adds one point to the course grade. That lowers the required exam score by about 3.33 percentage points. Choose <strong>Add a pending grade</strong> in the <a href="#grades">calculator</a> and enter the project’s expected score and weight. Keep it out of your current average so you count it once.</p>
+      </section>
+      <section>
+        <h2>Which grading method should I use?</h2>
+        <h3>Current grade</h3>
+        <p>Use your posted average if it excludes all ungraded work. When the gradebook already includes zeros for future work, find the average of graded items first. Add pending scores only when their weight is a share of the entire course.</p>
+        <h3>Weighted grades</h3>
+        <p>Enter each category average and its share of the course. With homework worth 40%, labs worth 30% and a final worth 30%, enter the homework and lab averages on separate rows. Leave the exam in its own field.</p>
+        <h3>Total points</h3>
+        <p>If you have 448 out of 500 points and the exam adds 100 possible points, a 90% course grade requires 540 points out of 600. You need 92 more. This method assumes the exam is the only work left.</p>
+        <h3>What if the result is above 100%?</h3>
+        <p>Check whether the weights include the final twice. Then check your syllabus for replacement exams, minimum exam scores, dropped assignments or rounding rules. This calculator treats the final as a separate grade and uses the exact target before rounding.</p>
+      </section>
+      <section>
+        <h2>Test the math yourself</h2>
+        <p>Try a final worth 25% with a current grade of 80%. Change the exam score from 80% to 84%. The course grade moves from 80% to 81%. That’s a weighted average in action.</p>
+        <p>Built by <a href="/about/">Joe Fernandez</a>. <a href="/learn/">Explore four interactive software lessons →</a></p>
+      </section>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
+<script>
+  document.getElementById('grade-sheet')?.addEventListener('click',()=>(window as any).gtag?.('event','grade_sheet_click'));
+  for(const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')){
+    button.hidden=false;
+    button.onclick=async()=>{
+      const link=button.dataset.copy==='link';
+      const value=link?'https://softwarejoe.com/final-grade-calculator/?utm_source=study_link&utm_medium=referral&utm_campaign=final_grade':(document.getElementById('embed-code') as HTMLTextAreaElement).value;
+      const status=document.getElementById(button.dataset.copy+'-feedback')!;
+      try{
+        await navigator.clipboard.writeText(value);
+        status.textContent=link?'Fresh link copied.':'Embed code copied.';
+        (window as any).gtag?.('event',link?'grade_link_copied':'grade_embed_copied');
+      }catch{status.textContent='Copy manually. '+value}
+    };
+  }
+</script>
+<style>
+  main{max-width:998px}
+  header{padding:clamp(24px,4vw,45px) 0 22px}
+  main a{color:var(--accent);font-weight:700;text-underline-offset:4px}
+  h1{font-size:clamp(2.1rem,5vw,3.5rem);line-height:1.05;letter-spacing:-.052em;margin:13px 0}
+  p{color:var(--text-muted);line-height:1.55;max-width:740px}
+  .grade-notes{max-width:720px;margin:0 auto 40px}
+  section{padding:24px 0 10px;border-bottom:1px solid var(--border)}
+  h2,h3{letter-spacing:-.04em;line-height:1.17}
+  h2{font-size:clamp(1.52rem,3vw,2rem)}
+  h3{font-size:1.25rem;margin-top:19px}
+  .grade-notes p{margin:10px 0 18px;overflow-wrap:anywhere}
+  .grade-notes p:empty{display:none}
+  textarea{font-size:1rem;padding:12px;background:white;border:1px solid #8ca59a;border-radius:9px;width:100%;display:block;margin:8px 0}
+  .formula{font-weight:700;background:#ffedba;padding:17px;border-radius:12px;color:#123b32}
+  table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+  th,td{padding:12px;border-bottom:1px solid #d6ded6}
+  thead{background:#d9f2e6}
+  @media(max-width:600px){main{padding:0 12px}header,.grade-notes{padding-inline:4px}p{font-size:1rem}th,td{padding:10px 5px;font-size:.93rem}}
+</style>

@@ -6,7 +6,7 @@ import Booking from '../components/Booking.astro';
 import sheets from '../worksheets.json';
 
 const title = 'Free Calculators, Timesheets & Excel Templates | Software Joe';
-const description = 'Download eight Excel worksheets for client intake, change orders and quotes. Use free calculators for time cards, working days, job prices and software costs.';
+const description = 'Download eight Excel worksheets for client intake, change orders and quotes. Calculate final grades, total shifts, count workdays or price a project for free.';
 const groups = [...new Set(sheets.map(s=>s.group))];
 const calculators = [
   ['/time-card-calculator/','Time card calculator','Total a week or two of shifts, breaks and overnight hours. Download your timesheet.'],
@@ -18,6 +18,7 @@ const calculators = [
   ['/business-days-calculator/','Business days calculator','Count working days between dates or find a future date. Print the 2027 calendar.'],
   ['/markup-calculator/','Markup calculator','Turn job costs into a price or check the gross margin on a quote.'],
   ['/blog/build-vs-buy-software/#decision','Build vs buy calculator','Compare buying, connecting and building software. Download the Excel decision matrix.'],
+  ['/final-grade-calculator/','Final grade calculator','Find the score you need, compare unfinished assignments and check how many questions you can miss.'],
 ];
 ---
 <BaseLayout title={title} description={description} image="/og/tools.png">
@@ -34,11 +35,12 @@ const calculators = [
         <a href="/time-card-calculator/" data-cta="quick_hours">Add up my shifts →</a>
         <a href="/time-to-decimal/" data-cta="quick_decimal">Turn minutes into decimal hours →</a>
         <a href="/business-days-calculator/" data-cta="quick_dates">Count workdays between dates →</a>
+        <a href="/final-grade-calculator/" data-cta="quick_grade">Find the grade I need on my final →</a>
         <a href="/sql-join-visualizer/" data-cta="quick_sql">Visualize a SQL join →</a>
       </aside>
     </header>
     <section id="calculators">
-      <h2>Free time and cost calculators</h2>
+      <h2>Free online calculators</h2>
       <div class="grid">
         {calculators.map(([url,label,note],i)=><a href={url} data-cta={'tools_calc_'+(['timecard','decimal'][i]??(i-2))}><strong>{label} →</strong><span>{note}</span></a>)}
       </div>
