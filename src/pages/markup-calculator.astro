@@ -1,0 +1,104 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/hours.css';
+const title='Markup Calculator | Convert Markup to Gross Margin';
+const description='Calculate selling price, profit and margin from cost, or work backward from a quote. Add labor and materials for a contractor estimate and compare common markups.';
+const modes=[['markup','Markup on cost','Markup (%)','25'],['margin','Target gross margin','Target margin (%)','25'],['sale','Known selling price','Selling price ($)','100']];
+---
+<BaseLayout title={title} description={description} image="/og/markup-calculator.png">
+  <Nav />
+  <main class="hours">
+    <header>
+      <a href="/tools/">Free business tools</a>
+      <h1>Markup calculator</h1>
+      <p>A <strong>25% markup</strong> on an $80 cost gives you a $100 selling price and a <strong>20% gross margin</strong>. Try a different cost, set a target margin or check a price you’ve already quoted.</p>
+    </header>
+    <section id="pricing" class="desk" aria-label="Calculate your selling price">
+      <div id="controls" hidden>
+        <div class="inputs">
+          <label>Cost method<select id="source"><option value="total">Enter a total</option><option value="job">Add job costs</option></select></label>
+          <label id="direct">Cost ($)<input id="cost" type="text" inputmode="decimal" value="80"/></label>
+        </div>
+        <div class="inputs" id="job" hidden>
+          {['Labor hours','Cost per hour ($)','Materials ($)','Other job costs ($)'].map((label,i)=>
+            <label>{label}<input type="text" inputmode="decimal" id={['hours','rate','materials','other'][i]} value={['3','40','120','0'][i]} /></label>
+          )}
+          <small>Use what the labor costs you. Enter 0 for items you don’t need.</small>
+        </div>
+        <div class="inputs">
+          <label>Calculate from<select id="mode">{modes.map(([k,label])=><option value={k}>{label}</option>)}</select></label>
+          {modes.map(([k,,label,value],i)=><label hidden={i!==0} data-mode={k}>{label}<input type="text" inputmode="decimal" id={k} value={value}/></label>)}
+        </div>
+      </div>
+      <div role="alert" id="error" class="warning"></div>
+      <div aria-live="polite" aria-atomic="true" id="answer">
+        <div class="totals">
+          <div>Selling price<strong id="price">$100.00</strong></div>
+          <div id="gain"><span>Gross profit</span><strong id="profit">$20.00</strong></div>
+          <div>Markup<strong id="added">25%</strong></div>
+          <div>Gross margin<strong id="share">20%</strong></div>
+        </div>
+        <div id="bar" aria-hidden="true"><i></i></div>
+        <p id="equation">$80.00 cost + $20.00 gross profit = $100.00 selling price</p>
+        <p id="note">The price includes the markup, rounded to the nearest cent.</p>
+      </div>
+      <div class="actions" id="buttons" hidden>
+        <button type="button" id="sample">Try a contractor quote</button>
+        <button type="button" id="reset">Reset</button>
+        <button type="button" class="primary" id="print">Print calculation</button>
+      </div>
+      <noscript>Showing the $80 example. Enable JavaScript to enter your own figures.</noscript>
+    </section>
+    <section class="notes">
+      <h2>Markup vs. margin</h2>
+      <p>Both start with the same $20 of gross profit. The difference is <a href="https://www.accountingcoach.com/blog/gross-margin-markup">which number you divide by</a>.</p>
+      <ul>
+        <li><strong>Markup</strong> divides profit by cost. $20 ÷ $80 = 25%.</li>
+        <li><strong>Gross margin</strong> divides profit by selling price. $20 ÷ $100 = 20%.</li>
+      </ul>
+      <p>To get a 25% margin, leave 75% of the sale to cover cost. Divide $80 by 0.75 to get <strong>$106.67</strong>. The calculator rounds the target price up to the next cent when necessary. Displayed percentages use up to two decimal places.</p>
+      <h2 id="chart">Markup to margin conversion chart</h2>
+      <p>To convert markup to margin, divide the markup percentage by 100 plus that percentage, then multiply by 100. For example, 50 ÷ 150 × 100 gives 33.33%.</p>
+      <table aria-labelledby="chart">
+        <thead><tr><th scope="col">Markup</th><th scope="col">Gross margin</th><th scope="col">Price on $100 cost</th></tr></thead>
+        <tbody>{[10,15,20,25,30,40,50,75,100].map(m=>
+          <tr><th scope="row">{m}%</th><td>{Number((100*m/(100+m)).toFixed(2))}%</td><td>${100+m}</td></tr>)}</tbody>
+      </table>
+      <h2>How much markup gives a 30% margin?</h2>
+      <p>Divide 30 by the remaining 70 and multiply by 100. That gives about <strong>42.86% markup</strong>. To hit the target on a specific job, select “Target gross margin” above and enter 30. That avoids rounding the markup before pricing the job.</p>
+      <h2>Contractor example with labor and materials</h2>
+      <p>A customer wants two more shelves. Three hours of labor at a cost of $40 per hour plus $120 of materials brings the extra cost to $240. With a 25% markup, you’d quote $300. For a 25% margin, you’d quote $320.</p>
+      <p>If the customer also cancels a $60 delivery charge, show the credit separately. On the $3,200 job in the <a href="/contractor-estimate-template/">contractor estimate template</a>, the $320 addition and $60 credit bring the revised price to $3,460. Keep both lines on the <a href="/blog/change-order-template/">change order</a>.</p>
+      <p>These results reflect only the costs you enter. Gross profit still has to cover any overhead left out of the job cost. The calculator leaves sales tax out of the price.</p>
+      <p>For batch work, compare <a href="/blog/manufacturing-quoting-software/">setup costs at two quantities</a>. For repeat quotes, see how to <a href="/quote-automation/">carry approved rates into an estimate</a>.</p>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+<script>
+  import '../lib/markup.js';
+</script>
+<style>
+  .inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin-bottom:14px}
+  small{grid-column:1/-1;font-size:.97rem;color:var(--text-muted)}
+  #bar{height:12px;background:#f6c957;border-radius:12px;overflow:hidden;margin:22px 0 12px}
+  #bar i{display:block;height:100%;width:80%;background:#09684e}
+  #equation{font-weight:700;color:#123b32;overflow-wrap:anywhere}
+  #note{font-size:.96rem;margin:5px 0}
+  .actions{margin-top:18px}
+  li{margin:8px 0 8px 24px;font-size:1.05rem}
+  table{border-spacing:0;width:100%;background:white}
+  th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--border)}
+  th:first-child{text-align:left}
+  thead{background:#123b32;color:white}
+  tbody tr:nth-child(even){background:#edf5ef}
+  @media(max-width:540px){
+    .inputs{grid-template-columns:100%}
+    th,td{font-size:.92rem;padding:8px 5px}
+    #buttons{gap:8px}
+    #buttons button{padding:9px 14px}
+  }
+  @media print{#bar{display:none} #equation{margin-top:16pt}}
+</style>

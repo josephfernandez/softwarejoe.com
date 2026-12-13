@@ -1,4 +1,15 @@
 const census = 'https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx';
+export const weekdays = {
+  '@context':'https://schema.org','@type':'Dataset','@id':'https://softwarejoe.com/business-days-calculator/#dataset',
+  url:'https://softwarejoe.com/business-days-calculator/#study',
+  name:'Weekdays per year across a 400-year calendar cycle',
+  description:'Annual Monday through Friday counts and hours at eight hours per weekday for 2000 through 2399. Holidays and time off are included in the weekday counts.',
+  measurementTechnique:'Enumeration of every date in one Gregorian calendar cycle using Python datetime.',
+  creator:{'@type':'Person','@id':'https://softwarejoe.com/about/#joe',name:'Joe Fernandez'},
+  publisher:{'@type':'Organization','@id':'https://softwarejoe.com/#business',name:'Software Joe'},
+  datePublished:'2026-12-13',
+  distribution:{'@type':'DataDownload',encodingFormat:'text/csv',contentUrl:'https://softwarejoe.com/weekday-counts.csv'}
+};
 export const rounding = {
   '@context':'https://schema.org','@type':'Dataset','@id':'https://softwarejoe.com/time-to-decimal/#dataset',
   url:'https://softwarejoe.com/time-to-decimal/#experiment',

@@ -1,0 +1,158 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { annual } from '../lib/calendar.mjs';
+import { weekdays } from '../studies';
+import '../styles/hours.css';
+const title='Business Days Calculator | Working Days in 2026 & 2027';
+const description='Count working days between dates or add business days to a date. Choose workdays and holidays, see hours by month and download the 2027 calendar.';
+const years=[2026,2027,2028];
+const baseline=annual(2027);
+---
+<BaseLayout title={title} description={description} image="/og/business-days-calculator.png">
+  <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify(weekdays)} />
+  <Nav />
+  <main class="hours">
+    <header>
+      <a href="/tools/">Free business tools</a>
+      <h1>Business days calculator</h1>
+      <p>There are <strong>261 weekdays in 2027</strong>. Offices that close on all 12 observed US federal holidays that fall in the calendar year have <strong>249 working days</strong>. Adjust the schedule for your team.</p>
+    </header>
+    <section class="desk" id="planner" aria-label="Business days and hours">
+      <div id="controls" hidden>
+        <div class="actions" role="group" aria-label="Calculation">
+          <button type="button" aria-pressed="true" id="range">Between dates</button>
+          <button type="button" aria-pressed="false" id="offset">Add or subtract</button>
+        </div>
+        <div class="dates">
+          <label>Start date<input type="date" value="2027-01-01" id="start" min="1900-01-01" max="2200-12-31"/></label>
+          <label id="end-field">End date<input type="date" value="2027-12-31" id="end" min="1900-01-01" max="2200-12-31"/></label>
+          <label id="offset-field" hidden>Business days (+ or −)<input id="days" type="number" value="10" min="-1000" max="1000" /></label>
+          <label>Hours per day<input type="text" inputmode="decimal" id="daily" value="8"/></label>
+        </div>
+        <div id="presets" class="actions">
+          <span>Full year</span>{years.map(y=><button type="button" data-year={y}>{y}</button>)}
+        </div>
+        <label class="check" id="boundary"><input type="checkbox" id="include" checked />Count the start date if it’s a workday</label>
+        <p class="hint" id="bounds">The end date counts if it’s a workday.</p>
+        <label class="check"><input type="checkbox" id="federal" checked />Skip observed US federal holidays (2026–2028)</label>
+        <details>
+          <summary>Change workdays or add closed dates</summary>
+          <fieldset>
+            <legend>Working days</legend>
+            {['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((d,i)=><label class="check"><input type="checkbox" value={(i+1)%7} checked={i<5}/>{d}</label>)}
+          </fieldset>
+          <label>Extra closed dates, separated by commas or new lines
+            <textarea id="closed" rows="2" placeholder="2027-07-06, 2027-12-27" spellcheck="false"></textarea>
+          </label>
+          <p class="hint">Repeated dates count once. To use only your own list, switch off US holidays above.</p>
+        </details>
+      </div>
+      <div class="warning" id="error" role="alert"></div>
+      <div id="answer" aria-live="polite" aria-atomic="true">
+        <p id="landing"></p>
+        <div class="totals">
+          <div>Working days<strong id="total">249</strong></div>
+          <div>Work hours<strong id="hours">1,992</strong></div>
+          <div>Closures<strong id="excluded">12</strong></div>
+          <div>Calendar days<strong id="length">365</strong></div>
+        </div>
+      </div>
+      <div id="breakdown">
+        <h2 id="monthly">Working days by month</h2>
+        <table aria-labelledby="monthly">
+          <thead><tr><th scope="col">Month</th><th scope="col">Scheduled</th><th scope="col">Closed</th><th scope="col">Workdays</th><th scope="col">Hours</th></tr></thead>
+          <tbody>{baseline.months.map(row=><tr><th scope="row">{row.month}</th><td>{row.scheduled}</td><td>{row.excluded}</td><td>{row.days}</td><td>{row.hours}</td></tr>)}</tbody>
+        </table>
+        <p class="hint">Workdays equal scheduled days minus closures. A closure on an unscheduled day never reduces the total.</p>
+        <details id="reasons" hidden><summary>Which dates were excluded?</summary><ul></ul></details>
+        <button class="primary" type="button" id="export" hidden>Download daily calendar (CSV) ↓</button>
+      </div>
+      <noscript>Showing the 2027 US example. Enable JavaScript to change the dates.</noscript>
+    </section>
+    <section class="notes">
+      <h2>How many work hours are in a year?</h2>
+      <p>At eight hours a day, the 261 weekdays in both 2026 and 2027 give you <strong>2,088 hours</strong> before holidays and time off. The familiar 2,080-hour figure assumes exactly 52 weeks of 40 hours. A calendar year has one or two extra days.</p>
+      <table aria-label="Monday through Friday schedule with observed US federal holidays excluded">
+        <thead><tr><th scope="col">Year</th><th scope="col">Weekdays</th><th scope="col">Closed</th><th scope="col">Workdays</th><th scope="col">Hours</th></tr></thead>
+        <tbody>{years.map(y=>{const r=annual(y);return <tr><th scope="row">{y}</th><td>{r.total+r.excluded}</td><td>{r.excluded}</td><td>{r.total}</td><td>{r.hours.toLocaleString('en-US')}</td></tr>})}</tbody>
+      </table>
+      <p>This table uses Monday through Friday, eight hours per day and the <a href="https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/">US Office of Personnel Management’s observed holiday dates</a>. Your employer may close on different days.</p>
+      <h2>Why 2027 has an extra Friday off on this schedule</h2>
+      <p>January 1, 2028 falls on a Saturday. The federal schedule lists Friday, December 31, 2027 as the observed holiday for New Year’s Day 2028. This calculator uses the date the office closes. That puts 12 closures in 2027 and 10 in 2028.</p>
+      <p><a href="/working-days-2027.pdf" data-cta="calendar_pdf">Print the 2027 monthly breakdown and closure list (PDF) ↓</a></p>
+      <h2>How to count business days from a date</h2>
+      <p>Choose “Add or subtract” and enter a positive number to count forward or a negative number to count back. For example, one business day after Thursday, December 23, 2027 is Monday, December 27 on the schedule above. Friday is a holiday and the weekend is off. With holidays switched off, the answer is Friday, December 24.</p>
+      <p>This counts scheduled days for planning. For a deadline, check which holidays and counting rules apply to that particular agreement.</p>
+    </section>
+    <section class="notes" id="study">
+      <h2>How often does a year have 260, 261 or 262 weekdays?</h2>
+      <p>I counted every Monday through Friday from 2000 through 2399, one complete 400-year Gregorian calendar cycle, before subtracting holidays.</p>
+      <div class="frequency">{[[260,99],[261,247],[262,54]].map(([n,count])=><div><b>{n} weekdays</b><div><i style={'width:'+count/4+'%'}></i></div><span>{count} years</span></div>)}</div>
+      <p>Only 99 of those 400 years have exactly 260 weekdays. A leap year can reach 262 when both days beyond the 52 full weeks are weekdays.</p>
+      <div class="actions">
+        <a href="/weekday-counts.csv" download data-cta="weekday_data">400 years (CSV)</a>
+        <a href="/weekday-counts.py.txt" download data-cta="weekday_source">Python code</a>
+        <a href="/research/#weekdays">Cite this count</a>
+      </div>
+      <p>To compare your plan with hours actually worked, use the <a href="/time-card-calculator/">time card calculator</a>. To estimate what an hour saved each workday is worth, try the <a href="/automation-roi-calculator/">automation ROI calculator</a>.</p>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+<script>
+  import '../lib/business-days.js';
+</script>
+<style>
+  .dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+  .dates label{min-width:0}
+  #presets{margin-top:12px;gap:6px 10px}
+  #presets button{padding:6px 14px;min-height:44px}
+  #controls button[aria-pressed=true]{color:white;background:var(--accent)}
+  .check{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+  .check input{flex:0 0 21px;width:21px;height:21px;min-height:0;margin:0;accent-color:var(--accent)}
+  .hint{font-size:.94rem}
+  #bounds{margin:0 0 5px 31px}
+  #landing:not(:empty){font-weight:750;color:var(--accent);font-size:1.2rem;margin-top:14px}
+  summary{font-weight:700;cursor:pointer;min-height:44px;padding:10px 0;color:var(--accent)}
+  fieldset{display:flex;gap:0 18px;flex-wrap:wrap;border:0;margin:8px 0 14px}
+  legend{font-weight:700}
+  #monthly{margin:28px 0 12px;font-size:1.35rem}
+  table{border-spacing:0;width:100%;font-size:1rem;background:white;margin:12px 0}
+  table :global(:is(th,td)){text-align:right;padding:8px 10px;border-bottom:1px solid var(--border)}
+  table :global(th:first-child){text-align:left}
+  thead th{color:white;background:#123b32}
+  tbody :global(tr:nth-child(odd)){background:#edf5ef}
+  ul{padding:0 0 12px 20px}
+  #export{margin-top:14px}
+  .frequency>div{display:grid;grid-template-columns:115px 1fr 78px;align-items:center;gap:10px;margin:10px 0}
+  .frequency div div{background:#dbe8dd;border-radius:10px;overflow:hidden}
+  .frequency i{display:block;height:14px;background:var(--accent)}
+  .frequency span{text-align:right}
+  .notes a{overflow-wrap:anywhere}
+  @media(max-width:650px){
+    #planner{display:flex;flex-direction:column}
+    #controls{display:contents}
+    #controls>:is(.actions:first-child,.dates){order:-2}
+    #answer,#error{order:-1}
+    #answer{margin-bottom:10px}
+    .dates{grid-template-columns:1fr 1fr;gap:8px}
+    .dates input{padding-inline:5px}
+    table{font-size:.86rem}
+    table :global(:is(th,td)){padding:7px 3px}
+    #controls .actions{gap:6px}
+    #controls .actions button{font-size:.92rem;padding:8px 10px}
+    #presets span{font-size:.9rem}
+    .frequency>div{font-size:.92rem;grid-template-columns:100px 1fr 68px}
+  }
+  @media(max-width:420px){
+    table{font-size:.82rem}
+    #breakdown :global(:is(th,td):nth-child(2)){display:none}
+    .notes table th:nth-child(3),.notes table td:nth-child(3){display:none}
+  }
+  @media(max-width:379px){
+    .dates{grid-template-columns:100%}
+    #presets span{width:100%}
+  }
+</style>

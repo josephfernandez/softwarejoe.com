@@ -1,0 +1,37 @@
+// Amounts in cents, percentages in basis points. Round labor once at the job level.
+const decimal = (s) => {
+  const text=String(s??'').trim();
+  if(!/^(?:\d{1,8}|\d{1,2}(?:,\d{3}){1,2})(?:\.\d{1,2})?$|^\.\d{1,2}$/.test(text))return null;
+  const [whole,frac='']=text.replaceAll(',','').split('.');
+  return BigInt(whole)*100n+BigInt(frac.padEnd(2,'0'));
+};
+const round=(n,d)=>(n+d/2n)/d;
+const percent=(profit,base)=>Number(round((profit<0?-profit:profit)*10000n,base))*(profit<0?-1:1)/100;
+export function price({cost,mode,value,job}){
+  let cents=decimal(cost),labor;
+  if(job){
+    const parts=[job.hours,job.rate,job.materials,job.other].map(decimal);
+    if(parts.includes(null))return {error:'Fill in all four job costs. Use 0 for an unused item and up to two decimal places.'};
+    const [hours,rate,materials,other]=parts;
+    labor=round(hours*rate,100n);
+    cents=labor+materials+other;
+  }
+  if(!cents||cents>9999999999n)return {error:'Enter a cost of $0.01 to $99,999,999.99. Use up to two decimal places.'};
+  const n=decimal(value);
+  if(n===null)return {error:'Use a nonnegative number with up to two decimal places.'};
+  let sale;
+  if(mode==='markup'){
+    if(n>1000000n)return {error:'Use a markup from 0% to 10,000%.'};
+    sale=round(cents*(10000n+n),10000n);
+  }else if(mode==='margin'){
+    if(n>=10000n)return {error:'Enter a target margin below 100%.'};
+    sale=(cents*10000n+9999n-n)/(10000n-n);
+  }else if(mode==='sale'){
+    if(!n)return {error:'Enter a selling price above zero.'};
+    sale=n;
+  }else throw new Error('Invalid pricing mode');
+  if(sale>9999999999n)return {error:'The resulting price exceeds $99,999,999.99. Try a smaller amount.'};
+  const profit=sale-cents;
+  return {cost:Number(cents)/100,labor:job?Number(labor)/100:null,price:Number(sale)/100,profit:Number(profit)/100,
+    markup:percent(profit,cents),margin:percent(profit,sale)};
+}

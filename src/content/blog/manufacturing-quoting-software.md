@@ -3,6 +3,7 @@ title: "Manufacturing quoting software: a two-batch RFQ test"
 description: "Test quoting software with a 10-piece and 100-piece order. Change setup, material and run costs, then download a manufacturing RFQ template."
 focusKeyword: "manufacturing quoting software"
 publishDate: 2026-12-12
+updatedDate: 2026-12-13
 relatedHub: "/quote-automation/"
 relatedHubLabel: "Explore quote automation for your shop"
 ---
@@ -23,6 +24,12 @@ In this fictional shop, setup costs $240 per batch. Each piece uses $6 in materi
 Try doubling setup to $480. The ten-piece cost rises by $24 per piece, while the hundred-piece cost rises by $2.40. If your software produces the same increase for both quantities, check whether it applied the setup charge to every part.
 
 The calculator rounds each batch total to cents before dividing by quantity. It assumes one setup per batch, equal production time for each good part and no scrap. Add inspection, outside processing, yield loss, freight and your pricing rules separately. Check which costs the shop rate already covers.
+
+## Check the selling price on the 10-piece batch
+
+Enter $36 in the [markup calculator](/markup-calculator/). A 25% markup adds $9 to each piece, so the customer pays $45. The $9 accounts for 20% of that sale.
+
+Now ask the vendor for a 25% gross margin. The same $36 has to cover 75% of the sale, so the price is $36 ÷ 0.75, or $48. On ten pieces, that one setting changes the quote by $30. Check the label on the percentage field before saving a default for the whole shop.
 
 ## Four questions for a quoting software demo
 

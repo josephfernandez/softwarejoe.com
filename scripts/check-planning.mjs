@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { annual,calendar } from '../src/lib/calendar.mjs';
+import { price } from '../src/lib/pricing.mjs';
+
+const records=readFileSync(new URL('../public/weekday-counts.csv',import.meta.url),'utf8').trim().split(/\r?\n/).slice(1);
+const counts=[0,0,0];
+assert.equal(records.length,400);
+for(const [i,row] of records.entries()){
+  const y=2000+i, jan=new Date(Date.UTC(y,0,1)).getUTCDay();
+  const extra=y%4===0&&(y%100!==0||y%400===0)?2:1;
+  const days=260+Number(jan>=1&&jan<=5)+Number(extra===2&&jan<=4);
+  assert.deepEqual(row.split(',').map(Number),[y,364+extra,days,days*8]);
+  counts[days-260]++;
+}
+assert.deepEqual(counts,[99,247,54]);
+for(const [year,days,closed] of [[2026,250,11],[2027,249,12],[2028,250,10]]){
+  const a=annual(year);
+  assert.deepEqual([a.total,a.excluded,a.hours],[days,closed,days*8]);
+  assert.equal(a.months.reduce((n,r)=>n+r.days,0),days);
+}
+const dec={start:'2027-12-23',end:'2027-12-27',federal:true};
+assert.equal(calendar({...dec,closures:['2027-12-24','2027-12-25','2027-12-24']}).excluded,1);
+assert.equal(calendar({...dec,include:false,hours:'7.25'}).hours,7.25);
+assert.equal(calendar({...dec,offset:1}).finish,'2027-12-27');
+assert.equal(calendar({...dec,start:'2027-12-27',offset:-1}).finish,dec.start);
+assert.equal(calendar({...dec,start:'2027-12-30',offset:1}).finish,'2028-01-03');
+assert.equal(calendar({start:'2027-03-12',end:'2027-03-15',week:[0,1,5]}).total,3);
+assert.equal(calendar({...dec,end:dec.start,include:false}).total,0);
+for(const change of [{week:[]},{closures:['2027-02-29']},{offset:0},{start:'2025-12-25'},{start:'2100-02-29',federal:false},{hours:'25'},{end:'2027-01-01'}])assert(calendar({...dec,...change}).error);
+const test=(mode,value,cost='80')=>price({cost,mode,value});
+assert.equal(test('markup',25).price,100);
+assert.equal(test('markup',25).margin,20);
+assert.equal(test('margin',25).price,106.67);
+assert.equal(test('markup',50,'.01').price,.02);
+assert.equal(test('sale',40).margin,-100);
+assert.equal(test('markup',10,'1,200').price,1320);
+assert.equal(price({mode:'margin',value:25,job:{hours:3,rate:40,materials:120,other:0}}).price,320);
+for(const tuple of [['markup',-1],['sale',0],['margin',100],['markup',10,'1,2'],['markup',1,0],['margin',25,'']])assert(test(...tuple).error);
+for(const cost of [1,10,231,1056,84031])for(let n=0;n<10000;n++){
+  const cents=Math.round(test('margin',n/100,cost/100).price*100);
+  assert(cents*(10000-n)>=cost*10000);
+  assert((cents-1)*(10000-n)<cost*10000);
+}
+console.log('400 calendar years, observed dates, custom schedules, quote examples and 50,000 target price checks passed.');

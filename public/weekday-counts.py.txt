@@ -1,0 +1,12 @@
+"""Run python weekday-counts.py.txt > weekday-counts.csv. Standard library only."""
+import csv
+import datetime as dt
+import sys
+
+out = csv.writer(sys.stdout, lineterminator='\n')
+out.writerow(['Year','Calendar days','Mon to Fri','Hours at 8 per day'])
+for year in range(2000,2400):
+    first = dt.date(year, 1, 1)
+    days = (dt.date(year+1, 1, 1) - first).days
+    weekdays = sum((first + dt.timedelta(days=i)).weekday() < 5 for i in range(days))
+    out.writerow([year, days, weekdays, weekdays*8])
