@@ -89,4 +89,6 @@ If the words were right but the message went missing, look at the [handoff betwe
 
 These five calls test the fictional shop’s rules. Before taking real calls, add cases from your business, including different ways customers pronounce product names and a request your team handles in another language.
 
+For a field crew, try the [contractor call routing worksheet](/blog/answering-service-for-contractors/) with an estimate request, a schedule change and a delivery at the wrong gate.
+
 If your customers mostly type their questions, try the [website chatbot budget and ten-question test](/blog/ai-chatbot-for-small-business/).

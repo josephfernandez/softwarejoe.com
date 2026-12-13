@@ -75,6 +75,8 @@ I’d use three examples from an imaginary repair shop to test the service bound
 
 **A customer is upset about a previous repair.** Decide who can take over, how long the caller will wait and what happens after closing. A live service can still be limited to taking a message. Ask exactly what the operator is authorized to resolve.
 
+If you run a crew, [compare answering services for contractors](/blog/answering-service-for-contractors/) and use the call routing sheet to decide which calls can wait until lunch.
+
 ## What to ask both providers before signing
 
 1. Can I see an itemized bill for a normal month and a rush month?
