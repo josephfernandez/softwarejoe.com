@@ -13,6 +13,8 @@ relatedHubLabel: "Explore AI consulting for small businesses"
 
 ## Can you catch the mistakes in this reply?
 
+If you already have a task in mind, [make a pilot plan with the free AI readiness checklist](/blog/ai-readiness-assessment/). Otherwise, try this example first.
+
 You run a small installation shop. Read these two messages from the same customer.
 
 > Monday, 9 a.m. — Please quote two oak shelves for the Ventura office. Tuesday morning would be ideal.

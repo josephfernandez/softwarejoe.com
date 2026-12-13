@@ -13,6 +13,8 @@ Here’s the test I’d run before letting software create orders from a shared 
 
 ## Decide what one order means
 
+If your inbox also receives signed quotes, [try 24 approval messages against two routing rules](/blog/ai-readiness-assessment/#trial). The same reply should land in a different queue if it has already been processed.
+
 Create columns for customer, PO number, revision, item, quantity, unit, source message and status. For this exercise, each customer assigns a unique number to each order. Two customers can both have a PO 1842. One customer sending the same PO twice should leave you with one order.
 
 In a real business, ask whether customers reuse numbers each year, split an order across deliveries or send a separate PO for each job site. Pick the fields that tell those situations apart.

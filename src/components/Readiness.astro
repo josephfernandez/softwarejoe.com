@@ -1,0 +1,155 @@
+---
+import { results, tally } from '../quote-trial.mjs';
+
+const checks = [
+  ['One clear task', 'I can show where the task starts and what a good result looks like.', 'Write one example input and the exact result you want.'],
+  ['A baseline', 'I know how long the work takes today, including corrections.', 'Time five jobs from receipt to final review, including rework.'],
+  ['Safe examples', 'I have fictional examples I can use without sharing customer information.', 'Make up a typical request, a correction and an unclear request.'],
+  ['A human reviewer', 'Someone can catch errors before anything is sent, scheduled or changed.', 'Name the person who will review each draft. Keep the test disconnected from live tools.'],
+  ['A stop rule', 'We agree on which mistakes would end the trial.', 'Pick one unacceptable mistake and write down when to stop.']
+];
+const tasks = [
+  ['Quote approvals', 'Try the 24 replies below. Stop if a changed order is treated as final.'],
+  ['Customer replies', 'Try a return request with no order date. Stop if the draft promises a refund without a review.'],
+  ['Appointment requests', 'Try a request for a time that is already taken. Stop if the draft confirms an unavailable slot.']
+];
+const expected = results.filter(row => row.expected).length;
+---
+<p>Pick one job you’re considering for AI. Check what you have in place and take away a plan for your first test. You can do it without entering your email or uploading company data.</p>
+<section id="readiness" aria-labelledby="ready-title">
+  <div class="bar"><span>Field worksheet</span><a href="#trial" data-cta="readiness_jump">See the experiment ↓</a></div>
+  <h2 id="ready-title">AI readiness checklist</h2>
+  <label class="task">What would you like help with?
+    <select>{tasks.map(([name, tip]) => <option data-tip={tip}>{name}</option>)}</select>
+  </label>
+  <fieldset>
+    <legend>Check each statement that’s true today.</legend>
+    {checks.map(([name, detail, next]) => <label class="check">
+      <input type="checkbox" data-next={next} data-name={name} />
+      <span><b>{name}</b>{detail}</span>
+    </label>)}
+  </fieldset>
+  <div class="plan" hidden>
+    <div role="status" aria-atomic="true">
+      <b id="progress"></b>
+      <h3 id="advice"></h3>
+      <p id="next-step"></p>
+      <p id="challenge"></p>
+    </div>
+    <div class="actions">
+      <button type="button" id="save-plan" data-cta="readiness_save">Download my plan (.txt)</button>
+      <button type="button" id="restart">Reset</button>
+    </div>
+    <a href="#book" data-cta="readiness_consult">Review my plan with Joe on a free 30-minute call →</a>
+  </div>
+  <noscript>For each unchecked statement, add that step to your plan. Keep the test offline and use fictional examples. Try the cases below when you have all five pieces.</noscript>
+</section>
+<p>This is a planning checklist for a single workflow. Even with all five checks, keep the pilot separate from your inbox, calendar and customer records. Measure the time it takes to review and fix each draft against your baseline.</p>
+
+<section id="trial" aria-labelledby="trial-title">
+  <h2 id="trial-title">What went wrong in 24 quote replies?</h2>
+  <p>Imagine you’re sorting a shop’s inbox. The only job on your desk is quote Q-104, revision 2. You want clear, new approvals of that version to reach the estimator’s approval queue. Everything else stays in the general inbox for a person to read. Neither queue starts work.</p>
+  <p>I wrote {results.length} fictional replies, labeled {expected} as approvals and ran two rules against the same messages. Here’s what each rule sent to the estimator.</p>
+  <div class="scores">
+    {['keyword','strict'].map(rule => {
+      const t = tally(rule);
+      return <div>
+        <h3>{rule === 'keyword' ? 'Keyword match' : 'Strict format'}</h3>
+        <strong>{t.wrong} false {t.wrong === 1 ? 'alarm' : 'alarms'}</strong>
+        <span>{t.caught} of {expected} approvals caught</span>
+        <span>{t.missed} approvals missed</span>
+      </div>
+    })}
+  </div>
+  <p>The first rule looks for the word “approve” or “approved” anywhere. The second accepts only a fresh message like “I approve Q-104 v2.” It allows an optional “I”, either verb form, extra spaces, any capitalization and an optional final period or exclamation mark.</p>
+  <details>
+    <summary data-cta="readiness_cases">Inspect all {results.length} decisions</summary>
+    <ol>{results.map(r => <li>
+      <b>“{r.message}”</b> {r.seen && <em>(repeat)</em>}
+      <span>Expected {r.expected ? 'approval review' : 'general inbox'} · {r.reason}</span>
+      <span>Keyword → {r.keyword ? 'review' : 'inbox'} · Strict → {r.strict ? 'review' : 'inbox'}</span>
+    </li>)}</ol>
+  </details>
+  <p class="files"><a href="/quote-review-trial.csv" download data-cta="trial_csv">Download 24 test cases (.csv)</a>
+    <a href="/quote-review-code.txt" download data-cta="trial_code">Get the test code (.txt)</a></p>
+  <p>“Do not approve Q-104 v2” passed the keyword test. “I approve Q-104 v2, thanks” failed the strict one. I’d put a confirmation button on the current quote and let customers write changes separately. <a href="/customer-portal-development/#portal-demo" data-cta="trial_portal">Try approving a revision in the sample portal.</a></p>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('#readiness')!;
+  const task = root.querySelector('select')!;
+  const boxes = Array.from(root.querySelectorAll<HTMLInputElement>('input'));
+  const progress = root.querySelector<HTMLElement>('#progress')!;
+  const advice = root.querySelector<HTMLElement>('#advice')!;
+  const next = root.querySelector<HTMLElement>('#next-step')!;
+  const challenge = root.querySelector<HTMLElement>('#challenge')!;
+  let counted = false;
+  function refresh() {
+    const gaps = boxes.filter(box => !box.checked);
+    const first = gaps[0];
+    progress.textContent = (boxes.length - gaps.length) + ' of ' + boxes.length + ' in place';
+    advice.textContent = first ? 'Start here' : 'Try an offline pilot';
+    next.textContent = first?.dataset.next ?? 'Compare a draft with your usual process. Record review time, corrections and any reason to stop.';
+    challenge.textContent = task.selectedOptions[0].dataset.tip!;
+    root.querySelector<HTMLElement>('.plan')!.hidden = false;
+  }
+  root.addEventListener('change', () => {
+    refresh();
+    if (!counted && boxes.some(b => b.checked)) {
+      counted = true;
+      (window as Window & {gtag?: (...args: string[]) => void}).gtag?.('event','ai_readiness_used');
+    }
+  });
+  root.querySelector('#restart')!.addEventListener('click', () => {
+    task.selectedIndex = 0;
+    boxes.forEach(box => box.checked = false);
+    refresh();
+    task.focus();
+  });
+  root.querySelector('#save-plan')!.addEventListener('click', () => {
+    const lines = ['Software Joe | AI readiness plan', task.value, progress.textContent, '',
+      ...boxes.map(box => (box.checked ? '[x] ' : '[ ] ') + box.dataset.name + (box.checked ? '' : ' — ' + box.dataset.next)),
+      '', advice.textContent, next.textContent, challenge.textContent, '',
+      'Use fictional examples offline. Log ordinary time, review time, corrections and any reason to stop.',
+      'https://softwarejoe.com/blog/ai-readiness-assessment/'];
+    const file = URL.createObjectURL(new Blob([lines.join('\r\n')], {type:'text/plain;charset=utf-8'}));
+    const a = document.createElement('a');
+    a.href = file;
+    a.download = 'ai-readiness-plan.txt';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(file), 30000);
+  });
+  refresh();
+  window.addEventListener('pageshow', refresh);
+</script>
+<style>
+  section {scroll-margin-top:90px}
+  #readiness {padding:clamp(16px,4vw,32px);background:white;border:1px solid var(--border);border-radius:22px;box-shadow:0 7px #e9e7d7;margin:22px 0 32px}
+  .bar,.actions,.files {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .bar {font-size:.9rem;color:var(--accent);font-weight:700}
+  .bar span {letter-spacing:.07em;text-transform:uppercase;font-size:.78rem}
+  #readiness h2 {margin:12px 0 20px}
+  fieldset {border:none;min-width:0}
+  .task,legend {font-weight:700}
+  select,button {display:block;color:inherit;background:white;padding:10px;border-radius:10px;font:inherit;cursor:pointer}
+  select {width:100%;border:1px solid var(--text-muted);margin:6px 0 18px;font-size:1rem}
+  .check {display:flex;align-items:flex-start;gap:12px;line-height:1.38;padding:14px 0;border-bottom:1px dashed var(--border);cursor:pointer;color:var(--text-muted)}
+  .check b,li span,.scores span {display:block}
+  .check b {color:var(--text)}
+  input {accent-color:var(--accent);width:22px;height:22px;flex-shrink:0}
+  .plan,.scores div {padding:clamp(14px,3vw,22px);border-radius:16px;background:var(--accent-dim)}
+  .plan {margin-top:16px}
+  #progress {font-size:.95rem;color:var(--accent)}
+  .plan h3,.scores h3 {margin:4px 0 8px}
+  .plan p {color:var(--text);margin-bottom:12px}
+  .actions {justify-content:flex-start;margin:16px 0}
+  button {border:0;font-weight:700;font-size:1rem;min-height:44px}
+  #save-plan {background:var(--accent);color:white}
+  #save-plan:hover {background:var(--accent-hover)}
+  .scores {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:12px;margin-bottom:20px}
+  .scores div:first-child {background:#ffedb8}
+  .scores strong {font-size:1.65rem;letter-spacing:-.04em}
+  summary {color:var(--accent);font-weight:700;cursor:pointer;padding:12px 0}
+  details {border-block:1px solid var(--border);margin-bottom:18px}
+  li {padding:10px 0;line-height:1.5}
+  .files,.plan a {font-weight:700}
+</style>
