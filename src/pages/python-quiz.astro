@@ -1,0 +1,121 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import cases from '../lib/python-quiz.json';
+import { tag, challengeHash } from '../lib/python-lab.mjs';
+import '../styles/python.css';
+const first=cases[0];
+const title='Python Quiz | 28 Coding Challenges for Beginners';
+const description='Which input breaks the code? Try 28 free Python debugging exercises. Compare actual and expected results, see the fix and download runnable tests. No login.';
+---
+<BaseLayout title={title} description={description} image="/og/python-quiz.png">
+  <Nav />
+  <main id="py">
+    <header>
+      <a href="/learn/">← Learn with Joe</a>
+      <h1>Python quiz</h1>
+      <p>Three tests. One bug. Find the input that breaks the rule, then see how to fix the code.</p>
+    </header>
+    <section id="challenge" aria-labelledby="case-title">
+      <div id="toolbar" hidden>
+        <button type="button" id="today">Today’s challenge</button>
+        <label>Choose a challenge
+          <select id="choose">
+            {cases.map((item,i)=><option value={i}>{tag(i)} · {item.title}</option>)}
+          </select>
+        </label>
+      </div>
+      <div class="columns" id="case-01">
+        <div class="left">
+          <span id="topic">01 / {first.topic}</span>
+          <h2 id="case-title" tabindex="-1">{first.title}</h2>
+          <p id="rule">{first.rule}</p>
+          <pre><code><b>def</b> check(<span id="param">{first.name}</span>):
+    <b>return</b> <span id="expr">{first.before}</span></code></pre>
+        </div>
+        <div id="right">
+          <h3 id="ask">Which input fails?</h3>
+          <div id="options" role="group" aria-labelledby="ask" hidden>
+            {first.tests.map((t,i)=><button type="button"><b>{'ABC'[i]}</b><code>{t.arg}</code><small></small></button>)}
+          </div>
+          <div id="feedback" role="status"></div>
+          <noscript>
+            <p>{first.tests.map(t=>t.arg).join(', ')}</p>
+            <details><summary>See the fix</summary><p>8 gives False. It should give True.</p>
+              <code>return {first.after}</code><p>{first.reason}</p>
+            </details>
+            <p>Scroll down for 27 more exercises or download all 28.</p>
+          </noscript>
+        </div>
+      </div>
+      <aside id="repair" hidden>
+        <h3>What I’d change</h3>
+        <p id="reason"></p>
+        <pre><code><b>return</b> <span id="fix"></span></code></pre>
+        <table>
+          <caption>All three tests</caption>
+          <thead><tr><th scope="col">Input</th><th scope="col">Original</th><th scope="col">After fix</th></tr></thead>
+          <tbody>{first.tests.map(()=> <tr><th scope="row"></th><td></td><td></td></tr>)}</tbody>
+        </table>
+        <p class="fine">The fixed function gives the expected result in all three cases.</p>
+        <button type="button" class="solid" id="next">Next challenge →</button>
+      </aside>
+      <div id="actions" hidden>
+        <button type="button" id="share-case" hidden>Share challenge</button>
+        <button type="button" id="copy-case">Copy challenge link</button>
+        <a download id="card" href="/python-cards/01.png">Save puzzle image</a>
+        <button type="button" id="script-file">Download test (.py)</button>
+        <div id="copied" role="status"></div>
+      </div>
+      <div id="history" hidden>
+        <div><b id="solved" role="status"></b> <span id="streak"></span></div>
+        <progress value="0" max={cases.length} aria-label="Challenges solved"></progress>
+        <p class="fine" id="stored"></p>
+        <details>
+          <summary>Review your progress</summary>
+          <div id="map">{cases.map((item,i)=><a href={challengeHash(i)} aria-label={item.title}>{tag(i)}</a>)}</div>
+          <button type="button" id="reset">Reset progress</button>
+          <div id="confirm" hidden>
+            <p>Clear all solved challenges and your streak on this device?</p>
+            <button id="cancel" type="button">Keep progress</button>
+            <button id="erase" type="button">Clear progress</button>
+          </div>
+        </details>
+      </div>
+    </section>
+    <noscript>
+      {cases.slice(1).map((c,i)=>{
+        const failed=c.tests.find(t=>t.expected!==t.actual)!;
+        return <section id={challengeHash(i+1).slice(1)} class="plain">
+          <h2>{tag(i+1)} · {c.title}</h2>
+          <p>{c.rule}</p>
+          <pre><code>{'def check('+c.name+'):\n    return '+c.before}</code></pre>
+          <p>Which input fails?</p>
+          <ol>{c.tests.map(t=><li><code>{t.arg}</code></li>)}</ol>
+          <details><summary>Check your answer</summary>
+            <p><code>{failed.arg}</code> gives <code>{failed.actual}</code>. Expected <code>{failed.expected}</code>.</p>
+            <p>{c.reason}</p><code>return {c.after}</code>
+          </details>
+        </section>
+      })}
+    </noscript>
+    <section class="guide">
+      <h2>How to practice debugging in Python</h2>
+      <p>Start with the rule. Before reading the code, write down what should happen for each input. Then trace the function and find the first disagreement. A small example that proves the bug is often the fastest way to explain it to another engineer.</p>
+      <h3>A worked example</h3>
+      <p>A shop ships free on orders of $50 or more. A developer writes <code>return total &gt; 50</code>. Both $49 and $51 give the right result. At $50 the customer gets charged. Change the condition to <code>total &gt;= 50</code> and run all three tests again.</p>
+      <h3>Try the 28 exercises offline</h3>
+      <p>Practice boundary conditions, lists, text and dictionaries. Each file contains a small function and three tests. Open one in a text editor, predict which case fails, then run it with Python 3.9 or later. Change the return line and run it again.</p>
+      <a class="pack" id="kit" href="/python-practice.zip" download>Download 28 exercises and the answer key (.zip) ↓</a>
+      <p>The browser shows results I checked in Python. You can see each test and repeat it yourself. A different challenge from the set is featured each day at midnight UTC. Solve any challenge each day to continue your streak.</p>
+      <h3>Find the bug in a real workflow</h3>
+      <p>What if a shop reports the same pickup twice? <a href="/blog/custom-software-for-startups/?pickups=AAB#pickup-lab">Run the order simulation</a> or <a href="/sql-join-visualizer/?key=job#lab">find duplicate matches in a SQL join</a>.</p>
+      <p>Built by <a href="/about/">Joe Fernandez</a>. <a href="/learn/">Explore more interactive lessons →</a></p>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+<script>
+  import '../lib/python-quiz.js';
+</script>
