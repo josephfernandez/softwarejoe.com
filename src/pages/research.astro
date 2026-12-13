@@ -26,6 +26,14 @@ const description = 'Test appointment confirmation, invoice validation and webho
         {studies.map(s=><a href={'#'+s.id}>{topics[s.id]}</a>)}
       </nav>
     </header>
+    <section id="worksheet" aria-labelledby="practice">
+      <div class="source">Team exercise · 2 pages</div>
+      <h2 id="practice">Can you catch three automation mistakes?</h2>
+      <p>Give your team the first page. Decide how to check an invoice, what to ask a caller and whether to ship an order. Then compare your answers with the actual test results on page two.</p>
+      <div class="links">
+        <a href="/automation-test-worksheet.pdf" data-cta="research_worksheet">Get the worksheet and answer key (PDF) →</a>
+      </div>
+    </section>
     <section class="updates" aria-labelledby="follow-ups">
       <h2 id="follow-ups">What worked when we tried a fix?</h2>
       <p>December 13, 2026 · Compare the results of three follow-up tests.</p>
@@ -89,6 +97,9 @@ const description = 'Test appointment confirmation, invoice validation and webho
 </script>
 <style>
   main{max-width:930px}
+  #worksheet{border:1px solid #c0daca;border-radius:18px;background:#ecf6ee;padding:clamp(16px,4vw,30px);margin-bottom:32px}
+  #worksheet h2{margin:6px 0 12px}
+  #worksheet .links{margin-top:8px}
   .updates>div{padding:18px 0;border-bottom:1px dashed #93a99f}
   #follow-ups{scroll-margin-top:110px}
   .updates>div:last-child{border:0;padding-bottom:0}

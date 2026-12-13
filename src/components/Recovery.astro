@@ -1,4 +1,5 @@
 ---
+import CaseLink from './CaseLink.astro';
 import { tests, results, type Kind } from '../recovery';
 const kind:Kind=Astro.props.kind;
 const spec=tests[kind];
@@ -54,7 +55,7 @@ const current=views[start*options.length];
     </div>)}
     <p>{voice?'Held means the calendar stays unchanged. Both confirmation rules use one extra caller turn.':docs?'A good pass requires correct data and a valid charge. A bad pass allows an error through. Reviews include both flagged mistakes and valid invoices held back.':'Correct means the order reached version 3 and produced exactly one ticket. A duplicate means the desk recorded two tickets.'}</p>
   </div>
-  <div class="example">
+  <div class="example" id="review">
     <h3>{voice?'Change what the caller says':docs?'Would you release this invoice?':'See where the retry landed'}</h3>
     <div class="pickers" hidden>
       <label>{voice?'Script, caller and first turn':docs?'Invoice number':'Case and stopping point'}
@@ -75,6 +76,7 @@ const current=views[start*options.length];
       {docs&&<div class="answer">{current.reason}</div>}
       {policies.map((label,i)=><div class="policy-result">{label}<b>{current.outcomes[i]}</b></div>)}
     </div>
+    <CaseLink name="review" />
     <noscript>The full set of cases is in the CSV.</noscript>
   </div>
   <div class="method">
@@ -159,9 +161,11 @@ const current=views[start*options.length];
   root.querySelectorAll('select').forEach(s=>s.addEventListener('change',()=>{draw();track()}));
   root.querySelector<HTMLElement>('.pickers')!.hidden=false;
   draw();
+  root.addEventListener('restore-case', draw);
   window.addEventListener('pageshow',draw);
 </script>
 <style>
+  #review{scroll-margin-top:100px}
   #follow-up,#follow-up :is(select,button){font-size:1rem}
   :global(#first-test){scroll-margin-top:110px}
   #follow-up{scroll-margin-top:110px;line-height:1.54;font-variant-numeric:tabular-nums}

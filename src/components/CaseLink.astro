@@ -1,0 +1,49 @@
+---
+const { name } = Astro.props as { name: 'sample' | 'review' };
+---
+<div class="case-link" data-field={name} hidden>
+  <button type="button">Copy link to this case</button>
+  <span role="status"></span>
+</div>
+<script>
+  for (const bar of document.querySelectorAll<HTMLElement>('.case-link')) {
+    const field = bar.dataset.field!;
+    const panel = bar.closest('section')!;
+    const selects = [...panel.querySelectorAll('select')];
+    const status = bar.querySelector('span')!;
+    // The published CSV order is fixed for these experiments. Number from one.
+    const width = selects[1]?.length ?? 1;
+    const key = () => selects[0].selectedIndex * width + (selects[1]?.selectedIndex ?? 0) + 1;
+    const param = new URLSearchParams(location.search).get(field);
+    if (param && /^[1-9]\d{0,2}$/.test(param) && +param <= selects[0].length * width) {
+      selects[0].selectedIndex = Math.floor((+param - 1) / width);
+      if (selects[1]) selects[1].selectedIndex = (+param - 1) % width;
+      panel.dispatchEvent(new Event('restore-case'));
+    }
+    bar.hidden = false;
+    for (const control of selects) control.addEventListener('change', () => {status.replaceChildren()});
+    bar.querySelector('button')!.addEventListener('click', async () => {
+      const number = key();
+      const url = new URL(location.pathname, location.origin);
+      url.searchParams.set(field, String(number));
+      url.hash = field;
+      try {
+        await navigator.clipboard.writeText(url.href);
+        if (key() === number) status.textContent = 'Link copied.';
+        (window as Window & {gtag?:(...args:string[])=>void}).gtag?.('event','research_case_copied');
+      } catch {
+        if (key() !== number) return;
+        const a = document.createElement('a');
+        a.href = url.href;
+        a.textContent = url.href;
+        status.replaceChildren('Copy this link manually. ', a);
+      }
+    });
+  }
+</script>
+<style>
+  .case-link:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:16px}
+  .case-link button{font:inherit;font-weight:700;border:1px solid var(--accent);border-radius:28px;color:var(--accent);background:white;padding:8px 16px;min-height:46px;cursor:pointer}
+  .case-link button:hover{background:var(--accent-dim)}
+  .case-link span{font-size:.95rem;overflow-wrap:anywhere}
+</style>

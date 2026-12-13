@@ -1,5 +1,6 @@
 ---
 import {results} from '../recovery';
+import CaseLink from './CaseLink.astro';
 import {studies} from '../studies';
 const study=studies.find(s=>s.slug===Astro.props.slug)!;
 const voice=study.id==='voice', docs=study.id==='document';
@@ -36,7 +37,7 @@ const selected=cases[start];
     <div class="bar" aria-hidden="true"><div style={{width:(100*s.correct/s.n)+'%'}}></div></div>
   </div>)}
   <p>{voice?'Each condition uses the same 12 scripts in two synthetic voices. The score covers weekday and hour only.':docs?'A pass requires the reference, quantity and total to match. Each row uses the same 12 fictional documents.':'Each rule received the same 48 sequences. Version 1 opens the order, 2 changes the quantity and 3 cancels it.'}</p>
-  <div class="reader">
+  <div class="reader" id="sample">
     <h3>{voice?'Read a transcript':docs?'Inspect a form':'Replay a delivery sequence'}</h3>
     <label hidden>{voice?'Script, voice and condition':docs?'Form and condition':'Case and delivery order'}
       <select>{cases.map((row,i)=><option value={i} selected={i===start}>{row.option}</option>)}</select>
@@ -47,9 +48,11 @@ const selected=cases[start];
       <dl>{selected.lines.map(([name,value])=><div><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
       <div class="verdict">{selected.summary}</div>
     </div>
+    <CaseLink name="sample" />
     <noscript>All cases are available in the CSV.</noscript>
   </div>
   <div class="downloads">
+    <a href="/automation-test-worksheet.pdf" data-cta={study.id+'_worksheet'}>Team exercise (PDF)</a>
     <a href={'/'+study.csv} download data-cta={study.id+'_results'}>All results (CSV)</a>
     <a href={'/'+study.code} download data-cta={study.id+'_code'}>Python code</a>
     {docs&&<a href="/document-fixtures.zip" download data-cta="document_forms">48 forms (ZIP)</a>}
@@ -68,6 +71,8 @@ const selected=cases[start];
     panel.querySelector('.verdict')!.textContent=entry.summary;
   }
   select.parentElement!.hidden=false;
+  render();
+  panel.addEventListener('restore-case', render);
   select.addEventListener('change',()=>{
     render();
     if(used)return;
@@ -77,6 +82,7 @@ const selected=cases[start];
   window.addEventListener('pageshow',render);
 </script>
 <style>
+  #sample{scroll-margin-top:100px}
   #experiment{background:white;border:1px solid #cddad3;border-radius:21px;padding:clamp(14px,3vw,28px);margin:24px 0;font-size:1rem;line-height:1.45;font-variant-numeric:tabular-nums}
   .source{color:var(--accent);font-weight:750;font-size:.85rem}
   #experiment h2{margin:6px 0 24px;font-size:1.55rem}

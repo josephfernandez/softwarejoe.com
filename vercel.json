@@ -29,7 +29,16 @@
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=86400" }]
     }
   ],
+  "rewrites": [
+    { "source": "/:proof([a-f0-9]{64}).txt", "destination": "/api/indexnow?proof=:proof" }
+  ],
   "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "softwarejoe-com.vercel.app" }],
+      "destination": "https://softwarejoe.com/:path*",
+      "permanent": true
+    },
     { "source": "/meeting", "destination": "https://cal.com/softwarejoe/30min", "permanent": false }
   ]
 }
