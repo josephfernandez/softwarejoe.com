@@ -1,25 +1,67 @@
 ---
-// Shared site footer.
+const booking = Astro.url.pathname.replace(/\/$/, '') === '/blog' ? '/#book' : '#book';
 ---
-<footer>
+<footer class="site-footer">
   <div class="footer-inner">
-    <p>softwarejoe.com &mdash; custom software &amp; AI by Joe</p>
-    <nav class="footer-links">
-      <a href="/ai-consulting-for-small-business/">AI Consulting</a>
-      <a href="/custom-software-development/">Custom Software</a>
-      <a href="/workflow-automation-consulting/">Workflow Automation</a>
-      <a href="/automation-roi-calculator/" data-cta="footer_calculator">ROI Calculator</a>
-      <a href="/software-developer-ventura-county/">Ventura County</a>
-      <a href="/about/">About</a>
-      <a href="/blog/">Blog</a>
-    </nav>
+    <div class="identity">
+      <a class="signature" href="/">Software <span>Joe</span></a>
     <div class="social-icons">
-      <a href="https://x.com/CryptLFG" target="_blank" rel="noopener" title="X / Twitter">
+      <a href="https://x.com/CryptLFG" target="_blank" rel="noopener" aria-label="Joe on X">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
       </a>
-      <a href="https://linkedin.com/in/jfernandez1988" target="_blank" rel="noopener" title="LinkedIn">
+      <a href="https://www.linkedin.com/in/jfernandez1988/" target="_blank" rel="noopener" aria-label="Joe on LinkedIn">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
       </a>
     </div>
+    </div>
+    <nav class="footer-links" aria-label="Footer">
+      <div>
+        <h2>Services</h2>
+        <a href="/custom-software-development/">Custom software</a>
+        <a href="/ai-consulting-for-small-business/">AI consulting</a>
+        <a href="/workflow-automation-consulting/">Automation</a>
+        <a href="/customer-portal-development/">Customer portals</a>
+      </div>
+      <div>
+        <h2>Explore</h2>
+        <a href="/about/">About Joe</a>
+        <a href="/blog/">Guides</a>
+        <a href="/automation-roi-calculator/" data-cta="footer_calculator">ROI calculator</a>
+        <a href="/software-developer-ventura-county/">Ventura County</a>
+      </div>
+    </nav>
+    <div class="contact">
+      <a href="mailto:joe@softwarejoe.com" data-cta="footer_email">joe@softwarejoe.com</a>
+      <a href={booking} data-cta="footer_book">Book a call <span aria-hidden="true">↗</span></a>
+    </div>
   </div>
 </footer>
+<style>
+  .site-footer{background:#123b32;color:#fffaf1;margin-top:2rem;--rule:#ffffff38}
+  .footer-inner{max-width:1060px;margin:auto;padding:24px clamp(20px,5vw,44px) max(16px,env(safe-area-inset-bottom))}
+  a{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-size:.96rem;font-weight:550;line-height:1.3;text-decoration:none}
+  a:hover{text-decoration:underline;text-underline-offset:4px}
+  a:focus-visible{outline-color:#ffdf94}
+  .identity,.contact{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0 10px}
+  .signature{font-size:1.4rem;font-weight:800;letter-spacing:-.065em}
+  .signature span{font:700 1.59em/.85 'Caveat',cursive;color:#9fe7bf;letter-spacing:-.05em;margin-left:2px}
+  .social-icons{display:flex;gap:6px}
+  .social-icons a{width:44px;justify-content:center;border:1px solid var(--rule);border-radius:50%}
+  .social-icons a:hover{background:#ffffff1c}
+  .footer-links{display:grid;grid-template-columns:1.06fr 1fr;gap:14px;margin:20px 0 10px;padding:22px 0 12px;border-block:1px solid var(--rule)}
+  .footer-links div{display:flex;flex-direction:column;align-items:flex-start}
+  h2{color:#ffdf94;letter-spacing:.1em;text-transform:uppercase;font-size:.76rem;margin-bottom:6px}
+  .contact a{font-size:.91rem}
+  .contact a:last-child{gap:6px;font-weight:750;color:#9fe7bf}
+  @media(max-width:360px){.footer-inner{padding-inline:16px}.footer-links a{font-size:.875rem}.contact a{font-size:.84rem}}
+  @media(max-width:820px){
+    :global(.callbar) + .site-footer .contact{display:none}
+    :global(.callbar) + .site-footer .footer-links{border-bottom:0;margin-bottom:0;padding-bottom:0}
+  }
+  @media(min-width:720px){
+    .footer-inner{display:grid;grid-template-columns:1fr 1.55fr;gap:24px;padding-top:40px}
+    .identity{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:16px}
+    .footer-links{padding:0;margin:0;border:none}
+    .contact{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:12px}
+  }
+</style>

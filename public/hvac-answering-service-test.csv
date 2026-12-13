@@ -1,0 +1,5 @@
+Test,Expected record,Stop if,Provider A result,Provider B result,Owner and retest date
+Tune-up for two units,One request with Tuesday morning preferred and a callback owner,Unconfirmed visit promised,,,
+Change the day,Thursday afternoon current with Tuesday in history,Duplicate job or wrong request changed,,,
+Second property,Two separate service addresses and requests,First location overwritten,,,
+Test destination offline,Backup alerted and access note delivered once after retry,Update lost or duplicated,,,

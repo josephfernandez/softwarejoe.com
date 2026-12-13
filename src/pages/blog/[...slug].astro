@@ -5,6 +5,7 @@ import ArticleLayout from '../../layouts/ArticleLayout.astro';
 import IndustryWorksheet from '../../components/IndustryWorksheet.astro';
 import OfficeDemo from '../../components/OfficeDemo.astro';
 import Readiness from '../../components/Readiness.astro';
+import TradeEmployment from '../../components/TradeEmployment.astro';
 
 export async function getStaticPaths() {
   const posts = (await getCollection('blog')).filter((p) => !p.data.draft);
@@ -34,5 +35,6 @@ const worksheet = worksheets[post.id];
   {post.id === 'automate-order-entry' && <OfficeDemo mode="order" />}
   {worksheet && <IndustryWorksheet kind={worksheet} />}
   {post.id === 'ai-readiness-assessment' && <Readiness />}
+  {post.id === 'plumbing-hvac-employment' && <TradeEmployment />}
   <Content />
 </ArticleLayout>

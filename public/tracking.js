@@ -74,7 +74,7 @@
         el.addEventListener('click', function () {
             track(el.getAttribute('data-cta'));
             var href = el.getAttribute('href');
-            var event = href === '#book' ? 'booking_intent' :
+            var event = (href === '#book' || el.getAttribute('data-cta') === 'footer_book') ? 'booking_intent' :
                 href === '/quote-automation/#quote-example' ? 'quote_example_open' : '';
             if (event && window.gtag && !intentSeen.has(event)) {
                 intentSeen.add(event);

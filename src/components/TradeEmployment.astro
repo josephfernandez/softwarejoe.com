@@ -1,0 +1,86 @@
+---
+import { readFileSync } from 'node:fs';
+const raw = readFileSync('public/plumbing-hvac-employment-2025.csv', 'utf8');
+const [header, ...rows] = raw.trim().split(/\r?\n/).map(row => row.split(','));
+const months = header.slice(2, 14);
+const national = rows[0].slice(2,14).map(Number);
+const fmt = (n: number) => n.toLocaleString('en-US');
+const low = Math.min(...national), high = Math.max(...national);
+---
+<p>July was the high point for U.S. plumbing and HVAC contractor employment in 2025. Only <strong>21 of 50 states</strong> peaked that month. Seven reached their high in December. I used the Bureau of Labor Statistics’ monthly figures to see how much the national pattern varies by location.</p>
+<section id="jobs" aria-labelledby="jobs-title">
+  <h2 id="jobs-title">Plumbing and HVAC jobs in 2025</h2>
+  <label hidden>Choose a location
+    <select>
+      {rows.map(row => <option data-jobs={row.slice(2,14).join(',')} value={row[1]}>{row[0]}</option>)}
+    </select>
+  </label>
+  <div class="figures" role="status" aria-atomic="true">
+    <b id="area">{rows[0][0]}</b>
+    <strong id="range">{fmt(high-low)} jobs from low to high</strong>
+    <span id="peak">July was 4.3% above January.</span>
+  </div>
+  <p>Each bar shows jobs above the local low. The numbers show total jobs. The scale resets for each location.</p>
+  <table>
+    <thead><tr><th>Month</th><th>Above low</th><th>Jobs</th></tr></thead>
+    <tbody>
+      {months.map((m,i) => <tr class:list={{highest:national[i]===high}}>
+        <th scope="row">{m}</th>
+        <td><span class="track" aria-hidden="true"><span style={{width:(national[i]-low)/(high-low)*100+'%'}}></span></span>
+          <span class="extra">{fmt(national[i]-low)}</span></td>
+        <td>{fmt(national[i])}</td>
+      </tr>)}
+    </tbody>
+  </table>
+  <a href="/plumbing-hvac-employment-2025.csv" download data-cta="employment_download">Download all 53 locations (.csv) ↓</a>
+  <p>Source · BLS Quarterly Census of Employment and Wages, private establishments, industry 23822. Includes the U.S., all 50 states, DC and Ventura County, California.</p>
+</section>
+<script>
+  const chart = document.querySelector('#jobs')!;
+  const field = chart.querySelector('select')!;
+  const names = 'January February March April May June July August September October November December'.split(' ');
+  const fmt = (n:number) => n.toLocaleString('en-US');
+  function draw(){
+    const choice = field.selectedOptions[0];
+    const values = choice.dataset.jobs!.split(',').map(Number);
+    const high = Math.max(...values), low = Math.min(...values), range = high-low;
+    const peak = names[values.indexOf(high)], bottom = names[values.indexOf(low)];
+    chart.querySelector('#area')!.textContent = choice.textContent;
+    chart.querySelector('#range')!.textContent = fmt(range)+' jobs from low to high';
+    chart.querySelector('#peak')!.textContent = peak+' was '+(range/low*100).toFixed(1)+'% above '+bottom+'.';
+    chart.querySelectorAll('tbody tr').forEach((tr,i) => {
+      const delta = values[i]-low;
+      tr.classList.toggle('highest',values[i]===high);
+      tr.querySelector<HTMLElement>('.track span')!.style.width = delta/range*100+'%';
+      tr.querySelector('.extra')!.textContent = fmt(delta);
+      tr.querySelector('td:last-child')!.textContent = fmt(values[i]);
+    });
+  }
+  field.parentElement!.hidden = false;
+  field.addEventListener('change',draw);
+  field.addEventListener('change',()=>{
+    (window as Window & {gtag?: (...args:string[])=>void}).gtag?.('event','trade_employment_used');
+  },{once:true});
+  window.addEventListener('pageshow',draw);
+</script>
+<style>
+  #jobs{background:#fff;border:1px solid var(--border);border-radius:20px;padding:clamp(12px,3vw,28px);margin:24px 0}
+  #jobs h2{margin:4px 0 18px;font-size:1.45rem}
+  label{font-weight:700;font-size:1rem}
+  select{display:block;font:inherit;width:100%;color:var(--text);background:white;padding:10px;border:1px solid var(--text-muted);border-radius:10px;min-height:46px;margin:5px 0 15px}
+  .figures{display:grid;background:#123b32;color:white;line-height:1.35;padding:16px;border-radius:14px;gap:6px}
+  .figures b{font-size:.93rem;color:#abedcd}
+  #range{font-size:1.3rem;font-weight:750;color:#ffe7a8}
+  #jobs p{font-size:.94rem;line-height:1.48;margin:14px 0}
+  #jobs table{display:table;border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.92rem;margin:0 0 18px;white-space:normal}
+  #jobs :is(th,td){padding:6px 4px;text-align:left;vertical-align:middle;background:transparent;border:0;border-bottom:1px solid var(--border);color:var(--text)}
+  #jobs tr :last-child{text-align:right}
+  #jobs tr.highest{background:#fff0bf;font-weight:750}
+  tbody td:first-of-type{width:55%}
+  .track,.track span{display:block;height:9px;border-radius:0 6px 6px 0}
+  .track{background:#edf4ee}
+  .track span{background:var(--accent)}
+  .extra{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #jobs a{font-weight:700}
+  @media(max-width:400px){#jobs table{font-size:.83rem}tbody td:first-of-type{width:auto}}
+</style>

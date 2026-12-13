@@ -1,5 +1,5 @@
 @font-face{font-family:'DM Sans';src:url('/fonts/dm-sans.woff2') format('woff2');font-style:normal;font-weight:100 1000;font-display:swap}
-@font-face{font-family:'Caveat';src:url('/fonts/caveat.woff2') format('woff2');font-style:normal;font-weight:400 700;font-display:swap}
+@font-face{font-family:'Caveat';src:url('/fonts/caveat-joe.woff2') format('woff2');font-style:normal;font-weight:400 700;font-display:swap}
 :root{--bg:#fffaf1;--text:#142f2b;--accent:#09684e;--accent-hover:#094737;--text-muted:#495d56;--border:#dbded2;--accent-dim:#dbf3e6}
 body{background:var(--bg);font-family:'DM Sans',Arial,sans-serif;color:var(--text)}
 h1,h2,h3{font-family:'DM Sans',Arial,sans-serif;text-wrap:balance}

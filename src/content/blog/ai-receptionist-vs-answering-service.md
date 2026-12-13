@@ -108,6 +108,6 @@ If you run a crew, [compare answering services for contractors](/blog/answering-
 4. If a calendar connection fails, where will my team find the message?
 5. Can my team change the instructions when our hours or coverage change?
 
-[Try an after-hours receptionist demo](/ai-assistant-setup/#call-demo) and choose the outage example. Ask each provider what happens to the message if the office inbox is unavailable.
+[Try an after-hours receptionist demo](/ai-assistant-setup/#call-demo) and choose the outage example. Ask each provider what happens to the message if the office inbox is unavailable. For a dispatch team, [compare the cost per usable HVAC request](/blog/hvac-answering-service/#compare-the-cost-per-usable-request).
 
 Run the [same five test calls](/blog/how-to-test-an-ai-receptionist/) with both services. Compare the resulting messages in the morning. If the messages are accurate and callbacks still slip through, the next issue to fix is [who owns the follow-up](/blog/how-to-automate-lead-follow-up/).

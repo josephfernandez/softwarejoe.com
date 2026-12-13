@@ -10,25 +10,25 @@ const posts = (await getCollection('blog'))
   .sort(newestFirst);
 
 const shelves = [
-  { name: 'AI Setup', ids: ['answering-service-for-contractors','ai-receptionist-vs-answering-service','how-to-test-an-ai-receptionist','ai-chatbot-for-small-business','how-to-use-ai-in-your-business'] },
-  { name: 'Business Automation', ids: ['how-to-automate-lead-follow-up','automate-order-entry','how-to-automate-quotes'] },
+  { name: 'AI Setup', ids: ['hvac-answering-service','answering-service-for-contractors','ai-receptionist-vs-answering-service','how-to-test-an-ai-receptionist','ai-chatbot-for-small-business','how-to-use-ai-in-your-business'] },
+  { name: 'Business Automation', ids: ['workflow-automation','how-to-automate-lead-follow-up','automate-order-entry','how-to-automate-quotes'] },
   { name: 'Custom Software', ids: ['when-to-replace-excel-with-a-web-app','custom-software-for-startups','build-vs-buy-software','how-much-does-custom-software-cost'] },
-  { name: 'Industry trends', ids: ['ai-adoption-business-tasks'] },
+  { name: 'Industry trends', ids: ['plumbing-hvac-employment','ai-adoption-business-tasks'] },
   { name: 'Field worksheets', ids: ['ai-readiness-assessment','change-order-template','manufacturing-quoting-software','client-intake-form-template'] },
 ];
 const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
 ---
 
 <BaseLayout
-  title="Blog — Software & AI for Business | Software Joe"
-  description="Practical, no-hype guides on custom software, automation, and AI for small businesses — from a senior software engineer."
+  title="Small Business Software & AI Guides | Software Joe"
+  description="Try a software cost calculator, test an AI receptionist or download a job worksheet. Practical guides and original research by engineer Joe Fernandez."
   image="/og/blog.png"
 >
   <Nav />
   <main id="top">
     <header class="hero">
       <h1>Joe’s field notes</h1>
-      <p class="subtitle">Practical guides, examples and a closer look at what’s changing in small business software.</p>
+      <p class="subtitle">Compare software costs, test an AI receptionist or take a free worksheet back to your team.</p>
       <nav aria-label="Browse by topic">
         {shelves.map((s,i) => <a href={'#topic'+i}>{s.name}</a>)}
       </nav>
@@ -61,5 +61,5 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month:
   section h2{margin:0 0 14px;font-size:1.7rem}
   .page .post-card h3{font-size:1.23rem;letter-spacing:-.025em;line-height:1.25;margin:0 0 7px}
   .post-card{border-radius:18px}
-  .page{padding-bottom:55px}
+  .page{padding-bottom:8px}
 </style>

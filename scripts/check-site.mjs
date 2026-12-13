@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 const base = 'https://softwarejoe.com';
 const read = file => fs.readFileSync(path.join('dist', file),'utf8');
 const sitemap = [...read('sitemap-0.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+const dates = new Map([...read('sitemap-0.xml').matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)]
+  .map(([,url,date])=>[url,date.slice(0,10)]));
 const names = new Set();
 const linked = new Set();
 const pages = new Map();
@@ -22,7 +24,10 @@ for (const file of fs.readdirSync('dist', {recursive:true}).filter(x=>x.endsWith
   assert.equal((html.match(/src="\/tracking.js"/g)||[]).length,1,'attribution '+url);
   const img = html.match(/property="og:image" content="([^"]+)"/)?.[1];
   assert(img && fs.existsSync(path.join('dist',new URL(img).pathname)),'missing social image '+url);
-  for(const m of html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)) JSON.parse(m[1]);
+  for(const m of html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)) {
+    const data = JSON.parse(m[1]);
+    if (data['@type']==='Article') assert.equal(dates.get(url.href),data.dateModified.slice(0,10),'article sitemap date '+url);
+  }
   const edges = [];
   for (const m of html.matchAll(/<a\b[^>]*?\bhref="([^"]*)"/g)) {
     const target = new URL(m[1],url);
