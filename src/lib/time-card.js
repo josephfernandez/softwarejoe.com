@@ -1,4 +1,5 @@
 import {clock, decimal, timesheet} from './time.mjs';
+import {exportCard, importCard, invalidFile, maxBytes, nextPeriod} from './time-card-file.mjs';
 
 const el = id=>document.getElementById(id);
 const card=el('card');
@@ -50,6 +51,8 @@ function render(){
   el('extra').textContent=error?'—':clock(sheet.extra);
   el('pay').textContent=error||sheet.cents===null?'—':money.format(sheet.cents/100);
   el('csv').disabled=el('print').disabled=!!error||!sheet.minutes;
+  el('next-period').disabled=el('csv').disabled||!nextPeriod(el('start').value,count());
+  el('next-period').textContent=count()===7?'Reuse shifts next week':'Reuse shifts next two weeks';
   const any=fields.some((_,i)=>read(i).some(Boolean))||!!el('rate').value;
   el('demo').disabled=any;
   el('clear').disabled=!any;
@@ -63,13 +66,54 @@ function render(){
 function setRow(i,values){ fields[i].forEach((input,j)=>input.value=values[j]); }
 function refresh(){
   el('notice').textContent='';
+  fileNotice('');
   const sheet=render();
   if(sheet.minutes)track('time_card_used');
 }
 card.addEventListener('input',refresh);
 card.addEventListener('change',render);
 el('start').value=iso(monday);
+function fileNotice(message,error=false){
+  el('file-result').toggleAttribute('data-error',error);
+  el('file-result').textContent=message;
+}
+el('reopen').onclick=()=>el('card-file').click();
+el('card-file').onchange=async()=>{
+  const file=el('card-file').files[0];
+  if(!file)return;
+  el('card-file').value='';
+  if(file.size>maxBytes)return fileNotice(invalidFile,true);
+  el('reopen').disabled=true;
+  try{
+    const data=importCard(await file.text());
+    if(data.error)return fileNotice(data.error,true);
+    if((!el('clear').disabled||el('limit').value!=='40'||el('factor').value!=='1.5')&&
+      !window.confirm('Replace your current shifts and pay settings with the saved card?'))return;
+    el('start').value=data.start;
+    el('period').value=String(data.rows.length);
+    fields.forEach((_,i)=>setRow(i,data.rows[i]||['','','']));
+    ['rate','limit','factor'].forEach((id,i)=>el(id).value=data.limits[i]);
+    el('notice').textContent='';
+    render();
+    fileNotice('Reopened '+el('date-range').textContent+'. Totals recalculated.'+
+      (data.legacy?' This older CSV has no pay settings. Check the weekly limit and multiplier.':''));
+    track('time_card_reopened');
+  }catch{
+    fileNotice('Could not read the CSV. Select the original download on this device.',true);
+  }finally{el('reopen').disabled=false}
+};
+el('next-period').onclick=()=>{
+  const start=nextPeriod(el('start').value,count());
+  if(!start||el('next-period').disabled)return;
+  if(!window.confirm('Move these shifts and pay settings to the period starting '+start+'? Save your current CSV first if you need a copy.'))return;
+  el('start').value=start;
+  el('notice').textContent='';
+  render();
+  fileNotice('Copied shifts to '+el('date-range').textContent+'. Check the entries and download a new CSV.');
+  track('time_card_reused');
+};
 el('demo').onclick=()=>{
+  fileNotice('');
   for(let i=0;i<5;i++)setRow(i,['08:15',i===4?'18:15':'16:45','45']);
   el('rate').value='20';
   el('limit').value='40';
@@ -98,24 +142,12 @@ el('fill').onclick=()=>{
 };
 el('print').onclick=()=>{track('time_card_print');window.print()};
 el('csv').onclick=()=>{
-  const sheet=render();
-  if(sheet.error||!sheet.minutes||!el('start').validity.valid)return;
-  const list=dates();
-  const lines=[['Date','Start','End','Ends next day','Unpaid break minutes','Worked minutes','Hours:minutes','Decimal hours']];
-  sheet.days.forEach((day,i)=>{
-    const [a,b,rest]=read(i);
-    lines.push([iso(list[i]),a,b,day.overnight?'Yes':'No',+rest,day.minutes,clock(day.minutes),decimal(day.minutes)]);
-  });
-  lines.push([],['Period','Minutes','Decimal hours','Overtime minutes']);
-  sheet.weeks.forEach((w,i)=>lines.push(['Week '+(i+1),w.minutes,decimal(w.minutes),w.extra]));
-  lines.push(['Total',sheet.minutes,decimal(sheet.minutes),sheet.extra]);
-  if(sheet.cents!==null){
-    lines.push([],['Hourly USD','Weekly threshold hours','Multiplier','Estimated pay USD'],[...limits(),(sheet.cents/100).toFixed(2)]);
-  }
-  const url=URL.createObjectURL(new Blob([lines.map(row=>row.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  const text=exportCard(el('start').value,Array.from({length:count()},(_,i)=>read(i)),limits());
+  if(!text)return;
+  const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));
   const a=document.createElement('a');
   a.href=url;
-  a.download='time-card-'+iso(list[0])+'.csv';
+  a.download='time-card-'+el('start').value+'.csv';
   a.click();
   setTimeout(()=>URL.revokeObjectURL(url),10000);
   track('time_card_csv');

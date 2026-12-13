@@ -1,0 +1,143 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+const title='Free Timesheet Templates | Weekly & Biweekly Excel and PDF';
+const description='Download a weekly or biweekly timesheet. Excel totals hours and checks overnight shifts and breaks. Fill in a one-page PDF or print it for the job site.';
+const forms=[
+  ['weekly','Weekly timesheet','7 days','One week of shifts with a single total.'],
+  ['biweekly','Biweekly timesheet','14 days','Two weekly totals and a combined total.']
+];
+---
+<BaseLayout title={title} description={description} image="/og/timesheet-template.png">
+  <Nav />
+  <main class="templates">
+    <header>
+      <a href="/tools/">Free business tools</a>
+      <h1>Free timesheet templates</h1>
+      <p>Use Excel to calculate hours automatically, or type into a fillable PDF and total the hours yourself. Each template prints on one US Letter page. No sign-up required.</p>
+    </header>
+    <section class="downloads" aria-label="Timesheet downloads">
+      {forms.map(([id,label,period,note])=>
+        <div id={id}>
+          <span>{period}</span>
+          <h2>{label}</h2>
+          <p>{note}</p>
+          <div class="files">
+            <a download href={'/'+id+'-timesheet.xlsx'} data-cta={id+'_sheet_excel'} aria-label={'Download '+id+' timesheet in Excel'}>Excel ↓</a>
+            <a download href={'/'+id+'-timesheet.pdf'} data-cta={id+'_sheet_pdf'} aria-label={'Download '+id+' timesheet as fillable PDF'}>Fillable PDF ↓</a>
+          </div>
+        </div>
+      )}
+    </section>
+    <div class="share">
+      <button type="button" id="copy" hidden>Copy link to blank templates</button>
+      <span id="outcome" role="status"></span>
+      <a href="/time-card-calculator/" data-cta="sheet_online">Calculate hours online →</a>
+    </div>
+    <article>
+      <h2>A filled timesheet with an overnight shift</h2>
+      <p>A crew member works Tuesday during the day and returns Wednesday night. The second shift ends Thursday morning. Both shifts include an unpaid break.</p>
+      <figure>
+        <figcaption>Example from a two-shift week</figcaption>
+        <table aria-label="Two shifts totaling 15 hours and 15 minutes">
+          <thead>
+            <tr><th scope="col">Day</th><th scope="col">In</th><th scope="col">Out</th><th scope="col">Break<br/> (min)</th><th scope="col">Worked</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Tue</th><td>08:15</td><td>16:45</td><td>45</td><td>7:45</td></tr>
+            <tr><th scope="row">Wed</th><td>22:00</td><td>06:00 <small>+1</small></td><td>30</td><td>7:30</td></tr>
+          </tbody>
+          <tfoot><tr><th colspan="4" scope="row">Week total</th><td>15:15</td></tr></tfoot>
+        </table>
+        <p>15 hours 15 minutes = <b>15.25 decimal hours</b></p>
+      </figure>
+      <p>Tuesday’s shift spans 8 hours 30 minutes, leaving 7 hours 45 minutes after lunch. Wednesday contributes 2 hours before midnight and 6 more afterward. Subtract 30 minutes to get 7 hours 30 minutes.</p>
+      <h2>How to fill out the Excel timesheet</h2>
+      <ol>
+        <li>Save a fresh copy. Enter the first date in the yellow <b>First day</b> cell. The remaining dates fill in automatically, so your week can start on any day.</li>
+        <li>Enter one shift per day. Type <b>22:00</b> or <b>10:00 PM</b> for a late start. An earlier end time means the following day. Enter breaks as whole minutes. Leave days off blank.</li>
+        <li>Review the <b>Check</b> column. A missing end time, a break as long as the shift or an overlap holds back the affected total until you fix the entry.</li>
+        <li>Save a dated copy before changing the start date. The biweekly sheet covers 14 consecutive days, so a period can cross a month or year boundary.</li>
+      </ol>
+      <h2>What happens when two shifts overlap?</h2>
+      <p>Take the Wednesday shift above. If Thursday’s row starts at 5 AM, both shifts claim the hour from 5 to 6. Excel flags Thursday with “Check overlap.” If the handoff was actually at 6 AM, correcting the start time restores the total. This check also works between days 7 and 8.</p>
+      <h2>How do I use the PDF?</h2>
+      <p>Open it in a PDF reader that supports form fields or print it blank. Write <b>+1</b> beside an end time on the following day. Enter the net hours and totals yourself. Save the filled copy under a new name and reopen it to check your entries before sharing.</p>
+      <p>The templates assign hours to the starting day and use clock times without adjusting for daylight saving. They record time only. For a weekly overtime and pay estimate, use the <a href="/time-card-calculator/">time card calculator</a>.</p>
+      <h2>Why does 15:15 become 15.25 hours?</h2>
+      <p>Divide the 15 minutes by 60 to get one quarter of an hour. The Excel totals use the minutes from every shift and round only the display. To check other values, use the <a href="/time-to-decimal/#chart">printable minutes conversion chart</a>.</p>
+      <p>Planning next month’s staffing? The <a href="/business-days-calculator/">working days calculator</a> totals hours for your schedule and closed dates.</p>
+    </article>
+  </main>
+  <Footer />
+</BaseLayout>
+<script>
+  const button=document.querySelector<HTMLButtonElement>('#copy')!;
+  const outcome=document.getElementById('outcome')!;
+  const url='https://softwarejoe.com/timesheet-template/';
+  let clicked=false;
+  for(const file of document.querySelectorAll('.files a')){
+    file.addEventListener('click',()=>{
+      if(clicked)return;
+      clicked=true;
+      (window as any).gtag?.('event','timesheet_download_click');
+    });
+  }
+  button.hidden=false;
+  button.onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(url);
+      outcome.textContent='Link copied.';
+      (window as any).gtag?.('event','timesheet_link_copied');
+    }catch{outcome.textContent=url}
+  };
+</script>
+<style>
+  .templates{max-width:1000px;padding-block:38px 28px}
+  a,button{font:inherit;font-weight:700;color:var(--accent);text-underline-offset:4px}
+  header{max-width:780px;margin-bottom:26px}
+  h1{font-size:clamp(2.3rem,6vw,3.9rem);letter-spacing:-.055em;line-height:1.07;margin:14px 0}
+  h2{font-size:clamp(1.4rem,3.2vw,1.78rem);line-height:1.14;letter-spacing:-.035em}
+  p,li{font-size:1.08rem;line-height:1.56;color:var(--text-muted)}
+  .downloads{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .downloads>div{display:flex;flex-direction:column;align-items:start;padding:clamp(16px,3vw,28px);border-radius:20px;background:white;border:1px solid var(--border);scroll-margin-top:96px}
+  .downloads span{padding:4px 12px;border-radius:20px;background:#dff2e8;font-size:.94rem;font-weight:750;margin-bottom:14px}
+  #biweekly span{background:#ffedb8}
+  .downloads p{margin:8px 0 22px;font-size:1rem}
+  .files{display:flex;flex-wrap:wrap;gap:9px;margin-top:auto}
+  .files a{border:1px solid var(--accent);border-radius:26px;padding:12px 20px;line-height:1.2;text-decoration:none}
+  .files a:first-child{background:var(--accent);color:white}
+  .files a:hover{box-shadow:0 0 0 2px var(--accent)}
+  .share{display:flex;align-items:center;gap:0 16px;flex-wrap:wrap;padding-top:12px}
+  .share a{margin-left:auto;padding:12px 0}
+  .share span{overflow-wrap:anywhere}
+  button{cursor:pointer;text-decoration:underline;border:0;background:none;min-height:46px;text-align:left}
+  article{max-width:725px;margin:38px auto}
+  article h2{margin-top:32px}
+  article p,li{margin-top:12px}
+  ol{padding-left:22px}
+  figure{margin:22px 0;background:white;border:1px solid var(--border);border-radius:16px;overflow:hidden;font-variant-numeric:tabular-nums}
+  figcaption{background:#123b32;color:white;padding:16px;font-weight:700}
+  table{width:100%;border-spacing:0}
+  th,td{padding:11px 14px;text-align:right;border-bottom:1px solid var(--border)}
+  th:first-child{text-align:left}
+  tbody td:not(:last-child){background:#fff6cf}
+  tfoot{font-weight:750;background:#e4f3eb}
+  small{font-weight:bold;color:var(--accent)}
+  figure p{margin:0;padding:14px 16px;font-size:1rem}
+  @media(max-width:700px){
+    .templates{padding:22px 15px}
+    .downloads{grid-template-columns:1fr;gap:12px}
+    .downloads p{margin:6px 0 14px}
+    .downloads span{margin-bottom:8px}
+    .files a{padding:12px 16px}
+    .share a{margin-left:0}
+    p,li{font-size:1rem}
+    th,td{font-size:.92rem;padding:9px 6px}
+  }
+  @media(max-width:390px){
+    .files a{padding:12px;font-size:.94rem}
+    th,td{padding:8px 3px;font-size:.8rem}
+  }
+</style>

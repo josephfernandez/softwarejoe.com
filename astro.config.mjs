@@ -27,6 +27,7 @@ const changed = new Map([
   ['/software-developer-ventura-county/', '2026-12-12'],
   ['/time-card-calculator/', '2026-12-13'],
   ['/time-to-decimal/', '2026-12-13'],
+  ['/timesheet-template/', '2026-12-13'],
   ['/tools/', '2026-12-13'],
   ['/workflow-automation-consulting/', '2026-12-12'],
 ]);

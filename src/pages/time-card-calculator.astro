@@ -5,7 +5,7 @@ import Footer from '../components/Footer.astro';
 import '../styles/hours.css';
 
 const title='Free Time Card Calculator With Breaks & Overtime | Software Joe';
-const description='Total one or two weeks of shifts, unpaid breaks and overnight hours. See decimal hours, estimate pay, print a timesheet or download a CSV. No sign-up.';
+const description='Total shifts, breaks and overnight hours over one or two weeks. Estimate pay, print your timesheet or reopen a downloaded CSV next week. No sign-up.';
 ---
 <BaseLayout title={title} description={description} image="/og/time-card-calculator.png">
   <Nav />
@@ -14,6 +14,7 @@ const description='Total one or two weeks of shifts, unpaid breaks and overnight
       <a href="/tools/">Free business tools</a>
       <h1>Time card calculator</h1>
       <p>Enter clock-in and clock-out times. Add unpaid breaks in minutes. An earlier end time counts as the next morning.</p>
+      <p class="templates">Prefer a blank form? <a href="/timesheet-template/" data-cta="timecard_forms">Get weekly and biweekly timesheets in Excel or PDF.</a></p>
     </header>
     <noscript>Enable JavaScript to total your time card or use the <a href="/time-to-decimal/#chart">minutes chart</a> by hand.</noscript>
     <div class="desk" id="card" hidden>
@@ -23,6 +24,13 @@ const description='Total one or two weeks of shifts, unpaid breaks and overnight
         <button type="button" id="demo">Try example</button>
         <button type="button" id="clear">Clear card</button>
       </div>
+      <div class="reuse">
+        <input id="card-file" type="file" accept=".csv,text/csv" hidden />
+        <button type="button" id="reopen">Open saved CSV</button>
+        <button type="button" id="next-period" disabled>Reuse shifts next week</button>
+        <a href="#reuse-help">How this works</a>
+      </div>
+      <p id="file-result" role="status"></p>
       <p id="date-range"></p>
       <div class="totals" role="status" aria-atomic="true">
         <div>Hours worked<strong id="worked"></strong></div><div>Decimal hours<strong id="hours"></strong></div>
@@ -60,13 +68,17 @@ const description='Total one or two weeks of shifts, unpaid breaks and overnight
         <button type="button" id="print">Print or save PDF</button>
         <a href="#card">See totals ↑</a>
       </div>
-      <p class="privacy">Calculations run in this tab. Download your card before leaving. The calculator doesn’t save your entries.</p>
+      <p class="privacy">Download a CSV before leaving. It includes any pay you entered. Opening a file runs in this tab. The calculator doesn’t upload your file or save your entries.</p>
     </div>
     <section class="notes">
       <h2>How to calculate time worked</h2>
       <p>Planning future shifts? Use the <a href="/business-days-calculator/">business days calculator</a> to get monthly hours after holidays and other closures.</p>
       <p>From 8:15 AM to 4:45 PM is 8 hours and 30 minutes. Subtract a 45-minute lunch and you have <strong>7 hours and 45 minutes, or 7.75 hours</strong>. Add multiple unpaid breaks together before entering them.</p>
       <p>For a shift from 10 PM to 6 AM, enter both times on the day the shift starts. The card counts eight hours before breaks and flags a second shift that overlaps it. It assigns all hours to the starting day, even across a week boundary.</p>
+      <h2 id="reuse-help">How to reuse a weekly or biweekly time card</h2>
+      <p>Choose <strong>Download CSV</strong> to save a copy on your device. When you return, choose <strong>Open saved CSV</strong> and select the original download. This calculator reads its own CSV format and recalculates the totals from the shifts.</p>
+      <p>Use it to finish the same week, or choose <strong>Reuse shifts</strong> to move all entries forward seven or fourteen days. Check the copied hours, breaks and pay settings before saving a new file. Your previous download stays on your device.</p>
+      <p>Keep a copy before opening the CSV in a spreadsheet app. Changes to the date or time format can prevent reopening. To work entirely in Excel, use the <a href="/timesheet-template/">timesheet templates</a>.</p>
       <h2>Why the weekly total can differ from the rows</h2>
       <p>Each of five 8-hour, 1-minute days displays as 8.02 decimal hours. Adding those displays gives 40.10. The actual total is 40 hours and 5 minutes, or <strong>40.08 hours</strong> rounded once. This calculator adds the minutes first. <a href="/time-to-decimal/#experiment">Explore all 60 minute values.</a></p>
       <h2>How does the overtime estimate work?</h2>
@@ -82,6 +94,14 @@ const description='Total one or two weeks of shifts, unpaid breaks and overnight
 <style>
   .settings,.fields{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
   .settings label,.fields label{flex:1 1 138px}
+  .hours .templates{margin-top:8px;font-size:1rem}
+  .reuse{display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;margin:12px 0}
+  .reuse button,.reuse a{font-size:.95rem}
+  .reuse button{padding:7px 12px;min-height:44px}
+  .reuse a{display:flex;align-items:center;min-height:44px}
+  #file-result:not(:empty){font-size:1rem;color:var(--accent);margin-bottom:12px;font-weight:650}
+  #file-result[data-error]:not(:empty){color:#962919}
+  #reuse-help{scroll-margin-top:90px}
   .grid-head,.row{display:grid;grid-template-columns:1.1fr 1.4fr 1.4fr 1.1fr .9fr;gap:0 12px;align-items:center}
   .grid-head{margin-top:14px;font-size:.9rem;font-weight:700}
   #date-range{display:none}
@@ -118,6 +138,7 @@ const description='Total one or two weeks of shifts, unpaid breaks and overnight
     .row label:nth-of-type(3) input{width:78px;padding:6px 9px;margin:0}
   }
   @media print {
+    .reuse,#file-result{display:none}
     .settings,.actions,.privacy,.options p,.options h2,.warning,#second-week{display:none}
     #date-range{display:block;font-size:10pt;margin-bottom:8pt}
     .grid-head,.row{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr 1fr;gap:0}
