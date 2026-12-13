@@ -1,5 +1,4 @@
-// Progressive enhancement for the contact form: submit via fetch to /api/contact,
-// then redirect to the thank-you page. Falls back to a normal POST if JS is off.
+// Email, phone and calendar links remain usable when the form script is unavailable.
 (function () {
     var form = document.getElementById('contact-form');
     if (!form) return;
@@ -8,38 +7,55 @@
     var btn = form.querySelector('button[type="submit"]');
     var status = document.getElementById('form-status');
 
-    form.addEventListener('submit', function (e) {
+    form.addEventListener('submit', async function (e) {
         e.preventDefault();
-        if (!form.checkValidity()) { form.reportValidity(); return; }
-
-        var data = {};
-        new FormData(form).forEach(function (value, key) { data[key] = value; });
-        data.t = loadedAt;
-
+        if (btn.disabled || !form.reportValidity()) return;
         var label = btn.textContent;
         btn.disabled = true;
         btn.textContent = 'Sending…';
-        if (status) { status.textContent = ''; status.className = 'form-status'; }
+        status.textContent = '';
+        status.className = 'form-status';
 
-        fetch('/api/contact', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data)
-        }).then(function (r) {
-            if (!r.ok) throw new Error('request failed');
-            return r.json();
-        }).then(function (result) {
-            if (result.accepted && typeof window.gtag === 'function') {
-                window.gtag('event', 'generate_lead', { method: 'contact_accepted' });
+        try {
+            // Rapid autofill can submit before the server's three-second minimum.
+            var wait = 3200 - (Date.now() - loadedAt);
+            if (wait > 0) await new Promise(function (resolve) { setTimeout(resolve, wait); });
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                btn.disabled = false;
+                btn.textContent = label;
+                return;
             }
-            window.location.href = '/thanks/';
-        }).catch(function () {
+            var data = Object.fromEntries(new FormData(form));
+            data.t = loadedAt;
+            var response = await fetch('/api/contact', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            if (!response.ok || (await response.json()).accepted !== true) {
+                throw new Error('Delivery unconfirmed');
+            }
+        } catch (err) {
             btn.disabled = false;
             btn.textContent = label;
-            if (status) {
-                status.textContent = 'Something went wrong — please email joe@softwarejoe.com directly.';
-                status.className = 'form-status error';
+            status.textContent = 'We couldn’t confirm delivery. Your message is still here. Try again or email joe@softwarejoe.com directly.';
+            status.className = 'form-status error';
+            status.scrollIntoView({block: 'nearest'});
+            return;
+        }
+
+        try {
+            if (typeof window.gtag === 'function') {
+                window.gtag('event', 'generate_lead', { method: 'contact_accepted' });
             }
-        });
+        } finally {
+            window.location.href = '/thanks/';
+        }
     });
+
+    var panel = document.getElementById('message-panel');
+    var link = document.getElementById('write-joe');
+    if (panel) panel.hidden = false;
+    if (link) link.hidden = false;
 })();
