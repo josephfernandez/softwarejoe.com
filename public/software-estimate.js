@@ -14,6 +14,21 @@
   const whole = new Intl.NumberFormat('en-US', { style:'currency', currency:'USD', maximumFractionDigits:0 });
   const precise = new Intl.NumberFormat('en-US', { style:'currency', currency:'USD' });
   const money = cents => (cents % 100 ? precise : whole).format(cents / 100);
+  const comparison = document.getElementById('developer-rates');
+  const prices = [...document.querySelectorAll('#developer-rates td[data-cents]')];
+  function compareRates(hours, setup, monthly) {
+    if (!comparison) return;
+    const valid = hours !== undefined;
+    comparison.querySelector('#rate-basis').textContent = valid
+      ? hours + (hours === 1 ? ' hour, ' : ' hours, ') + money(setup) + ' setup and ' + money(monthly) + ' per month'
+      : 'Check the calculator inputs above to compare rates.';
+    for (const cell of prices) {
+      cell.textContent = valid ? money(hours * Number(cell.dataset.cents) + setup + monthly * 12) : '—';
+    }
+    const spread = Number(prices[2].dataset.cents) - Number(prices[0].dataset.cents);
+    comparison.querySelector('#rate-spread').textContent = valid
+      ? 'First-year difference between the 25th and 75th percentiles is ' + money(hours * spread) + '.' : '';
+  }
   function update() {
     const values = fields.map(input => input.valueAsNumber);
     buttons.forEach((button,i) => button.setAttribute('aria-pressed',
@@ -21,6 +36,7 @@
     const invalid = fields.filter(input => !input.validity.valid);
     for (const input of fields) input.setAttribute('aria-invalid', String(invalid.includes(input)));
     if (invalid.length) {
+      compareRates();
       delete root.dataset.setupCents;
       delete root.dataset.monthlyCents;
       const field = invalid[0];
@@ -34,6 +50,7 @@
     const hours = core + integration + test;
     const upfront = hours * rateCents + Math.round(setup * 100);
     const recurring = Math.round(monthly * 100) * 12;
+    compareRates(hours, Math.round(setup * 100), recurring / 12);
     root.dataset.setupCents = String(upfront);
     root.dataset.monthlyCents = String(recurring / 12);
     total.textContent = money(upfront + recurring);
@@ -61,6 +78,18 @@
     onEdit();
   }));
   root.addEventListener('input', onEdit);
+  if (comparison) {
+    comparison.querySelector('#rate-apply').addEventListener('click', () => {
+      const rate = root.querySelector('#build-rate');
+      rate.value = (Number(prices[1].dataset.cents) / 100).toFixed(2);
+      onEdit();
+      rate.focus({preventScroll:true});
+      rate.scrollIntoView({block:'center'});
+      window.gtag?.('event','developer_rate_applied');
+    });
+    comparison.querySelector('#rate-actions').hidden = false;
+  }
   update();
+  window.addEventListener('pageshow', update);
   root.querySelector('.budget-controls').hidden = false;
 })();

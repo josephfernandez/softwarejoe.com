@@ -94,8 +94,18 @@ const description =
         <h2>Worth automating?</h2>
         <p>Enter how often a task happens and how long it takes to see when the setup could pay for itself. Weighing two options? <a href="/blog/build-vs-buy-software/" data-cta="home_build_buy">Compare building with buying.</a></p>
         <a href="/automation-roi-calculator/" data-cta="home_calculator">Try the free ROI calculator →</a>
-        <p>Prefer Excel? <a href="/tools/" data-cta="home_tools">Get eight free business worksheets.</a></p>
+        <p>Planning a build? <a href="/blog/how-much-does-custom-software-cost/#developer-rates" data-cta="home_rates">See what 222 developer rates mean for your budget.</a></p>
       </aside>
+    </section>
+    <section class="quick-tools" aria-labelledby="tools-title">
+      <h2 id="tools-title">Free tools for your next job</h2>
+      <div>
+        <a href="/business-days-calculator/" data-cta="home_days"><span>Plan the schedule</span>Business days calculator →</a>
+        <a href="/time-card-calculator/" data-cta="home_card"><span>Total shifts and breaks</span>Time card calculator →</a>
+        <a href="/time-to-decimal/" data-cta="home_decimal"><span>Prepare billable hours</span>Time to decimal →</a>
+        <a href="/markup-calculator/" data-cta="home_markup"><span>Price labor and materials</span>Markup calculator →</a>
+      </div>
+      <a href="/tools/" data-cta="home_tools">Browse all calculators and eight Excel worksheets →</a>
     </section>
     <ResearchPreview />
     <Booking />
@@ -129,6 +139,12 @@ const description =
   .more{margin:24px auto 0;text-align:center;color:var(--text-muted);font-size:1rem}
   .next{display:grid;grid-template-columns:1.4fr 1fr;align-items:center;gap:8%;border-top:1px solid var(--border);margin-top:60px;padding:56px 0 0}
   .next p{margin:14px 0;color:var(--text-muted)}aside{border:1px solid var(--border);padding:32px;border-radius:20px;background:var(--surface)}
+  .quick-tools{margin-top:44px;padding-top:36px;border-top:1px solid var(--border)}
+  .quick-tools div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:12px;margin:20px 0 12px}
+  .quick-tools a{display:block;color:var(--accent);font-weight:700;text-underline-offset:4px;line-height:1.4;padding:10px 0}
+  .quick-tools div a{background:#e5f3eb;padding:16px;border-radius:14px;text-decoration:none}
+  .quick-tools div a:hover{background:#d3ebdf}
+  .quick-tools span{display:block;color:var(--text-muted);font-weight:500;font-size:.93rem;margin-bottom:5px}
   @media(max-width:810px){
     .home{max-width:650px;padding:0 18px}
     .intro{grid-template-columns:1fr 29%;gap:10px 8px;padding:23px 0}

@@ -16,6 +16,11 @@ for (const file of fs.readdirSync('dist', {recursive:true}).filter(x=>x.endsWith
   const noindex = html.includes('content="noindex"');
   assert.equal(sitemap.includes(url.href),!noindex,'sitemap conflict '+url);
   if(noindex) continue;
+  const lastmod = dates.get(url.href);
+  if(lastmod) {
+    assert.equal(new Date(lastmod).toISOString().slice(0,10),lastmod,'invalid sitemap date '+url);
+    assert(lastmod<=new Date().toISOString().slice(0,10),'future sitemap date '+url);
+  }
   if (url.pathname === '/') {
     assert(!html.includes('rel="stylesheet"'), 'homepage has a render-blocking stylesheet');
     assert(html.includes('src="data:image/webp;base64,'), 'homepage portrait must arrive with the markup');

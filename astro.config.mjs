@@ -5,7 +5,31 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 
 // Use editorial dates only. Omit undated pages so a deploy never resets every URL.
 const directory = new URL('./src/content/blog/', import.meta.url);
-const changed = new Map();
+// Update the relevant row for substantive changes to a service, directory or
+// tool. Keep deployment dates, styling and common navigation edits out of here.
+const changed = new Map([
+  ['/', '2026-12-13'],
+  ['/about/', '2026-12-12'],
+  ['/ai-assistant-setup/', '2026-12-12'],
+  ['/ai-consulting-for-small-business/', '2026-12-12'],
+  ['/api-integration-services/', '2026-12-12'],
+  ['/automation-roi-calculator/', '2026-12-13'],
+  ['/blog/', '2026-12-13'],
+  ['/business-days-calculator/', '2026-12-13'],
+  ['/contractor-estimate-template/', '2026-12-13'],
+  ['/custom-software-development/', '2026-12-13'],
+  ['/customer-portal-development/', '2026-12-12'],
+  ['/data-entry-automation/', '2026-12-12'],
+  ['/invoice-automation/', '2026-12-12'],
+  ['/markup-calculator/', '2026-12-13'],
+  ['/quote-automation/', '2026-12-12'],
+  ['/research/', '2026-12-13'],
+  ['/software-developer-ventura-county/', '2026-12-12'],
+  ['/time-card-calculator/', '2026-12-13'],
+  ['/time-to-decimal/', '2026-12-13'],
+  ['/tools/', '2026-12-13'],
+  ['/workflow-automation-consulting/', '2026-12-12'],
+]);
 for (const name of readdirSync(directory).filter(file => file.endsWith('.md'))) {
   const header = readFileSync(new URL(name, directory), 'utf8').split(/^---\s*$/m)[1] ?? '';
   const date = header.match(/^updatedDate:\s*(\d{4}-\d{2}-\d{2})\s*$/m)?.[1]

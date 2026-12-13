@@ -1,0 +1,45 @@
+"""Reproduce Software Joe's December 13, 2026 GSA CALC+ analysis in Python 3.10+.
+Run python developer-rates.py.txt developer-rates.csv to audit the published sample.
+To rebuild from a GSA export (the live data changes), download the URL below and run
+python developer-rates.py.txt export.csv --extract > new-rates.csv
+then repeat the first command with new-rates.csv. Only the standard library is used.
+"""
+import csv
+from collections import Counter, defaultdict
+from decimal import Decimal as D, ROUND_HALF_UP
+from pathlib import Path
+from statistics import median, quantiles
+import sys
+
+SOURCE = "https://api.gsa.gov/acquisition/calc/v3/api/ceilingrates/?search=labor_category:Software+Developer&export=y"
+fields = ['Contract #', 'Labor Category', 'Site', 'Minimum Years Experience', 'SIN', 'Current Year Labor Price']
+lines = Path(sys.argv[1]).read_text(encoding='utf-8-sig').splitlines()
+start = next(i for i,line in enumerate(lines) if line.startswith('Contract #,'))
+rows = list(csv.DictReader(lines[start:]))
+rates = []
+contracts = defaultdict(list)
+for r in rows:
+    if r['Labor Category'] != 'Software Developer' or r.get('Schedule','MAS') != 'MAS':
+        raise ValueError("Expected a GSA MAS exact-title search")
+    price = D(r[fields[-1]])
+    if not price.is_finite() or price <= 0 or not r['Contract #'].isalnum():
+        raise ValueError("Review contract and price")
+    rates.append(price)
+    contracts[r['Contract #']].append(price)
+if '--extract' in sys.argv:
+    writer = csv.DictWriter(sys.stdout, fieldnames=fields, extrasaction='ignore', lineterminator='\n')
+    writer.writeheader()
+    writer.writerows(rows)
+    sys.exit()
+
+def cents(x):
+    return x.quantize(D('0.01'), rounding=ROUND_HALF_UP)
+
+print('Rate rows', len(rates), 'contracts', len(contracts))
+print('Median of within-contract medians', cents(median(median(v) for v in contracts.values())))
+print('Rows by $25 band, lower bound inclusive')
+for lo,count in sorted(Counter(int(p // 25)*25 for p in rates).items()):
+    print(lo,count)
+print('Inclusive quartiles and illustrative year one at 72 hours plus $125 per month')
+for q in quantiles(rates,n=4,method='inclusive'):
+    print(q,cents(q),cents(q)*72+125*12)

@@ -23,6 +23,15 @@ export const rounding = {
 };
 export const studies = [
   {
+    slug:'how-much-does-custom-software-cost',id:'rates',heading:'Software developer hourly rates on federal contracts',
+    source:'US General Services Administration · CALC+ · December 13, 2026',original:'https://api.gsa.gov/acquisition/calc/v3/api/ceilingrates/?search=labor_category:Software+Developer&export=y',
+    finding:'$125.97',sub:'Median hourly ceiling across 222 listings',
+    description:'See the price distribution for the exact title “Software Developer” and try three hourly rates on the same build. Compare the median listing with the median across 194 contracts.',
+    caveat:'These are federal contract ceilings. Actual purchases and private quotes may differ.',
+    csv:'developer-rates.csv',code:'developer-rates.py.txt',period:'2026-12-13',
+    published:'2026-12-13',fragment:'#developer-rates'
+  },
+  {
     slug:'ai-voice-agent-testing',id:'voice',heading:'AI voice agent testing with overlapping speech',
     source:'Software Joe · 72 synthetic audio trials',original:'https://huggingface.co/Systran/faster-whisper-base.en',
     finding:'13 of 24',sub:'Overlapping clips where the proposed appointment stayed at the original time',
@@ -103,7 +112,7 @@ export function dataRecord(study: typeof studies[number]) {
     name:study.heading, description:study.description+' '+study.caveat,
     creator:{'@type':'Person','@id':site+'/about/#joe',name:'Joe Fernandez',url:site+'/about/'},
     publisher:{'@type':'Organization','@id':site+'/#business',name:'Software Joe'},
-    datePublished:'2026-12-12',temporalCoverage:study.period,
+    datePublished:study.published ?? '2026-12-12',temporalCoverage:study.period,
     ...(['voice','document','webhook'].includes(study.id) ? {measurementTechnique:study.source} : {isBasedOn:study.original}), citation:study.source,
     distribution:{'@type':'DataDownload',encodingFormat:'text/csv',contentUrl:site+'/'+study.csv}
   };

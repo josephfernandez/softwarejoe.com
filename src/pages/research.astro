@@ -7,9 +7,10 @@ import { studies, rounding, weekdays } from '../studies';
 import { tests, followUpRecord, type Kind } from '../recovery';
 const updates=(Object.keys(tests) as Kind[]).map(followUpRecord);
 const experiments: Record<string,string> = {voice:'Voice testing',document:'Invoice OCR',webhook:'Webhook retries'};
-const topics: Record<string,string> = {...experiments,ventura:'Ventura County',barriers:'AI barriers',admin:'Office costs',industry:'AI by industry',trades:'Trade jobs',tasks:'AI tasks'};
+const topics: Record<string,string> = {...experiments,rates:'Developer rates',ventura:'Ventura County',barriers:'AI barriers',admin:'Office costs',industry:'AI by industry',trades:'Trade jobs',tasks:'AI tasks'};
+const publication=(date='2026-12-12')=>new Date(date).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
 const title = 'Small Business Software Research & Tests | Software Joe';
-const description = 'Check weekday counts, time card rounding, invoice processing and voice assistants. Explore 14 datasets with downloadable results and Python code.';
+const description = 'Compare software developer rates, weekday counts, invoice processing and voice assistants. Explore 15 datasets with downloadable results and Python code.';
 ---
 <BaseLayout title={title} description={description} image="/og/research.png">
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify({
@@ -80,7 +81,7 @@ const description = 'Check weekday counts, time card rounding, invoice processin
     {studies.map(s=>(
       <section id={s.id}>
         <div class="source">{s.source}</div>
-        <h2><a href={'/blog/'+s.slug+'/'+(experiments[s.id]?'#first-test':'')} data-cta={'study_'+s.id}>{s.heading} <span aria-hidden="true">→</span></a></h2>
+        <h2><a href={'/blog/'+s.slug+'/'+(s.fragment ?? (experiments[s.id]?'#first-test':''))} data-cta={'study_'+s.id}>{s.heading} <span aria-hidden="true">→</span></a></h2>
         <div class="summary">
           <div class="stat"><strong>{s.finding}</strong>{s.sub}</div>
           <div><p>{s.description}</p><p>{s.caveat}</p></div>
@@ -92,7 +93,7 @@ const description = 'Check weekday counts, time card rounding, invoice processin
           {s.id==='document' && <a href="/document-fixtures.zip" download data-cta="document_examples">48 forms (ZIP)</a>}
           {s.id==='industry' && <a href="/ai-adoption-brief.pdf" data-cta="library_brief">Brief (PDF)</a>}
           {s.id==='ventura' && <a href="/ventura-county-technology-report.pdf" data-cta="local_report_pdf">County brief (PDF)</a>}
-          <button type="button" hidden data-cite={'Joe Fernandez. '+s.heading+'. Software Joe, December 12, 2026. https://softwarejoe.com/blog/'+s.slug+'/'}>Copy citation</button>
+          <button type="button" hidden data-cite={'Joe Fernandez. '+s.heading+'. Software Joe, '+publication(s.published)+'. https://softwarejoe.com/blog/'+s.slug+'/'+(s.fragment ?? '')}>Copy citation</button>
         </div>
         <div role="status"></div>
       </section>
@@ -100,7 +101,7 @@ const description = 'Check weekday counts, time card rounding, invoice processin
     <aside>
       <h2>Using this research</h2>
       <p>The engineering tests use fictional examples designed to expose specific failures. Cite the version, conditions and number of trials. A test score cannot tell you how often a problem will occur in your business.</p>
-      <p>The public data studies use federal estimates available on December 12, 2026. Include the source agency, survey period and population when citing a result. Each study explains the calculation and its limits.</p>
+      <p>For public data, include the source agency, period and population when citing a result. Each study explains the calculation and its limits.</p>
       <p>Found a discrepancy? <a href="mailto:joe@softwarejoe.com?subject=Research%20correction">Email Joe</a> with the study, row and source. Please leave customer information out of the message.</p>
     </aside>
   </main>

@@ -1,16 +1,16 @@
 ---
 title: "How Much Does Custom Software Cost? Free Calculator"
-description: "Estimate a custom software build from hours and rates. Compare two quotes over one, three or five years, including maintenance, subscriptions and staff time."
+description: "Estimate custom software costs, test hourly rates from 222 federal listings and compare two quotes over one, three or five years, including staff time."
 focusKeyword: "custom software cost"
 publishDate: 2026-06-20
-updatedDate: 2026-12-12
+updatedDate: 2026-12-13
 relatedHub: "/custom-software-development/"
 relatedHubLabel: "Explore custom software projects"
 ---
 
 A small internal tool can cost **$9,000 to build and $10,500 in its first year** if the project takes 72 hours at $125 an hour and costs $125 a month to run. An extra 20 hours of integration work adds $2,500. That’s why I ask to see the two systems that need to talk to each other before I estimate a job.
 
-These are fictional budgets in US dollars. I chose a single example rate so you can see the effect of scope. Use your own figures to compare bids.
+These are fictional budgets in US dollars. To see how much the hourly rate matters, I also ran the same project against [222 published federal software developer rates](#developer-rates). You can download the figures and try them on your project.
 
 Already have prices? [Compare two software quotes side by side](#compare-quotes) to see when monthly fees outweigh a cheaper build.
 
@@ -47,6 +47,49 @@ Pick the closest example and change any value. Include planning and design in th
 <script src="/software-estimate.js" defer></script>
 
 **First-year total** = (core hours + integration hours + testing hours) × hourly rate + other setup costs + 12 × monthly costs. For a fixed bid, put the quoted amount under other setup costs and set the hourly rate to zero. Count each cost once.
+
+<section id="developer-rates" aria-labelledby="rates-heading">
+  <h2 id="rates-heading">What hourly rate should I use for software development?</h2>
+  <p>Start with the rate on your proposal. If you’re still exploring, here’s a public comparison. I found a <strong>median ceiling of $125.97 per hour</strong> across 222 listings with the exact title “Software Developer” on the US General Services Administration’s Multiple Award Schedule on December 13, 2026.</p>
+  <p>These are <a href="https://buy.gsa.gov/pricing/">federal contract maximums</a>. Buyers can pay less. The figures tell us little about what a private client pays, how much a developer takes home or how long a project will take.</p>
+  <figure class="rate-chart">
+    <figcaption>How the 222 hourly ceilings break down</figcaption>
+    <div><span>Under $75</span><i style="width:15.625%"></i><b>10</b></div>
+    <div><span>$75 to under $100</span><i style="width:51.5625%"></i><b>33</b></div>
+    <div><span>$100 to under $125</span><i style="width:100%"></i><b>64</b></div>
+    <div><span>$125 to under $150</span><i style="width:82.8125%"></i><b>53</b></div>
+    <div><span>$150 to under $175</span><i style="width:50%"></i><b>32</b></div>
+    <div><span>$175 to under $200</span><i style="width:21.875%"></i><b>14</b></div>
+    <div><span>$200 and up</span><i style="width:25%"></i><b>16</b></div>
+  </figure>
+  <h3>What would the same project cost at different rates?</h3>
+  <p>The middle half of listings ran from $105.06 to $152.63 an hour. On the 72-hour example, that difference alone moves the first-year total by <strong>$3,425.04</strong>. For comparison, adding 20 hours of integration work at $125 costs $2,500.</p>
+  <div class="guide-tool rate-test">
+    <p id="rate-basis">72 hours, $0 setup and $125 per month</p>
+    <table aria-label="Year one at three federal hourly ceilings">
+      <thead><tr><th scope="col">Percentile</th><th scope="col">Hourly</th><th scope="col">Year one</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">25th</th><td>$105.06</td><td data-cents="10506">$9,064.32</td></tr>
+        <tr><th scope="row">Median</th><td>$125.97</td><td data-cents="12597">$10,569.84</td></tr>
+        <tr><th scope="row">75th</th><td>$152.63</td><td data-cents="15263">$12,489.36</td></tr>
+      </tbody>
+    </table>
+    <p id="rate-spread" role="status">First-year difference between the 25th and 75th percentiles is $3,425.04.</p>
+    <div id="rate-actions" hidden>
+      <button type="button" id="rate-apply">Try $125.97 in the calculator</button>
+      <a href="#software-estimate">Edit hours and fees</a>
+      <p>Changing the hours or fees above updates all three totals. The button changes only the hourly rate.</p>
+    </div>
+  </div>
+  <p>Consider a bid for 100 hours at $105.06 and another for 65 hours at $152.63. The first comes to $10,506 and the second to $9,920.95. The higher hourly rate gives you a <strong>$585.05 lower build cost</strong> if the hours hold. Ask both teams to show where those 35 hours went. Does one already have an import tool? Did one leave testing to you?</p>
+  <details>
+    <summary>How I counted repeated rates and checked the result</summary>
+    <p>I downloaded all 222 exact-title rows from <a href="https://open.gsa.gov/api/dx-calc-api/">GSA CALC+</a>. The snapshot includes different experience requirements, service categories and worksites. I used the current-year price, kept all rows and calculated inclusive quartiles by interpolating between sorted prices. I rounded each quartile to cents before calculating project costs.</p>
+    <p>One contract can list the same rate under several service categories. The CSV keeps the Special Item Number (SIN) so you can see those entries. As a check, I took the median within each of the 194 contracts, then the median of those 194 values. That gave <strong>$127.24 per hour</strong>, $1.27 above the listing median. Neither method weights prices by hours billed.</p>
+    <p>The live export changes over time. Use the dated rows below to reproduce these figures.</p>
+  </details>
+  <p class="rate-data"><a href="/developer-rates.csv" download data-cta="cost_rates_data">222 rates (CSV)</a> <a href="/developer-rates.py.txt" download data-cta="cost_rates_code">Python analysis</a> <a href="/research/#rates">Copy citation</a></p>
+</section>
 
 <span id="typical-custom-software-cost-ranges"></span>
 

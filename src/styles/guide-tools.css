@@ -1,5 +1,24 @@
 .article-body :is(h2,h3,[id]) {scroll-margin-top:5.5rem}
 .article-body code{overflow-wrap:anywhere}
+#developer-rates .rate-chart{margin:20px 0;background:white;border:1px solid var(--border);border-radius:16px;padding:clamp(12px,3vw,24px);font-size:1rem;font-variant-numeric:tabular-nums}
+.rate-chart figcaption{font-weight:750;font-size:1.15rem;margin-bottom:14px}
+.rate-chart div{display:grid;grid-template-columns:10.5em 1fr 1.6em;align-items:center;gap:10px;margin:7px 0}
+.rate-chart b{text-align:right}
+.rate-chart i{background:var(--accent);height:16px;border-radius:0 4px 4px 0}
+#developer-rates .rate-test{padding:clamp(9px,2.7vw,24px);font-variant-numeric:tabular-nums}
+#developer-rates #rate-basis{font-weight:700;margin:0}
+#developer-rates .rate-test table{table-layout:fixed}
+#developer-rates .rate-test :is(td,th){white-space:normal;overflow-wrap:anywhere}
+#developer-rates .rate-test :is(td,th):last-child{width:40%}
+#developer-rates .rate-test tbody tr:nth-child(2){background:white}
+#rate-actions:not([hidden]),.rate-data{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;font-size:1rem;margin-top:14px}
+#developer-rates #rate-actions p{margin:0}
+#developer-rates summary{font-weight:700;cursor:pointer;color:var(--accent);padding-block:8px}
+@media(max-width:500px){
+  #developer-rates .rate-chart{font-size:.84rem}
+  .rate-chart div{gap:6px}
+  #developer-rates .rate-test :is(td,th){font-size:.83rem;padding:8px 2px}
+}
 #compare-quotes h3 {margin:0;font-size:1.4rem;letter-spacing:-.035em}
 #compare-quotes .presets,.bid-actions:not([hidden]) {margin:18px 0 12px;display:flex;gap:8px;flex-wrap:wrap}
 .bid-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}

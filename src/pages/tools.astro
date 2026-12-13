@@ -6,7 +6,7 @@ import Booking from '../components/Booking.astro';
 import sheets from '../worksheets.json';
 
 const title = 'Free Small Business Excel Templates & Calculators | Software Joe';
-const description = 'Download eight Excel worksheets for client intake, change orders, manufacturing quotes and software tests. Get individual CSV files or try a calculator online.';
+const description = 'Download eight Excel worksheets for client intake, change orders and quotes. Use free calculators for time cards, working days, job prices and software costs.';
 const groups = [...new Set(sheets.map(s=>s.group))];
 const calculators = [
   ['/time-card-calculator/','Time card calculator','Total a week or two of shifts, breaks and overnight hours. Download your timesheet.'],
@@ -27,7 +27,7 @@ const calculators = [
         <h1>Free small business <span>templates</span></h1>
         <p>Start with a client intake form, price a change order or check the software you’re about to buy. Get all eight worksheets in one Excel file. No sign-up required.</p>
         <a class="cta-button" href="/small-business-templates.xlsx" download data-cta="tools_workbook">Download Excel workbook ↓</a>
-        <a class="jump" href="#sheets">Browse individual sheets</a>
+        <nav aria-label="Jump to tools"><a href="#sheets">Individual sheets</a><a href="#calculators">Online calculators</a></nav>
       </div>
       <aside aria-label="Change order example from the workbook">
         <div class="tab">02 &nbsp; / &nbsp; Change order</div>
@@ -60,7 +60,7 @@ const calculators = [
       </section>)}
     </section>
     <section id="calculators">
-      <h2>Calculate a cost online</h2>
+      <h2>Free time and cost calculators</h2>
       <div class="grid">
         {calculators.map(([url,label,note],i)=><a href={url} data-cta={'tools_calc_'+(['timecard','decimal'][i]??(i-2))}><strong>{label} →</strong><span>{note}</span></a>)}
       </div>
@@ -82,7 +82,6 @@ const calculators = [
   header p{margin:18px 0 23px;font-size:1.15rem}
   p,.grid span{color:var(--text-muted);line-height:1.52}
   a:not(.cta-button){color:var(--accent);text-underline-offset:4px;font-weight:700}
-  a.jump{display:flex;width:fit-content;align-items:center;min-height:44px;margin-top:5px}
   aside{border:1px solid var(--border);border-radius:18px;overflow:hidden;background:white;box-shadow:0 12px 28px #2e23150c}
   .tab{padding:16px 20px;color:white;background:#123b32;font-weight:750;letter-spacing:-.02em}
   dl div{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
