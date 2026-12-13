@@ -34,6 +34,18 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "softwarejoe-com.vercel.app" }],
+      "destination": "https://softwarejoe.com/",
+      "permanent": true
+    },
+    {
+      "source": "/:path+/",
+      "has": [{ "type": "host", "value": "softwarejoe-com.vercel.app" }],
+      "destination": "https://softwarejoe.com/:path+/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "softwarejoe-com.vercel.app" }],
       "destination": "https://softwarejoe.com/:path*",
