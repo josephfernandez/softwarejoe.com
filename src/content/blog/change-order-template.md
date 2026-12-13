@@ -16,6 +16,8 @@ That last line is why I’d start with the approved estimate. If an estimator si
 
 ## How to use the change order template
 
+If the crew logged 8:15 AM to noon with a 15-minute break, you have 3.5 hours to review. Use the [time card calculator](/time-card-calculator/) to total the extra shifts before entering labor here.
+
 Still pricing the original job? Start with the [contractor estimate template in Excel or PDF](/contractor-estimate-template/). The example there shows where the $3,200 came from.
 
 The [blank CSV worksheet](/contractor-change-order.csv) opens in a spreadsheet. Save a new copy for each request so you can still see the last approved price. The calculator above exports only the cost breakdown. Use the worksheet for the rest of the job record.

@@ -1,0 +1,34 @@
+"""Run python time-rounding.py.txt > time-rounding.csv. Standard library only.
+Every shift lasts 8 hours plus 0 to 59 minutes, with all ordered combinations.
+Group by exact minutes and the sum of daily hundredths to avoid enumerating
+60**5 separate time cards. A whole hour adds exactly 100 hundredths.
+"""
+from collections import Counter
+import csv
+import sys
+
+
+def hundredths(minutes):
+    return (minutes * 100 + 30) // 60
+
+
+def run():
+    writer = csv.writer(sys.stdout, lineterminator='\n')
+    writer.writerow(['Shifts', 'Daily minus final (hundredths of an hour)', 'Ordered combinations', 'All combinations'])
+    states = Counter({(0, 0): 1})
+    for shifts in range(1, 6):
+        nxt = Counter()
+        for (minutes, rounded), count in states.items():
+            for m in range(480, 540):
+                nxt[minutes + m, rounded + hundredths(m)] += count
+        states = nxt
+        errors = Counter()
+        for (minutes, rounded), count in states.items():
+            errors[rounded - hundredths(minutes)] += count
+        assert sum(errors.values()) == 60**shifts
+        for error in sorted(errors):
+            writer.writerow([shifts, error, errors[error], 60**shifts])
+
+
+if __name__ == '__main__':
+    run()

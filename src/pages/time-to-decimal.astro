@@ -1,0 +1,191 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { decimal } from '../lib/time.mjs';
+import { rounding } from '../studies';
+import '../styles/hours.css';
+
+const title='Time to Decimal Calculator & Minutes Chart | Software Joe';
+const description='Convert hours and minutes to decimal hours or go in reverse. Paste a list of times, check the rounding difference and download a free printable conversion chart.';
+const groups=[0,15,30,45];
+---
+<BaseLayout title={title} description={description} image="/og/time-to-decimal.png">
+  <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify(rounding)} />
+  <Nav />
+  <main class="hours">
+    <header>
+      <a href="/tools/">Free business tools</a>
+      <h1>Time to decimal calculator</h1>
+      <p>7 hours and 45 minutes is <strong>7.75 hours</strong>. Enter a duration, convert back from decimal hours or <a href="#chart">find a minute in the chart</a>.</p>
+    </header>
+    <div class="desk" id="convert" hidden>
+      <div class="switch" aria-label="Conversion direction" role="group">
+        <button type="button" aria-pressed="true">Hours and minutes</button>
+        <button type="button" aria-pressed="false">Decimal hours</button>
+        <button type="button" aria-pressed="false">Add a list</button>
+      </div>
+      <div class="fields">
+        <div class="inputs">
+          <div class="pair">
+            <label>Hours<input id="whole" type="text" value="7" inputmode="numeric" /></label>
+            <label>Minutes<input id="minutes" type="text" value="45" inputmode="numeric" /></label>
+          </div>
+          <label hidden>Decimal hours<input type="text" id="dec" inputmode="decimal" value="7.75" /></label>
+          <label hidden>One H:MM duration per line<textarea id="list" rows="5" spellcheck="false">{'8:01\n8:01\n8:01\n8:01\n8:01'}</textarea></label>
+          <p id="usage"></p>
+        </div>
+        <div class="result" role="status" aria-atomic="true">
+          <div id="label"></div>
+          <strong id="amount"></strong>
+          <div id="detail"></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" id="copy">Copy result</button>
+        <button type="button" id="reset">Clear</button>
+        <span role="status" id="feedback"></span>
+      </div>
+    </div>
+    <section id="chart" aria-labelledby="minutes-chart">
+      <h2 id="minutes-chart">Minutes to decimal hours chart</h2>
+      <p>Divide the minutes by 60 and add the whole hours. For 8:20, use 8 + 20 ÷ 60 = 8.333… hours. The chart shows two decimal places. A full 60 minutes adds 1.00 hour.</p>
+      <div class="chart">
+        {groups.map(start=><table aria-label={'Minutes '+start+' to '+(start+14)}>
+          <thead><tr><th scope="col">Min</th><th scope="col">Hours</th></tr></thead>
+          <tbody>{Array.from({length:15},(_,i)=>start+i).map(m=><tr><th scope="row">{m}</th><td>{decimal(m)}</td></tr>)}</tbody>
+        </table>)}
+      </div>
+      <a class="pdf" href="/minutes-to-decimal-chart.pdf" data-cta="time_chart_pdf">Open the one-page conversion chart (PDF) ↓</a>
+    </section>
+    <section id="experiment" class="notes">
+      <h2>Does rounding every shift change the total?</h2>
+      <p>Sometimes. Five shifts of 8:01 give you 40:05. Convert that total once and you get <strong>40.08 hours</strong>. Convert each shift to 8.02 first and the sum becomes 40.10 hours. Try “Add a list” above to check your own times.</p>
+      <p>I compared both methods for every possible five-shift sequence where each shift lasted from 8:00 through 8:59 in whole minutes. Of the 777,600,000 possible sequences, the two methods agreed in 451,200,000 and differed in <strong>326,400,000</strong>.</p>
+      <figure>
+        <figcaption>Sum of rounded shifts compared with rounding once</figcaption>
+        {['Lower','Same','Higher'].map((name,i)=><div class="bar">
+          <span>{name}</span><div><i style={'width:'+([20.99,58.02,20.99][i])+'%'}></i></div><b>{['163.2','451.2','163.2'][i]}M</b>
+        </div>)}
+        <p>Counts of possible time cards, in millions. Each sequence counts once.</p>
+      </figure>
+      <p>The largest gap was 0.02 hour, or 72 seconds, in either direction. The test counts combinations, so it can’t tell you how often that happens at work. Extra whole hours don’t change the rounding difference.</p>
+      <details><summary>How to reproduce the comparison</summary>
+        <p>The script starts with one empty time card. For each new shift, it adds each of 60 possible durations. It groups cards with identical total minutes and summed daily hundredths, keeping a count of each group. That gives the same totals as writing out every sequence.</p>
+        <p>Save the Python file as <code>rounding.py</code>. Run <code>python rounding.py</code> to print the counts for one through five shifts. It uses the standard library.</p>
+      </details>
+      <div class="actions">
+        <a download href="/time-rounding.csv" data-cta="time_rounding_data">Results (CSV)</a>
+        <a download href="/time-rounding.py.txt" data-cta="time_rounding_code">Python code</a>
+        <a href="/research/#rounding">Cite this experiment</a>
+      </div>
+      <h2>What does 7.30 mean on a time card?</h2>
+      <p>As a decimal, 7.30 hours means 7 hours and 18 minutes. For 7 hours and 30 minutes, enter 7:30 or 7.50 decimal hours. Keep the colon when adding a list of durations.</p>
+      <p>Have start and end times instead? <a href="/time-card-calculator/">Calculate a weekly time card with breaks</a>. For job pricing, enter the resulting hours in the <a href="/contractor-estimate-template/">contractor estimate template</a>.</p>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+<script>
+  import { clock, decimal, decimalToMinutes, parseDuration } from '../lib/time.mjs';
+  const byId=(id:string)=>document.getElementById(id)!;
+  const desk=byId('convert');
+  const value=(id:string)=>(byId(id) as HTMLInputElement).value.trim();
+  const tabs=[...desk.querySelectorAll<HTMLButtonElement>('.switch button')];
+  const inputs=[...desk.querySelectorAll<HTMLElement>('.inputs > :not(p)')];
+  let mode=0;
+  let used=false;
+  let result='';
+  const copy=byId('copy') as HTMLButtonElement;
+  function render(){
+    const label=byId('label'), amount=byId('amount'), detail=byId('detail');
+    byId('feedback').textContent='';
+    label.textContent=mode===1?'Hours and minutes':'Decimal hours';
+    result='';
+    detail.textContent='';
+    byId('usage').textContent=['Either field can stand alone. For 90 minutes, leave hours blank.','Enter a decimal number. The result rounds to the nearest minute.','Enter up to 500 durations. The total uses all minutes before rounding.'][mode];
+    if(mode===0){
+      const h=value('whole'), m=value('minutes');
+      if((h||m) && /^\d{0,5}$/.test(h) && /^\d{0,6}$/.test(m)){
+        const n=Number(h)*60+Number(m);
+        result=decimal(n);
+        detail.textContent=clock(n)+' in hours and minutes';
+      } else detail.textContent='Use whole, nonnegative hours or minutes.';
+    }else if(mode===1){
+      const n=decimalToMinutes(value('dec'));
+      if(n!==null){
+        result=clock(n);
+        detail.textContent=n.toLocaleString('en-US')+' total minutes';
+      }else detail.textContent='Enter up to five whole digits and six decimal places.';
+    }else{
+      const rows=value('list').split(/\r?\n/);
+      const times=rows.map(parseDuration);
+      const bad=times.indexOf(null);
+      if(rows.length>500)detail.textContent='Use 500 lines or fewer.';
+      else if(bad!==-1)detail.textContent='Use H:MM on line '+(bad+1)+', for example 7:05.';
+      else{
+        const list=times as number[];
+        const n=list.reduce((a,b)=>a+b,0);
+        const separate=list.reduce((a,b)=>a+Math.round(b*100/60),0);
+        result=decimal(n);
+        detail.textContent=clock(n)+' total. Rounding each line first gives '+(separate/100).toFixed(2)+' hours.';
+      }
+    }
+    amount.textContent=result||'—';
+    copy.disabled=!result;
+  }
+  tabs.forEach((tab,i)=>tab.addEventListener('click',()=>{
+    mode=i;
+    inputs.forEach((node,j)=>node.hidden=i!==j);
+    tabs.forEach((node,j)=>node.setAttribute('aria-pressed',String(i===j)));
+    render();
+  }));
+  desk.addEventListener('input',()=>{
+    render();
+    if(!used&&result){
+      used=true;
+      (window as Window & {gtag?:(...a:string[])=>void}).gtag?.('event','time_conversion_used');
+    }
+  });
+  copy.addEventListener('click',async()=>{
+    const text=result;
+    try{await navigator.clipboard.writeText(text);if(result===text)byId('feedback').textContent='Copied.'}
+    catch{byId('feedback').textContent='Select the result to copy it manually.'}
+  });
+  byId('reset').addEventListener('click',()=>{
+    const entries=inputs[mode].querySelectorAll<HTMLInputElement|HTMLTextAreaElement>('input,textarea');
+    entries.forEach(input=>input.value='');
+    entries[0].focus();
+    render();
+  });
+  desk.hidden=false;
+  render();
+  window.addEventListener('pageshow',render);
+</script>
+<style>
+  .switch{display:flex;gap:8px;flex-wrap:wrap}
+  .switch [aria-pressed=true]{background:var(--accent);color:white}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center;margin:22px 0}
+  .inputs,.result{min-width:0}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .result{background:#123b32;color:white;padding:22px;border-radius:16px;overflow-wrap:anywhere}
+  .result strong{display:block;font-size:clamp(2.1rem,6vw,3.2rem);color:#ffdc7a;letter-spacing:-.04em;line-height:1.25;user-select:all}
+  .result div,#usage,figure p{font-size:.96rem}
+  #usage{margin-top:10px}
+  #chart{margin:38px 0}
+  .chart{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+  table{width:100%;border-spacing:0;background:white;border-radius:13px;overflow:hidden;border:1px solid var(--border)}
+  td,th{text-align:center;padding:5px;line-height:1.4}
+  thead{background:#123b32;color:white}
+  thead th{padding:10px 4px}
+  tbody tr:nth-child(odd){background:#e9f4ed}
+  .pdf,summary,.actions a{display:inline-flex;align-items:center;min-height:44px}
+  summary{display:list-item;cursor:pointer;font-weight:700;padding:10px 0}
+  figure{margin:24px 0;padding:20px;border-radius:16px;border:1px solid var(--border);background:white}
+  figcaption{font-weight:750;margin-bottom:16px}
+  .bar{display:grid;grid-template-columns:60px 1fr 68px;align-items:center;gap:10px;margin-top:8px}
+  .bar div{background:#e8f0ed;border-radius:8px;overflow:hidden}
+  .bar i{display:block;height:14px;background:#09684e}
+  .bar b{text-align:right}
+  @media(max-width:730px){.fields{grid-template-columns:1fr}.chart{grid-template-columns:1fr 1fr;gap:10px}.switch button{font-size:.94rem;padding:9px 12px}.result{padding:16px}}
+</style>

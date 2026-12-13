@@ -3,18 +3,18 @@ import { getPortrait } from '../portrait';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
-import { studies } from '../studies';
+import { studies, rounding } from '../studies';
 import { tests, followUpRecord, type Kind } from '../recovery';
 const updates=(Object.keys(tests) as Kind[]).map(followUpRecord);
 const experiments: Record<string,string> = {voice:'Voice testing',document:'Invoice OCR',webhook:'Webhook retries'};
 const topics: Record<string,string> = {...experiments,ventura:'Ventura County',barriers:'AI barriers',admin:'Office costs',industry:'AI by industry',trades:'Trade jobs',tasks:'AI tasks'};
 const title = 'Small Business Software Research & Tests | Software Joe';
-const description = 'Test appointment confirmation, invoice validation and webhook recovery. Explore 12 datasets with case examples, public data, downloadable results and Python code.';
+const description = 'Test time card rounding, invoice checks and voice assistants. Explore 13 datasets with worked examples, downloadable results and Python code.';
 ---
 <BaseLayout title={title} description={description} image="/og/research.png">
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify({
     '@context':'https://schema.org','@type':'DataCatalog',url:'https://softwarejoe.com/research/',
-    name:title,description,dataset:[...updates.map(r=>({'@id':r['@id'],'@type':'Dataset',name:r.name,url:r.url})),...studies.map(s=>({'@id':'https://softwarejoe.com/blog/'+s.slug+'/#dataset','@type':'Dataset',name:s.heading,url:'https://softwarejoe.com/blog/'+s.slug+'/'}))]
+    name:title,description,dataset:[...[rounding,...updates].map(r=>({'@id':r['@id'],'@type':'Dataset',name:r.name,url:r.url})),...studies.map(s=>({'@id':'https://softwarejoe.com/blog/'+s.slug+'/#dataset','@type':'Dataset',name:s.heading,url:'https://softwarejoe.com/blog/'+s.slug+'/'}))]
   })} />
   <Nav />
   <main>
@@ -23,6 +23,7 @@ const description = 'Test appointment confirmation, invoice validation and webho
       <h1>Small business <span>research</span></h1>
       <p>What happens when a caller interrupts, someone corrects an invoice or an order arrives twice? Explore the tests, inspect individual mistakes and take the examples back to your team.</p>
       <nav aria-label="Research topics">
+        <a href="#rounding">Time cards</a>
         {studies.map(s=><a href={'#'+s.id}>{topics[s.id]}</a>)}
       </nav>
     </header>
@@ -33,6 +34,20 @@ const description = 'Test appointment confirmation, invoice validation and webho
       <div class="links">
         <a href="/automation-test-worksheet.pdf" data-cta="research_worksheet">Get the worksheet and answer key (PDF) →</a>
       </div>
+    </section>
+    <section id="rounding">
+      <div class="source">Software Joe · December 13, 2026</div>
+      <h2><a href="/time-to-decimal/#experiment" data-cta="study_rounding">{rounding.name} →</a></h2>
+      <div class="summary">
+        <div class="stat"><strong>72 seconds</strong>Largest difference between the two methods over five shifts</div>
+        <p>Should you round the hours for each shift or add the minutes first? Compare both methods across 777,600,000 possible time cards. The test counts combinations, so it cannot tell you how often a rounding difference happens at work.</p>
+      </div>
+      <div class="links">
+        <a href="/time-rounding.csv" download data-cta="data_rounding">Data (CSV)</a>
+        <a href="/time-rounding.py.txt" download data-cta="code_rounding">Python code</a>
+        <button type="button" hidden data-cite={'Joe Fernandez. '+rounding.name+'. Software Joe, December 13, 2026. '+rounding.url}>Copy citation</button>
+      </div>
+      <div role="status"></div>
     </section>
     <section class="updates" aria-labelledby="follow-ups">
       <h2 id="follow-ups">What worked when we tried a fix?</h2>

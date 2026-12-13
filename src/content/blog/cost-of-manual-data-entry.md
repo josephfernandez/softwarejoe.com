@@ -3,6 +3,7 @@ title: "The cost of manual data entry per 1,000 records"
 description: "Price the staff time behind manual data entry. Use ten U.S. wage benchmarks, change review time and see when automation creates more work."
 focusKeyword: "cost of manual data entry"
 publishDate: 2026-12-12
+updatedDate: 2026-12-13
 relatedHub: "/data-entry-automation/"
 relatedHubLabel: "Try the data entry automation demo"
 ---
@@ -24,6 +25,8 @@ Imagine an order desk that enters 1,000 records a month. Each record currently t
 These are scenarios. To find your break-even point in minutes, divide the routine minutes saved per record by the extra minutes per exception. Here that’s three divided by ten, or 30%. The calculation assumes each record needs at most one correction and that the correction times are similar.
 
 ## Measure a batch before buying a tool
+
+If your logs show hours and minutes, [add the durations in the time converter](/time-to-decimal/) before multiplying by an hourly rate. A 16:40 batch takes about 16.67 hours. Using 16.40 hours instead leaves 16 minutes out of the estimate.
 
 1. Choose a normal batch and a batch with corrections. Keep the two results separate until you know how often each occurs.
 2. Count finished records and total staff minutes, including follow-up, reconciliation and rework. Track elapsed waiting time separately.

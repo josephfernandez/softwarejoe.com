@@ -9,6 +9,8 @@ const title = 'Free Small Business Excel Templates & Calculators | Software Joe'
 const description = 'Download eight Excel worksheets for client intake, change orders, manufacturing quotes and software tests. Get individual CSV files or try a calculator online.';
 const groups = [...new Set(sheets.map(s=>s.group))];
 const calculators = [
+  ['/time-card-calculator/','Time card calculator','Total a week or two of shifts, breaks and overnight hours. Download your timesheet.'],
+  ['/time-to-decimal/','Time to decimal','Convert durations both ways or add a list of hours and minutes. Print the minutes chart.'],
   ['/automation-roi-calculator/','Automation ROI','Estimate hours saved and the time it takes to recover your setup cost.'],
   ['/blog/ai-receptionist-vs-answering-service/#answering-cost','Answering service costs','Price the same calls by minute, per call or by distinct caller.'],
   ['/blog/how-much-does-custom-software-cost/#compare-quotes','Software quote comparison','See which bid costs less after setup, monthly fees and staff time.'],
@@ -58,7 +60,7 @@ const calculators = [
     <section id="calculators">
       <h2>Calculate a cost online</h2>
       <div class="grid">
-        {calculators.map(([url,label,note],i)=><a href={url} data-cta={'tools_calc_'+i}><strong>{label} →</strong><span>{note}</span></a>)}
+        {calculators.map(([url,label,note],i)=><a href={url} data-cta={'tools_calc_'+(['timecard','decimal'][i]??(i-2))}><strong>{label} →</strong><span>{note}</span></a>)}
       </div>
     </section>
     <section class="print">

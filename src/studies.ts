@@ -1,4 +1,15 @@
 const census = 'https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx';
+export const rounding = {
+  '@context':'https://schema.org','@type':'Dataset','@id':'https://softwarejoe.com/time-to-decimal/#dataset',
+  url:'https://softwarejoe.com/time-to-decimal/#experiment',
+  name:'Time card rounding across five shifts',
+  description:'Counts of possible shifts where adding rounded decimal hours gives a lower, equal or higher result than converting the total minutes once. Each shift runs from 8 hours to 8 hours and 59 minutes in whole-minute steps.',
+  measurementTechnique:'Exact counts of ordered sequences grouped by total minutes and summed hundredths of an hour.',
+  creator:{'@type':'Person','@id':'https://softwarejoe.com/about/#joe',name:'Joe Fernandez'},
+  publisher:{'@type':'Organization','@id':'https://softwarejoe.com/#business',name:'Software Joe'},
+  datePublished:'2026-12-13',
+  distribution:{'@type':'DataDownload',encodingFormat:'text/csv',contentUrl:'https://softwarejoe.com/time-rounding.csv'}
+};
 export const studies = [
   {
     slug:'ai-voice-agent-testing',id:'voice',heading:'AI voice agent testing with overlapping speech',
