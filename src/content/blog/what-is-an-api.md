@@ -55,6 +55,8 @@ Replace `london` with `tokyo` to get zero. You can also open the [London respons
 
 ## Where do the numbers come from?
 
+To check more than two offices, [try the three-city meeting planner](/time-zone-converter/#team-example). A New York team can meet London at 11 AM on March 8, but in Berlin that’s already closing time.
+
 I precomputed [240 city pairs](/office-overlap-2027.csv) for the [2027 office hours comparison](/time-zone-converter/#year). Each office keeps local hours of 9 AM to 5 PM on weekdays, including holidays. The first city sets the dates. The second city can be on a different calendar day. Actual calendars, leave and meeting availability aren’t part of the data.
 
 For New York and London, 246 weekdays have three hours in common and 15 have four. That gives **246 × 3 + 15 × 4 = 798 hours**. You can check the calculation with the [Python source](/office-overlap-2027.py.txt).

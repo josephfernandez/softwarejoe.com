@@ -53,6 +53,8 @@ const cases={
   'ai prompts for small business':'/blog/how-to-use-ai-in-your-business/',
   'ai for small business':'/blog/how-to-use-ai-in-your-business/',
   'time between two times':'/time-duration-calculator/',
+  'multiple time zone converter':'/time-zone-converter/',
+  'meeting calendar download':'/time-zone-converter/#overlap',
   'shared working hours':'/time-zone-converter/#overlap',
   'est to pst':'/time-zone-converter/#pacific',
   'ist to est':'/time-zone-converter/#india',

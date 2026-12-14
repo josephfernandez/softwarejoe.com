@@ -1,6 +1,6 @@
 import {places,cityName,zoneFor,locationIndex,searchPlaces} from './zone-places.mjs';
 import {convert,weekly,chart,clock,inZone} from './zone-converter.mjs';
-import {overlaps} from './zone-overlap.mjs';
+import {meetingOptions,meetingCalendar} from './team-meeting.mjs';
 import {span} from './duration.mjs';
 import {meetingHash,readMeeting} from './zone-link.mjs';
 
@@ -53,15 +53,93 @@ function track(action){
 const panel=el('overlap'),slots=el('slots'),planDate=el('plan-date');
 const boundaries=['home-start','home-end','away-start','away-end'];
 const minutesLabel=m=>m===1440?'Midnight':reading({hour:Math.floor(m/60),minute:Math.floor(m%60),second:Math.round(m*60)%60});
-let lastFormat;
+const more=[];
+let lastFormat,available=[],previousDate;
+const ids=()=>[from.value,to.value,...more.map(entry=>entry.id)];
+const addCity=el('add-city');
+function refreshChips(){
+  addCity.hidden=more.length>=4||!el('place-search').showModal;
+  el('team-limit').hidden=more.length<4;
+}
+function removeOffice(entry){
+  entry.box.remove();
+  entry.chip.remove();
+  more.splice(more.indexOf(entry),1);
+  refreshChips();
+}
+function clearOffices(){
+  for(const item of [...more])removeOffice(item);
+}
+function addOffice(id){
+  if(more.length>=4||ids().includes(id))return;
+  const chip=document.createElement('button');
+  chip.type='button';
+  chip.textContent=city(id)+' ×';
+  chip.setAttribute('aria-label','Remove '+city(id));
+  const box=el('away-label').closest('fieldset').cloneNode(true);
+  const legend=box.querySelector('legend');
+  legend.removeAttribute('id');
+  legend.textContent=city(id);
+  const [start,end]=box.querySelectorAll('select');
+  for(const select of [start,end]){
+    select.removeAttribute('id');
+    select.replaceChildren();
+    select.onchange=showOverlap;
+  }
+  const entry={id,box,chip,start,end};
+  more.push(entry);
+  el('teams').append(box);
+  el('added').append(chip);
+  chip.onclick=()=>{
+    removeOffice(entry);
+    render(true);
+    addCity.focus({preventScroll:true});
+  };
+  lastFormat=undefined;
+  refreshChips();
+}
+function previewStart(){
+  const selected=available[slots.selectedIndex];
+  if(!selected)return;
+  const names=ids();
+  const first=selected.instants[0];
+  const rows=names.map(id=>{
+    const localTime=inZone(first,zoneFor(id));
+    return city(id)+' · '+day(localTime)+' · '+reading(localTime);
+  });
+  el('slot-preview').replaceChildren(...rows.map(value=>{
+    const row=document.createElement('div');
+    row.textContent=value;
+    return row;
+  }));
+  const count=selected.instants.length;
+  text('save-slot',count===1?'Save one call':'Save 12 calls');
+  const last=inZone(selected.instants.at(-1),zoneFor(from.value));
+  text('calendar-note',(count===1?'One event':'12 separate weekly events through '+short(last)+', '+last.year+' in '+city(from.value))+
+    ' · '+el('length').value+' minutes each. Download an .ics file for your calendar. Nobody is invited.');
+}
+slots.onchange=previewStart;
+el('save-slot').onclick=()=>{
+  const selected=available[slots.selectedIndex];
+  if(!selected||result.error)return;
+  const uid=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+  const body=meetingCalendar(selected.instants,Number(el('length').value),ids().map(city),Date.now(),uid);
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([body],{type:'text/calendar;charset=utf-8'}));
+  link.download='meeting-'+planDate.value+'.ics';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  track(selected.instants.length===1?'calendar_single':'calendar_weekly');
+};
 function showOverlap(){
   if(!panel.open||!result||result.error)return;
   const {source}=result;
   if(lastFormat!==el('format').checked){
     lastFormat=el('format').checked;
-    for(const id of boundaries){
-      const end=id.endsWith('end');
-      const select=el(id),selected=Number(select.value|| (end?1020:540));
+    const inputs=boundaries.map(id=>[el(id),id.endsWith('end')]);
+    for(const team of more)inputs.push([team.start,false],[team.end,true]);
+    for(const [select,end] of inputs){
+      const selected=Number(select.value|| (end?1020:540));
       select.replaceChildren();
       for(let n=end?30:0;n<=(end?1440:1410);n+=30)select.add(new Option(minutesLabel(n),String(n),false,n===selected));
     }
@@ -72,30 +150,41 @@ function showOverlap(){
   const range=prefix=>['start','end'].map(s=>Number(el(prefix+'-'+s).value));
   const weeks=Number(el('count').value);
   text('date-label',(weeks===1?'Date':'First date')+' in '+a);
+  const prior=slots.value;
   slots.replaceChildren();
+  available=[];
   el('pick-slot').hidden=true;
   if(!planDate.validity.valid){
     text('fits','Choose a date from 1970 through 2099.');
     return;
   }
-  const choices=overlaps(planDate.value,zoneFor(from.value),zoneFor(to.value),range('home'),range('away'),Number(el('length').value),weeks);
+  const offices=[{zone:zoneFor(from.value),range:range('home')},{zone:zoneFor(to.value),range:range('away')},
+    ...more.map(item=>({zone:zoneFor(item.id),range:[+item.start.value,+item.end.value]}))];
+  const choices=meetingOptions(planDate.value,offices,Number(el('length').value),weeks);
   if(choices.error){text('fits',choices.error);return;}
-  const options=choices.slots;
+  const options=available=choices.slots;
   if(!options.length){
-    text('fits',weeks>1?'No start fits every week. Try one date, a shorter call or wider hours.':'No shared start on this date. Try a shorter call or wider hours.');
+    const hint=!more.length?'':choices.blocked.length?
+      ' Check '+choices.blocked.map(i=>city(ids()[i])).join(' and ')+' against '+a+'.':
+      ' Each office overlaps '+a+' separately, but there’s no common start.';
+    text('fits',(weeks>1?'No start fits every week.':'No shared start on this date.')+hint+' Try a shorter call or wider hours.');
     return;
   }
   const first=options[0].minute,last=options.at(-1).minute;
   const starts=minutesLabel(first)+(options.length>1?' to '+minutesLabel(last):'');
   text('fits',options.length+' start'+(options.length===1?' fits':'s fit')+(weeks===1?' on this date':' all 12 weeks')+' · '+starts+' in '+a);
   const label=new Date(planDate.value+'T00:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'});
-  text('slot-date',label+' · '+a+' → '+b);
+  text('slot-date',label+' · '+a+(more.length?' · '+ids().length+' cities':' → '+b));
   for(const {minute,targets} of options){
     const t=targets[0];
     const suffix=t.day?' ('+(t.day>0?'+':'')+t.day+' day'+(Math.abs(t.day)>1?'s':'')+')':'';
-    slots.add(new Option(minutesLabel(minute)+' → '+minutesLabel(t.minute)+suffix,String(minute),false,source.hour*60+source.minute===minute));
+    slots.add(new Option(minutesLabel(minute)+(more.length?'':' → '+minutesLabel(t.minute)+suffix),String(minute),false,source.hour*60+source.minute===minute));
   }
   el('pick-slot').hidden=false;
+  const anchor=from.value+' '+date.value+' '+time.value;
+  if(prior&&options.some(s=>s.minute===Number(prior))&&previousDate===anchor)slots.value=prior;
+  previousDate=anchor;
+  previewStart();
 }
 panel.ontoggle=()=>{if(panel.open){showOverlap();track('planner');}};
 planDate.oninput=showOverlap;
@@ -118,13 +207,25 @@ function drawChart(){
   text('chart-date',day(result.source)+' in '+city(from.value));
   text('from-label',city(from.value));
   text('to-label',city(to.value));
+  for(const extra of el('hours').querySelectorAll('th.extra'))extra.remove();
+  el('hours').querySelector('thead').classList.toggle('many',more.length>0);
+  el('chart-scroll').style.setProperty('--chart-size',ids().length*154+'px');
+  el('chart-scroll').style.setProperty('--other-cities',String(ids().length-1));
+  for(const item of more){
+    const head=document.createElement('th');
+    head.scope='col';
+    head.className='extra';
+    head.textContent=city(item.id);
+    el('to-label').parentElement.append(head);
+  }
   for(const {source,target} of chart(date.value,zoneFor(from.value),zoneFor(to.value))){
     const row=rows.insertRow();
     const label=document.createElement('th');
     label.scope='row';
     label.textContent=reading(source)+(target?' · UTC'+source.offset:'');
     row.append(label);
-    row.insertCell().textContent=target?reading(target)+' · '+short(target)+' · UTC'+target.offset:'Skipped';
+    for(const t of [target,...more.map(item=>target&&source.withTimeZone(zoneFor(item.id)))])
+      row.insertCell().textContent=t?reading(t)+' · '+short(t)+' · UTC'+t.offset:'Skipped';
   }
 }
 
@@ -132,7 +233,8 @@ function render(interacted=false){
   text('message','');
   el('manual').hidden=true;
   el('device').hidden=true;
-  el('fixed').hidden=!(fixed[from.value]||fixed[to.value]);
+  for(const entry of [...more])if(entry.id===from.value||entry.id===to.value)removeOffice(entry);
+  el('fixed').hidden=!ids().some(id=>fixed[id]);
   result=convert(date.value,time.value,zoneFor(from.value),zoneFor(to.value),choice.value);
   const twice=result.options?.length===2;
   el('ambiguity').hidden=!twice;
@@ -155,23 +257,45 @@ function render(interacted=false){
     text(prefix+'-offset','UTC'+t.offset);
     output.push(city(z)+' · '+day(t)+' · '+reading(t)+' (UTC'+t.offset+')');
   }
+  el('gap').hidden=!!more.length;
   text('gap',difference?city(to.value)+' is '+span(Math.abs(difference))+(difference>0?' ahead':' behind'):'Same local time');
-  const groups=weekly(source,zoneFor(to.value));
+  const list=el('other-times');
+  list.hidden=!more.length;
+  list.replaceChildren();
+  for(const {id} of more){
+    const t=source.withTimeZone(zoneFor(id));
+    const row=document.createElement('div');
+    for(const [tag,value] of [['b',city(id)],['strong',reading(t)],['span',day(t)],['span','UTC'+t.offset]]){
+      const field=document.createElement(tag);
+      field.textContent=value;
+      row.append(field);
+    }
+    list.append(row);
+    output.push(city(id)+' · '+day(t)+' · '+reading(t)+' (UTC'+t.offset+')');
+  }
   const heading='Weekly on '+weekday(source)+' at '+reading(source)+' in '+city(from.value);
   text('weekly',heading);
   output.push('',heading);
   el('schedule').replaceChildren();
-  for(const {start,end,target:t,issue} of groups){
-    const range=short(start)+(start.equals(end)?'':' – '+short(end));
-    const dayShift=t?start.until(t.toPlainDate()).days:0;
-    const shift=dayShift?' ('+(dayShift>0?'+':'')+dayShift+' day'+(Math.abs(dayShift)>1?'s':'')+')':'';
-    const details=t?weekday(t)+' '+reading(t)+' in '+city(to.value)+shift:issue+' in '+city(from.value);
-    const li=document.createElement('li');
-    li.textContent=range+' · '+details;
-    el('schedule').append(li);
-    output.push(li.textContent);
+  for(const id of ids().slice(1)){
+    const groups=weekly(source,zoneFor(id));
+    for(const {start,end,target:t,issue} of groups){
+      const range=short(start)+(start.equals(end)?'':' – '+short(end));
+      const dayShift=t?start.until(t.toPlainDate()).days:0;
+      const shift=dayShift?' ('+(dayShift>0?'+':'')+dayShift+' day'+(Math.abs(dayShift)>1?'s':'')+')':'';
+      const details=t?weekday(t)+' '+reading(t)+' in '+city(id)+shift:issue+' in '+city(from.value);
+      const li=document.createElement('li');
+      if(id!==to.value&&start===groups[0].start)li.className='new-city';
+      li.textContent=range+' · '+details;
+      el('schedule').append(li);
+      output.push(li.textContent);
+    }
   }
-  planDate.value=date.value;
+  if(date.value!==planDate.dataset.origin||from.value!==planDate.dataset.zone){
+    planDate.dataset.zone=from.value;
+    planDate.value=date.value;
+    planDate.dataset.origin=date.value;
+  }
   showOverlap();
   copyText=output.join('\n');
   if(el('hours').open)drawChart();
@@ -207,6 +331,7 @@ for(const field of [date,time,from,to,choice,el('format')])field.oninput=()=>{
   render(field!==el('format'));
 };
 function example(source,target,hour,dateString){
+  clearOffices();
   from.value=source;
   to.value=target;
   date.value=dateString||inZone(Math.floor(Date.now()/1000),zoneFor(source)).toPlainDate().toString();
@@ -221,6 +346,9 @@ el('cities').onclick=()=>{
   const cities={'-08:00':west,'-05:00':east};
   from.value=cities[from.value]||from.value;
   to.value=cities[to.value]||to.value;
+  const extras=more.map(item=>cities[item.id]||item.id);
+  clearOffices();
+  extras.forEach(addOffice);
   choice.value='';
   render(true);
   from.focus();
@@ -229,7 +357,7 @@ el('pst').onclick=()=>example('-08:00','-05:00','09:00');
 el('est').onclick=()=>example('-05:00','-08:00','17:00');
 
 function meetingURL(){
-  const hash=meetingHash(new Date(result.source.epochMilliseconds),from.value,to.value,el('format').checked);
+  const hash=meetingHash(new Date(result.source.epochMilliseconds),from.value,to.value,el('format').checked,more.map(item=>item.id));
   return location.origin+location.pathname+hash;
 }
 async function copy(link){
@@ -265,6 +393,7 @@ const supported=new Set(Array.from(from.options,o=>o.value));
 function openMeeting(){
   if(['#overlap','#coasts','#pacific-call'].includes(location.hash)){
     if(location.hash!=='#overlap'){
+      clearOffices();
       from.value=location.hash==='#coasts'?west:local;
       to.value=location.hash==='#coasts'?east:west;
       lastFormat=undefined;
@@ -284,21 +413,24 @@ function openMeeting(){
     if(!result)now();
     return;
   }
-  const {seconds,from:a,to:b,military}=request;
-  const t=supported.has(a)&&supported.has(b)?inZone(seconds,zoneFor(a)):null;
+  const {seconds,from:a,to:b,military,others=[]}=request;
+  const t=[a,b,...others].every(value=>supported.has(value))?inZone(seconds,zoneFor(a)):null;
   if(!t||t.year<1970||t.year>2099||t.second){
     time.value='';
     render();
     text('error','This link has an invalid time or an unsupported zone. Choose the zones and enter a time to start over.');
     return;
   }
+  clearOffices();
   from.value=a;
   to.value=b;
+  others.forEach(addOffice);
+  if(others.length)track('team_opened');
   el('format').checked=!!military;
   setTime(t);
   const here=inZone(seconds,local);
   text('device','Your device · '+city(local)+' · '+day(here)+' · '+reading(here));
-  el('device').hidden=local===zoneFor(a)||local===zoneFor(b);
+  el('device').hidden=ids().some(id=>zoneFor(id)===local);
   if(repeated){
     el('hours').open=true;
     el('converter').scrollIntoView({behavior:'instant'});
@@ -311,7 +443,7 @@ if(dialog.showModal){
   const entries=locationIndex(from.options);
   let destination;
   function matches(){
-    const matches=searchPlaces(entries,field.value);
+    const matches=searchPlaces(destination?entries:entries.filter(item=>!ids().includes(item.value)),field.value);
     const count=matches.length;
     text('place-count',count>10?'Showing 10 of '+count+' locations. Type more to narrow the list.':
       count?count+(count===1?' location':' locations'):'No match. Try a nearby city or time zone.');
@@ -320,9 +452,16 @@ if(dialog.showModal){
       button.type='button';
       button.textContent=entry.text;
       button.onclick=()=>{
-        destination.value=entry.value;
-        destination.dispatchEvent(new Event('input'));
+        if(destination){
+          destination.value=entry.value;
+          destination.dispatchEvent(new Event('input'));
+        }else{
+          addOffice(entry.value);
+          render(true);
+          track('city_added');
+        }
         dialog.close();
+        if(!destination&&addCity.hidden)more.at(-1)?.chip.focus({preventScroll:true});
         track('place_selected');
       };
       return button;
@@ -346,6 +485,15 @@ if(dialog.showModal){
     }
   };
   el('close-place').onclick=()=>dialog.close();
+  addCity.hidden=false;
+  addCity.onclick=()=>{
+    destination=null;
+    text('place-title','Add a city');
+    field.value='';
+    matches();
+    dialog.showModal();
+    field.focus();
+  };
   for(const trigger of document.querySelectorAll('[data-places]')){
     trigger.hidden=false;
     trigger.onclick=()=>{
@@ -358,6 +506,24 @@ if(dialog.showModal){
     };
   }
 }
+el('team-demo').hidden=false;
+el('team-demo').onclick=()=>{
+  clearOffices();
+  from.value=east;
+  to.value='Europe/London';
+  addOffice('Europe/Berlin');
+  for(const id of boundaries)el(id).replaceChildren();
+  el('length').value='30';
+  el('count').value='12';
+  previousDate=undefined;
+  date.value=planDate.value='2027-03-08';
+  time.value='10:30';
+  choice.value='';
+  panel.open=true;
+  render(true);
+  el('converter').scrollIntoView();
+  track('team_demo');
+};
 el('india-examples').hidden=false;
 el('mumbai').onclick=()=>example('city:mumbai',east,'19:30','2027-03-08');
 el('new-york').onclick=()=>example(east,'city:mumbai','09:00','2027-03-08');

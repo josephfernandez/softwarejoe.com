@@ -35,7 +35,7 @@ export function overlaps(date,from,to,home,away,minutes,weeks){
   const duration=minutes*60;
   const slots=[];
   for(let m=Math.ceil(home[0]/15)*15;m+minutes<=home[1];m+=15){
-    const targets=[];
+    const targets=[],instants=[];
     for(let i=0;i<weeks;i++){
       const wall=first+i*7*DAY+m*60;
       const a=left.find(s=>wall-s.offset>=s.start&&wall-s.offset+duration<s.end);
@@ -47,9 +47,10 @@ export function overlaps(date,from,to,home,away,minutes,weeks){
       const day=Math.floor(local/DAY);
       const clock=local-day*DAY;
       if(clock<away[0]*60||clock+duration>away[1]*60)break;
+      instants.push(instant);
       targets.push({minute:clock/60,day:day-(first/DAY+i*7)});
     }
-    if(targets.length===weeks)slots.push({minute:m,targets});
+    if(targets.length===weeks)slots.push({minute:m,targets,instants});
   }
   return {slots};
 }

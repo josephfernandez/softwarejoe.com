@@ -9,7 +9,7 @@ import Footer from '../components/Footer.astro';
 import '../styles/hours.css';
 
 const title = 'Time Zone Converter & Meeting Planner | Software Joe';
-const description = 'Convert times between cities, compare IST to EST or PST and print an hourly chart. Check how daylight saving changes your next 12 weekly meetings.';
+const description = 'Compare up to six cities, find shared working hours and save a calendar file. Check how daylight saving changes a meeting over the next 12 weeks.';
 const pairs=[0,6,9,12,14,17,21,23].map(hour=>{
   const label=(h:number)=>(h%12||12)+(h%24<12?' AM':' PM');
   return [label(hour),label(hour+3)+(hour>=21?' next day':'')];
@@ -27,7 +27,7 @@ const examples = [
     <header>
       <ToolTrail title="Time zone converter" />
       <h1>Time zone converter</h1>
-      <p>Compare two cities or try <a href="#india">India to New York</a> and <a href="#pacific">PST to EST</a>.</p>
+      <p>Compare up to six cities or try <a href="#india">India to New York</a> and <a href="#pacific">PST to EST</a>.</p>
     </header>
     <ToolLoading href="#instructions">See a meeting example</ToolLoading>
     <section id="converter" class="desk" aria-label="Convert a local time" inert>
@@ -51,6 +51,11 @@ const examples = [
             </button>
           </div>
         </div>
+      </div>
+      <div class="locations">
+        <div id="added"></div>
+        <button type="button" id="add-city" aria-haspopup="dialog" hidden>+ Add city</button>
+        <small id="team-limit" hidden>Six cities selected</small>
       </div>
       <dialog id="place-search" aria-labelledby="place-title">
         <div class="search-top">
@@ -81,6 +86,7 @@ const examples = [
               <span id={key+'-day'}></span>
               <span id={key+'-offset'}></span>
             </div>)}
+            <div id="other-times" hidden></div>
             <div id="gap"></div>
           </div>
           <h2 id="weekly"></h2>
@@ -95,8 +101,8 @@ const examples = [
         <textarea id="manual" readonly hidden rows="5" aria-label="Copy times manually"></textarea>
         <details id="overlap">
           <summary id="pacific-call">Find shared working hours</summary>
-          <p>Set each team’s local hours. I’ll check the full day every 15 minutes, keeping the first city’s time fixed. For a longer view, <a href="#year">compare 2027 office hours</a>.</p>
-          <div class="team">
+          <p>Use <strong>+ Add city</strong> above for more locations. Set local hours for each city. I’ll check starts every 15 minutes, keeping the first city’s time fixed. For a longer view, <a href="#year">compare 2027 office hours</a>.</p>
+          <div class="team" id="teams">
             {['home','away'].map(key=><fieldset>
               <legend id={key+'-label'}></legend>
               <div class="bounds">
@@ -112,20 +118,27 @@ const examples = [
           </div>
           <div class="matches">
             <p role="status" id="fits"></p>
-            <div id="pick-slot">
+            <div id="pick-slot" hidden>
               <label><span id="slot-date"></span><select id="slots"></select></label>
-              <button id="use-slot" class="primary">Use time</button>
+              <div class="pick-actions">
+                <button id="use-slot" class="primary">Use time</button>
+                <button id="save-slot">Save calendar file</button>
+              </div>
+              <div id="slot-preview" aria-live="polite" aria-atomic="true"></div>
+              <small id="calendar-note"></small>
             </div>
           </div>
-          <small>Hours apply every day, including weekends. I skip calls that cross a clock change or touch a repeated hour. Check holidays and both calendars before booking.</small>
+          <small>Hours apply every day, including weekends. I skip calls that cross a clock change or touch a repeated hour. Check holidays and everyone’s calendar before booking.</small>
         </details>
         <details id="hours">
           <summary>Hourly time zone conversion chart</summary>
+          <div id="chart-scroll" role="region" aria-label="Hourly comparison" tabindex="0">
           <table>
             <caption id="chart-date"></caption>
             <thead><tr><th scope="col" id="from-label"></th><th scope="col" id="to-label"></th></tr></thead>
             <tbody id="rows"></tbody>
           </table>
+          </div>
           <p class="credit">Software Joe · softwarejoe.com/time-zone-converter/</p>
         </details>
       </div>
@@ -141,6 +154,10 @@ const examples = [
       </table>
       <p>New York <a href="https://www.nist.gov/pml/time-and-frequency-division/popular-links/daylight-saving-time-dst">moves forward on the second Sunday in March</a>. London <a href="https://www.gov.uk/when-do-the-clocks-change">moves forward on March 28</a>. Set the recurring invitation to the city whose hour should stay fixed. <a href="#year">See all 15 weekdays with an extra shared hour</a>.</p>
       <button id="example" hidden>Try the March calls</button>
+      <h2 id="team-example">How do I schedule a meeting across three time zones?</h2>
+      <p>New York, London and Berlin all work 9 AM to 5 PM. Starting March 8, 2027, a 30-minute call at <strong>10:30 AM in New York</strong> fits all three offices for 12 Mondays. It starts at 3:30 PM in London and 4:30 PM in Berlin. On March 15 and 22 the two European teams meet an hour earlier.</p>
+      <p>Try 11 AM instead. On March 8 the call would start right when the Berlin office closes. Choose <strong>Find shared working hours</strong> to see the starts that fit every week. You can save them as separate events in one calendar file. Check the dates before importing it.</p>
+      <button id="team-demo" hidden>Try the three offices</button>
       <h2 id="india">IST to EST and EST to IST</h2>
       <p>For <a href="https://www.nplindia.in/clockcode/html/index.php">Indian Standard Time</a> (UTC+5:30), subtract <strong>10 hours and 30 minutes</strong> to get EST. Add the same amount going back. New York uses EDT in summer, so the gap shrinks to <strong>9 hours and 30 minutes</strong>.</p>
       <p>Imagine your team in Mumbai meets every Monday at 7:30 PM. On March 8, 2027, the New York team joins at 9 AM. A week later they need to join at 10 AM. If you keep 9 AM in New York instead, the Mumbai call moves to 6:30 PM.</p>
@@ -174,9 +191,9 @@ const examples = [
       <p id="repeat">On November 1, 2026, Los Angeles had two 1:30 AM readings. The first was 3:30 AM in New York and the second was 4:30 AM. The cities <a href="https://www.nist.gov/pml/time-and-frequency-division/local-time-faqs">change clocks at 2 AM local time</a>, three hours apart.</p>
       <h2>How to find a meeting time across time zones</h2>
       <p id="coasts">For a half-hour call between two 9-to-5 offices, the last start is <strong>1:30 PM Pacific or 4:30 PM Eastern</strong>. <a href="#coasts" id="coast-example" hidden>Try the two offices</a></p>
-      <p>Open <strong>Find shared working hours</strong> to check a different schedule. Choose a start and select <strong>Use time</strong> to see all 12 dates grouped by local time. Shared links include the start and zones. Your office hours stay in this tab.</p>
+      <p>Open <strong>Find shared working hours</strong> to check a different schedule. Choose a start and select <strong>Use time</strong> to see all 12 dates grouped by local time. Shared links include the start and selected cities. Your office hours stay in this tab.</p>
       <p>Enter the date and time in the first city. The converter finds that instant in UTC and displays it on both clocks. Swap cities to keep the same instant and plan from the other side.</p>
-      <p>Use <strong>Copy link</strong> to share the selected time and both zones. Anyone with the link can open it and see the same instant on their own clock.</p>
+      <p>Use <strong>Copy link</strong> to share the selected time and all the cities. Anyone with the link can open it and see the same instant on their own clock.</p>
       <p>For weekly calls, I check that same local time on 12 dates, starting with the one you picked. If a clock skips an hour or repeats it, check the invitation before you schedule that week. The hourly chart shows both readings of a repeated hour with their UTC offsets.</p>
       <p>Calculations use your browser’s time zone data and <a href="/time-libraries.txt">Temporal</a>. The planner checks source dates from 1970 through 2099. Future rules can change. <a href="https://github.com/josephfernandez/softwarejoe.com/blob/master/src/lib/zone-converter.mjs">Read the code</a>.</p>
       <p>Have a departure and arrival time? <a href="/time-duration-calculator/">Calculate the flight duration</a>. For shifts and payroll, <a href="/time-to-decimal/#chart">convert minutes to decimal hours</a>.</p>
@@ -247,7 +264,44 @@ const examples = [
     #india-examples+table{font-size:.85rem;line-height:1.45}
     #india-examples+table :is(th,td){padding-inline:3px}
   }
-  #overlap{scroll-margin-top:95px}
+  #chart-scroll{overflow-x:auto;max-width:100%}
+  @media screen{
+    #chart-scroll table:has(.many){min-width:var(--chart-size);table-layout:fixed}
+    #chart-scroll :global(tbody :is(th,td)),#chart-scroll :global(th.extra){padding:8px 6px;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+    #chart-scroll table:has(.many) :global(tr th:first-child){width:115px}
+    @media(max-width:520px){
+      #chart-scroll:has(.many){max-height:68vh}
+      #chart-scroll table:has(.many){min-width:calc(98px + var(--other-cities) * 111px)}
+      #chart-scroll :global(thead.many th){position:sticky;top:0;background:#e1f2e8;z-index:1}
+      #chart-scroll :global(thead.many th:first-child){z-index:2}
+      #chart-scroll table:has(.many) :global(tr th:first-child){width:98px}
+      #chart-scroll :global(tbody :is(th,td)){font-size:.87rem}
+    }
+    #chart-scroll table:has(.many) :global(tr th:first-child){position:sticky;left:0;background:#f1f7f3;box-shadow:1px 0 #c3d9ce}
+    #chart-scroll table:has(.many) caption{position:sticky;left:0;width:fit-content;max-width:240px}
+  }
+  @media print{#chart-scroll{overflow:visible}#hours:has(.many) :global(tr){break-inside:avoid}}
+  #overlap,#team-example{scroll-margin-top:95px}
+  .locations,#added,.pick-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+  .locations{margin-top:8px}
+  #added:empty,.locations:has(#added:empty):has(#add-city[hidden]){display:none}
+  #added :global(button),#add-city{font-size:.94rem;min-height:44px;padding:7px 12px}
+  #added :global(button){background:#eff7f1;border-color:#c2d6cc}
+  #add-city{padding-inline:6px;border:0;text-decoration:underline;text-underline-offset:4px}
+  .locations~.when{margin-top:6px}
+  #other-times{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 0;border-top:1px solid #ffffff42;padding-top:14px;margin-top:14px}
+  #other-times :global(div:nth-child(even)){border-left:1px solid #ffffff42}
+  #other-times :global(div:last-child:nth-child(odd)){grid-column:1/-1}
+  #other-times :global(strong){display:block;font-size:clamp(1.26rem,4.2vw,2.1rem);line-height:1.25;letter-spacing:-.04em;color:#ffdc7a}
+  #other-times :global(span){display:block;font-size:.92em}
+  #schedule :global(.new-city){margin-top:8px}
+  #slot-preview,#calendar-note{grid-column:1/-1;overflow-wrap:anywhere}
+  #slot-preview{line-height:1.5}
+  .pick-actions button{padding-inline:14px}
+  #team-limit{font-size:.9rem}
+  @media(max-width:820px){#pick-slot .pick-actions{grid-column:1/-1}#pick-slot label{grid-column:1/-1}}
+  @media(max-width:550px){.pick-actions button{flex:1 1 auto;font-size:.93rem}}
+  @media print{.locations{display:none}#hours:has(.many) table{font-size:8.5pt;line-height:1.18;table-layout:fixed}#hours:has(.many) :global(th),#hours:has(.many) :global(td){padding:1.5pt 2pt;border-bottom:1px solid #cbd9cf;vertical-align:top}}
   #overlap p{margin:10px 0;font-size:1rem}
   .team,.bounds,#pick-slot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
   .bounds{gap:8px}
