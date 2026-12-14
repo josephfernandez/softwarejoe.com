@@ -9,7 +9,7 @@ import { rounding } from '../studies';
 import '../styles/hours.css';
 
 const title='Time to Decimal Calculator & Minutes Chart | Software Joe';
-const description='Convert hours and minutes to decimal hours or go in reverse. Paste a list of times, check the rounding difference and download a free printable conversion chart.';
+const description='Convert minutes or hours to decimals, including seconds. Paste a spreadsheet column, copy each result, check rounding or print the free minutes chart.';
 const groups=[0,15,30,45];
 ---
 <BaseLayout title={title} description={description} image="/og/time-to-decimal.png">
@@ -19,12 +19,13 @@ const groups=[0,15,30,45];
     <header>
       <ToolTrail title="Time to decimal calculator" />
       <h1>Time to decimal calculator</h1>
-      <p>7 hours and 45 minutes is <strong>7.75 hours</strong>. Enter a duration, convert back from decimal hours or <a href="#chart">find a minute in the chart</a>.</p>
+      <p>7 hours and 45 minutes is <strong>7.75 hours</strong>. Enter a duration, paste a column or <a href="#chart">find a minute in the chart</a>.</p>
     </header>
+    <div id="column"><noscript>Enable JavaScript to convert a column, or use the minutes table below.</noscript></div>
     <div class="desk" id="convert" hidden>
       <div class="switch" aria-label="Conversion direction" role="group">
-        <button type="button" aria-pressed="true">Hours and minutes</button>
-        <button type="button" aria-pressed="false">Decimal hours</button>
+        <button type="button" aria-pressed="true" aria-label="Time in hours, minutes and seconds">Time</button>
+        <button type="button" aria-pressed="false" aria-label="Decimal hours">Decimal</button>
         <button type="button" aria-pressed="false">Add a list</button>
       </div>
       <div class="fields">
@@ -32,9 +33,21 @@ const groups=[0,15,30,45];
           <div class="pair">
             <label>Hours<input id="whole" type="text" value="7" inputmode="numeric" /></label>
             <label>Minutes<input id="minutes" type="text" value="45" inputmode="numeric" /></label>
+            <label>Seconds<input id="seconds" type="text" placeholder="0" inputmode="numeric" /></label>
           </div>
           <label hidden>Decimal hours<input type="text" id="dec" inputmode="decimal" value="7.75" /></label>
-          <label hidden>One H:MM duration per line<textarea id="list" rows="5" spellcheck="false">{'8:01\n8:01\n8:01\n8:01\n8:01'}</textarea></label>
+          <div id="batch" hidden>
+            <label>Input format
+              <select id="format">
+                <option value="duration">Time (H:MM or H:MM:SS)</option>
+                <option value="minutes">Whole minutes</option>
+              </select>
+            </label>
+            <div class="columns">
+              <label><span id="source-label">Durations</span><textarea id="list" rows="5" spellcheck="false" wrap="off" aria-describedby="usage">{'8:01\n8:01\n8:01\n8:01\n8:01'}</textarea></label>
+              <label>Decimal hours<textarea id="output" rows="5" readonly wrap="off"></textarea></label>
+            </div>
+          </div>
           <p id="usage"></p>
         </div>
         <div class="result" role="status" aria-atomic="true">
@@ -44,6 +57,10 @@ const groups=[0,15,30,45];
         </div>
       </div>
       <div class="actions">
+        <label id="precision">Decimal places
+          <select id="places">{[2,3,4,6].map(n=><option value={n}>{n}</option>)}</select>
+        </label>
+        <button type="button" id="copy-column" class="primary" hidden>Copy column</button>
         <button type="button" class="primary" id="copy">Copy result</button>
         <button type="button" id="reset">Clear</button>
         <span role="status" id="feedback"></span>
@@ -80,6 +97,9 @@ const groups=[0,15,30,45];
       </details>
     </section>
     <section id="experiment" class="notes">
+      <h2>How to convert a column of minutes to decimal hours</h2>
+      <p>Choose <a href="#column">Add a list</a> and select <strong>Whole minutes</strong>. Paste a column from Excel or Google Sheets. For 15, 20 and 45 minutes you’ll get 0.25, 0.33 and 0.75 hours at two decimal places. Copy the column into an empty column beside the original. Blank rows keep their place.</p>
+      <p>For durations like 8:20:30, choose Time. That’s 8 + 20 ÷ 60 + 30 ÷ 3,600, or <strong>8.3417 hours</strong> at four decimal places. The total uses the original times. Your entries stay in this tab.</p>
       <h2>Does rounding every shift change the total?</h2>
       <p>Sometimes. Five shifts of 8:01 give you 40:05. Convert that total once and you get <strong>40.08 hours</strong>. Convert each shift to 8.02 first and the sum becomes 40.10 hours. Try “Add a list” above to check your own times.</p>
       <p>I compared both methods for every possible five-shift sequence where each shift lasted from 8:00 through 8:59 in whole minutes. Of the 777,600,000 possible sequences, the two methods agreed in 451,200,000 and differed in <strong>326,400,000</strong>.</p>
@@ -109,7 +129,8 @@ const groups=[0,15,30,45];
   <Footer />
 </BaseLayout>
 <script>
-  import { clock, decimal, decimalToMinutes, parseDuration } from '../lib/time.mjs';
+  import { clock, decimal, decimalToMinutes } from '../lib/time.mjs';
+  import { convertColumn, decimalHours, elapsed } from '../lib/decimal-hours.mjs';
   const byId=(id:string)=>document.getElementById(id)!;
   const slider=byId('minute-slider') as HTMLInputElement;
   function showMinute(){
@@ -151,20 +172,47 @@ const groups=[0,15,30,45];
   let used=false;
   let result='';
   const copy=byId('copy') as HTMLButtonElement;
+  const list=byId('list') as HTMLTextAreaElement;
+  const output=byId('output') as HTMLTextAreaElement;
+  const format=byId('format') as HTMLSelectElement;
+  const column=byId('copy-column') as HTMLButtonElement;
+  const examples=new Map([['duration',list.value],['minutes','15\n20\n45']]);
+  const drafts=new Map(examples);
+  const actions=new Set<string>();
+  function track(event:string){
+    if(actions.has(event))return;
+    actions.add(event);
+    (window as any).gtag?.('event',event);
+  }
+  format.addEventListener('input',()=>{
+    list.value=drafts.get(format.value)!;
+    list.scrollTop=0;
+  });
+  list.addEventListener('input',()=>drafts.set(format.value,list.value));
+  for(const [a,b] of [[list,output],[output,list]]){
+    a.addEventListener('scroll',()=>{if(b.scrollTop!==a.scrollTop)b.scrollTop=a.scrollTop});
+  }
   function render(){
+    const places=Number(value('places'));
+    column.hidden=mode!==2;
+    column.disabled=true;
+    copy.textContent=mode===2?'Copy total':'Copy result';
+    copy.classList.toggle('primary',mode!==2);
+    byId('precision').hidden=mode===1;
+    byId('source-label').textContent=format.value==='minutes'?'Minutes':'Durations';
     const label=byId('label'), amount=byId('amount'), detail=byId('detail');
     byId('feedback').textContent='';
     label.textContent=mode===1?'Hours and minutes':'Decimal hours';
     result='';
     detail.textContent='';
-    byId('usage').textContent=['Either field can stand alone. For 90 minutes, leave hours blank.','Enter a decimal number. The result rounds to the nearest minute.','Enter up to 500 durations. The total uses all minutes before rounding.'][mode];
+    byId('usage').textContent=['Use any field on its own. For 90 minutes, leave hours blank.','Enter a decimal number. The result rounds to the nearest minute.','Paste up to 500 rows. Blank rows stay in place.'][mode];
     if(mode===0){
-      const h=value('whole'), m=value('minutes');
-      if((h||m) && /^\d{0,5}$/.test(h) && /^\d{0,6}$/.test(m)){
-        const n=Number(h)*60+Number(m);
-        result=decimal(n);
-        detail.textContent=clock(n)+' in hours and minutes';
-      } else detail.textContent='Use whole, nonnegative hours or minutes.';
+      const h=value('whole'), m=value('minutes'), s=value('seconds');
+      if((h||m||s) && /^\d{0,5}$/.test(h) && /^\d{0,6}$/.test(m) && /^\d{0,6}$/.test(s)){
+        const n=Number(h)*3600+Number(m)*60+Number(s);
+        result=decimalHours(n,places);
+        detail.textContent=elapsed(n)+(n%60?' in hours, minutes and seconds':' in hours and minutes');
+      } else detail.textContent='Use whole, nonnegative hours, minutes or seconds.';
     }else if(mode===1){
       const n=decimalToMinutes(value('dec'));
       if(n!==null){
@@ -172,17 +220,16 @@ const groups=[0,15,30,45];
         detail.textContent=n.toLocaleString('en-US')+' total minutes';
       }else detail.textContent='Enter up to five whole digits and six decimal places.';
     }else{
-      const rows=value('list').split(/\r?\n/);
-      const times=rows.map(parseDuration);
-      const bad=times.indexOf(null);
-      if(rows.length>500)detail.textContent='Use 500 lines or fewer.';
-      else if(bad!==-1)detail.textContent='Use H:MM on line '+(bad+1)+', for example 7:05.';
+      const converted=convertColumn(list.value,format.value,places);
+      label.textContent='Total decimal hours';
+      output.value=converted.column??'';
+      output.scrollTop=list.scrollTop;
+      list.setAttribute('aria-invalid',String(Boolean(converted.error&&list.value.trim())));
+      if(converted.error)detail.textContent=converted.error;
       else{
-        const list=times as number[];
-        const n=list.reduce((a,b)=>a+b,0);
-        const separate=list.reduce((a,b)=>a+Math.round(b*100/60),0);
-        result=decimal(n);
-        detail.textContent=clock(n)+' total. Rounding each line first gives '+(separate/100).toFixed(2)+' hours.';
+        result=converted.total;
+        column.disabled=false;
+        detail.textContent=converted.elapsed+' total. Rounding each row first gives '+converted.separate+' hours.';
       }
     }
     amount.textContent=result||'—';
@@ -194,11 +241,27 @@ const groups=[0,15,30,45];
     tabs.forEach((node,j)=>node.setAttribute('aria-pressed',String(i===j)));
     render();
   }));
-  desk.addEventListener('input',()=>{
+  desk.addEventListener('input',e=>{
     render();
+    if(result && e.target===list && list.value!==examples.get(format.value))track('decimal_column_used');
+    if(result && e.target===byId('places'))track('decimal_precision_used');
     if(!used&&result){
       used=true;
       (window as Window & {gtag?:(...a:string[])=>void}).gtag?.('event','time_conversion_used');
+    }
+  });
+  column.addEventListener('click',async()=>{
+    const text=output.value;
+    if(!text)return;
+    try{
+      await navigator.clipboard.writeText(text);
+      if(mode===2 && output.value===text)byId('feedback').textContent='Column copied.';
+      track('decimal_column_copied');
+    }catch{
+      if(mode!==2 || output.value!==text)return;
+      output.focus();
+      output.select();
+      byId('feedback').textContent='Copy the selected column manually.';
     }
   });
   copy.addEventListener('click',async()=>{
@@ -209,19 +272,41 @@ const groups=[0,15,30,45];
   byId('reset').addEventListener('click',()=>{
     const entries=inputs[mode].querySelectorAll<HTMLInputElement|HTMLTextAreaElement>('input,textarea');
     entries.forEach(input=>input.value='');
+    if(mode===2)drafts.set(format.value,'');
     entries[0].focus();
     render();
   });
+  function openColumn(){
+    if(location.hash!=='#column')return;
+    tabs[2].click();
+    desk.scrollIntoView({block:'start'});
+  }
+  document.querySelector<HTMLAnchorElement>('a[href="#column"]')!.addEventListener('click',()=>{
+    if(location.hash==='#column')openColumn();
+  });
+  window.addEventListener('hashchange',openColumn);
   desk.hidden=false;
+  openColumn();
   render();
   window.addEventListener('pageshow',render);
 </script>
 <style>
-  .switch{display:flex;gap:8px;flex-wrap:wrap}
+  .switch{display:flex;gap:6px;flex-wrap:wrap}
   .switch [aria-pressed=true]{background:var(--accent);color:white}
   .fields{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center;margin:22px 0}
   .inputs,.result{min-width:0}
-  .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .pair input{padding-inline:8px}
+  #column,#convert{scroll-margin-top:88px}
+  #precision{display:flex;align-items:center;gap:8px;margin-right:auto}
+  #places{width:auto;margin:0}
+  .columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+  .columns label{display:flex;flex-direction:column;justify-content:end}
+  .columns textarea{resize:none;padding:8px;line-height:1.6;overflow:auto}
+  #output{background:#edf7ee}
+  #list[aria-invalid=true]{border-color:#ad3618}
+  @media(max-width:450px){#precision{width:100%}.columns{gap:6px}.columns label{font-size:.86rem}.columns textarea{padding:6px}}
+
   .result{background:#123b32;color:white;padding:22px;border-radius:16px;overflow-wrap:anywhere}
   .result strong{display:block;font-size:clamp(2.1rem,6vw,3.2rem);color:#ffdc7a;letter-spacing:-.04em;line-height:1.25;user-select:all}
   .result div,#usage,figure p{font-size:.96rem}
@@ -250,5 +335,5 @@ const groups=[0,15,30,45];
   .bar div{background:#e8f0ed;border-radius:8px;overflow:hidden}
   .bar i{display:block;height:14px;background:#09684e}
   .bar b{text-align:right}
-  @media(max-width:730px){.fields{grid-template-columns:1fr}.chart{grid-template-columns:1fr 1fr;gap:10px}.switch button{font-size:.94rem;padding:9px 12px}.result{padding:16px}}
+  @media(max-width:730px){.fields{grid-template-columns:1fr}.chart{grid-template-columns:1fr 1fr;gap:10px}.switch button{font-size:.94rem;padding:9px 8px;flex:auto}.result{padding:16px}}
 </style>

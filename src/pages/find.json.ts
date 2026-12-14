@@ -16,7 +16,7 @@ const pages = [
   ['/time-duration-calculator/', 'Tool', 'Time duration calculator', 'elapsed hours minutes seconds between two times difference dates clock time zone city cities zones locations flight daylight saving dst overnight break long until'],
   ['/clock-out-calculator/', 'Tool', 'When can I clock out?', 'clockout time calculator shift end lunch break leave get off work weekly goal unpaid hours 8 40 overnight when'],
   ['/business-days-calculator/', 'Tool', 'Count business days between dates', 'calculator deadline working days workdays calendar holidays weekdays'],
-  ['/time-to-decimal/', 'Tool', 'Convert hours and minutes to decimals', 'time clock conversion chart minutes to decimal chart printable calculator hh mm decimal hours'],
+  ['/time-to-decimal/', 'Tool', 'Convert hours and minutes to decimals', 'time clock conversion chart minutes to decimal printable calculator hh mm ss decimal hours seconds spreadsheet column list batch convert excel google sheets'],
   ['/timesheet-template/', 'Tool', 'Download a blank timesheet', 'time sheet template printable weekly biweekly excel pdf attendance work hours'],
   ['/contractor-estimate-template/', 'Tool', 'Make a contractor estimate', 'estimate template quote construction excel pdf printable'],
   ['/markup-calculator/', 'Tool', 'Profit margin and markup calculator', 'gross percentage vs versus pricing selling price mark up discount job cost labor materials contractor construction'],

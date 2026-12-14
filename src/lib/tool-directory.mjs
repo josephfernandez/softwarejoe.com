@@ -5,7 +5,7 @@ export const toolGroups = [
     ["/timesheet-template/", "Weekly and biweekly timesheets", "Download Excel sheets that add up shifts or fill in a one-page PDF.", "tools_timesheet"],
     ["/time-duration-calculator/", "Time duration calculator", "Count elapsed time between two clocks or dates, even across time zones.", "tools_calc_9"],
     ["/clock-out-calculator/", "Clock out calculator", "Find when your shift ends with lunch or see when you’ll reach your weekly hours.", "tools_calc_7"],
-    ["/time-to-decimal/", "Time to decimal", "Convert durations both ways or add a list of hours and minutes. Print the minutes chart.", "tools_calc_decimal"],
+    ["/time-to-decimal/", "Time to decimal", "Convert a time or a spreadsheet column and check rounding. Print the minutes chart.", "tools_calc_decimal"],
     ["/business-days-calculator/", "Business days calculator", "Count working days between dates or find a future date. Print the 2027 calendar.", "tools_calc_4"],
     ["/blog/how-many-business-days-in-a-year/", "Annual work calendar", "Count working days and hours after holidays and vacation. Print the year or download each day.", "tools_calc_10"],
   ]},

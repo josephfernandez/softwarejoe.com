@@ -1,6 +1,38 @@
+import { convertColumn, decimalHours, elapsed } from '../src/lib/decimal-hours.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { shift, clock, decimal, timesheet, compareWeeks, parseDuration, decimalToMinutes } from '../src/lib/time.mjs';
+
+// Compare every second of one day with independent integer-rational rounding.
+for (const places of [2,3,4,6]) {
+  const scale = 10n ** BigInt(places);
+  for (let s=0;s<86400;s++) {
+    const rounded=(BigInt(s)*scale+1800n)/3600n;
+    const expected=(rounded/scale)+'.'+String(rounded%scale).padStart(places,'0');
+    assert.equal(decimalHours(s,places),expected);
+  }
+  const full=convertColumn('99999:59:59\n'.repeat(500),'duration',places);
+  const units=(179999999500n*scale+1800n)/3600n;
+  assert.equal(full.total,(units/scale)+'.'+String(units%scale).padStart(places,'0'));
+  assert.equal(full.count,500);
+}
+assert.equal(elapsed(86405),'24:00:05');
+assert.equal(convertColumn('15\r\n20\r\n45\r\n','minutes',2).column,'0.25\n0.33\n0.75');
+assert.deepEqual(convertColumn('\n8:01\n\n8:01\n8:01\n8:01\n8:01\n','duration',2),
+  {column:'\n8.02\n\n8.02\n8.02\n8.02\n8.02',elapsed:'40:05',count:5,total:'40.08',separate:'40.10'});
+assert.equal(convertColumn('8:20:30','duration',4).total,'8.3417');
+assert.equal(convertColumn('0:00:18','duration',2).total,'0.01');
+assert.equal(convertColumn('0\n\n\n','minutes',3).column,'0.000\n\n');
+for(const input of ['','0:01\n0:60','7:15:60','1:3','-5','+3','2.1','2:00\t','1:01\t2:03','7:15\n'.repeat(501),'100000:00','=2+5','7:15 pm']){
+  const result=convertColumn(input,'duration',2);
+  assert(result.error && !result.column && !result.total);
+}
+for(const input of ['1.5','1:02','1000000','-1','0x5','+2','3e2','5\t2']){
+  assert(convertColumn(input,'minutes',2).error);
+}
+assert.throws(()=>convertColumn('7:00','duration',5));
+assert.throws(()=>convertColumn('0','hours',2));
+console.log('345,600 second and precision cases, column alignment, limits and invalid rows verified.');
 
 const time = n => clock(n).padStart(5, '0');
 const emptyShift=()=>['','',''];
