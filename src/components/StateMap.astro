@@ -15,26 +15,28 @@ const data=places.map(([code,name])=>{
   const index=layout.indexOf(code);
   if(index<0)throw Error('Missing map tile for '+name);
   const pair=[7,8].map(q=>rows['state-'+code+'-202624-'+q].slice(0,2));
-  return {code,name,pair,position:'grid-area:'+(1+Math.floor(index/11))+' / '+(1+index%11)};
+  const unsure=['202622','202623','202624'].map(period=>rows['state-'+code+'-'+period+'-8'].slice(4));
+  return {code,name,pair,unsure,position:'grid-area:'+(1+Math.floor(index/11))+' / '+(1+index%11)};
 });
 const Heading=embedded?'h1':'h2';
 const legend=['Below 20%','20–24.9%','25–29.9%','30% or more','Withheld'];
 ---
 <section id="state-map" aria-labelledby="state-heading" data-mode={embedded?'embed':'article'}>
   <Heading id="state-heading">AI adoption by state</Heading>
-  <p class="intro">November 2–15, 2026 · Share of employers answering yes to each question.</p>
+  <p class="intro">November 2–15, 2026 · <span id="map-context">Share of employers reporting business AI use.</span></p>
   <div id="map-controls" hidden>
     <div class="questions">
       <button type="button" aria-pressed="true">Business used AI</button>
       <button type="button" aria-pressed="false">Staff used generative AI</button>
+      <button type="button" aria-pressed="false">Unsure about staff</button>
     </div>
     <p class="instruction">Choose a state to see the estimate and its standard error.</p>
     <div class="tiles">
-      {data.map(({code,position,pair})=>
-        <button type="button" tabindex="-1" style={position} data-code={code} data-pair={JSON.stringify(pair)}>{code}</button>
+      {data.map(({code,position,pair,unsure})=>
+        <button type="button" tabindex="-1" style={position} data-code={code} data-pair={JSON.stringify(pair)} data-unsure={JSON.stringify(unsure[2])}>{code}</button>
       )}
     </div>
-    <ul aria-label="Map colors">{legend.map((label,i)=><li><i data-band={i}></i>{label}</li>)}</ul>
+    <ul aria-label="Map colors">{legend.map((label,i)=><li><i data-band={i}></i><span>{label}</span></li>)}</ul>
     <div class="selected">
       <select id="map-place" aria-label="State, district or territory">
         {data.map(({code,name})=><option value={code} selected={code==='CA'}>{name}</option>)}
@@ -46,7 +48,7 @@ const legend=['Below 20%','20–24.9%','25–29.9%','30% or more','Withheld'];
   <small>US Census Bureau · <a href="https://www.census.gov/hfp/btos/data_downloads" target="_blank" rel="noopener">Business Trends and Outlook Survey</a>. Standard errors (SE) are in percentage points. Differences can reflect sampling variation.</small>
   {!embedded&&<>
     <details>
-      <summary>All state estimates and standard errors</summary>
+      <summary>Business and staff AI use by state</summary>
       <table>
         <caption>Share of employers · Nov 2–15, 2026</caption>
         <thead><tr><th scope="col">Area</th><th scope="col">Business used AI</th><th scope="col">Staff used generative AI</th></tr></thead>
@@ -56,8 +58,23 @@ const legend=['Below 20%','20–24.9%','25–29.9%','30% or more','Withheld'];
           </tr>)}</tbody>
       </table>
     </details>
+    <details id="unsure-history">
+      <summary>Unsure about staff use · three periods</summary>
+      <p>Share of employers answering “do not know” when asked whether employees used generative AI for work. Each estimate includes its standard error in percentage points. A withheld estimate stays blank (—).</p>
+      <table>
+        <caption>“Do not know” responses · 2026</caption>
+        <thead><tr><th scope="col">Area</th><th scope="col">Oct 5–18</th><th scope="col">Oct 19 – Nov 1</th><th scope="col">Nov 2–15</th></tr></thead>
+        <tbody>{data.map(({code,name,unsure})=>
+          <tr id={'unsure-'+code}><th scope="row"><abbr title={name} aria-label={name}>{code}</abbr></th>
+            {unsure.map(([value,se])=><td>{value==='S'?<abbr title="Withheld" aria-label="Withheld">—</abbr>:<>{value}%<small>SE {se}</small></>}</td>)}</tr>)}</tbody>
+      </table>
+      <a href="/ai-usage-2026.csv" download data-cta="usage_state_csv">All responses and standard errors (CSV)</a>
+    </details>
     <details id="share-state" hidden>
-      <summary>Share or embed this map</summary>
+      <summary>Copy a citation or embed this map</summary>
+      <label>Estimate and source<textarea readonly rows="5" id="map-quote"></textarea></label>
+      <button type="button" id="copy-quote">Copy citation</button>
+      <span role="status" id="quote-status"></span>
       <p>Use the link in a newsletter or paste the HTML into a website. The map opens with your selection and the same survey dates.</p>
       <label>Link<input readonly id="map-link" /></label>
       <label>HTML<textarea readonly rows="4" id="map-html"></textarea></label>
@@ -79,7 +96,7 @@ const legend=['Below 20%','20–24.9%','25–29.9%','30% or more','Withheld'];
   #state-map :is(button,select,input,textarea){font:inherit;color:inherit;cursor:pointer;min-width:0;box-sizing:border-box}
   #state-map .questions{display:flex;background:#e5efe6;border-radius:14px;padding:4px}
   #state-map .questions button{flex:1;padding:6px;min-height:44px;font-size:.93rem;font-weight:700;line-height:1.2;border-radius:11px;background:none;border:0}
-  #state-map .questions [aria-pressed=true],#state-map #copy-map{background:#103d33;color:white}
+  #state-map .questions [aria-pressed=true],#state-map :is(#copy-map,#copy-quote){background:#103d33;color:white}
   .tiles{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:clamp(2px,.6cqw,4px);margin:14px 2px}
   #state-map .tiles button{height:clamp(26px,7.7cqw,41px);border-radius:clamp(4px,1cqw,8px);padding:0;font-size:clamp(.72rem,3.7cqw,1rem);font-weight:750;border:0}
   #state-map [data-band="0"]{background:#e9f1db}
@@ -104,9 +121,14 @@ const legend=['Below 20%','20–24.9%','25–29.9%','30% or more','Withheld'];
   #state-map table{table-layout:fixed;width:100%;font-size:.94rem;font-variant-numeric:tabular-nums;border-collapse:collapse}
   #state-map :is(th,td,caption){padding:9px 3px;overflow-wrap:anywhere;text-align:right;border-bottom:1px solid #c6d8ce}
   #state-map :is(th:first-child,caption){text-align:left}
+  #unsure-history{scroll-margin-top:100px}
+  #unsure-history tr{scroll-margin-top:110px}
+  #unsure-history tr:target{background:#e5efe6;outline:2px solid #10614e}
+  #unsure-history abbr{text-decoration:none}
+  #unsure-history small{font-size:.8rem}
   #state-map label{display:block;margin:12px auto;font-weight:700}
   #state-map :is(input,textarea){display:block;font-size:.92rem;font-weight:400;cursor:text;margin-top:6px}
-  #state-map #copy-map{font-weight:650;padding:10px 16px;border:0;border-radius:24px;min-height:44px}
+  #state-map :is(#copy-map,#copy-quote){font-weight:650;padding:10px 16px;border:0;border-radius:24px;min-height:44px}
   #state-map :focus-visible{outline:3px solid #1765af;outline-offset:2px}
   @container (max-width:430px){.selected{grid-template-columns:1fr}#state-map table{font-size:.86rem}}
 </style>

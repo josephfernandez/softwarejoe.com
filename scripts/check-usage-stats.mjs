@@ -29,6 +29,14 @@ const states=mapData.filter(([k])=>!/^state-(DC|PR)-/.test(k))
 assert.equal(states.length,46);
 assert.equal(states.filter(([a,b])=>b>a).length,40);
 assert(html.includes('40 of 46 states'));
+const uncertainty=mapData.filter(([k])=>!/^state-(DC|PR)-/.test(k)).map(([k])=>
+  ['202622','202623','202624'].map(period=>Number(pairs[k.slice(0,-8)+period+'-8'][4])));
+assert.equal(uncertainty.length,50);
+const completeStates=uncertainty.filter(r=>r.every(Number.isFinite));
+assert.equal(completeStates.length,36);
+assert.equal(completeStates.filter(row=>row.every(n=>n>=10)).length,25);
+assert(html.includes('25 of 36 states'));
+assert.deepEqual([pairs['state-NY-202624-8'][0],pairs['state-NY-202624-8'][4]],['19.6','19.5']);
 const embed=read('embed/ai-use-by-state/index.html');
 assert(embed.includes('content="noindex"')&&!/tracking\.js|gtag\(|googletagmanager|data-cta/.test(embed));
 assert(!read('sitemap-0.xml').includes('/embed/ai-use-by-state/'));
@@ -42,6 +50,8 @@ for(const doc of [html,embed]){
     const attr=doc.split('data-code="'+code+'"')[1].split('>')[0];
     const pair=JSON.parse(attr.split('data-pair="')[1].split('"')[0].replace(/&(?:#34|quot);/g,'"'));
     assert.deepEqual(pair,[first.slice(0,2),pairs[key.slice(0,-1)+'8'].slice(0,2)]);
+    const unsure=JSON.parse(attr.split('data-unsure="')[1].split('"')[0].replace(/&(?:#34|quot);/g,'"'));
+    assert.deepEqual(unsure,pairs[key.slice(0,-1)+'8'].slice(4));
   }
 }
 assert.equal(html.split(/<tbody\b[^>]*>/)[1].split('</tbody>')[0].match(/<tr[ >]/g).length,52);

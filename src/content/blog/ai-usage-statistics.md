@@ -15,6 +15,14 @@ That’s one possible explanation. The survey gives us two totals. We can’t se
 
 For the first question, businesses could count uses like forecasting and computer vision. The second asks about employees using generative tools for work. **27.9% is a share of employers.** A company with one person using a tool and a company with everyone using it could both answer yes.
 
+## Do employers know when staff use generative AI?
+
+For November 2–15, an estimated **14.4% of US employers** answered “do not know” when asked if employees used generative AI for work. In [New York](?state=NY&measure=unsure#state-map), nearly as many employers said they didn’t know (19.5%) as said yes (19.6%). The survey can’t tell us what those employees actually did.
+
+I checked three consecutive two-week periods from October 5 through November 15. In **25 of 36 states** with all three estimates published, at least 10% answered “do not know” each time. That count uses the published estimates, which have sampling error. It excludes 14 states with missing figures, DC, Puerto Rico and businesses operating across states. [Compare the three periods](#unsure-history).
+
+If you run a business, try asking your team which tools helped with last week’s work. “How did you turn those meeting notes into a proposal?” gives people a specific example to walk through.
+
 ## AI adoption by company size
 
 For November 2–15, 2026, the employee question produced a higher estimate in all seven size groups. I found the same pattern in the two preceding periods. That’s **21 out of 21 comparisons** of published percentages. Small differences can reflect sampling variation.
@@ -64,7 +72,7 @@ Choose a group above and open **Compare three periods** to save a chart for a sl
 I used the [US Census Bureau’s Business Trends and Outlook Survey](https://www.census.gov/hfp/btos/data_downloads). The December 3 release covers work during November 2–15. Businesses answered between November 16 and 29. The other two reference periods ran October 5–18 and October 19–November 1.
 
 - **Who counts.** The [survey methodology](https://www2.census.gov/data/experimental-data-products/business-trends-and-outlook-survey/methodology.pdf) covers employer businesses, with industry exclusions. Businesses without paid employees are outside its scope. Businesses operating across states or sectors have separate groups marked XX. The state file also lists DC and Puerto Rico.
-- **What counts.** I used the yes rows for question IDs 7 and 8 in the workbooks. The [survey form](https://www.census.gov/hfp/btos/downloads/BTOS%20Content%20V5%20Core%20and%20SI%20Instrument%20-%20Cycle%202-Tagged.pdf) uses the newer term “Super Intelligence” and identifies it with AI. I use AI here. The older [department comparison](/blog/ai-adoption-business-tasks/) asks different questions over a different period.
+- **What counts.** I used the yes rows for question IDs 7 and 8 and the “do not know” rows for the uncertainty comparison. The [survey form](https://www.census.gov/hfp/btos/downloads/BTOS%20Content%20V5%20Core%20and%20SI%20Instrument%20-%20Cycle%202-Tagged.pdf) uses the newer term “Super Intelligence” and identifies it with AI. I use AI here. The older [department comparison](/blog/ai-adoption-business-tasks/) asks different questions over a different period.
 - **What’s uncertain.** Nationally, 14.0% answered “do not know” about business use and 14.4% about employee use. I kept these answers in the denominator. The standard error shown for each estimate measures sampling uncertainty in percentage points. It doesn’t establish whether a difference between the two answers is statistically significant.
 
 [Download 486 national, size, state and industry rows (CSV)](/ai-usage-2026.csv) or [get my Python code](/ai-usage-2026.py.txt). Each row contains one question for one group and period, including the no and unknown answers. S means suppressed. The columns ending in `_se_pp` are standard errors in percentage points.
