@@ -101,7 +101,7 @@ export const studies = [
     slug:'ai-adoption-business-tasks', id:'industry', heading:'AI adoption by industry',
     source:'Census Bureau · 2026 AI supplement', original:census,
     finding:'14.3% vs. 7.6%', sub:'Sales and marketing vs. customer service',
-    description:'Compare employer use of AI in two business functions across 19 sectors and seven size groups. The tables include standard errors and a check for overlapping ranges.',
+    description:'Compare employer use of AI in two business functions across 19 sectors and seven size groups. Download a chart for each group with standard errors and survey dates.',
     caveat:'The same employer could use AI for both functions. The size groups and sectors are separate breakdowns.',
     csv:'ai-adoption-by-industry.csv', code:'ai-adoption-analysis.py.txt', period:'2025-11-17/2026-02-08'
   },

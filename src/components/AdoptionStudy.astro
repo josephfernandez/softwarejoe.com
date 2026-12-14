@@ -1,11 +1,6 @@
 ---
-import { readFileSync } from 'node:fs';
-const rows = readFileSync('public/ai-adoption-by-industry.csv','utf8').trim().split(/\r?\n/).slice(1).map(line => {
-  const fields = line.split(',');
-  if (fields.length !== 12) throw new Error('Unexpected AI comparison row');
-  const [kind,code,label,sales,service,gap,se1,se2,overlap] = fields;
-  return {kind,code,label:kind==='Employees' ? label+' employees' : label,sales,service,gap,se1,se2,overlap};
-});
+import { comparisons } from '../lib/adoption.mjs';
+const rows = comparisons();
 const groups = ['National','Sector','Employees'];
 const national = rows[0];
 ---
@@ -31,9 +26,16 @@ const national = rows[0];
     ))}
     <div class="scale"><span>0%</span><span>35% of employers</span></div>
     <div class="gap"><strong>{national.gap} percentage points</strong><span> between the estimates</span></div>
-    <p class="errors">Standard errors in percentage points are 0.11 for sales and marketing and 0.09 for customer service.</p>
-    <p class="warning" hidden>The two ranges overlap. Treat this gap cautiously.</p>
+    <p class="errors">Standard errors in percentage points are {national.se1} for sales and marketing and {national.se2} for customer service.</p>
+    <p class="warning" hidden>The ranges of ±2 standard errors overlap. Treat this gap cautiously.</p>
   </div>
+  <div class="chart-actions">
+    <button type="button" hidden>Copy chart link</button>
+    <a href={national.chart} download>Download chart (PNG)</a>
+  </div>
+  <div class="copy-status" role="status"></div>
+  <input readonly hidden aria-label="Chart link to copy" />
+  <noscript>Open the tables below to see every industry and team size. This chart shows national data.</noscript>
   <p>Each figure uses all employers in the selected group covered by the survey. A business can report both uses. Industry and team size are separate views.</p>
   <div class="files">
     <a href="/ai-adoption-brief.pdf" data-cta="research_pdf">Read the two-page brief (PDF)</a>
@@ -56,6 +58,28 @@ const national = rows[0];
 <script>
   const root = document.querySelector<HTMLElement>('#compare-ai')!;
   const select = root.querySelector('select')!;
+  const download = root.querySelector<HTMLAnchorElement>('.chart-actions a')!;
+  const copy = root.querySelector<HTMLButtonElement>('.chart-actions button')!;
+  const status = root.querySelector<HTMLElement>('.copy-status')!;
+  const field = root.querySelector<HTMLInputElement>('input')!;
+  const canonical = document.querySelector<HTMLLinkElement>('link[rel=canonical]')!.href;
+  const seen = new Set<string>();
+  function record(event:string){
+    if(seen.has(event)) return;
+    seen.add(event);
+    (window as Window & {gtag?:(...args:string[])=>void}).gtag?.('event',event);
+  }
+  function chartLink(){
+    const link=new URL(canonical);
+    if(select.value!=='US') link.searchParams.set('group',select.value);
+    link.hash='compare-ai';
+    return link.href;
+  }
+  function resetCopy(){
+    status.textContent='';
+    field.value='';
+    field.hidden=true;
+  }
   function showSelection(){
     const row = JSON.parse(select.selectedOptions[0].dataset.row!);
     root.querySelector('h3')!.textContent=row.label;
@@ -67,16 +91,57 @@ const national = rows[0];
     root.querySelector('.gap strong')!.textContent=row.gap+' percentage points';
     root.querySelector('.errors')!.textContent='Standard errors in percentage points are '+row.se1+' for sales and marketing and '+row.se2+' for customer service.';
     root.querySelector<HTMLElement>('.warning')!.hidden=row.overlap!=='Yes';
+    download.setAttribute('href',row.chart);
+    resetCopy();
   }
+  const params = new URL(location.href).searchParams.getAll('group');
+  if(params.length===1 && Array.from(select.options).some(o=>o.value===params[0])){
+    select.value=params[0];
+    record('industry_chart_open');
+  }
+  showSelection();
   select.parentElement!.hidden=false;
-  select.addEventListener('change',showSelection);
-  select.addEventListener('change',()=>{
-    (window as Window & {gtag?:(...args:string[])=>void}).gtag?.('event','industry_ai_compared');
-  },{once:true});
+  copy.hidden=false;
   window.addEventListener('pageshow',showSelection);
+  select.addEventListener('change',()=>{
+    showSelection();
+    record('industry_ai_compared');
+    // Keep a bookmarked comparison accurate after a change, without adding history entries.
+    const url=new URL(location.href);
+    if(url.searchParams.has('group')){
+      if(select.value==='US') url.searchParams.delete('group');
+      else url.searchParams.set('group',select.value);
+      history.replaceState(history.state,'',url);
+    }
+  });
+  download.addEventListener('click',()=>record('industry_chart_png'));
+  copy.addEventListener('click',async ()=>{
+    const link=chartLink();
+    resetCopy();
+    try {
+      await navigator.clipboard.writeText(link);
+    } catch {
+      if(link!==chartLink()) return;
+      status.textContent='Select and copy this chart link';
+      field.value=link;
+      field.hidden=false;
+      field.focus();
+      field.select();
+      return;
+    }
+    if(link===chartLink()) status.textContent='Chart link copied';
+    record('industry_chart_link');
+  });
 </script>
 <style>
-  #compare-ai{margin:24px 0;padding:clamp(14px,3vw,30px);border:1px solid var(--border);background:white;border-radius:22px}
+  #compare-ai{scroll-margin-top:86px;margin:24px 0;padding:clamp(14px,3vw,30px);border:1px solid var(--border);background:white;border-radius:22px}
+  .chart-actions{display:flex;align-items:center;gap:4px 20px;flex-wrap:wrap;margin-top:12px;font-size:.96rem;font-weight:700}
+  .chart-actions button{font:inherit;border:1px solid var(--accent);border-radius:9px;color:var(--accent);background:white;padding:8px 14px;cursor:pointer;min-height:44px}
+  .chart-actions button:hover{background:#f2f8f5}
+  .chart-actions a{display:flex;align-items:center;min-height:44px}
+  .copy-status{color:var(--accent);font-size:.92rem;font-weight:650}
+  #compare-ai input{width:100%;padding:10px;font:inherit;border:1px solid var(--text-muted);border-radius:8px}
+  @media(max-width:480px){.chart-actions{justify-content:center}.chart-actions button{width:100%}}
   .kicker{font-size:.83rem;color:var(--accent);font-weight:750;letter-spacing:.02em}
   #compare-ai h2{margin:8px 0 20px;font-size:1.55rem}
   label{font-weight:700;font-size:1rem}

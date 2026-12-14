@@ -1,8 +1,9 @@
 ---
 title: "AI adoption by industry in 2026 | Sales vs. customer service"
-description: "Compare AI use in sales and customer service across 19 industries and seven employer sizes. Explore Census estimates, uncertainty and downloadable data."
+description: "Compare AI use in sales and customer service across 19 industries and seven employer sizes. Download a chart for each group with Census data and survey dates."
 focusKeyword: "AI adoption by industry"
 publishDate: 2026-12-12
+updatedDate: 2026-12-13
 relatedHub: "/ai-assistant-setup/"
 relatedHubLabel: "See how I set up an AI assistant"
 ---
@@ -63,4 +64,6 @@ Joe Fernandez, [AI adoption by industry in 2026, sales vs. customer service](htt
 
 [Download the Python analysis](/ai-adoption-analysis.py.txt) and save it as `compare.py` beside the original Census workbook. Run `python compare.py AI_Supplement_Table_2026.xlsx > comparison.csv` with Python 3.9 or later. The script checks the source file against the December 12 snapshot and stops if it has changed.
 
-[Download the chart (SVG)](/ai-adoption-by-industry.svg) or [browse the research library](/research/) for the other studies, sources and correction contact.
+To use a chart in a presentation, [choose an industry or team size](#compare-ai) and download the PNG. Use **Copy chart link** to send readers straight to those figures. Each chart includes the survey dates and source.
+
+[Download the overview chart (SVG)](/ai-adoption-by-industry.svg) or [browse the research library](/research/) for the other studies, sources and correction contact.
