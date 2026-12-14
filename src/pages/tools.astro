@@ -18,7 +18,7 @@ const groups = [...new Set(sheets.map(s=>s.group))];
 const sections=[
   {name:'Time and dates',items:[11,9,0,1,6,12]},
   {name:'Pricing and costs',items:[7,4,3,10]},
-  {name:'Automation',items:[2,5,8,13]}
+  {name:'Automation',items:[2,5,8,13,14]}
 ];
 const calculators = [
   ['/time-card-calculator/','Time card calculator','Enter lunch times or break minutes. Download one or two weeks of shifts.'],
@@ -35,6 +35,7 @@ const calculators = [
   ['/time-duration-calculator/','Time duration calculator','Count elapsed time between two clocks or dates, even across time zones.'],
   ['/blog/how-many-business-days-in-a-year/','Annual work calendar','Count working days and hours after holidays and vacation. Print the year or download each day.'],
   ['/blog/what-is-a-token-in-ai/','AI token counter','Count tokens in a prompt and compare how two encodings split the same text.'],
+  ['/blog/how-to-use-ai-in-your-business/#email-trial','AI email test','Copy ten customer prompts, check the replies and save your scorecard.'],
 ];
 ---
 <BaseLayout title={title} description={description} image="/og/tools.png">

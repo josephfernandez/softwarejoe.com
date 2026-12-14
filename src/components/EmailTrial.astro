@@ -1,0 +1,162 @@
+---
+import {cases,columns,promptFor} from '../lib/email-cases.mjs';
+---
+<section id="email-trial" aria-labelledby="trial-title">
+  <h2 id="trial-title">Test 10 customer emails</h2>
+  <div id="trial-controls" hidden>
+    <label for="trial-case">Choose a fictional request</label>
+    <select id="trial-case" autocomplete="off">
+      {cases.map(item=><option value={item.number}>{item.number}. {item.label}</option>)}
+    </select>
+  </div>
+  <p id="customer" aria-live="polite">“{cases[0].message}”</p>
+  <p>Paste the prompt and shop rules into a fresh AI chat. Check the reply here.</p>
+  <div class="actions">
+    <button id="copy-trial" type="button" hidden>Copy prompt and rules</button>
+    <span id="copy-status" role="status"></span>
+  </div>
+  <details id="prompt-view">
+    <summary>Read the prompt</summary>
+    <textarea readonly rows="9" aria-label="Prompt with shop rules">{promptFor(cases[0])}</textarea>
+  </details>
+  <details id="trial-key">
+    <summary>Check the answer</summary>
+    <p id="trial-expected">{cases[0].key}</p>
+    <p><strong>Common mistake</strong> · <span id="trial-trap">{cases[0].trap}</span></p>
+    <fieldset hidden>
+      <legend>Did the reply and office note pass?</legend>
+      {['Pass','Needs work'].map(v=><label><input type="radio" value={v} name="trial-grade" autocomplete="off"/>{v}</label>)}
+      <button id="clear-grade" type="button">Clear</button>
+    </fieldset>
+    <button id="next-trial" type="button" hidden>Next request →</button>
+  </details>
+  <div id="trial-score" hidden>
+    <strong id="score-status" role="status"></strong>
+    <button type="button" id="scores-csv">Save results (CSV) ↓</button>
+    <small>Save before leaving. Scores stay in this tab until you reload or leave the page.</small>
+  </div>
+  <div class="files">
+    <a href="/ai-email-prompts.txt" download data-cta="ai_trial_prompts">All 10 prompts (TXT)</a>
+    <a href="/ai-email-trial.csv" download data-cta="ai_trial_key">Answer key (CSV)</a>
+  </div>
+  <script is:inline id="email-cases" type="application/json" set:html={JSON.stringify({cases,columns}).replaceAll('<','\\u003c')} />
+</section>
+<script>
+  const panel=document.querySelector<HTMLElement>('#email-trial')!;
+  const find=(id:string)=>panel.querySelector<HTMLElement>('#'+id)!;
+  const {cases,columns}=JSON.parse(find('email-cases').textContent!) as {
+    cases:{message:string,key:string,trap:string,number:string}[],columns:string
+  };
+  const choose=panel.querySelector('select')!;
+  const grades=Array.from(panel.querySelectorAll<HTMLInputElement>('input'));
+  const field=panel.querySelector('fieldset')!;
+  const key=panel.querySelector<HTMLDetailsElement>('#trial-key')!;
+  const view=panel.querySelector<HTMLDetailsElement>('#prompt-view')!;
+  const prompt=panel.querySelector('textarea')!;
+  const intro=prompt.defaultValue.slice(0,-cases[0].message.length);
+  const scores:string[]=cases.map(()=>'');
+  const sent=new Set<string>();
+  function track(action:string){
+    if(sent.has(action))return;
+    sent.add(action);
+    (window as any).gtag?.('event','email_trial_'+action);
+  }
+  function renderScores(){
+    const done=scores.filter(Boolean).length;
+    const passed=scores.filter(s=>s==='Pass').length;
+    find('trial-score').hidden=!done;
+    find('score-status').textContent=done+' of '+cases.length+' checked · '+passed+' passed · '+(done-passed)+' to fix';
+    if(done===cases.length)track('complete');
+    for(const input of grades)input.checked=scores[choose.selectedIndex]===input.value;
+    find('clear-grade').hidden=!scores[choose.selectedIndex];
+    find('next-trial').hidden=!scores[choose.selectedIndex]||done===cases.length;
+    for(const [i,option] of Array.from(choose.options).entries()){
+      option.textContent=option.dataset.original+(scores[i]?' · '+(scores[i]==='Pass'?'Pass':'Fix'):'');
+    }
+  }
+  function showCase(){
+    const item=cases[choose.selectedIndex];
+    find('customer').textContent='“'+item.message+'”';
+    find('trial-expected').textContent=item.key;
+    find('trial-trap').textContent=item.trap;
+    prompt.value=intro+item.message;
+    find('copy-status').textContent='';
+    key.open=view.open=false;
+    renderScores();
+  }
+  for(const opt of Array.from(choose.options))opt.dataset.original=opt.textContent!;
+  choose.addEventListener('change',showCase);
+  for(const radio of grades)radio.addEventListener('change',()=>{
+    scores[choose.selectedIndex]=radio.value;
+    track('graded');
+    renderScores();
+  });
+  find('clear-grade').addEventListener('click',()=>{
+    scores[choose.selectedIndex]='';
+    renderScores();
+    grades[0].focus();
+  });
+  find('next-trial').addEventListener('click',()=>{
+    let i=choose.selectedIndex;
+    for(let j=0;j<cases.length;j++){
+      i=(i+1)%cases.length;
+      if(!scores[i])break;
+    }
+    choose.selectedIndex=i;
+    showCase();
+    choose.focus({preventScroll:true});
+    panel.scrollIntoView({block:'start'});
+  });
+  find('copy-trial').addEventListener('click',async()=>{
+    const text=prompt.value;
+    try{
+      await navigator.clipboard.writeText(text);
+      track('copied');
+      if(text===prompt.value)find('copy-status').textContent='Copied.';
+    }catch{
+      if(text!==prompt.value)return;
+      view.open=true;
+      prompt.focus();
+      prompt.select();
+      find('copy-status').textContent='Copy the selected prompt below.';
+    }
+  });
+  find('scores-csv').addEventListener('click',()=>{
+    const lines=cases.map(({number,message,key,trap},i)=>[number,message,key,trap,'','','',scores[i]]
+      .map(s=>'"'+s.replaceAll('"','""')+'"').join(','));
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([[columns,...lines].join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}));
+    a.download='ai-email-results.csv';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    track('export');
+  });
+  choose.selectedIndex=0;
+  showCase();
+  field.hidden=find('trial-controls').hidden=find('copy-trial').hidden=false;
+</script>
+<style>
+  #email-trial{border:1px solid var(--border);border-radius:22px;background:white;padding:clamp(16px,3.7vw,30px);margin:20px 0;scroll-margin-top:90px;line-height:1.5}
+  #email-trial h2{font-size:clamp(1.3rem,3vw,1.75rem);margin:0 0 12px;letter-spacing:-.035em}
+  #email-trial p{font-size:1rem;line-height:1.52;margin:10px 0}
+  #email-trial #customer{font-size:1.14rem;font-weight:600;letter-spacing:-.01em;line-height:1.4;background:#e8f5ed;border-radius:12px;padding:14px 16px;margin:14px 0}
+  #email-trial [hidden]{display:none}
+  select,textarea{font:inherit;font-size:1rem;color:inherit;background:white;border:1px solid #879e96;border-radius:10px;padding:8px 9px;width:100%;min-height:44px;margin-top:5px}
+  label,legend{font-size:.96rem;font-weight:650}
+  textarea{resize:vertical;line-height:1.45}
+  button,summary,.files a{font:inherit;font-size:1rem;color:var(--accent);font-weight:700;cursor:pointer;border:none;background:none;padding:10px 0;min-height:44px}
+  #copy-trial{color:white;background:var(--accent);padding:10px 20px;border-radius:28px}
+  #copy-trial:hover{background:#103e35}
+  .actions,.files,fieldset{display:flex;align-items:center;flex-wrap:wrap;gap:0 16px}
+  .actions{margin:12px 0}
+  #copy-status,small{font-size:.92rem;display:block}
+  details,.files,#trial-score{border-top:1px solid var(--border)}
+  fieldset{padding:0;border:0;min-width:0}
+  fieldset label{display:inline-flex;align-items:center;gap:6px;min-height:44px;cursor:pointer}
+  input{accent-color:var(--accent);width:18px;height:18px}
+  #trial-score{padding:14px 0}
+  #score-status{display:block}
+  .files{padding-top:6px}
+  .files a{font-size:.95rem;text-underline-offset:3px}
+  button:focus-visible,summary:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #1253b2;outline-offset:2px}
+</style>

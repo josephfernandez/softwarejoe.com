@@ -1,6 +1,6 @@
 ---
-title: "AI for Small Business — Try 4 Tools on One Order"
-description: "See how small firms use AI by team size, catch errors in a sample email and test four AI tools on one order. Includes a free worksheet and Census data."
+title: "How to Use AI for Small Business"
+description: "Learn how to use AI for business with 10 customer email prompts. Check replies against an answer key, compare four AI tools and save a free worksheet."
 focusKeyword: "AI for small business"
 publishDate: 2026-06-20
 updatedDate: 2026-12-13
@@ -100,7 +100,9 @@ The same principle applies to a phone assistant. The [five-call receptionist tes
 
 ## How to use AI without wasting money
 
-[Download the ten-message test sheet (CSV)](/ai-email-trial.csv). Each row contains a fictional customer request, the expected response and a mistake to watch for. Treat each row as a separate job. Use the shop rules above and give the assistant only the customer message and rules. Keep the answer key for your reviewer.
+[Download the ten-message test sheet (CSV)](/ai-email-trial.csv). Each row contains a fictional customer request, the expected response and a mistake to watch for. Use the [prompts without answers](/ai-email-prompts.txt) in separate chats. For a fair comparison, give each tool the same messages. [Save a scorecard](#email-trial) for each one.
+
+I’d treat a made-up price or a false appointment as a reason to stop, even if the other nine drafts pass. Find out which instruction or missing record led to the mistake, then test a fresh example.
 
 1. Time the work by hand, including the final check.
 2. Repeat it with the tool. Include setup, review and corrections.
