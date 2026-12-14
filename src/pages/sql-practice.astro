@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import SqlPractice from '../components/SqlPractice.astro';
+import {problems,groups} from '../lib/sql-problems.mjs';
+
+const title='SQL Practice Online | 15 Problems With Answers | Software Joe';
+const description='Write and run SQLite queries in your browser. Fix 15 SQL practice problems on filtering, joins, GROUP BY and window functions. See which rows break your query.';
+---
+<BaseLayout title={title} description={description} image="/og/sql-practice.png">
+  <Nav />
+  <main>
+    <header>
+      <a href="/learn/">Learn with Joe Fernandez</a>
+      <h1>SQL practice problems</h1>
+      <p>Each starter query has a bug. Run it, find the row that proves it wrong and fix it. The same query has to work on four different days at two pickup shops and a new branch.</p>
+      <a href="#questions">Browse all 15 exercises and answers ↓</a>
+    </header>
+    <SqlPractice />
+    <section id="questions" aria-labelledby="list-title">
+      <h2 id="list-title">15 SQL exercises with answers</h2>
+      <p>One order is identified by its shop and job number. A job can have several pickups, and two shops can use the same number. Sort ascending unless the question says otherwise.</p>
+      {groups.map((name,i)=><div>
+        <h3>{name}</h3>
+        {problems.filter(p=>p.group===i).map(p=><article>
+          <h4><a href={'?problem='+p.id+'#editor'}>{p.n}. {p.title} →</a></h4>
+          <p>{p.task}</p>
+          <details><summary>Check the answer</summary><pre><code>{p.answer}</code></pre><p>{p.why}</p></details>
+        </article>)}
+      </div>)}
+    </section>
+    <section class="notes">
+      <h2>Why test a correct-looking answer?</h2>
+      <p>On opening day, every pickup is either Ready or on Hold. Excluding Hold looks right. Then a cancellation arrives. The first query still runs, but the result now tells someone to collect a canceled order.</p>
+      <p>Each exercise runs on opening day, a day with a cancellation, a busy Friday and a day without pickups. An independent calculation checks the rows. Four checks can expose mistakes, but they can’t prove a query works on every database.</p>
+      <p>For a visual explanation, <a href="/sql-join-visualizer/">trace joins one row at a time</a>. For offline practice, <a href="/sql-practice.sql" download>download the SQLite file</a> and open it in an empty database. Run the setup once, then edit each starter query.</p>
+      <h2>Teaching a class?</h2>
+      <p>Choose a problem and copy the link or embed code above. The embedded exercise runs locally with no sign-in or analytics. Ask learners to predict the failing case before they run their query.</p>
+      <p>Inspect the <a href="https://github.com/josephfernandez/softwarejoe.com/blob/master/src/lib/sql-check.mjs">row checks</a> and <a href="/sql-js-license.txt">sql.js license</a>. The SQLite engine loads only when you run your first query.</p>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+<style>
+  main{max-width:1090px;padding-bottom:30px}
+  header{padding:clamp(22px,4vw,42px) 0 22px}
+  h1{font-size:clamp(2.1rem,6vw,3.7rem);letter-spacing:-.055em;line-height:1.08;margin:10px 0}
+  h2{font-size:clamp(1.55rem,4vw,2rem);letter-spacing:-.04em;line-height:1.2;margin:26px 0 10px}
+  h3{font-size:1.37rem;margin:22px 0 0}
+  h4{font-size:1.14rem}
+  p{font-size:1.05rem;color:var(--text-muted);margin:8px 0;max-width:790px}
+  a,summary{color:var(--accent);text-underline-offset:4px;font-weight:700}
+  #questions,.notes{max-width:750px;margin:36px auto;scroll-margin-top:90px}
+  article{padding:16px 0;border-bottom:1px solid var(--border)}
+  summary{cursor:pointer;padding:8px 0}
+  pre{background:#123b32;color:white;padding:16px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+  @media(max-width:650px){main{padding-inline:12px}p{font-size:1rem}}
+  @media print{header,:global(.nav),:global(#editor),:global(footer),summary,.notes{display:none}article{break-inside:avoid}}
+</style>

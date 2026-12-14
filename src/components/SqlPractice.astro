@@ -1,0 +1,129 @@
+---
+import {problems,datasets,columns,groups} from '../lib/sql-problems.mjs';
+const {embedded=false}=Astro.props;
+---
+<section id="editor" data-embedded={String(embedded)} aria-label="SQL practice editor" hidden>
+  <div class="heading">
+    <label>Practice problem
+      <select id="problem">
+        {groups.map((g,i)=><optgroup label={g}>{problems.filter(p=>p.group===i).map(p=><option value={p.id}>{p.n}. {p.title}</option>)}</optgroup>)}
+      </select>
+    </label>
+    {!embedded&&<div class="progress"><span id="progress-count"></span><progress max={problems.length} value="0" aria-label="Solved problems"></progress></div>}
+  </div>
+  <h2 id="sql-title" tabindex="-1"></h2>
+  <p id="sql-task"></p>
+  <div class="switches" role="group" aria-label="Inspect sample data">
+    {datasets.map((data,i)=><button data-set={i} aria-pressed={i===0?'true':'false'}>{data.name}</button>)}
+  </div>
+  <div class="desk">
+    <div class="source">
+      {Object.entries(columns).map(([name,cols])=><div class="scroll">
+        <table>
+          <caption>{name}</caption>
+          <thead><tr>{cols.map(col=><th scope="col">{col}</th>)}</tr></thead>
+          <tbody id={'rows-'+name}></tbody>
+        </table>
+      </div>)}
+    </div>
+    <div class="write">
+      <div class="bar"><label for="sql-input">Your SQL</label><button id="sql-reset">Reset query</button></div>
+      <textarea id="sql-input" aria-describedby="sql-rules" rows="7" maxlength="4000" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off"></textarea>
+      <div class="runbar"><button id="sql-run">Run &amp; check →</button><button id="sql-stop" hidden>Stop</button><span id="key-tip">Ctrl / ⌘ + Enter</span></div>
+      <details id="sql-tip"><summary>Get a hint</summary><p></p></details>
+    </div>
+  </div>
+  <div class="review">
+    <p id="sql-status" role="status" aria-atomic="true"></p>
+    <div class="results">
+      <div id="submitted" hidden><h3>Your rows</h3><div class="scroll" id="sql-actual"></div></div>
+      <div><h3 id="expected-label">Expected rows</h3><div class="scroll" id="sql-wanted"></div></div>
+    </div>
+    <button id="sql-next" hidden>Next problem →</button>
+  </div>
+  <p id="sql-rules">Run one SELECT or WITH query. All four samples check values, column order, duplicate rows and sorting. Column names can differ. Only the fictional tables above are available.</p>
+  <details id="solution">
+    <summary>See a solution and why it works</summary>
+    <pre><code id="solution-code"></code></pre>
+    <p id="solution-why"></p>
+    <button id="sql-load">Use this solution</button>
+  </details>
+  {embedded?<a id="course" href="/sql-practice/" target="_blank" rel="noopener noreferrer">Practice all 15 problems with Software Joe ↗</a>:
+    <div id="teaching">
+      <div class="share">
+        <button id="copy-task">Copy problem link</button>
+        <button id="embed-task">Copy embed code</button>
+        <a href="/sql-practice.sql" download id="worksheet">Download practice SQL ↓</a>
+      </div>
+      <p id="sql-info" role="status"></p>
+      <textarea aria-label="Copy manually" id="sql-manual" readonly hidden rows="3"></textarea>
+      <p>Links and embeds open the starter query for this problem. Your edits stay in this tab. This browser remembers which exercises passed. <button id="clear-solved">Clear progress</button></p>
+    </div>}
+</section>
+<noscript><p>Enable JavaScript to edit SQL or <a href="/sql-practice.sql">download the practice file</a> for SQLite.</p></noscript>
+<script>
+  import '../lib/sql-editor.js';
+</script>
+<style>
+  #editor{--green:#123b32;background:white;border:1px solid var(--border);border-radius:22px;padding:clamp(14px,2.6vw,28px);line-height:1.48;scroll-margin-top:84px}
+  #editor [hidden],#editor[hidden]{display:none!important}
+  #editor h2{margin:18px 0 4px;font-size:clamp(1.5rem,3.7vw,2rem);line-height:1.12;letter-spacing:-.045em}
+  #editor h3{font-size:1rem;margin:0 0 5px;font-weight:760}
+  #editor p{margin:6px 0;color:var(--text-muted);font-size:1.01rem}
+  #editor a,summary{font-size:1rem;font-weight:700;color:var(--accent);text-underline-offset:4px}
+  .heading,.bar,.runbar,.switches,.share{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+  .heading,.bar{justify-content:space-between}
+  label{display:block;font-size:.97rem;font-weight:730}
+  .heading label{flex:1;min-width:0}
+  .progress{display:grid;gap:4px;font-size:.93rem}
+  progress{height:10px;max-width:140px;accent-color:var(--accent)}
+  select,button{cursor:pointer;background:white;color:var(--green);border:1px solid #78988d;border-radius:26px;font:700 1rem/1.3 'DM Sans',sans-serif;padding:10px 15px;min-height:44px}
+  select{display:block;width:100%;max-width:440px;border-radius:10px;margin-top:3px}
+  button:hover{background:#e2f4ea}
+  button:disabled{cursor:wait;opacity:.65}
+  .switches{margin:18px 0 16px;gap:7px}
+  .switches button{font-size:.92rem;padding:8px 14px}
+  .switches button[aria-pressed=true],#sql-next{background:var(--green);color:white}
+  .desk{display:grid;grid-template-columns:1fr 1.25fr;gap:20px;align-items:start}
+  .source,.write,.scroll,.results>div{min-width:0}
+  .scroll{overflow:auto}
+  .scroll+.scroll{margin-top:12px}
+  #editor :global(table){width:100%;font-size:.93rem;font-variant-numeric:tabular-nums;border-collapse:collapse}
+  #editor :global(caption){text-align:left;font:700 1rem/1.5 monospace;margin-bottom:4px}
+  #editor :global(th),#editor :global(td){text-align:left;padding:5px 8px;border-bottom:1px solid #dceae3}
+  #editor :global(th){background:#e7f3eb;font:700 .95rem/1.4 monospace}
+  #editor :global(tr.changed){background:#ffe1a4}
+  #editor :global(.empty){font-style:italic;color:var(--text-muted)}
+  .write{background:var(--green);padding:14px 18px;border-radius:15px;color:#f1fff8}
+  .bar button,.runbar button,.write summary{color:white;background:none;border:none;padding:7px 0;font-size:.94rem;text-decoration:underline;text-underline-offset:4px}
+  #sql-run{background:#ffdc7a;color:var(--green);padding:10px 18px;text-decoration:none;font-size:1.01rem}
+  #sql-run:hover{background:#ffedb9}
+  .write :focus-visible{outline-color:#ffdc7a}
+  textarea,pre{display:block;width:100%;min-width:0;margin:6px 0 12px;border-radius:9px;color:#f6fff6;background:#092b25;border:1px solid #7ba196;font:1rem/1.5 Consolas,monospace;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;resize:vertical}
+  summary{cursor:pointer;padding:10px 0}
+  #editor .write p{color:#e6f3ea}
+  #key-tip{font-size:.9rem}
+  .review{margin-top:16px;background:#f5f7f2;border-radius:13px;padding:16px}
+  #editor #sql-status{font-weight:700;color:#85370c;margin:0 0 10px}
+  #editor #sql-status[data-pass=true]{color:#075a35}
+  .results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  #sql-next,#sql-load{margin-top:12px}
+  #editor #sql-rules,#editor #teaching p{font-size:.93rem;margin:12px 0}
+  .share{margin-top:14px}
+  #teaching{margin-top:10px;padding-top:4px;border-top:1px solid var(--border)}
+  #clear-solved{border:none;padding:2px 4px;text-decoration:underline;font-size:.95rem}
+  #course{display:block;margin-top:8px}
+  @media(max-width:800px){
+    .desk{grid-template-columns:minmax(0,1fr);gap:14px}
+    .write{padding:10px 12px}
+    .heading{display:block}
+    .progress{display:flex;align-items:center;gap:12px;margin-top:8px}
+    .switches{display:grid;grid-template-columns:1fr 1fr}
+    .switches button{padding:7px 4px;font-size:.87rem}
+    #editor :global(th),#editor :global(td){font-size:.85rem;padding:5px}
+    #editor :global(table){font-size:.85rem}
+    #key-tip{display:none}
+    .review{padding:12px}
+  }
+  @media(max-width:580px){.results{grid-template-columns:minmax(0,1fr)}}
+</style>

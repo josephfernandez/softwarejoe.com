@@ -17,6 +17,8 @@ Both notebooks include their sample data and answer keys. You can run them offli
 
 <img src="public/sql-joins-cheat-sheet.png" alt="SQL join diagrams showing the order and pickup rows returned by five queries" width="480">
 
+[Run 15 SQL practice problems](https://softwarejoe.com/sql-practice/?utm_source=joe_repository&utm_medium=referral&utm_campaign=sql_practice) · [Download the SQLite exercises](public/sql-practice.sql)
+
 [Print the single-page diagram](public/sql-joins-cheat-sheet.pdf) · [Download the sample tables](public/sql-joins.sql) · [Browse the lessons](https://softwarejoe.com/learn/)
 
 ## When does 1:30 AM to 1:30 AM take an hour?
