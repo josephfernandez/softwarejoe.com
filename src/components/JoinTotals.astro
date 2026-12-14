@@ -1,0 +1,123 @@
+---
+import {scores,queries,totals,prices,startPrices} from '../lib/join-totals.mjs';
+const methods=[
+  ['inner','INNER JOIN','Count O1 twice and skip O3.'],
+  ['left','LEFT JOIN','Keep O3 but count O1 twice.'],
+  ['distinct','SUM(DISTINCT dollars)','Count each different amount once.'],
+  ['summary','Group pickups first','Keep one row per order.']
+] as const;
+const initial=totals(startPrices);
+---
+<section id="join-totals" aria-labelledby="total-title">
+  <h2 id="total-title">Why a SQL join can double-count sales</h2>
+  <p>I gave the three orders above a price each. A report should count each order once, even if it hasn’t been picked up. The INNER JOIN returns <b>$280</b>. So does the orders table. Can you find the bug?</p>
+  <div class="experiment">
+    <div class="lab">
+      <h3>Change the order values</h3>
+      <p>Try changing O3 from $80 to $95. Watch which totals move.</p>
+      <div class="inputs">
+        {startPrices.map((value,i)=><label>O{i+1}
+          <select disabled aria-label={'Order '+(i+1)+' price in dollars'}>
+            {prices.map(v=><option selected={v===value} value={v}>${v}</option>)}
+          </select>
+        </label>)}
+      </div>
+      <div class="receipt">
+        <span>Orders total</span>
+        <b id="real-total">${initial.base}</b>
+      </div>
+      <div aria-live="polite" aria-atomic="true" id="balance">
+        <b>The errors cancel out.</b> O1 adds an extra $80. The missing O3 takes $80 away.
+      </div>
+      <button type="button" id="reset-orders" hidden>Reset prices</button>
+    </div>
+    <div>
+      {methods.map(([key,label,explain])=><div class="method" data-method={key}>
+        <div class="line"><b>{label}</b><output>${initial[key]}</output></div>
+        <p>{explain}</p>
+        <small>{scores[key]} of 27 totals correct</small>
+      </div>)}
+    </div>
+  </div>
+  <p>O1 has two pickups, O2 has one and O3 has none. The INNER JOIN adds O1 + O1 + O2. When O1 and O3 have the same price, two mistakes hide each other. <a href="?join=INNER#lab">Trace those three pairs</a>.</p>
+  <h3>Does SUM(DISTINCT) fix duplicate rows?</h3>
+  <p>Here it removes repeated prices. Two separate $80 orders still deserve $160 in the total. With the original prices, <code>SUM(DISTINCT o.dollars)</code> counts $80 just once, plus $120. It returns $200.</p>
+  <details>
+    <summary>See all four SQL queries and the fix</summary>
+    <p>For total sales alone, use <code>{queries.base}</code>. If you also need the pickup count, group the pickups by shop and job first. Each order then matches at most one group. I assume each shop uses an order number only once.</p>
+    {methods.map(([key,label])=><div class="query"><h4>{label}</h4><pre><code>{queries[key]}</code></pre></div>)}
+    <p>The last query counts three matching pickup records, including the one on hold. It ignores pickup P4 because no order matches it. The SQL setup with prices is in the notebook below.</p>
+  </details>
+  <details>
+    <summary>How I checked all 27 combinations</summary>
+    <p>Each order can be $80, $95 or $120. I kept the pickup rows fixed and tested all 3 × 3 × 3 assignments against the sum of the orders. INNER JOIN passed the nine checks where O1 and O3 had the same price. SUM(DISTINCT) with LEFT JOIN passed the six with three different prices. Changing the values here shows one case at a time. The counts cover all 27.</p>
+    <p>This simulation shows how a test can pass by accident. The counts say nothing about the frequency of these mistakes in real sales reports.</p>
+  </details>
+  <aside>
+    <h3>SQL join practice with answers</h3>
+    <p>Edit the queries in a Jupyter notebook and run them against SQLite. Try five exercises, then add a pickup and see if your fix still works. The notebook contains its own data and uses Python’s standard library.</p>
+    <div class="files">
+      <a id="sql-book" href="/sql-join-practice.ipynb" download>Download notebook (.ipynb) ↓</a>
+      <a id="sql-colab" href="https://colab.research.google.com/github/josephfernandez/softwarejoe.com/blob/master/public/sql-join-practice.ipynb">Open in Google Colab ↗</a>
+    </div>
+    <small>Colab may ask you to sign in. You can also run the file offline in Jupyter with Python 3.9 or later.</small>
+  </aside>
+</section>
+<script>
+  import {startPrices,totals} from '../lib/join-totals.mjs';
+  const area=document.getElementById('join-totals')!;
+  const inputs=[...area.querySelectorAll('select')];
+  const reset=area.querySelector('button')!;
+  function paint(){
+    const values=inputs.map(el=>Number(el.value));
+    const result=totals(values);
+    const diff=result.inner-result.base;
+    area.querySelector('#real-total')!.textContent='$'+result.base;
+    const status=document.createElement('b');
+    status.textContent=diff===0?'The errors cancel out.':'The INNER JOIN is $'+Math.abs(diff)+(diff>0?' too high.':' too low.');
+    area.querySelector('#balance')!.replaceChildren(status,' O1 adds an extra $'+values[0]+'. The missing O3 takes $'+values[2]+' away.');
+    area.querySelectorAll<HTMLElement>('[data-method]').forEach(el=>{
+      const key=el.dataset.method as keyof typeof result;
+      el.querySelector('output')!.textContent='$'+result[key];
+    });
+  }
+  function track(event:string){(window as any).gtag?.('event',event)}
+  for(const el of inputs){el.disabled=false;el.onchange=paint}
+  area.addEventListener('change',()=>track('sql_totals_changed'),{once:true});
+  reset.hidden=false;
+  reset.onclick=()=>{inputs.forEach((el,i)=>el.value=String(startPrices[i]));paint()};
+  area.querySelector('#sql-book')!.addEventListener('click',()=>track('sql_notebook_click'),{once:true});
+  area.querySelector('#sql-colab')!.addEventListener('click',()=>track('sql_colab_click'),{once:true});
+  paint();
+  window.addEventListener('pageshow',paint);
+</script>
+<style>
+  section{max-width:765px;margin:48px auto;scroll-margin-top:92px}
+  h2,h3{letter-spacing:-.035em;line-height:1.15}
+  h2{font-size:clamp(1.65rem,4vw,2.18rem)}
+  h3{font-size:1.38rem;margin-top:26px}
+  p{margin:12px 0 18px;color:var(--text-muted)}
+  .experiment{display:grid;grid-template-columns:1fr 1.08fr;gap:24px;margin:24px 0}
+  .lab{padding:22px;background:#e1f2e9;border-radius:20px}
+  .lab h3,aside h3{margin:0}
+  .inputs,.line,.receipt,.files{display:flex;gap:8px;align-items:center;justify-content:space-between}
+  label{font-weight:700;flex:1;min-width:0}
+  select{display:block;width:100%;border:1px solid #739888;color:#103830;background:white;padding:8px 3px;min-height:44px;font:650 1rem 'DM Sans',sans-serif;border-radius:9px}
+  .receipt{margin:20px 0;background:#123b32;color:white;border-radius:12px;padding:12px}
+  .receipt b{color:#ffda75;font-size:1.5rem}
+  #balance{margin-bottom:12px}
+  #reset-orders{font-size:.94rem}
+  .method{border-top:1px solid var(--border);padding:10px 0}
+  .method p{margin:3px 0;font-size:.94rem}
+  small{font-weight:620;color:#476359;display:block;line-height:1.45}
+  output{font-weight:850;font-variant-numeric:tabular-nums;font-size:1.12rem}
+  details{border-top:1px solid var(--border)}
+  a,summary{color:var(--accent);font-weight:750;text-underline-offset:4px}
+  summary{padding:14px 0;cursor:pointer}
+  pre{margin:4px 0 18px;padding:14px;border-radius:11px;background:#123b32;color:#ffefbd;white-space:pre-wrap}
+  code{overflow-wrap:anywhere}
+  aside{padding:22px;background:#fff0bf;border-radius:18px;margin-top:20px}
+  .files{justify-content:start;flex-wrap:wrap;gap:6px 20px;margin-bottom:12px}
+  .files a{display:inline-flex;min-height:44px;align-items:center}
+  @media(max-width:700px){.experiment{grid-template-columns:minmax(0,1fr);gap:14px}.lab,aside{padding:16px}}
+</style>

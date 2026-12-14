@@ -20,6 +20,8 @@ for (const [url,kind,title,tags] of index) {
 }
 const cases={
   'sql joins cheat sheet':'/sql-join-visualizer/',
+  'sql practice answers':'/sql-join-visualizer/',
+  'python notebook':'/python-quiz/',
   'minutes to decimal chart':'/time-to-decimal/',
   'how many hours did I work':'/time-card-calculator/',
   'lunch break':'/time-card-calculator/',

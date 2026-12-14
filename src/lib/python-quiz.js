@@ -142,6 +142,7 @@ el('script-file').onclick=()=>{
 el('card').onclick=()=>event('image_click');
 el('kit').onclick=()=>event('kit_click');
 el('get-notebook').onclick=()=>event('notebook_click');
+el('python-colab').onclick=()=>event('colab_click');
 for(const reveal of el('fourth-test').querySelectorAll('.reveal')){
   reveal.ontoggle=()=>{if(reveal.open)event('fourth_test')};
 }

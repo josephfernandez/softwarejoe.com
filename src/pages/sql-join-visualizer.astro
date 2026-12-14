@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import ReferenceChart from '../components/ReferenceChart.astro';
+import JoinTotals from '../components/JoinTotals.astro';
 import {orders,pickups,joins,joinModel,explain} from '../lib/joins.mjs';
 const first=joinModel();
 const title='SQL Join Visualizer with Interactive Examples | Software Joe';
@@ -23,6 +24,7 @@ const labels=['Keep matching pairs','Keep every order','Keep every pickup','Keep
       <a href="/learn/">← Learn with Joe</a>
       <h1>SQL join visualizer</h1>
       <p>Two shops both have an order numbered 42. Can you join orders to pickups without mixing up the shops? <a href="#practice">Try three challenges</a> or <a href="#cheat-sheet">save the SQL joins cheat sheet</a>.</p>
+      <a class="notebook-link" href="#join-totals">Why a broken query still gave me $280 · Try the SQL notebook ↓</a>
     </header>
     <section id="lab" aria-label="SQL join examples">
       <div id="choices" hidden>
@@ -104,6 +106,7 @@ const labels=['Keep matching pairs','Keep every order','Keep every pickup','Keep
         </noscript>
       </ReferenceChart>
     </section>
+    <JoinTotals />
     <section class="reading">
       <h2>Check the queries yourself</h2>
       <p>To check my work, open the downloaded setup in a fresh SQLite database and run the displayed query. The visualizer models these examples in the browser. I checked all 25 combinations against SQLite. See the <a href="https://sqlite.org/lang_select.html">SQLite SELECT documentation</a> for join processing and use <a href="https://sqlite.org/releaselog/3_39_0.html">SQLite 3.39 or later</a> for RIGHT and FULL joins.</p>
@@ -192,6 +195,7 @@ const labels=['Keep matching pairs','Keep every order','Keep every pickup','Keep
   p{line-height:1.55;color:var(--text-muted);max-width:720px}
   a,summary{font-weight:700;color:var(--accent);text-underline-offset:4px}
   #jump{display:none}
+  .notebook-link{display:inline-block;margin-top:14px}
   #lab,#practice,#result,#cheat-sheet{scroll-margin-top:90px}
   #cheat-sheet{max-width:930px;margin-inline:auto}
   #cheat-sheet p{margin:12px 0 16px}

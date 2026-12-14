@@ -1,18 +1,18 @@
-import type { APIRoute } from 'astro';
-import cases from '../lib/python-quiz.json';
-import { reviews } from '../lib/fourth-tests.mjs';
-import { tag } from '../lib/python-lab.mjs';
+import { readFileSync } from 'node:fs';
+const cases=JSON.parse(readFileSync('src/lib/python-quiz.json','utf8'));
+import { reviews } from '../src/lib/fourth-tests.mjs';
+import { tag } from '../src/lib/python-lab.mjs';
 
-export const GET: APIRoute = ({site}) => {
-  const cells:object[]=[];
-  function add(cell_type:'code'|'markdown',id:string,source:string){
+export function pythonBook(site){
+  const cells=[];
+  function add(cell_type,id,source){
     cells.push({cell_type,id,metadata:{},source,
       ...(cell_type==='code'?{outputs:[],execution_count:null}:{})});
   }
-  const md=(id:string,s:string)=>add('markdown',id,s);
-  const code=(id:string,s:string)=>add('code',id,s);
+  const md=(id,s)=>add('markdown',id,s);
+  const code=(id,s)=>add('code',id,s);
   const quiz=new URL('/python-quiz/?utm_source=python_notebook&utm_medium=referral&utm_campaign=python_quiz',site);
-  const link=(part:string)=>quiz.href+'#'+part;
+  const link=(part)=>quiz.href+'#'+part;
 
   md('welcome',`# Which input breaks the code?
 
@@ -70,5 +70,5 @@ run_tests(candidate_${id}, review_${id})`);
   md('review-key','## Four missing tests\n\n'+reviews.map(r=>
     '**'+tag(r.number-1)+' · '+r.title+'**\n\nAdd `('+r.arg+', '+r.want+')` to the list. The candidate returns `'+r.got+'`. '+r.lesson).join('\n\n'));
   const book={nbformat:4,nbformat_minor:5,metadata:{kernelspec:{display_name:'Python 3',language:'python',name:'python3'}},cells};
-  return new Response(JSON.stringify(book,null,1)+'\n',{headers:{'Content-Type':'application/x-ipynb+json'}});
+  return book;
 };

@@ -5,8 +5,8 @@ import type { APIRoute } from 'astro';
 const pages = [
   ['/time-card-calculator/', 'Tool', 'Add up my work hours', 'time card calculator timecard clock shift lunch breaks overtime overnight weekly total hours worked timesheet add up'],
   ['/final-grade-calculator/', 'Tool', 'What do I need on my final?', 'grade calculator weighted grades exam score pass passing percentage class marks assignment miss questions'],
-  ['/python-quiz/', 'Lesson', 'Practice Python debugging', 'quiz exercises challenges beginner programming coding tests code notebook jupyter problems puzzles learn'],
-  ['/sql-join-visualizer/', 'Lesson', 'See how SQL joins work', 'join visualizer sql joins cheat sheet diagram pdf examples duplicates tables database left right inner outer learn practice'],
+  ['/python-quiz/', 'Lesson', 'Practice Python debugging', 'quiz exercises challenges beginner programming coding tests code notebook colab jupyter problems puzzles learn'],
+  ['/sql-join-visualizer/', 'Lesson', 'See how SQL joins work', 'join visualizer sql joins cheat sheet diagram pdf examples duplicates tables database left right inner outer learn practice exercises answers sum distinct double counting notebook sqlite colab'],
   ['/#book', 'Service', 'Talk to Joe about a project', 'hire developer engineer joe fernandez book call contact email meeting consultation help get quote'],
   ['/business-days-calculator/', 'Tool', 'Count business days between dates', 'calculator deadline working days workdays calendar holidays weekdays'],
   ['/time-to-decimal/', 'Tool', 'Convert hours and minutes to decimals', 'time conversion chart minutes to decimal chart printable duration calculator hh mm decimal hours'],

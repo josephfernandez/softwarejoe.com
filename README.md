@@ -1,6 +1,23 @@
 # Software Joe
 
-[Software Joe](https://softwarejoe.com/) is Joe Fernandez’s collection of business software experiments, small tools and implementation guides.
+[Software Joe](https://softwarejoe.com/) is Joe Fernandez’s collection of interactive engineering lessons, calculators and reproducible software tests.
+
+## Find two bugs hiding in a correct total
+
+A shop has three orders worth $80, $120 and $80. The sales query returns $280. Now change the last order to $95 and the query still says $280. Which rows did it actually use?
+
+[Change the prices on Software Joe](https://softwarejoe.com/sql-join-visualizer/?utm_source=joe_repository&utm_medium=referral&utm_campaign=join_totals#join-totals) or run the notebook to test a fix on 27 sets of prices.
+
+| Exercise | Read the notebook | Run in a browser | Inspect the example |
+| --- | --- | --- | --- |
+| Five SQL exercises, a missing order and a duplicate | [SQL join practice](public/sql-join-practice.ipynb) | [Google Colab](https://colab.research.google.com/github/josephfernandez/softwarejoe.com/blob/master/public/sql-join-practice.ipynb) | [Trace the matching rows](https://softwarejoe.com/sql-join-visualizer/?utm_source=joe_repository&utm_medium=referral&utm_campaign=join_totals#lab) |
+| 28 Python debugging challenges and four code reviews | [Python debugging](public/python-debugging.ipynb) | [Google Colab](https://colab.research.google.com/github/josephfernandez/softwarejoe.com/blob/master/public/python-debugging.ipynb) | [Try a duplicate badge scan](https://softwarejoe.com/python-quiz/?utm_source=joe_repository&utm_medium=referral&utm_campaign=python_quiz#case-04) |
+
+Both notebooks include their sample data and answer keys. You can run them offline in Jupyter with Python 3.9 or later. Start at the top and predict the result of each cell before you run it. Colab may require sign-in.
+
+<img src="public/sql-joins-cheat-sheet.png" alt="SQL join diagrams showing the order and pickup rows returned by five queries" width="480">
+
+[Print the single-page diagram](public/sql-joins-cheat-sheet.pdf) · [Download the sample tables](public/sql-joins.sql) · [Browse the lessons](https://softwarejoe.com/learn/)
 
 ## Reproduce a failure
 
@@ -21,5 +38,7 @@ From the repository root, run `python public/webhook-test.py.txt` with Python 3.
 ## Run the website
 
 Install dependencies with `npm ci` and start the development server with `npm run dev`. Use `npm run seo:check` to build and check internal links, metadata and sitemap coverage. The static build is in `dist/`.
+
+If you edit a lesson, run `npm run notebooks` to regenerate the two downloadable notebooks. The build checks the published files against the generators. The SQL checks compare the visualizer and report totals with SQLite.
 
 [All guides](https://softwarejoe.com/blog/) · [RSS feed](https://softwarejoe.com/rss.xml) · [Automation ROI calculator](https://softwarejoe.com/automation-roi-calculator/)
