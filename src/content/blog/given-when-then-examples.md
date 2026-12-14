@@ -3,6 +3,7 @@ title: "Given When Then Examples You Can Run"
 description: "Run six Given When Then examples, compare two versions of each rule and download the acceptance criteria as a Gherkin feature file or runnable JavaScript tests."
 focusKeyword: "given when then examples"
 publishDate: 2026-12-13
+updatedDate: 2026-12-14
 relatedHub: "/custom-software-development/#project-scope"
 relatedHubLabel: "Build a sample project brief"
 ---
@@ -46,7 +47,7 @@ For **Given**, include the detail that would change the answer. For **When**, pi
 
 Write a separate scenario for each business rule. An appointment ending at 10 AM can leave the next hour open at a fitting room. A cleaning crew that needs 15 minutes between visits would reject the same booking.
 
-If you’re comparing bids, ask both developers to show what happens to an **old approval link** when a price changes. [Try the customer portal example](/customer-portal-development/#portal-demo) before you decide which behavior belongs in the quote.
+If you’re comparing bids, ask both developers to show what happens to an **old approval link** when a price changes. [Try the customer portal example](/customer-portal-development/#portal-demo) before you decide which behavior belongs in the quote. Then [choose a portal setup and download the Excel launch checklist](/custom-software-development/?project=portal#project-scope) to record what the customer and office each saw.
 
 ### What makes an example too vague?
 

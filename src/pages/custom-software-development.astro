@@ -16,7 +16,7 @@ const clusterPosts = (await getCollection('blog'))
 
 const title = 'Custom Software Development Services | Software Joe';
 const description =
-  'Work directly with Joe Fernandez on a custom app, customer portal or startup MVP. Compare three sample budgets, download a project brief and plan a first version.';
+  'Work directly with Joe Fernandez on a custom app, customer portal or startup MVP. Compare three budgets and get an Excel checklist for testing and handoff.';
 
 const faqs = [
   {
@@ -74,9 +74,16 @@ const faqs = [
       <div class="page">
         <h2>How I scope a custom web application</h2>
         <p>Suppose customers keep calling to ask which estimate they signed. I’d start with a portal where a customer can see the current estimate, review what changed and approve one version. Payments and scheduling can stay in your existing apps.</p>
-        <p><strong>The test I’d run before launch.</strong> Send a sample customer an estimate, change the price, then open the old link. The customer should see that the offer changed. If they approve the new version, the office should be able to tell who accepted it, at what price and when.</p>
+        <h3>How I’d test it with your team</h3>
+        <p>Imagine opening the <a href="/customer-portal-development/#portal-demo" data-cta="customsw_test_portal">sample customer portal</a> from an old email. The estimate was $3,200. The office just added a $240 finish. Can you see what changed before approving the new price? If you ask to remove the finish, does the crew know to wait?</p>
+        <p>That’s user acceptance testing. I’d ask a customer and someone in the office to try both choices with a fictional job, then compare their accounts of what happened. If one person thinks the job is approved and the other is still waiting for a reply, we have work to do.</p>
+        <details id="launch-checklist">
+          <summary>Get the Excel launch checklist</summary>
+          <p>Choose a project in the <a href="#project-scope">sample budget</a> and select whether to connect your apps. The checklist includes seven tests for that setup and seven handoff checks covering access, recovery, support and costs.</p>
+          <p>For this example, <a href="/launch-portal.xlsx" download data-cta="customsw_portal_sheet">download the portal checklist with a quoting app</a>. Give each check an owner. Mark it open, passed, blocked or in need of a fix. Record what happened and who will test it again.</p>
+        </details>
         <h2>What changes the budget?</h2>
-        <p>In the sample portal above, manually uploading the estimates removes 60 integration hours. At the example rate that cuts $7,500 from the build. The office still has to upload every revision, so I’d ask how often the price changes and who checks for outdated files.</p>
+        <p>In the portal example, switching to <a href="?project=portal-manual#project-scope">manual uploads</a> removes 60 integration hours. At the example rate that cuts $7,500 from the build. The office still has to upload every revision, so I’d ask how often the price changes and who checks for outdated files.</p>
         <p>Try your own rates and hours in the <a href="/blog/how-much-does-custom-software-cost/#software-estimate">custom software cost calculator</a>. If you’re still gathering prices, see how <a href="/blog/how-much-does-custom-software-cost/#developer-rates">three hourly rates from federal contracts</a> change the same project budget.</p>
         <p>Use my <a href="/blog/how-much-does-custom-software-cost/#how-to-request-a-custom-software-quote">software quote request template</a> to ask for the same work from two developers. Then <a href="/blog/how-much-does-custom-software-cost/#compare-quotes" data-cta="custom_compare_bids">compare both quotes over three years</a>.</p>
         <ServiceScopes category="software" />
@@ -114,3 +121,7 @@ const faqs = [
 
   <Footer />
 </BaseLayout>
+<style>
+  #launch-checklist{margin:18px 0;scroll-margin-top:96px}
+  #launch-checklist summary{color:var(--accent);font-weight:700;cursor:pointer;padding:11px 0}
+</style>

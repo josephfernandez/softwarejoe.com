@@ -64,7 +64,14 @@ const calculator = '/blog/how-much-does-custom-software-cost/';
     </article>
   ))}
   <p class="fine">Fictional budgets for comparison. I quote each project separately.</p>
-  <button type="button" hidden data-cta="customsw_brief">Download sample brief (.txt)</button>
+  <div class="files" hidden>
+    <button type="button" hidden data-cta="customsw_brief">Sample brief (.txt)</button>
+    <a href="/launch-internal.xlsx" download data-cta="customsw_launch">Launch checklist (.xlsx)</a>
+  </div>
+  <noscript>
+    <p>Download a launch checklist for your project.</p>
+    {projects.map(p => <p>{p.name} · <a href={'/launch-'+p.id+'.xlsx'} download>With integration</a> or <a href={'/launch-'+p.id+'-manual.xlsx'} download>manual</a></p>)}
+  </noscript>
   <noscript>See <a href={calculator}>all three budgets and assumptions</a> in the cost guide.</noscript>
   <script type="application/json" is:inline id="scope-data" set:html={JSON.stringify({projects,rate})}></script>
 </section>
@@ -75,8 +82,19 @@ const calculator = '/blog/how-much-does-custom-software-cost/';
   const toggles = panels.map(panel => panel.querySelector('input')!);
   const download = root.querySelector('button')!;
   const {projects,rate} = JSON.parse(root.querySelector('#scope-data')!.textContent!);
+  const launch = root.querySelector<HTMLAnchorElement>('[data-cta="customsw_launch"]')!;
+  const preset = new URLSearchParams(location.search).get('project');
+  const chosen = panels.findIndex(p => preset === p.dataset.project || preset === p.dataset.project + '-manual');
+  if (chosen >= 0) {
+    picker.selectedIndex = chosen;
+    toggles[chosen].checked = !preset!.endsWith('-manual');
+  }
   let used = false;
   function display() {
+    const index = picker.selectedIndex;
+    const choice = projects[index];
+    launch.href = '/launch-' + choice.id + (toggles[index].checked ? '' : '-manual') + '.xlsx';
+    launch.setAttribute('aria-label', 'Launch checklist (.xlsx) for ' + choice.name + (toggles[index].checked ? ' with integration' : ' with manual entry'));
     panels.forEach((panel,i) => {
       panel.hidden = i !== picker.selectedIndex;
       panel.querySelectorAll<HTMLElement>('.budget').forEach((budget,j) => {
@@ -105,7 +123,8 @@ const calculator = '/blog/how-much-does-custom-software-cost/';
       'First year total $' + (hours*rate + p.monthly*12).toLocaleString('en-US'), '',
       'Adapt this sample', 'Who owns the task?', 'Which system holds the current record?',
       'Which exception must stop the job?', 'What can stay manual?', 'How will you measure success?', '',
-      'https://softwarejoe.com/custom-software-development/'
+      'User acceptance tests and handoff checklist', launch.href, '',
+      'https://softwarejoe.com/custom-software-development/?project=' + p.id + (sync ? '' : '-manual') + '#project-scope'
     ];
     const file = URL.createObjectURL(new Blob([lines.join('\r\n')], {type:'text/plain;charset=utf-8'}));
     const link = document.createElement('a');
@@ -120,6 +139,8 @@ const calculator = '/blog/how-much-does-custom-software-cost/';
   root.querySelectorAll<HTMLElement>('.connect').forEach(label => label.hidden = false);
   panels.forEach(panel => panel.querySelector('h3')!.hidden = true);
   download.hidden = false;
+  root.querySelector<HTMLElement>('.files')!.hidden = false;
+  window.addEventListener('pageshow', display);
 </script>
 <style>
   #project-scope{background:white;border-radius:24px;padding:clamp(16px,2.4vw,26px);border:1px solid var(--border);box-shadow:0 7px #e9e5d9;scroll-margin-top:90px;line-height:1.4;min-width:0}
@@ -130,6 +151,7 @@ const calculator = '/blog/how-much-does-custom-software-cost/';
   .pick,h3{margin:18px 0 10px}
   label{font-weight:700;font-size:.95rem}
   select{display:block;width:100%;margin-top:5px;color:var(--text);background:var(--bg);border:1px solid #98a59d;border-radius:10px;font:inherit;font-weight:650;padding:10px}
+  article details{margin-block:5px}
   summary{font-weight:700;color:var(--accent);cursor:pointer;padding:9px 0;font-size:.96rem}
   .connect:not([hidden]){display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;cursor:pointer}
   input{accent-color:var(--accent);width:20px;height:20px;flex-shrink:0}
@@ -140,5 +162,8 @@ const calculator = '/blog/how-much-does-custom-software-cost/';
   .estimate strong{font-size:1.85rem;letter-spacing:-.045em;color:#ffdbca}
   a,button{font:inherit;color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
   .fine{margin:8px 0 0}
+  .files:not([hidden]){display:flex;flex-wrap:wrap;gap:0 18px}
+  .files a{display:inline-flex;align-items:center;min-height:44px;font-size:.97rem}
+  .files :focus-visible{outline:3px solid #1253b2;outline-offset:3px}
   button{background:transparent;min-height:44px;border:0;font-size:.97rem;text-align:left}
 </style>
