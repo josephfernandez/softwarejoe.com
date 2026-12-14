@@ -7,7 +7,7 @@ import Footer from '../components/Footer.astro';
 import '../styles/hours.css';
 
 const title='Free Time Card Calculator With Lunch Breaks | Software Joe';
-const description='Paste shifts from Excel or Google Sheets, or enter times by hand. Total weekly or biweekly hours, lunch breaks, overtime and estimated pay. Print or save CSV.';
+const description='Total weekly or biweekly work hours with breaks, overtime and estimated pay. Paste shifts from Excel, save a draft in this browser or download a CSV.';
 ---
 <BaseLayout title={title} description={description} image="/og/time-card-calculator.png">
   <Nav />
@@ -15,7 +15,7 @@ const description='Paste shifts from Excel or Google Sheets, or enter times by h
     <header>
       <ToolTrail title="Time card calculator" />
       <h1>Time card calculator</h1>
-      <p>Enter your shifts and unpaid breaks. See weekly hours, overtime and estimated pay as you type.</p>
+      <p>See hours and estimated pay after breaks.</p>
     </header>
     <noscript>Enable JavaScript to total your time card or use the <a href="/time-to-decimal/#chart">minutes chart</a> by hand.</noscript>
     <div class="desk" id="card" hidden>
@@ -27,14 +27,27 @@ const description='Paste shifts from Excel or Google Sheets, or enter times by h
         <label>First day<input id="start" type="date" placeholder="YYYY-MM-DD" required min="1900-01-01" max="9998-12-31"/></label>
         <label>Period<select id="period"><option value="7">1 week</option><option value="14">2 weeks</option></select></label>
         <input id="card-file" type="file" accept=".csv,text/csv" hidden />
-        <button type="button" id="reopen">Open saved CSV</button>
+        <button type="button" id="reopen">Open CSV</button>
         <button type="button" id="demo">Try example</button>
       </div>
       <div class="mode">
-        <label><input id="punches" type="checkbox" autocomplete="off" aria-describedby="lunch-help" /> Enter lunch out and back in</label>
+        <label><input id="punches" type="checkbox" autocomplete="off" aria-describedby="lunch-help" /> Lunch times</label>
         <p id="lunch-help" hidden>Leave both lunch times blank for a day without lunch. Other minutes are added to lunch. Count each break once.</p>
-        <button type="button" id="paste" aria-expanded="false" aria-controls="paste-box">Paste shifts</button>
+        <div class="card-tools">
+          <button type="button" id="paste" aria-expanded="false" aria-controls="paste-box">Paste shifts</button>
+          <button type="button" id="draft" aria-expanded="false" aria-controls="draft-box">Save draft</button>
+        </div>
       </div>
+      <section id="draft-box" aria-label="Draft on this device" hidden>
+        <p id="draft-info"></p>
+        <p id="draft-help"></p>
+        <div class="draft-controls">
+          <button type="button" class="primary" id="draft-open" hidden>Open draft</button>
+          <button type="button" id="draft-save">Save on device</button>
+          <button type="button" id="draft-delete" hidden>Delete draft</button>
+        </div>
+        <p role="status" id="draft-status"></p>
+      </section>
       <section id="paste-box" aria-label="Paste shifts from a spreadsheet" hidden>
         <div class="paste-top">
           <label>First pasted day<select id="paste-day"></select></label>
@@ -95,13 +108,14 @@ const description='Paste shifts from Excel or Google Sheets, or enter times by h
         <button type="button" id="print">Print or save PDF</button>
         <button type="button" id="next-period" disabled>Reuse shifts next week</button>
         <a href="#card">See totals ↑</a>
+        <button type="button" id="draft-bottom" aria-controls="draft-box">Save draft</button>
       </div>
-      <p class="privacy">Download a CSV before leaving. The file includes any pay you entered. <a href="#reuse-help">Reopen it or share a blank card</a>. Shared links include only the layout. Your entries stay in this tab.</p>
+      <p class="privacy">A draft saves only shifts in this browser. A downloaded CSV includes your pay settings. <a href="#reuse-help">Reopen a card or share a blank layout</a>.</p>
     </div>
     <section class="notes">
       <p class="templates">Still on the clock? <a href="/clock-out-calculator/" data-cta="timecard_finish">Find when to clock out.</a> Prefer a blank form? <a href="/timesheet-template/" data-cta="timecard_forms">Get weekly and biweekly timesheets in Excel or PDF.</a></p>
       <h2>How to calculate time worked with a lunch break</h2>
-      <p>Clock in at 8:15 AM and out at 4:45 PM. Lunch from noon to 12:45 PM leaves <strong>7 hours and 45 minutes, or 7.75 hours</strong>. Enter 45 break minutes or turn on lunch times and enter the two punches. With punches on, an extra 15 unpaid minutes brings the total to 7.5 hours.</p>
+      <p>Clock in at 8:15 AM and out at 4:45 PM. Lunch from noon to 12:45 PM leaves <strong>7 hours and 45 minutes, or 7.75 hours</strong>. Enter 45 break minutes or turn on Lunch times and enter when you left and returned. With punches on, an extra 15 unpaid minutes brings the total to 7.5 hours.</p>
       <p>Working a split shift? For 8 AM to noon and 3 PM to 7 PM, enter 8 AM, noon, 3 PM and 7 PM in order. The three-hour gap is unpaid and the two shifts total eight hours.</p>
       <p>Planning future shifts? Use the <a href="/business-days-calculator/">business days calculator</a> to get monthly hours after holidays and other closures.</p>
       <p>If the clocks changed during your shift, <a href="/time-duration-calculator/">check your actual elapsed hours using dates and time zones</a>.</p>
@@ -113,7 +127,8 @@ const description='Paste shifts from Excel or Google Sheets, or enter times by h
       <p>Choose <strong>2 weeks</strong> and enter at least one shift in each week. The comparison below the second week uses hours and minutes after breaks. Check the number of shifts before you draw conclusions. An empty row adds no time.</p>
       <p>For example, three 9:00 to 10:00 sessions total 3 hours. Three 9:00 to 9:40 sessions total 2 hours. If each session handled the same ten requests, the difference is 1 hour for 30 requests. <a href="/blog/how-to-use-ai-in-your-business/#how-to-use-ai-without-wasting-money">Try it with ten sample customer emails.</a></p>
       <h2 id="reuse-help">How to reuse a weekly or biweekly time card</h2>
-      <p>Choose <strong>Download CSV</strong> to save a copy on your device. When you return, choose <strong>Open saved CSV</strong> and select the original download. This calculator reads its own CSV format and recalculates the totals from the shifts.</p>
+      <p>To save an unfinished time card, choose <strong>Save draft</strong> and then <strong>Save on device</strong>. Return in the same browser and choose <strong>Saved draft</strong> to open or delete it. Save changes manually. Clearing browser data can remove the draft. Only save on a device you trust.</p>
+      <p>Choose <strong>Download CSV</strong> to save a copy on your device. When you return, choose <strong>Open CSV</strong> and select the original download. This calculator reads its own CSV format and recalculates the totals from the shifts.</p>
       <p>Use it to finish the same week, or choose <strong>Reuse shifts</strong> to move all entries forward seven or fourteen days. Check the copied hours, breaks and pay settings before saving a new file. Your previous download stays on your device.</p>
       <div id="share-setup" hidden>
         <button type="button" id="copy-setup">Copy link to a blank card</button>
@@ -143,7 +158,27 @@ const description='Paste shifts from Excel or Google Sheets, or enter times by h
   .mode input{width:20px;min-height:20px;height:20px;margin:0;accent-color:var(--accent);cursor:pointer}
   .hours #lunch-help{font-size:.94rem;line-height:1.4;margin-bottom:10px}
   .mode{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 12px;margin-top:8px}
-  #paste,.hours #paste-example,.hours #paste-cancel{padding:6px 0;min-height:44px;background:transparent;border:none;text-decoration:underline;text-underline-offset:4px}
+  #draft,#paste,.hours #paste-example,.hours #paste-cancel{padding:6px 0;min-height:44px;background:transparent;border:none;text-decoration:underline;text-underline-offset:4px}
+  .card-tools,.draft-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px}
+  #draft-box{padding:14px 16px;background:#f3f8ef;border:1px solid #ccdccc;border-radius:14px;margin-bottom:12px;scroll-margin-top:92px}
+  #draft-box p{font-size:.96rem;line-height:1.45;margin:0}
+  #draft-box #draft-info{font-weight:750;color:var(--text);margin-bottom:6px}
+  .draft-controls{margin-top:12px;gap:6px 12px}
+  .draft-controls button{font-size:.94rem;padding:8px 14px}
+  #draft-box #draft-status:not(:empty){margin-top:10px;color:var(--accent);font-weight:650}
+  #draft-box #draft-status[data-error]{color:#962919}
+  #draft-delete{border:0;background:transparent;text-decoration:underline;text-underline-offset:4px}
+  #draft[aria-expanded=true],#paste[aria-expanded=true]{font-weight:800}
+  #draft-bottom{min-height:44px}
+  @media(max-width:470px){
+    .hours header{padding:16px 0}
+    .hours h1{font-size:clamp(1.7rem,8.5vw,2.1rem);margin:10px 0}
+    .card-tools{flex:auto;justify-content:space-between;gap:0 10px}
+    .mode{margin:4px 0 0}
+    .mode label{font-size:.9rem;gap:6px}
+    #card .settings button{padding-inline:8px;font-size:.94rem}
+    #draft,#paste{font-size:.94rem}
+  }
   #paste{scroll-margin-top:100px}
   #lunch-help{order:3;width:100%}
   #paste-box{background:#f4f8f3;border:1px solid #c6d8ce;border-radius:14px;padding:clamp(12px,2vw,20px);margin:2px 0 16px}
@@ -221,7 +256,7 @@ const description='Paste shifts from Excel or Google Sheets, or enter times by h
     .punches .row .rest input{width:82px;margin:0}
   }
   @media print {
-    .mode,#file-result{display:none}
+    .mode,#file-result,#draft-box{display:none}
     #card.punches :is(.grid-head,.week .row){grid-template-columns:1.2fr repeat(4,1fr) .8fr 1.1fr;gap:0}
     #card.punches .row .rest input{width:100%}
     #card #week-change,.settings,.actions,.privacy,.options p,.options h2,.warning,#second-week{display:none}

@@ -1,3 +1,4 @@
+import {draftKey, encodeDraft, decodeDraft} from './shift-draft.mjs';
 import {planPaste} from './paste-shifts.mjs';
 import {clock, decimal, timesheet, compareWeeks} from './time.mjs';
 import {exportCard, importCard, invalidFile, maxBytes, nextPeriod, validStart} from './time-card-file.mjs';
@@ -98,6 +99,7 @@ function render(){
   el('period').querySelector('option[value="7"]').disabled=secondWeek;
   el('second-week').hidden=!secondWeek;
   preview();
+  if(!draftBox.hidden)syncDraft();
   return sheet;
 }
 
@@ -180,7 +182,7 @@ el('demo').onclick=()=>{
   el('notice').textContent='Example loaded. Change any time to try your own shift.';
 };
 el('clear').onclick=()=>{
-  if(!window.confirm('Clear both weeks and the hourly rate?'))return;
+  if(!window.confirm('Clear the shifts and hourly rate on this card?'+(saved!==null?' The saved draft will remain in this browser.':'')))return;
   fields.forEach((_,i)=>setRow(i,['','','']));
   el('rate').value='';
   pasted.value='';
@@ -269,6 +271,7 @@ function preview(){
   return plan;
 }
 function togglePaste(show){
+  if(show)toggleDraft(false);
   panel.hidden=!show;
   el('paste').setAttribute('aria-expanded',String(show));
   if(show){
@@ -317,7 +320,121 @@ window.addEventListener('hashchange',pasteLink);
 document.querySelector('a[href="#paste"]').addEventListener('click',()=>{
   if(location.hash==='#paste')pasteLink();
 });
-window.addEventListener('pageshow',render);
+// One explicitly saved shift snapshot. A shared layout always starts blank.
+const draftBox=el('draft-box');
+let saved=null, available=false;
+function currentDraft(){
+  return encodeDraft(el('start').value,Array.from({length:count()},(_,i)=>read(i)));
+}
+function draftStatus(text,error=false){
+  el('draft-status').textContent=text;
+  el('draft-status').toggleAttribute('data-error',error);
+}
+function syncDraft(){
+  const draft=decodeDraft(saved);
+  const hasSaved=saved!==null;
+  const snapshot=currentDraft();
+  const same=hasSaved&&saved===snapshot;
+  el('draft').textContent=hasSaved?'Saved draft':'Save draft';
+  el('draft-bottom').textContent=hasSaved?'Manage draft':'Save draft';
+  el('draft-info').textContent=!available?'Browser storage is unavailable.':
+    draft?(draft.rows.length===7?'One week':'Two weeks')+' starting '+draft.start+(same?' · Matches your shifts':''):
+    hasSaved?'This draft can’t be read.':'Save shifts without pay settings';
+  el('draft-help').textContent=!available?'Use Download CSV for a completed card instead.':
+    'Save one card in this browser, even mid-shift. Only dates, times and breaks are saved. Anyone using this browser profile can open it. Save again after edits.';
+  el('draft-open').hidden=!draft||same;
+  el('draft-delete').hidden=!hasSaved;
+  el('draft-save').hidden=!available||(hasSaved&&!snapshot&&!fields.some((_,i)=>read(i).some(Boolean)));
+  el('draft-save').disabled=same;
+  el('draft-save').textContent=!hasSaved?'Save on device':same?'Saved':'Replace draft';
+  draftStatus('');
+}
+function loadDraft(){
+  try{
+    saved=localStorage.getItem(draftKey);
+    available=true;
+  }catch{
+    saved=null;
+    available=false;
+  }
+  syncDraft();
+}
+function toggleDraft(show){
+  if(show){
+    if(!panel.hidden)togglePaste(false);
+    loadDraft();
+  }
+  draftBox.hidden=!show;
+  el('draft').setAttribute('aria-expanded',String(show));
+}
+function unchanged(){
+  const before=saved;
+  loadDraft();
+  if(!available)return false;
+  if(before===saved)return true;
+  draftStatus('The saved draft changed in another tab. Check the date and try again.',true);
+  return false;
+}
+el('draft').onclick=()=>toggleDraft(draftBox.hidden);
+el('draft-bottom').onclick=()=>{
+  toggleDraft(true);
+  el('draft').focus({preventScroll:true});
+  el('draft').scrollIntoView({block:'center'});
+};
+el('draft-save').onclick=()=>{
+  const text=currentDraft();
+  if(!text)return draftStatus('Choose a valid first day and enter at least one time or break. Use whole break minutes under 1,440. You can leave missing times blank.',true);
+  if(saved===text)return;
+  if(saved!==null&&!window.confirm('Replace the saved draft with the shifts on this card?'))return;
+  if(!unchanged())return;
+  try{
+    localStorage.setItem(draftKey,text);
+  }catch{
+    return draftStatus('Could not save here. Try Download CSV once your shifts are complete.',true);
+  }
+  loadDraft();
+  if(saved!==text)return draftStatus('Could not verify the saved draft. Check your browser settings.',true);
+  draftStatus('Shifts saved. Pay settings stay out of the draft.');
+  track('time_card_draft_saved');
+};
+el('draft-open').onclick=()=>{
+  const data=decodeDraft(saved);
+  if(!data)return;
+  if((!el('clear').disabled||el('limit').value!=='40'||el('factor').value!=='1.5')&&
+    !window.confirm('Replace the shifts on this card and reset pay settings? Unsaved entries will be lost.'))return;
+  if(!unchanged())return;
+  punches.checked=data.rows[0].length===5;
+  el('start').value=data.start;
+  el('period').value=String(data.rows.length);
+  fields.forEach((_,i)=>setRow(i,data.rows[i]||[]));
+  el('rate').value='';
+  el('limit').value='40';
+  el('factor').value='1.5';
+  el('notice').textContent='';
+  fileNotice('');
+  render();
+  toggleDraft(false);
+  el('draft').focus({preventScroll:true});
+  fileNotice('Draft opened. Check any unfinished shifts and enter pay settings if needed.');
+  track('time_card_draft_opened');
+};
+el('draft-delete').onclick=()=>{
+  if(!window.confirm('Delete the draft from this browser? The card on screen will stay as it is.'))return;
+  if(!unchanged())return;
+  try{localStorage.removeItem(draftKey)}
+  catch{return draftStatus('Could not delete the draft. Check your browser settings.',true)}
+  loadDraft();
+  if(!available||saved!==null)return draftStatus('Could not verify deletion. Check your browser settings.',true);
+  draftStatus('Draft deleted. Your current card is unchanged.');
+  el('draft').focus({preventScroll:true});
+};
+window.addEventListener('storage',event=>{
+  if(event.key!==null&&event.key!==draftKey)return;
+  loadDraft();
+  if(!draftBox.hidden)draftStatus('Draft storage changed in another tab. Your open card is unchanged.');
+});
+window.addEventListener('pageshow',()=>{loadDraft();render()});
+loadDraft();
 card.hidden=false;
 render();
 pasteLink();
