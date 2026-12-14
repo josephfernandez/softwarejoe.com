@@ -119,7 +119,7 @@ That $2,500 difference buys specific behavior. If the address changes twice a ye
 
 ## How to compare a custom software quote
 
-Ask both developers to price the **same finished job**. Suppose your team approves a revised estimate. Does the new price appear in the customer portal? Can the customer still accept the old price? Who fixes a failed update? If one developer leaves those checks to your staff, include that time below.
+Ask both developers to price the **same finished job**. Suppose your team approves a revised estimate. Does the new price appear in the customer portal? Can the customer still accept the old price? [Run the outdated quote test](/blog/given-when-then-examples/#case-quote) to see the difference. Who fixes a failed update? If one developer leaves those checks to your staff, include that time below.
 
 ## What will the software cost over three years?
 

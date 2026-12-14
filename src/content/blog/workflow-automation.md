@@ -80,7 +80,7 @@ Pick a recent job that needed someone to step in. Remove customer details, then 
 | What stops it? | A newer quote, missing details or a conflicting booking. |
 | Who resolves the problem? | The coordinator checks the job and contacts the estimator. |
 
-Try the rules in a copy of your spreadsheet or a test account. Run a routine order, a correction and a duplicate. Then have a teammate book the visit by phone. Check the number of jobs, the approved amount and the reminders still waiting to go out.
+Try the rules in a copy of your spreadsheet or a test account. Run a routine order, a correction and a duplicate. Then have a teammate book the visit by phone. Check the number of jobs, the approved amount and the reminders still waiting to go out. [Try a canceled pickup reminder](/blog/given-when-then-examples/#case-reminder) to see why a scheduled message needs a final check.
 
 If the order arrives as free text, an AI tool could suggest which fields changed. Try [my sample AI assessment](/ai-consulting-for-small-business/#assessment) to see how a plausible draft can miss the quantity. Once the numbers are confirmed, a simple comparison can check the revision.
 

@@ -1,5 +1,7 @@
 // First release timestamps. Keep the permalink and date stable when editing a tool.
 const releases = [
+  ['2026-12-13T18:52:00-08:00', 'blog/given-when-then-examples', 'Work', 'Run six acceptance tests',
+   'Compare two versions of a software rule. Copy the scenario or download the tests to run locally.'],
   ['2026-12-13T17:37:00-08:00', 'sql-practice', 'Learn', 'Fix 15 SQL queries',
    'Run a query against four datasets. Find the missing order, a tie or a canceled pickup that breaks your answer.'],
   ['2026-12-13T17:18:00-08:00', 'time-duration-calculator', 'Work', 'Find the time between two clocks',

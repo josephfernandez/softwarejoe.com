@@ -1,0 +1,149 @@
+---
+import {examples,compare} from '../lib/acceptance.mjs';
+---
+<p><strong>Given</strong> describes what’s true at the start. <strong>When</strong> names one action. <strong>Then</strong> says what someone should be able to see. Try one of these six examples from a fictional shop.</p>
+<section id="casebook" aria-label="Interactive acceptance criteria">
+  <div class="chooser" hidden>
+    <label for="shop-case">Example</label>
+    <select id="shop-case">{examples.map(e=><option value={e.id}>{e.title}</option>)}</select>
+  </div>
+  {examples.map(e=>
+    <section class="example" id={'case-'+e.id} aria-label={e.title}>
+      <h2>{e.title}</h2>
+      <dl>
+        <div><dt>Given</dt><dd>{e.given}</dd></div>
+        <div><dt>When</dt><dd>{e.when}</dd></div>
+        <div><dt>Then</dt><dd>{e.then}</dd></div>
+      </dl>
+      <noscript>
+        {compare(e).map((r,i)=><p><b>{i?'Revision':'First attempt'}</b> · {r.actual} ({r.pass?'pass':'fail'})</p>)}
+        <p>{e.why}</p>
+      </noscript>
+    </section>
+  )}
+  <div class="interactive" hidden>
+    <div class="controls">
+      <button type="button" id="run-shop">Run both versions</button>
+      <button type="button" id="copy-scenario">Copy example</button>
+    </div>
+    <div role="status" id="copy-result"></div>
+    <div aria-live="polite" aria-atomic="true">
+      <div id="shop-result" hidden>
+        <div class="comparison">
+          {['First attempt','Revision'].map(name=><div>
+            <small>{name} · <b></b></small>
+            <strong></strong>
+          </div>)}
+        </div>
+        <p id="explanation"></p>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  import {compare,examples,scenario} from '../lib/acceptance.mjs';
+  const root=document.querySelector<HTMLElement>('#casebook')!;
+  const menu=root.querySelector<HTMLSelectElement>('select')!;
+  const sections=root.querySelectorAll<HTMLElement>('.example');
+  const output=root.querySelector<HTMLElement>('#shop-result')!;
+  const notice=root.querySelector<HTMLElement>('#copy-result')!;
+  const run=root.querySelector<HTMLButtonElement>('#run-shop')!;
+  const visited=new Set<string>();
+  function track(event:string){
+    if(visited.has(event))return;
+    visited.add(event);
+    (window as any).gtag?.('event',event);
+  }
+  function show(i:number){
+    menu.selectedIndex=i;
+    sections.forEach((s,j)=>s.hidden=i!==j);
+    output.hidden=true;
+    run.textContent='Run both versions';
+    notice.replaceChildren();
+  }
+  function restore(){
+    const i=examples.findIndex(e=>'#case-'+e.id===location.hash);
+    if(i!==-1||!location.hash)show(Math.max(0,i));
+  }
+  show(0);
+  restore();
+  root.querySelectorAll<HTMLElement>('.chooser,.interactive').forEach(el=>el.hidden=false);
+  root.classList.add('ready');
+  window.addEventListener('hashchange',restore);
+  menu.onchange=()=>{
+    show(menu.selectedIndex);
+    history.replaceState(null,'','#case-'+menu.value);
+    track('scenario_change');
+  };
+  run.onclick=()=>{
+    const example=examples[menu.selectedIndex];
+    compare(example).forEach((r,i)=>{
+      const item=output.querySelectorAll<HTMLElement>('.comparison div')[i];
+      item.querySelector('b')!.textContent=r.pass?'Pass':'Fail';
+      item.querySelector('strong')!.textContent=r.actual;
+      item.dataset.pass=String(r.pass);
+    });
+    output.querySelector('#explanation')!.textContent=example.why;
+    output.hidden=false;
+    run.textContent='Run again';
+    track('scenario_run');
+  };
+  root.querySelector<HTMLButtonElement>('#copy-scenario')!.onclick=async()=>{
+    const i=menu.selectedIndex;
+    const text=scenario(examples[i]);
+    try{
+      await navigator.clipboard.writeText(text);
+      if(i===menu.selectedIndex)notice.textContent='Copied the scenario and its three steps.';
+      track('scenario_copy');
+    }catch{
+      if(i!==menu.selectedIndex)return;
+      const area=document.createElement('textarea');
+      area.readOnly=true;
+      area.setAttribute('aria-label','Scenario text');
+      area.rows=6;
+      area.value=text;
+      notice.replaceChildren('Select and copy this example.',area);
+      area.select();
+    }
+  };
+</script>
+<style>
+  #casebook ~ :global(table :is(td,th)){white-space:normal;text-align:left;vertical-align:top}
+  #casebook ~ :global(pre){padding:14px;border-radius:12px;white-space:pre-wrap;line-height:1.5;font-size:.95rem;margin:16px 0}
+  #casebook{margin:20px 0 30px;overflow:hidden;background:white;border:1px solid #bdcfc5;border-radius:20px}
+  #casebook [hidden],.ready .example h2{display:none!important}
+  .chooser{display:flex;align-items:center;gap:14px;padding:16px 22px;background:#123b32;color:white}
+  label{font-weight:650;font-size:1rem}
+  select{min-width:0;width:100%;color:#133a32;background:#fffaf1;border:none;border-radius:10px;padding:10px;font:650 1rem/1.3 'DM Sans',sans-serif;min-height:46px}
+  select:focus-visible{outline:3px solid #ffdc83;outline-offset:3px}
+  .example{padding:6px 22px;scroll-margin-top:175px}
+  #casebook dl{margin:0}
+  dl div{display:grid;grid-template-columns:66px 1fr;gap:10px;padding:14px 0;font-size:1.09rem;line-height:1.43}
+  dl div+div{border-top:1px solid #dce4df}
+  dt{font-weight:750;color:#09684e}
+  dd{margin:0}
+  .interactive{padding:0 22px 18px}
+  .controls{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px}
+  button{font:700 1rem 'DM Sans',sans-serif;cursor:pointer;color:var(--accent);background:white;border:0;padding:9px 0;min-height:46px}
+  #run-shop{border-radius:28px;padding-inline:20px;background:var(--accent);color:white}
+  #run-shop:hover{background:var(--text)}
+  #copy-scenario:hover{text-decoration:underline;text-underline-offset:4px}
+  #copy-result:not(:empty){margin-top:10px;font-size:.97rem}
+  #copy-result :global(textarea){display:block;margin-top:10px;width:100%;font-size:1rem}
+  .comparison{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+  .comparison div{padding:16px;background:#fff0e6;color:#8a321a;border-radius:12px}
+  .comparison div[data-pass=true]{background:#e2f5e9;color:#10553d}
+  small{font-size:.92rem}
+  #casebook .comparison strong{color:inherit;display:block;font-size:1.14rem;margin-top:4px;line-height:1.24}
+  #casebook #explanation{font-size:1rem;line-height:1.5;margin:14px 0 0}
+  @media(max-width:570px){
+    .chooser{display:block;padding:12px 14px 14px}
+    select{display:block;margin-top:5px}
+    .example,.interactive{padding-inline:15px}
+    dl div{font-size:1rem;grid-template-columns:53px 1fr;gap:8px}
+    .comparison{grid-template-columns:1fr}
+    .controls{gap:4px 12px}
+    button{font-size:.94rem}
+    #run-shop{padding-inline:14px}
+  }
+</style>
