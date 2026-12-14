@@ -4,7 +4,7 @@ export function clock(mins) {
 
 export const decimal = mins => (mins / 60).toFixed(2);
 
-function readTime(value) {
+export function readTime(value) {
   if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value)) return NaN;
   const [h, m] = value.split(':').map(Number);
   return h * 60 + m;

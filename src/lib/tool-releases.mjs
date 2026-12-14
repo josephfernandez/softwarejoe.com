@@ -1,5 +1,7 @@
 // First release timestamps. Keep the permalink and date stable when editing a tool.
 const releases = [
+  ['2026-12-13T16:57:00-08:00', 'clock-out-calculator', 'Work', 'Find your clock-out time',
+   'Plan an overnight shift, finish a 40-hour week or see how leaving 15 minutes early changes your total.'],
   ['2026-12-13T15:55:17-08:00', 'python-quiz', 'Learn', 'Find the bug in a Python function',
    'Which of three inputs breaks the rule? Try 28 challenges, compare the outputs and take the Python tests home.'],
   ['2026-12-13T15:40:00-08:00', 'final-grade-calculator', 'School', 'Plan your final exam score',

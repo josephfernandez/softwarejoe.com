@@ -6,7 +6,7 @@ const pay='Hourly USD,Weekly threshold hours,Multiplier,Estimated pay USD';
 export const maxBytes=16384;
 export const invalidFile='Choose a weekly or biweekly CSV downloaded from this calculator.';
 const dateAt=(start,index)=>new Date(Date.parse(start+'T00:00:00Z')+index*86400000).toISOString().slice(0,10);
-const validStart=start=>/^\d{4}-\d\d-\d\d$/.test(start)&&start>='1900-01-01'&&start<='9998-12-31'&&
+export const validStart=start=>/^\d{4}-\d\d-\d\d$/.test(start)&&start>='1900-01-01'&&start<='9998-12-31'&&
   Number.isFinite(Date.parse(start+'T00:00:00Z'))&&dateAt(start,0)===start;
 
 export function nextPeriod(start,n) {

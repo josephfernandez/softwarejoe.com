@@ -1,0 +1,142 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import {displayTime, plan, timeValue} from '../lib/clock-out.mjs';
+import '../styles/hours.css';
+
+const title='Clock Out Calculator With Lunch & Weekly Hours | Software Joe';
+const description='Find when to clock out for an 8-hour shift or a 40-hour week. Include unpaid breaks, handle overnight shifts and see what leaving 15 minutes early would change.';
+const rows=[6,7,8,9,10,14,22].map(h=>[displayTime(h*60), ...[0,30,60].map(rest=>{
+  const {end}=plan({start:timeValue(h*60),goal:'8',rest:String(rest)});
+  return displayTime(end)+(end>=1440?'*':'');
+})]);
+---
+<BaseLayout title={title} description={description} image="/og/clock-out-calculator.png">
+  <Nav />
+  <main class="hours">
+    <header>
+      <a href="/tools/">Free calculators</a>
+      <h1>Clock out calculator</h1>
+      <p>When can you leave? Set your hours for one shift or finish a weekly goal. Include only unpaid breaks.</p>
+    </header>
+    <div class="desk" id="planner" hidden>
+      <div class="inputs">
+        <div class="modes" role="group" aria-label="Hours to reach">
+          <button aria-pressed="true" id="single">One shift</button>
+          <button aria-pressed="false" id="weekly">Weekly goal</button>
+        </div>
+        <div class="pair">
+          <label>Clock in<input id="start" type="time" placeholder="08:00" value="08:00" /></label>
+          <label id="one">Shift hours<input type="text" id="daily" value="8" aria-describedby="format" /></label>
+          <label id="many" hidden>Weekly hours<input type="text" id="week" value="40" aria-describedby="format" /></label>
+        </div>
+        <div id="prior" hidden>
+          <label>Hours worked before this shift<input type="text" id="already" placeholder="Example 34:45" aria-describedby="format"/></label>
+          <details>
+            <summary>Use a saved Software Joe time card</summary>
+            <p>Choose a CSV from the <a href="/time-card-calculator/">time card calculator</a> with completed shifts only. Your file stays in this tab.</p>
+            <input aria-label="Choose time card CSV" type="file" accept=".csv,text/csv" id="file" />
+            <div id="choices" role="group" aria-label="Use week starting on"></div>
+          </details>
+          <p role="status" id="notice"></p>
+        </div>
+        <p id="format">Use 7:30 or 7.5 for seven and a half hours.</p>
+        <label>Unpaid break (minutes)<input id="rest" type="text" inputmode="numeric" value="30" /></label>
+        <div class="presets" role="group" aria-label="Set break minutes">
+          {[0,30,45,60].map(n=><button data-break={n}>{n || 'None'}</button>)}
+        </div>
+      </div>
+      <div class="output">
+        <div class="answer" role="status" aria-atomic="true">
+          <span id="headline"></span>
+          <strong id="result"></strong>
+          <span id="day"></span>
+          <p id="math"></p>
+        </div>
+        <div class="what">
+          <label>What if I leave at<input id="leave" type="time" placeholder="16:30" aria-describedby="compare-info"/></label>
+          <div class="presets" role="group" aria-label="Compare with target clock-out">
+            <button data-offset="-15">15m early</button><button data-offset="0">On time</button><button data-offset="15">15m late</button>
+          </div>
+          <p id="compare-info" role="status"></p>
+        </div>
+      </div>
+      <div class="memory">
+        <div class="actions">
+          <button id="save">Remember shift</button>
+          <button id="forget" hidden>Forget shift</button>
+          <button id="reset">Reset example</button>
+        </div>
+        <p id="saved" role="status"></p>
+      </div>
+    </div>
+    <noscript>Enable JavaScript to customize your shift or use the eight-hour chart below.</noscript>
+    <section class="notes">
+      <h2>When does an 8-hour shift end?</h2>
+      <p>Clock in at <strong>8 AM</strong> and work eight hours. You finish at <strong>4 PM</strong> with no unpaid break, <strong>4:30 PM</strong> with a 30-minute unpaid lunch or <strong>5 PM</strong> with an hour off the clock. Add multiple unpaid breaks together.</p>
+      <table>
+        <caption>Clock-out time by unpaid break length</caption>
+        <thead><tr><th scope="col">Start</th><th scope="col">None</th><th scope="col">30 min</th><th scope="col">60 min</th></tr></thead>
+        <tbody>{rows.map(([start,...ends])=><tr><th scope="row">{start}</th>{ends.map(end=><td>{end}</td>)}</tr>)}</tbody>
+      </table>
+      <p>* The shift ends the next day. Times follow the clock and assume no change in time zone or daylight saving time. Each shift must be shorter than 24 hours. A departure earlier than clock-in counts as the next day.</p>
+      <h2>How do I finish a 40-hour week?</h2>
+      <p>Subtract completed hours from your goal. If you have 34 hours and 45 minutes, you need <strong>5 hours and 15 minutes</strong>. Start at 9 AM and take a 30-minute unpaid lunch to finish at <strong>2:45 PM</strong>. Leave at 2:30 PM instead and your week totals 39 hours and 45 minutes.</p>
+      <p>Use a single week’s hours. If a shift crosses your weekly cutoff, split the time at that cutoff before planning the next week.</p>
+      <h2>Why does 7.30 give a different answer from 7:30?</h2>
+      <p>The decimal part is a fraction of an hour. Multiply 0.30 by 60 and you get 18 minutes. Entering 7.30 instead of 7:30 puts your finish time <strong>12 minutes early</strong>. Each entry rounds to the nearest minute before subtraction. <a href="/time-to-decimal/">Check the minutes chart</a> or <a href="/timesheet-template/">download a blank timesheet</a>.</p>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+<script>
+  import '../lib/clock-out-ui.mjs';
+</script>
+<style>
+  .desk{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:20px 30px}
+  .inputs,.output,.what{display:grid;min-width:0;gap:14px}
+  .pair,.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .modes{background:#edf4ef;border-radius:30px;padding:4px;gap:4px}
+  .modes button{padding:8px 2px;background:transparent;border:0}
+  .hours button[aria-pressed=true]{background:var(--accent);color:white}
+  .hours .inputs p,.hours .memory p{font-size:.94rem;line-height:1.4}
+  #format,.presets{margin-top:-6px}
+  .presets{display:flex;gap:6px}
+  .presets button{flex:1;padding:8px 2px;font-size:.94rem;min-height:42px}
+  .hours .answer{background:#123b32;color:#d6eddf;padding:20px 24px;border-radius:16px;font-weight:650}
+  .answer strong{display:block;font-size:clamp(2.2rem,5vw,3.35rem);color:#ffdc7a;letter-spacing:-.045em;line-height:1.18;margin:4px 0}
+  .hours .answer p{color:#fff;margin-top:10px;line-height:1.45;font-size:1rem;font-weight:500}
+  .what label{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:1.08rem}
+  .what input{width:54%;max-width:180px;margin:0}
+  .what p{font-size:1rem;font-weight:600;min-height:3em;margin-top:-6px;line-height:1.5}
+  .memory{grid-column:1/-1;padding-top:18px;border-top:1px solid var(--border)}
+  #saved,#notice:not(:empty),details{margin-top:10px}
+  details summary{font-weight:700;color:var(--accent);cursor:pointer}
+  #file{font-size:.95rem;padding:8px 4px}
+  #choices{display:grid;gap:6px;margin-top:8px}
+  table{border-collapse:collapse;width:100%;text-align:right}
+  caption{text-align:left;font-weight:650;padding:6px 0 12px}
+  th,td{padding:12px 10px;border-bottom:1px solid var(--border)}
+  tr th:first-child{text-align:left}
+  thead{background:#123b32;color:white}
+  tbody tr:nth-child(odd){background:white}
+  @media(max-width:740px){
+    .hours header{padding:16px 0}
+    .desk{grid-template-columns:minmax(0,1fr);gap:16px}
+    .inputs,.output,.what{gap:12px}
+    .hours .answer{padding:14px 16px}
+    .pair{gap:8px}
+    .pair input{padding-inline:5px}
+    .hours .presets button,.actions button{font-size:.9rem;padding:8px 4px}
+    .actions button{flex:1 1 120px}
+    th,td{font-size:clamp(.78rem,3.5vw,1rem);padding:12px 3px}
+  }
+  @media print{
+    .memory,.presets,details,.modes,#format{display:none}
+    .hours .answer,.hours .answer strong,.hours .answer p{background:white;color:black}
+    .hours .notes{display:block}
+    table{break-inside:avoid}
+    thead{color:black}
+  }
+</style>

@@ -1,5 +1,5 @@
 import {clock, decimal, timesheet} from './time.mjs';
-import {exportCard, importCard, invalidFile, maxBytes, nextPeriod} from './time-card-file.mjs';
+import {exportCard, importCard, invalidFile, maxBytes, nextPeriod, validStart} from './time-card-file.mjs';
 
 const el = id=>document.getElementById(id);
 const card=el('card');
@@ -13,7 +13,7 @@ monday.setUTCDate(monday.getUTCDate()-(monday.getUTCDay()+6)%7);
 const dayLabel=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
 const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 const count=()=>Number(el('period').value);
-const dates=()=>Array.from({length:count()},(_,i)=>new Date(el('start').valueAsNumber+86400000*i));
+const dates=()=>Array.from({length:count()},(_,i)=>new Date(Date.parse(el('start').value+'T00:00:00Z')+86400000*i));
 const limits=()=>['rate','limit','factor'].map(id=>el(id).value.trim());
 const calculate=()=>timesheet(Array.from({length:count()},(_,i)=>read(i)),...limits());
 const once=new Set();
@@ -22,10 +22,10 @@ function track(name){
 }
 
 function render(){
-  const valid=el('start').validity.valid;
+  const valid=el('start').validity.valid && validStart(el('start').value);
   const list=dates();
   const sheet=calculate();
-  const error=valid?sheet.error:'Choose a valid first day.';
+  const error=valid?sheet.error:'Enter a valid first day in YYYY-MM-DD format.';
   const weeks=card.querySelectorAll('.week');
   weeks[1].hidden=count()===7;
   for(const [i,day] of sheet.days.entries()){
