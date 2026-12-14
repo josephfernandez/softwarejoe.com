@@ -1,5 +1,6 @@
 import {places,cityName,zoneFor,locationIndex,searchPlaces} from './zone-places.mjs';
-import {convert,weekly,chart,clock,inZone} from './zone-converter.mjs';
+import {hourlyRows,hourlyCSV} from './zone-chart.mjs';
+import {convert,weekly,clock,inZone} from './zone-converter.mjs';
 import {meetingOptions,meetingCalendar} from './team-meeting.mjs';
 import {span} from './duration.mjs';
 import {meetingHash,readMeeting} from './zone-link.mjs';
@@ -218,13 +219,13 @@ function drawChart(){
     head.textContent=city(item.id);
     el('to-label').parentElement.append(head);
   }
-  for(const {source,target} of chart(date.value,zoneFor(from.value),zoneFor(to.value))){
+  for(const [source,target,...extra] of hourlyRows(date.value,ids().map(zoneFor))){
     const row=rows.insertRow();
     const label=document.createElement('th');
     label.scope='row';
     label.textContent=reading(source)+(target?' · UTC'+source.offset:'');
     row.append(label);
-    for(const t of [target,...more.map(item=>target&&source.withTimeZone(zoneFor(item.id)))])
+    for(const t of [target,...extra])
       row.insertCell().textContent=t?reading(t)+' · '+short(t)+' · UTC'+t.offset:'Skipped';
   }
 }
@@ -378,6 +379,19 @@ async function copy(link){
 }
 el('copy').onclick=()=>copy(false);
 el('link').onclick=()=>copy(true);
+el('zone-csv').onclick=()=>{
+  if(!result||result.error)return;
+  const selected=ids();
+  const csv=hourlyCSV(date.value,selected.map(city),hourlyRows(date.value,selected.map(zoneFor)));
+  const link=document.createElement('a');
+  link.download='time-zones-'+date.value+'.csv';
+  link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  track('hourly_csv');
+};
 el('hours').ontoggle=()=>{if(el('hours').open&&!result.error)drawChart();};
 let wasOpen=false;
 window.addEventListener('beforeprint',()=>{

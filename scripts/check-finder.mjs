@@ -112,6 +112,7 @@ const cases={
   'learn to code':'/learn/',
   'SQL LEFT JOIN':'/sql-join-visualizer/',
   'custom startup software':'/blog/custom-software-for-startups/',
+  'printable India time chart':'/time-zone-converter/#zone-chart',
   'ebay profit spreadsheet':'/ebay-fee-calculator/',
   'workflow diagram':'/blog/workflow-automation/',
   'flowchart':'/blog/workflow-automation/',

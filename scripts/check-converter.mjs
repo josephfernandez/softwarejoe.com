@@ -8,6 +8,23 @@ const east='America/New_York',west='America/Los_Angeles',london='Europe/London';
 import {places,zoneFor,locationIndex,searchPlaces} from '../src/lib/zone-places.mjs';
 const india=zoneFor('city:mumbai');
 assert.equal(india,'Asia/Kolkata');
+import {hourlyRows,hourlyCSV} from '../src/lib/zone-chart.mjs';
+{
+  const ids=[west,east,india,london,'Asia/Kathmandu','Pacific/Auckland'];
+  const csv=date=>hourlyCSV(date,ids,hourlyRows(date,ids)).trim().split('\r\n');
+  const spring=csv('2026-03-08'),fall=csv('2026-11-01');
+  assert.equal(spring.length,25);
+  assert.equal(fall.length,26);
+  assert.equal(spring.filter(line=>line.startsWith('"Skipped"')).length,1);
+  assert.match(spring[3],/^"Skipped","2026-03-08 02:00","Skipped"/);
+  assert.match(fall[2],/^"2026-11-01T08:00:00Z","2026-11-01 01:00","UTC-07:00","2026-11-01 03:00"/);
+  assert.match(fall[3],/^"2026-11-01T09:00:00Z","2026-11-01 01:00","UTC-08:00","2026-11-01 04:00"/);
+  for(const row of [...spring,...fall])assert.equal(row.split(',').length,13);
+  assert(csv('2027-01-12')[12].includes('"2027-01-13 00:30","UTC+05:30"'));
+  assert(csv('2027-07-12')[12].includes('"2027-07-12 23:30","UTC+05:30"'));
+  assert(csv('2027-12-31').at(-1).includes('2028-01-01'));
+  assert.equal(hourlyRows('2027-07-01',['-08:00','-05:00'])[9][1].hour,12);
+}
 const entries=locationIndex([...places].map(([value,p])=>({value,text:p.name+' · '+p.region})));
 assert.equal(searchPlaces(entries,'Bangalore')[0].value,'city:bengaluru');
 assert.equal(searchPlaces(entries,'sAn_fRaN')[0].value,'city:san-francisco');

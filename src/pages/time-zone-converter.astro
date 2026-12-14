@@ -4,16 +4,14 @@ import ToolLoading from '../components/ToolLoading.astro';
 import ToolTrail from '../components/ToolTrail.astro';
 import OfficeYear from '../components/OfficeYear.astro';
 import {officeStudy} from '../studies';
+import ReferenceChart from '../components/ReferenceChart.astro';
+import {pacificIndia} from '../lib/pacific-india.mjs';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/hours.css';
 
 const title = 'Time Zone Converter & Meeting Planner | Software Joe';
-const description = 'Compare up to six cities, find shared working hours and save a calendar file. Check how daylight saving changes a meeting over the next 12 weeks.';
-const pairs=[0,6,9,12,14,17,21,23].map(hour=>{
-  const label=(h:number)=>(h%12||12)+(h%24<12?' AM':' PM');
-  return [label(hour),label(hour+3)+(hour>=21?' next day':'')];
-});
+const description = 'Compare up to six cities, share a meeting time or download an hourly chart. See how daylight saving changes a weekly call and save a calendar file.';
 const examples = [
   ['March 8', '9 AM', '2 PM', '5 hours'],
   ['March 15 and 22', '9 AM', '1 PM', '4 hours'],
@@ -132,6 +130,10 @@ const examples = [
         </details>
         <details id="hours">
           <summary>Hourly time zone conversion chart</summary>
+          <div class="actions">
+            <button id="zone-csv">Save hourly chart (CSV)</button>
+            <small>24-hour time with dates and UTC offsets. Repeated hours appear twice. Missing hours say “Skipped”.</small>
+          </div>
           <div id="chart-scroll" role="region" aria-label="Hourly comparison" tabindex="0">
           <table>
             <caption id="chart-date"></caption>
@@ -182,12 +184,26 @@ const examples = [
         <button id="pst">9 AM PST to EST</button>
         <button id="est">5 PM EST to PST</button>
       </div>
-      <table>
-        <caption>Pacific and Eastern standard time</caption>
-        <thead><tr><th scope="col">PST (UTC−8)</th><th scope="col">EST (UTC−5)</th></tr></thead>
-        <tbody>{pairs.map(([a,b])=><tr><th scope="row">{a}</th><td>{b}</td></tr>)}</tbody>
-      </table>
-      <p>For a call between Los Angeles and New York, choose the cities. They switch to PDT and EDT in summer. If an invitation specifies a fixed offset, choose that instead. For example, 9 AM at UTC−8 is 10 AM in Los Angeles in July.</p>
+      <h3 id="zone-chart">Pacific, Eastern and India time conversion chart</h3>
+      <ReferenceChart slug="pacific-eastern-india-time-chart" event="zone_chart" alt="24-hour time zone conversion chart for Los Angeles, New York and India. At 9 AM Pacific it’s noon Eastern and either 10:30 PM or 9:30 PM in India.">
+        <p><strong>Will it be tomorrow in India?</strong> At 11 AM in Los Angeles it’s 2 PM in New York. In January the call starts at 12:30 AM the next day in India. In July it starts at 11:30 PM the same day.</p>
+        <p>Read the first India column for PST and EST, the second for PDT and EDT. <strong>+1</strong> means the next calendar day relative to Los Angeles.</p>
+        <p>On a day the clocks change, <a href="#converter">select the cities and date</a> and open <strong>Hourly time zone conversion chart</strong>. Save the actual hours for up to six cities as a CSV.</p>
+        <p>For a fixed time like 9 AM PST (UTC−8), choose the fixed offset. That’s 10 AM in Los Angeles in July.</p>
+      </ReferenceChart>
+      <details id="zone-text">
+        <summary>Read all 24 hours as a table</summary>
+        <div tabindex="0" role="region" aria-label="Pacific, Eastern and India time conversions">
+          <table>
+            <caption>Hours relative to the Pacific date, outside US clock changes</caption>
+            <thead><tr><th scope="col">Pacific</th><th scope="col">Eastern</th><th scope="col">India with PST / EST</th><th scope="col">India with PDT / EDT</th></tr></thead>
+            <tbody>{pacificIndia.map(([first,...rest])=><tr>
+              <th scope="row">{first.time}</th>
+              {rest.map(cell=><td>{cell.time}{cell.next?' next day':''}</td>)}
+            </tr>)}</tbody>
+          </table>
+        </div>
+      </details>
       <p id="repeat">On November 1, 2026, Los Angeles had two 1:30 AM readings. The first was 3:30 AM in New York and the second was 4:30 AM. The cities <a href="https://www.nist.gov/pml/time-and-frequency-division/local-time-faqs">change clocks at 2 AM local time</a>, three hours apart.</p>
       <h2>How to find a meeting time across time zones</h2>
       <p id="coasts">For a half-hour call between two 9-to-5 offices, the last start is <strong>1:30 PM Pacific or 4:30 PM Eastern</strong>. <a href="#coasts" id="coast-example" hidden>Try the two offices</a></p>
@@ -320,6 +336,14 @@ const examples = [
   #fixed{font-size:.98rem;margin-top:8px}
   #cities{border:none;text-decoration:underline;text-underline-offset:4px;padding:0 2px}
   #device{font-weight:650;color:var(--accent);margin-top:14px}
+  #converter,#zone-chart,#hours{scroll-margin-top:94px}
+  #zone-chart{margin-top:28px;font-size:1.3rem;line-height:1.25}
+  #zone-text>div{overflow:auto;max-height:62vh}
+  #zone-text table{min-width:530px}
+  #zone-text thead th{position:sticky;top:0;background:#dfefe5;z-index:1}
+  #zone-text tr th:first-child{position:sticky;left:0;background:#f7f6ee}
+  #zone-text thead tr th:first-child{z-index:2}
+  #hours .actions small{flex:1 1 240px}
   #india,#pacific,#repeat{scroll-margin-top:94px}
   .credit{display:none}
   @media print{

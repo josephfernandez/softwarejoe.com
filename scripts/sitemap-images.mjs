@@ -5,6 +5,7 @@ export const sitemapImages = new Map([
   ['/blog/workflow-automation/', ['/quote-approval-workflow.png']],
   ['/blog/ai-usage-statistics/', ['/ai-use-by-company-size.png','/ai-use-by-industry.png']],
   ['/blog/ai-adoption-business-tasks/', comparisons().map(row=>row.chart)],
+  ['/time-zone-converter/', ['/pacific-eastern-india-time-chart.png']],
   ['/time-to-decimal/', ['/minutes-to-decimal-chart.png']],
   ['/markup-calculator/', ['/markup-vs-margin-chart.png']],
   ['/sql-join-visualizer/', ['/sql-joins-cheat-sheet.png']],

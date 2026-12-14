@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {orders,pickups,joins,joinModel} from '../src/lib/joins.mjs';
 import {fromMargin,fromMarkup} from '../src/lib/margin-chart.mjs';
+import {pacificIndia} from '../src/lib/pacific-india.mjs';
 import {decimal} from '../src/lib/time.mjs';
 
 const font = readFileSync('public/fonts/dm-sans.woff2').toString('base64');
@@ -109,7 +110,38 @@ function marginChart(){
     <div class="compare"><div>25% margin on $100 cost<b>Charge $133.34</b></div><div>25% markup on $100 cost<b>Charge $125.00</b></div></div>
     <p class="fine">Ratios rounded to 2 decimals. Round target prices up to the cent.</p>`+foot('markup-calculator');
 }
-const charts={'minutes-to-decimal-chart':timeChart(),'sql-joins-cheat-sheet':joinChart(),'markup-vs-margin-chart':marginChart()};
+function zoneChart(){
+  const rows=pacificIndia.map((row,h)=>{
+    for(const [month,offset,col] of [[0,8,2],[6,7,3]]){
+      const instant=new Date(Date.UTC(2027,month,12,h+offset));
+      for(const [index,timeZone] of [[0,'America/Los_Angeles'],[1,'America/New_York'],[col,'Asia/Kolkata']]){
+        const format=opts=>new Intl.DateTimeFormat('en-US',{timeZone,...opts}).format(instant);
+        assert.equal(row[index].time,format({hour:'numeric',minute:'2-digit',hour12:true}).replace(':00','').replace(/\s/g,' '));
+        assert.equal(row[index].next,format({day:'numeric'})==='13');
+      }
+    }
+    return '<tr'+(h===9?' class="highlight"':'')+'>'+row.map(cell=>'<td>'+cell.time+(cell.next?' <b>+1</b>':'')+'</td>').join('')+'</tr>';
+  }).join('');
+  return `<style>
+    header{padding:17px 20px}h1{font-size:35px}
+    table{margin:12px 16px 0;border-collapse:collapse;width:508px;text-align:center;font-size:17px;font-variant-numeric:tabular-nums}
+    th{font-size:17px;line-height:20px;background:#105240;color:white;padding:6px 0}
+    th small{display:block;font-size:14px;font-weight:500;color:#d7f5e5}
+    td{height:24px;line-height:24px;padding:0;width:27%;background:white}
+    td:first-child{width:19%;font-weight:800}
+    td b{font-size:14px;color:#944209}
+    td:nth-child(3){border-left:2px solid #89b6a7}
+    tr:nth-child(even) td{background:#e5f2ea}
+    tr.highlight td{background:#ffda75;font-weight:800}
+    aside{margin:12px 18px 0;font-size:16px;line-height:21px}
+    footer{padding:12px 18px}
+  </style>
+  <header><h1>Pacific, Eastern <span>&amp; India</span></h1>
+  <p>Read across from Los Angeles. <b>+1</b> means the next day.</p></header>
+  <table><thead><tr><th>Pacific<small>Los Angeles</small></th><th>Eastern<small>New York</small></th><th>India · IST<small>US standard</small></th><th>India · IST<small>US daylight</small></th></tr></thead><tbody>${rows}</tbody></table>
+  <aside><b>PST and EST</b> use the first India column, <b>PDT and EDT</b> the second. On US clock change dates, use the city converter.</aside>`+foot('time-zone-converter');
+}
+const charts={'pacific-eastern-india-time-chart':zoneChart(),'minutes-to-decimal-chart':timeChart(),'sql-joins-cheat-sheet':joinChart(),'markup-vs-margin-chart':marginChart()};
 const hash=data=>createHash('sha256').update(data).digest('hex');
 const render=process.argv.includes('--render');
 const browser=render?await createRequire(import.meta.url)('playwright-core').chromium.launch({channel:'chrome'}):null;
@@ -128,6 +160,7 @@ try {
       if(includePDF)await page.pdf({path:pdf,preferCSSPageSize:true,printBackground:true,tagged:true});
       await page.close();
     }
+    if(slug==='pacific-eastern-india-time-chart')assert.equal(readFileSync(pdf,'latin1').match(/\/Type\s*\/Page\b/g)?.length,1);
     const image=readFileSync(png);
     manifest[slug]={width:image.readUInt32BE(16),height:image.readUInt32BE(20),
       source:hash(html),png:hash(image),...(includePDF?{pdf:hash(readFileSync(pdf))}:{})};
@@ -136,4 +169,4 @@ try {
 const file='src/reference-charts.json';
 if(render)writeFileSync(file,JSON.stringify(manifest,null,2)+'\n');
 else assert.deepEqual(manifest,JSON.parse(readFileSync(file,'utf8')),'Refresh references with scripts/reference-charts.mjs --render');
-console.log('Reference charts match all five join models and include 60 minute conversions and 34 pricing ratios.');
+console.log('Reference charts match all five join models and include 60 minute conversions, 34 pricing ratios and 24 Pacific, Eastern and India comparisons.');

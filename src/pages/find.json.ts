@@ -20,6 +20,7 @@ const pages = [
   ['/time-zone-converter/#year', 'Research', '2027 office hours across 16 cities', 'annual shared working hours overlap time zone comparison weekday data csv meetings London New York Auckland'],
   ['/time-zone-converter/#overlap', 'Tool', 'Find shared working hours', 'office work overlap cities remote teams time zones recurring weekly meeting daylight savings meeting calendar download ics multiple cities schedule three six'],
   ['/time-zone-converter/#india', 'Tool', 'IST to EST and EST to IST', 'india time to new york and california pst ist mumbai bengaluru new delhi san francisco seattle daylight saving converter'],
+  ['/time-zone-converter/#zone-chart', 'Tool', 'Pacific, Eastern and India time chart', 'time chart printable pdf png pst est ist pdt edt daylight saving India US Los Angeles New York hourly spreadsheet csv'],
   ['/time-zone-converter/#pacific', 'Tool', 'PST to EST and EST to PST', 'pacific eastern fixed standard time chart'],
   ['/time-zone-converter/', 'Tool', 'Time zone converter', 'time conversion chart hourly world time zones meeting planner multiple cities compare multi city pacific eastern pdt edt daylight saving utc london new york weekly call'],
   ['/time-duration-calculator/', 'Tool', 'Time duration calculator', 'elapsed hours minutes seconds between two times difference dates clock time zone city cities zones locations flight daylight saving dst overnight break long until'],
