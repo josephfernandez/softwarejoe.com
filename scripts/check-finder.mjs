@@ -83,6 +83,9 @@ const cases={
   'get a quote':'/#book',
   'hire Joe':'/#book',
   'about':'/about/',
+  'paste shifts from excel':'/time-card-calculator/',
+  'google sheets time card':'/time-card-calculator/',
+  'excel timesheet':'/timesheet-template/',
   'calculators':'/tools/',
   'excel':'/tools/',
   'research':'/research/',
@@ -98,4 +101,36 @@ for(const path of sitemap){
   for(const dest of shortcuts)assert(index.some(([url])=>url===dest),dest);
 }
 assert.deepEqual(findPages(index,'missingzz'),[]);
+
+// A user can reach each standalone tool through the same topic that its
+// visible links and structured data point back to. Validate the rendered HTML.
+const topics={
+  'time-and-dates':['time-card-calculator','time-duration-calculator','time-to-decimal','timesheet-template','business-days-calculator','clock-out-calculator'],
+  'pricing-and-costs':['markup-calculator','contractor-estimate-template'],
+  'automation':['automation-roi-calculator']
+};
+const directory=read('tools/index.html');
+const base='https://softwarejoe.com';
+for(const [id,slugs] of Object.entries(topics)){
+  const section=directory.split('id="'+id+'"')[1]?.split('</section>')[0];
+  const name=section?.match(/<h2\b[^>]*>([^<]+)<\/h2>/)?.[1];
+  assert(name,id);
+  for(const slug of slugs){
+    const path='/'+slug+'/';
+    assert(section.includes('href="'+path+'"'),id+' missing '+path);
+    const html=read(slug+'/index.html');
+    const crumb=html.match(/<nav\b[^>]*aria-label="Breadcrumb"[^>]*>(.*?)<\/nav>/s)?.[1];
+    assert(crumb,slug);
+    const links=[...crumb.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map(m=>[m[1],m[2]]);
+    assert.deepEqual(links,[['/tools/','Free tools'],['/tools/#'+id,name]],slug);
+    const title=html.match(/<h1\b[^>]*>([^<]+)<\/h1>/)?.[1];
+    const data=[...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)]
+      .map(m=>JSON.parse(m[1])).filter(s=>s['@type']==='BreadcrumbList');
+    assert.equal(data.length,1,slug);
+    assert.deepEqual(data[0].itemListElement,[...links,[path,title]].map(([url,label],i)=>({
+      '@type':'ListItem',position:i+1,item:base+url,name:label
+    })),slug);
+  }
+}
+console.log('Tool categories, return links and breadcrumb markup match for '+Object.values(topics).flat().length+' tools.');
 console.log(index.length+' finder destinations match the sitemap and '+Object.keys(cases).length+' searches passed.');

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolTrail from '../components/ToolTrail.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import {cases} from '../lib/duration.mjs';
@@ -12,7 +13,7 @@ const description='Find elapsed hours, minutes and seconds between two times. Se
   <Nav />
   <main class="hours">
     <header>
-      <a href="/tools/">Free calculators</a>
+      <ToolTrail title="Time duration calculator" />
       <h1>Time duration calculator</h1>
       <p>How much time passed? Enter two times, or add dates for a trip, a longer span or a clock change.</p>
     </header>

@@ -1,0 +1,30 @@
+---
+import {toolGroups} from '../lib/tool-directory.mjs';
+interface Props { title: string }
+const {title} = Astro.props;
+const group = toolGroups.find(section => section.items.some(([href]) => href === Astro.url.pathname));
+if (!group) throw new Error('Missing tool directory entry for ' + Astro.url.pathname);
+const links = [
+  {label: 'Free tools', path: '/tools/'},
+  {label: group.name, path: '/tools/#' + group.id}
+];
+const trail = [...links, {label: title, path: Astro.url.pathname}];
+---
+<nav aria-label="Breadcrumb" class="tool-trail">
+  <a href={links[0].path}>{links[0].label}</a>
+  <span aria-hidden="true">›</span>
+  <a href={links[1].path} data-cta={'tool_topic_' + group.id}>{links[1].label}</a>
+</nav>
+<script type="application/ld+json" is:inline set:html={JSON.stringify({
+  '@context':'https://schema.org',
+  '@type':'BreadcrumbList',
+  itemListElement:trail.map(({label,path},i)=>({
+    '@type':'ListItem',position:i+1,name:label,item:new URL(path,Astro.site).href
+  }))
+})} />
+<style>
+  .tool-trail{display:inline-flex;gap:0 10px;align-items:center;flex-wrap:wrap;line-height:1.25;margin-block:-10px;font-size:.96rem}
+  .tool-trail a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:700;text-underline-offset:4px}
+  .tool-trail span{font-size:1.25rem;color:var(--text-muted)}
+  @media print{.tool-trail{display:none}}
+</style>

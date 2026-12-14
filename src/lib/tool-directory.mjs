@@ -1,0 +1,26 @@
+// Keep existing analytics names stable when changing the order of the directory.
+export const toolGroups = [
+  {id: 'time-and-dates', name: 'Time and dates', items: [
+    ["/time-card-calculator/", "Time card calculator", "Enter hours or paste shifts from a spreadsheet. Check breaks, overtime and estimated pay.", "tools_calc_timecard"],
+    ["/timesheet-template/", "Weekly and biweekly timesheets", "Download Excel sheets that add up shifts or fill in a one-page PDF.", "tools_timesheet"],
+    ["/time-duration-calculator/", "Time duration calculator", "Count elapsed time between two clocks or dates, even across time zones.", "tools_calc_9"],
+    ["/clock-out-calculator/", "Clock out calculator", "Find when your shift ends with lunch or see when you’ll reach your weekly hours.", "tools_calc_7"],
+    ["/time-to-decimal/", "Time to decimal", "Convert durations both ways or add a list of hours and minutes. Print the minutes chart.", "tools_calc_decimal"],
+    ["/business-days-calculator/", "Business days calculator", "Count working days between dates or find a future date. Print the 2027 calendar.", "tools_calc_4"],
+    ["/blog/how-many-business-days-in-a-year/", "Annual work calendar", "Count working days and hours after holidays and vacation. Print the year or download each day.", "tools_calc_10"],
+  ]},
+  {id: 'pricing-and-costs', name: 'Pricing and costs', items: [
+    ["/markup-calculator/", "Profit margin and markup calculator", "Price a job or see how a discount changes your gross profit.", "tools_calc_5"],
+    ["/contractor-estimate-template/", "Contractor estimate template", "Build a quote with labor and materials, or print a blank estimate for a job walk.", "tools_estimate"],
+    ["/blog/how-much-does-custom-software-cost/#compare-quotes", "Software quote comparison", "See which bid costs less after setup, monthly fees and staff time.", "tools_calc_2"],
+    ["/blog/ai-receptionist-vs-answering-service/#answering-cost", "Answering service costs", "Price the same calls by minute, per call or by distinct caller.", "tools_calc_1"],
+    ["/blog/ai-chatbot-for-small-business/#chatbot-cost", "Chatbot cost calculator", "Compare two quotes against the same 100 conversations. Download the Excel worksheet.", "tools_calc_8"],
+  ]},
+  {id: 'automation', name: 'Automation', items: [
+    ["/automation-roi-calculator/", "Automation ROI", "Estimate hours saved and the time it takes to recover your setup cost.", "tools_calc_0"],
+    ["/blog/cost-of-manual-data-entry/#study", "Manual data entry costs", "Compare the cost of typing records with the cost of reviewing them.", "tools_calc_3"],
+    ["/blog/build-vs-buy-software/#decision", "Build vs buy calculator", "Compare buying, connecting and building software. Download the Excel decision matrix.", "tools_calc_6"],
+    ["/blog/what-is-a-token-in-ai/", "AI token counter", "Count tokens in a prompt and compare how two encodings split the same text.", "tools_calc_11"],
+    ["/blog/how-to-use-ai-in-your-business/#email-trial", "AI email test", "Copy ten customer prompts, check the replies and save your scorecard.", "tools_calc_12"],
+  ]},
+];

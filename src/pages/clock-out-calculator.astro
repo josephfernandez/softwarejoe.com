@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolTrail from '../components/ToolTrail.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import {displayTime, plan, timeValue} from '../lib/clock-out.mjs';
@@ -16,7 +17,7 @@ const rows=[6,7,8,9,10,14,22].map(h=>[displayTime(h*60), ...[0,30,60].map(rest=>
   <Nav />
   <main class="hours">
     <header>
-      <a href="/tools/">Free calculators</a>
+      <ToolTrail title="Clock out calculator" />
       <h1>Clock out calculator</h1>
       <p>When can you leave? Set your hours for one shift or finish a weekly goal. Include only unpaid breaks.</p>
     </header>

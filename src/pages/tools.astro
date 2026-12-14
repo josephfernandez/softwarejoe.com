@@ -5,6 +5,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Booking from '../components/Booking.astro';
 import sheets from '../worksheets.json';
+import { toolGroups } from '../lib/tool-directory.mjs';
 import { tools } from '../lib/tool-releases.mjs';
 
 const feeds = [
@@ -15,41 +16,18 @@ const feeds = [
 const title = 'Free Calculators, Timesheets & Excel Templates | Software Joe';
 const description = 'Download eight Excel worksheets for client intake, change orders and quotes. Estimate automation savings, total shifts, count workdays or price a project for free.';
 const groups = [...new Set(sheets.map(s=>s.group))];
-const sections=[
-  {name:'Time and dates',items:[11,9,0,1,6,12]},
-  {name:'Pricing and costs',items:[7,4,3,10]},
-  {name:'Automation',items:[2,5,8,13,14]}
-];
-const calculators = [
-  ['/time-card-calculator/','Time card calculator','Enter lunch times or break minutes. Download one or two weeks of shifts.'],
-  ['/time-to-decimal/','Time to decimal','Convert durations both ways or add a list of hours and minutes. Print the minutes chart.'],
-  ['/automation-roi-calculator/','Automation ROI','Estimate hours saved and the time it takes to recover your setup cost.'],
-  ['/blog/ai-receptionist-vs-answering-service/#answering-cost','Answering service costs','Price the same calls by minute, per call or by distinct caller.'],
-  ['/blog/how-much-does-custom-software-cost/#compare-quotes','Software quote comparison','See which bid costs less after setup, monthly fees and staff time.'],
-  ['/blog/cost-of-manual-data-entry/#study','Manual data entry costs','Compare the cost of typing records with the cost of reviewing them.'],
-  ['/business-days-calculator/','Business days calculator','Count working days between dates or find a future date. Print the 2027 calendar.'],
-  ['/markup-calculator/','Profit margin and markup calculator','Price a job or see how a discount changes your gross profit.'],
-  ['/blog/build-vs-buy-software/#decision','Build vs buy calculator','Compare buying, connecting and building software. Download the Excel decision matrix.'],
-  ['/clock-out-calculator/','Clock out calculator','Find when your shift ends with lunch or see when you’ll reach your weekly hours.'],
-  ['/blog/ai-chatbot-for-small-business/#chatbot-cost','Chatbot cost calculator','Compare two quotes against the same 100 conversations. Download the Excel worksheet.'],
-  ['/time-duration-calculator/','Time duration calculator','Count elapsed time between two clocks or dates, even across time zones.'],
-  ['/blog/how-many-business-days-in-a-year/','Annual work calendar','Count working days and hours after holidays and vacation. Print the year or download each day.'],
-  ['/blog/what-is-a-token-in-ai/','AI token counter','Count tokens in a prompt and compare how two encodings split the same text.'],
-  ['/blog/how-to-use-ai-in-your-business/#email-trial','AI email test','Copy ten customer prompts, check the replies and save your scorecard.'],
-];
+
 ---
 <BaseLayout title={title} description={description} image="/og/tools.png">
   <Nav />
   <main>
     <Directory title="Free tools" subtitle="Calculate hours, compare prices or download a worksheet." kind="tools" />
     <div id="calculators">
-      {sections.map(section=><section class="catalog" data-topic={section.name}>
+      {toolGroups.map(section=><section class="catalog" id={section.id} data-topic={section.name}>
         <h2>{section.name}</h2>
         <div class="grid">
-          {section.items.map(i=>{
-            const [url,label,note]=calculators[i];
-            return <a href={url} data-cta={'tools_calc_'+(['timecard','decimal'][i]??(i-2))}><strong>{label}</strong><span>{note}</span></a>
-          })}
+          {section.items.map(([url,label,note,event])=>
+            <a href={url} data-cta={event}><strong>{label}</strong><span>{note}</span></a>)}
         </div>
       </section>)}
     </div>
@@ -122,7 +100,7 @@ const calculators = [
   main{max-width:970px}
   section[hidden]{display:none!important}
   h2{font-size:1.48rem;line-height:1.23;letter-spacing:-.036em;margin-bottom:14px}
-  .catalog{margin-bottom:34px}
+  .catalog{margin-bottom:34px;scroll-margin-top:96px}
   .catalog h2{margin:0;border-bottom:2px solid #23493f;padding-bottom:12px}
   p,.grid span{color:var(--text-muted);line-height:1.5}
   a:not(.cta-button){color:var(--accent);text-underline-offset:4px;font-weight:650}

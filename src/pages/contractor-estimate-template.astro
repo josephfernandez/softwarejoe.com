@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolTrail from '../components/ToolTrail.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Booking from '../components/Booking.astro';
@@ -17,7 +18,7 @@ const fields = [
   <main>
     <div class="estimate">
       <header>
-        <a href="/tools/#sheets">Free business worksheets</a>
+        <ToolTrail title="Free contractor estimate template" />
         <h1>Free contractor estimate template</h1>
         <p>Use the Excel sheet at your desk or take a one-page PDF to the job site. Both have 12 rows for labor, materials and other charges, plus space for the work you’re leaving out.</p>
         <div class="downloads">
@@ -108,6 +109,6 @@ const fields = [
   output{display:block;font-size:clamp(1.7rem,4vw,2.1rem);font-weight:700;letter-spacing:-.04em;line-height:1.2;margin:8px 0 18px;overflow-wrap:anywhere}
   dl div{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;border-top:1px solid #ffffff50;padding:7px 0}
   .totals p{color:white;font-size:.9rem;margin:15px 0 0}
-  @media(max-width:740px){form:not([hidden]){grid-template-columns:100%;gap:12px}.numbers{padding:16px;gap:12px}.estimate{padding-top:28px}}
-  @media(max-width:430px){.downloads a{width:100%;text-align:center}}
+  @media(max-width:740px){form:not([hidden]){grid-template-columns:100%;gap:12px}.numbers{padding:16px;gap:12px}.estimate{padding:28px 0 0}}
+  @media(max-width:430px){h1{font-size:clamp(1.9rem,9vw,2.2rem)}.downloads a{width:100%;text-align:center}}
 </style>

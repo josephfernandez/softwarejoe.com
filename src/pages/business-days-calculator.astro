@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolTrail from '../components/ToolTrail.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { annual } from '../lib/calendar.mjs';
@@ -15,7 +16,7 @@ const baseline=annual(2027);
   <Nav />
   <main class="hours">
     <header>
-      <a href="/tools/">Free business tools</a>
+      <ToolTrail title="Business days calculator" />
       <h1>Business days calculator</h1>
       <p>There are <strong>261 weekdays in 2027</strong>. Offices that close on all 12 observed US federal holidays that fall in the calendar year have <strong>249 working days</strong>. Adjust the schedule for your team.</p>
     </header>

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Visit from '../components/Visit.astro';
+import ToolTrail from '../components/ToolTrail.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/hours.css';
@@ -12,7 +13,7 @@ const description='Paste shifts from Excel or Google Sheets, or enter times by h
   <Nav />
   <main class="hours">
     <header>
-      <a href="/tools/">Free business tools</a>
+      <ToolTrail title="Time card calculator" />
       <h1>Time card calculator</h1>
       <p>Enter your shifts and unpaid breaks. See weekly hours, overtime and estimated pay as you type.</p>
     </header>

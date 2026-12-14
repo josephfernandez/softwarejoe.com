@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ReferenceChart from '../components/ReferenceChart.astro';
 import {fromMargin,fromMarkup} from '../lib/margin-chart.mjs';
+import ToolTrail from '../components/ToolTrail.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/hours.css';
@@ -13,7 +14,7 @@ const modes=[['sale','Selling price','Selling price ($)','100'],['margin','Targe
   <Nav />
   <main class="hours">
     <header>
-      <a href="/tools/">Free business tools</a>
+      <ToolTrail title="Profit margin calculator" />
       <h1>Profit margin calculator</h1>
       <p>Buy for $80 and sell for $100. The $20 gross profit is a <strong>20% margin</strong> on sales and a <strong>25% markup</strong> on cost.</p>
     </header>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolTrail from '../components/ToolTrail.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import ReferenceChart from '../components/ReferenceChart.astro';
@@ -16,7 +17,7 @@ const groups=[0,15,30,45];
   <Nav />
   <main class="hours">
     <header>
-      <a href="/tools/">Free business tools</a>
+      <ToolTrail title="Time to decimal calculator" />
       <h1>Time to decimal calculator</h1>
       <p>7 hours and 45 minutes is <strong>7.75 hours</strong>. Enter a duration, convert back from decimal hours or <a href="#chart">find a minute in the chart</a>.</p>
     </header>
