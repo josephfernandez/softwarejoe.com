@@ -47,6 +47,8 @@ const cases={
   'markup vs margin calculator':'/markup-calculator/',
   'maximum cost fixed price':'/markup-calculator/',
   'contractor markup calculator':'/markup-calculator/',
+  'AI consulting fees':'/ai-consulting-for-small-business/#quote-check',
+  'AI consultant cost':'/ai-consulting-for-small-business/#quote-check',
   'ai consulting services':'/ai-consulting-for-small-business/',
   'AI implementation services':'/ai-consulting-for-small-business/',
   'AI receptionist for small business':'/ai-assistant-setup/',

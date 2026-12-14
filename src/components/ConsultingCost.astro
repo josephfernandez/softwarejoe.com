@@ -1,0 +1,153 @@
+---
+import {consultingCost,price,proposal,questions} from '../lib/consulting-cost.mjs';
+const initial=consultingCost(proposal);
+const fields=[
+  ['assessment','Assessment ($)',proposal.assessment/100],
+  ['setup','Setup before credit ($)',proposal.setup/100],
+  ['credit','Credit for assessment ($)',proposal.credit/100],
+  ['monthly','Monthly support ($)',proposal.monthly/100],
+  ['minimum','Minimum months',proposal.minimum]
+] as const;
+---
+<section id="consulting-cost" aria-labelledby="consulting-price-title">
+  <h2 id="consulting-price-title">How much does AI consulting cost?</h2>
+  <p>My first 30-minute call is free. I quote paid work separately. Before you hire anyone, ask what you’ll own if you stop after the first payment.</p>
+  <p>I checked three providers’ public prices on December 14, 2026. One lists <strong>$299 for a working session</strong>, another charges <strong>$1,500 for a written plan</strong> and a third lists <strong>$2,500 to $3,500 for a starter project</strong>. Each buys something different.</p>
+  <details id="consulting-prices">
+    <summary>What those three prices cover</summary>
+    <ul>
+      <li><a href="https://twinsummit.ai/solutions/ai-consulting">Twin Summit AI</a> lists $299 for an hour building a workflow together, with 14 days of email support.</li>
+      <li><a href="https://pocketsquare.ai/small-business">Pocket Square</a> lists $1,500 for a 90-minute session and a written plan. It credits that payment toward installation within 60 days. At the $5,000 starting price, that leaves $3,500 to pay if the credit applies.</li>
+      <li><a href="https://www.sidecaradvisory.com/faq/">Sidecar Advisory</a> lists a starter project at $2,500 to $3,500. Optional monthly support starts at $750. Keeping that support for a year adds $9,000.</li>
+    </ul>
+    <p>These examples are from providers who publish prices. They don’t establish a market average. Check current terms and exclusions before comparing bids.</p>
+  </details>
+  <details id="quote-check">
+    <summary>Check the minimum cost of a proposal</summary>
+    <p>Try a fictional quote in US dollars. Assume you can stop after the assessment. Enter zero for a fee or credit that doesn’t apply. Include only support months you must buy with setup.</p>
+    <div id="cost-fields" hidden>
+      {fields.map(([id,label,value])=><label>{label}
+        <input id={'fee-'+id} type="number" inputmode={id==='minimum'?'numeric':'decimal'} required min="0"
+          max={id==='minimum'?36:1000000} step={id==='minimum'?1:.01} value={value} />
+      </label>)}
+      <button id="restore-fees" type="button">Reset example</button>
+    </div>
+    <noscript>The example includes a $600 assessment, $3,200 setup with a $600 credit, and three required months at $250.</noscript>
+    <p id="cost-problem" role="alert"></p>
+    <div id="cost-output">
+      <dl aria-live="polite" aria-atomic="true">
+        <div><dt>Stop after assessment</dt><dd id="fee-stop">{price(initial.stop)}</dd></div>
+        <div><dt>Minimum total if you proceed</dt><dd id="fee-committed">{price(initial.committed)}</dd></div>
+        <div><dt>With 12 months of support</dt><dd id="fee-year">{price(initial.year)}</dd></div>
+      </dl>
+      <p id="cost-basis">{price(initial.project)} after credit plus 3 required months of support. All totals include the assessment once.</p>
+      <p>Check licensing, usage, taxes and staff time separately. Only count a credit if you meet its conditions.</p>
+      <details id="quote-questions">
+        <summary>Questions to send the consultant</summary>
+        <textarea readonly aria-label="Questions about these fees" rows="8" id="fee-questions">{questions(proposal)}</textarea>
+        <button id="copy-fees" hidden type="button">Copy questions</button> <span id="fees-copied" role="status"></span>
+      </details>
+    </div>
+  </details>
+</section>
+<script>
+  import {consultingCost,price,questions} from '../lib/consulting-cost.mjs';
+  const el=(id:string)=>document.getElementById(id)!;
+  const inputs=Array.from(document.querySelectorAll<HTMLInputElement>('#cost-fields input'));
+  const message=el('fees-copied');
+  const draft=el('fee-questions') as HTMLTextAreaElement;
+  const seen=new Set<string>();
+  const track=(action:string)=>{
+    if(!seen.has(action)){
+      seen.add(action);
+      (window as any).gtag?.('event','consult_fee_'+action);
+    }
+  };
+  function update(edited=false){
+    message.textContent='';
+    const field=(id:string)=>(el('fee-'+id) as HTMLInputElement);
+    const cents=(id:string)=>Math.round(field(id).valueAsNumber*100);
+    const quote={
+      assessment:cents('assessment'),setup:cents('setup'),credit:cents('credit'),
+      monthly:cents('monthly'),minimum:field('minimum').valueAsNumber
+    };
+    const error=el('cost-problem');
+    const output=el('cost-output');
+    for(const input of inputs)input.setAttribute('aria-invalid',String(!input.validity.valid));
+    try{
+      if(!field('minimum').validity.valid)throw Error('Use 0 to 36 whole months for the minimum term.');
+      if(inputs.some(input=>!input.validity.valid))throw Error('Enter all fees from $0 to $1,000,000 with up to two decimal places.');
+      if(quote.credit>Math.min(quote.setup,quote.assessment))field('credit').setAttribute('aria-invalid','true');
+      const result=consultingCost(quote);
+      for(const key of ['stop','committed','year'] as const)el('fee-'+key).textContent=price(result[key]);
+      el('cost-basis').textContent=price(result.project)+' after credit plus '+quote.minimum+' required month'+
+        (quote.minimum===1?'':'s')+' of support. All totals include the assessment once.'+
+        (quote.minimum>12?' The minimum extends beyond the first year.':'');
+      draft.value=questions(quote);
+      error.textContent='';
+      output.hidden=false;
+      if(edited)track('edited');
+    }catch(e){
+      output.hidden=true;
+      draft.value='';
+      error.textContent=(e as Error).message;
+    }
+  }
+  inputs.forEach(input=>input.oninput=()=>update(true));
+  el('restore-fees').onclick=()=>{for(const input of inputs)input.value=input.defaultValue;update()};
+  el('copy-fees').onclick=async()=>{
+    const text=draft.value;
+    if(!text)return;
+    try{
+      await navigator.clipboard.writeText(text);
+      if(draft.value===text)message.textContent='Questions copied.';
+      track('copied');
+    }catch{
+      if(draft.value!==text)return;
+      draft.focus();draft.select();message.textContent='Select and copy the text above.';
+    }
+  };
+  for(const [id,event] of [['consulting-prices','sources'],['quote-check','opened'],['quote-questions','questions']]){
+    const item=el(id) as HTMLDetailsElement;
+    item.ontoggle=()=>{if(item.open)track(event)};
+  }
+  function jump(){
+    if(location.hash==='#quote-check'||location.hash==='#consulting-prices'){
+      const panel=el(location.hash.slice(1)) as HTMLDetailsElement;
+      panel.open=true;
+      panel.scrollIntoView({block:'start'});
+    }
+  }
+  el('cost-fields').hidden=el('copy-fees').hidden=false;
+  window.addEventListener('pageshow',()=>update());
+  window.addEventListener('hashchange',jump);
+  update();jump();
+</script>
+<style>
+  section,details{scroll-margin-top:92px}
+  details{border-bottom:1px solid var(--border)}
+  #consulting-prices,#quote-questions{border-top:1px solid var(--border)}
+  summary{cursor:pointer;font-size:1.08rem;font-weight:700;letter-spacing:-.02em;padding:15px 0;line-height:1.4}
+  summary:hover,details[open]>summary,li a{color:var(--accent)}
+  ul{padding:0 0 0 1.25rem}li{margin:0 0 14px;line-height:1.55}
+  #consulting-cost details p{font-size:1rem;margin:0 0 14px}
+  #cost-fields:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0;align-items:end}
+  label{font-size:.94rem;font-weight:650;min-width:0}
+  input,button,textarea{font:inherit;font-size:1rem;color:var(--text);border:1px solid #789388;background:white;padding:10px;border-radius:10px;min-height:46px}
+  input,textarea{width:100%;display:block;margin-top:5px}
+  textarea{line-height:1.5;resize:vertical;margin-bottom:14px}
+  button{font-weight:650;color:var(--accent);cursor:pointer;border-radius:30px}
+  button:hover{background:#edf8f2}
+  #cost-problem:not(:empty){color:#932909;font-weight:650}
+  input[aria-invalid=true]{border-color:#932909}
+  #cost-problem:empty{display:none}
+  dl{background:#103c32;color:white;padding:14px 20px;border-radius:14px;margin:12px 0;font-variant-numeric:tabular-nums}
+  dl div{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0}
+  dl div+div{border-top:1px solid #ffffff42}
+  dd{font-size:1.25rem;font-weight:750;margin:0}
+  dl div:nth-child(2){color:#ffdc83;font-weight:700}
+  #quote-questions{border-bottom:0}
+  #copy-fees{margin-bottom:16px}
+  :focus-visible{outline:3px solid #1760a6;outline-offset:3px}
+  @media(max-width:550px){#cost-fields:not([hidden]){grid-template-columns:1fr}dl{padding:10px 13px}}
+</style>

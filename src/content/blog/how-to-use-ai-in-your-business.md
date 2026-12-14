@@ -135,6 +135,6 @@ If an existing assistant produces a reliable draft and a person can finish the j
 
 If corrections keep getting lost, try the [sample AI assessment](/ai-consulting-for-small-business/#assessment) with a changed order, a forwarded message and an unclear request. Decide which ones you’d let through before connecting an assistant to the order system.
 
-If you’re hiring someone, [compare two AI consultants with the same eight questions](/ai-consulting-for-small-business/#compare-consultants). Ask each one to show you the job record after the customer sends a correction twice.
+If you’re hiring someone, [compare two AI consultants with the same eight questions](/ai-consulting-for-small-business/#compare-consultants). Ask both to show you what happens when a customer sends the same correction twice. Before you approve setup, [check the minimum cost of each proposal](/ai-consulting-for-small-business/#quote-check).
 
 For help setting up a trial, [talk to me about AI consulting for your business](/ai-consulting-for-small-business/). Bring a made-up example to a [free call](#book). We’ll decide whether to try an existing feature, improve a form or connect two systems.

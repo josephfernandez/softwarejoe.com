@@ -8,6 +8,7 @@ const pages = [
   ['/custom-software-development/#mvp-development', 'Service', 'MVP development services', 'founders developer hire pilot dispatch'],
   ['/workflow-automation-consulting/', 'Service', 'Automate a workflow', 'workflow automation consulting consultant services'],
   ['/ai-consulting-for-small-business/', 'Service', 'AI consulting for small businesses', 'consultant consultants implementation strategy assessment services small business entrepreneurs hire hiring compare interview questions worksheet word'],
+  ['/ai-consulting-for-small-business/#quote-check', 'Tool', 'AI consulting cost calculator', 'compare ai consultant costs fees price pricing quote proposal support minimum commitment assessment credit'],
   ['/chatbot-builder/', 'Tool', 'Free chatbot builder', 'chatbot examples chat widget website download embed html scripts maker FAQ buttons build create conversation'],
   ['/automation-roi-calculator/', 'Tool', 'Calculate automation ROI', 'payback return savings calculator time saved break even'],
   ['/#book', 'Service', 'Talk to Joe about a project', 'hire developer engineer joe fernandez book call contact email meeting consultation help get quote'],

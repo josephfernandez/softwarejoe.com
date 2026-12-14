@@ -19,10 +19,11 @@ const video={
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify(video)} />
   <Nav/>
   <main>
-    <p class="format">Business Starter · 40 seconds · Silent animation</p>
+    <p class="format">Business Starter · 40 seconds · Narrated</p>
     <h1>Google Workspace Annual vs Flexible</h1>
     <video width="1280" height="720" controls playsinline preload="metadata" poster={film.poster}
       src={film.file} aria-label="How hiring dates change your Google Workspace bill" aria-describedby="equivalent">
+      <track kind="captions" srclang="en" label="English" src={film.captions}/>
       <a href={film.file}>Download the MP4</a>
     </video>
     <div class="chapters" aria-label="Video chapters" role="group" hidden>
@@ -45,7 +46,7 @@ const video={
       <p><strong>0:24 · Hiring at the end.</strong> You start with five licenses, then add five at the beginning of month ten. Both plans bill 75 months of access. Annual costs $525 and Flexible still costs $630. Annual saves $105.</p>
       <p>This assumes a new contract, full months, no promotions and prices before tax. Check <a href="https://knowledge.workspace.google.com/admin/billing/compare-flexible-and-annual-fixed-term-payment-plans">Google’s list prices and renewal rules</a> for your plan.</p>
     </details>
-    <p class="byline">By <a href="/about/">Joe Fernandez</a> · December 14, 2026</p>
+    <p class="byline">By <a href="/about/">Joe Fernandez</a> · Synthetic narration · December 14, 2026</p>
   </main>
   <Footer/>
 </BaseLayout>

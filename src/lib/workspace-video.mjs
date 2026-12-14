@@ -4,6 +4,7 @@ export const billingVideo={
   description:'See why the same five seasonal hires can make Flexible cheaper by $210 or Annual cheaper by $105. A 40-second Google Workspace Business Starter example.',
   poster:'/video/workspace-billing.jpg',
   file:'/video/workspace-billing.mp4',
+  captions:'/video/workspace-billing.en.vtt',
   published:'2026-12-14T12:56:00-08:00',
   duration:40,
   chapters:[

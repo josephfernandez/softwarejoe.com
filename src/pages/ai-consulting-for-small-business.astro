@@ -5,6 +5,7 @@ import { newestFirst } from '../post-order';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import OrderReview from '../components/OrderReview.astro';
 import { categories } from '../categories';
+import ConsultingCost from '../components/ConsultingCost.astro';
 import InvoicePilot from '../components/InvoicePilot.astro';
 import Nav from '../components/Nav.astro';
 import Booking from '../components/Booking.astro';
@@ -15,9 +16,9 @@ const clusterPosts = (await getCollection('blog'))
   .filter((p) => !p.data.draft && p.data.relatedHub === '/ai-consulting-for-small-business/')
   .sort(newestFirst);
 
-const title = 'AI Consulting for Small Business | Software Joe';
+const title = 'AI Consulting for Small Business | Costs & Sample Assessment';
 const description =
-  'Work directly with Joe Fernandez. Try an AI assessment, compare consultants with eight questions or book a free 30-minute call about one task in your business.';
+  'Work directly with Joe Fernandez. See a sample AI assessment, check a proposal’s fees and minimum commitment, or book a free 30-minute call about one task.';
 
 const faqs = [
   {
@@ -25,8 +26,8 @@ const faqs = [
     a: 'I look at a task your team repeats and where it goes wrong. We compare an existing app setting, a simple rule and an AI draft. You get a recommendation and a way to test it before committing to a build.'
   },
   {
-    q: 'How much does AI consulting cost for a small business?',
-    a: 'The first 30-minute consultation is free. A paid assessment or build has a separate scope and quote. The price depends on the apps involved, how much the inputs vary and who needs to review the result.'
+    q: 'What should I bring to a free consultation?',
+    a: 'Bring a made-up request that’s easy to get wrong. Leave out passwords and customer records. We’ll pick a first test and decide who should review the result.'
   },
   {
     q: 'How many businesses my size use AI?',
@@ -84,7 +85,7 @@ const faqs = [
         </a>
         <h1>AI consulting for <span class="accent">small business</span></h1>
         <p class="subtitle">I help owners decide where AI is worth using. Bring one recurring task. We’ll test the tricky cases, count the time spent fixing mistakes and decide what to automate.</p>
-        <p class="experience">I’ve worked on payments and AI training data at Meta. Here, you work directly with me.</p>
+        <p class="experience">I’ve worked on payments and AI training data at Meta. You work directly with me. <a href="#consulting-cost" data-cta="consult_pricing">See costs and check a quote</a>.</p>
         <div class="hero-cta">
           <a href="#book" class="cta-button" data-cta="aiconsult_hero_book">Book a free 30-minute call</a>
           <a href="#pilot-example" class="cta-secondary" data-cta="consult_sample_report">See a sample report ↓</a>
@@ -114,6 +115,7 @@ const faqs = [
           </details>)}
         </div>
         <p>If a rule can handle every case, I also offer <a href="/workflow-automation-consulting/">workflow automation consulting</a>. <a href="/blog/workflow-automation/" data-cta="aiconsult_workflow">Test an approval that arrives twice.</a></p>
+        <ConsultingCost />
         <section id="compare-consultants" aria-labelledby="compare-title">
           <h2 id="compare-title">How to compare AI consultants</h2>
           <p>If you work alone, ask <strong>“Could I fix this with a tool I already have?”</strong> If customers keep leaving out a delivery date, try a required field before paying someone to read every message with AI.</p>
@@ -122,7 +124,6 @@ const faqs = [
           <p>If the consultant proposes an AI agent, ask what happens when you say no. In this <a href="/blog/what-are-ai-agents/?case=switch#cinema" data-cta="consult_agent">movie ticket test</a>, approve the $24 seats and decline the $30 replacements. Check whether the agent respects your decision even though the new seats fit the budget.</p>
           <a class="interview" href="/ai-consultant-interview.docx" download data-cta="consult_interview">Compare two consultants in Word <span aria-hidden="true">↓</span></a>
           <p class="format">One editable page with eight questions and space for both answers.</p>
-          <p>For a free 30-minute call with me, bring one made-up request that’s easy to get wrong. Leave out passwords and customer records. We’ll pick a first test. I’ll quote any paid work separately.</p>
           <p>Calling from another time zone? <a href="/time-zone-converter/#pacific-call" data-cta="consult_time">Compare your hours with Pacific time</a> before you book.</p>
           <p><a href="#book" data-cta="consult_plan_call">Plan my first test with Joe →</a></p>
         </section>
@@ -173,6 +174,7 @@ const faqs = [
   .author small{display:block;color:var(--text-muted);font-weight:500;font-size:.9rem}
   .hero h1{font-size:clamp(2.22rem,5vw,3.22rem);margin:0 0 18px}
   .hero .subtitle{margin:0 0 14px;font-size:1.13rem}
+  .experience a{color:var(--accent);font-weight:650;text-underline-offset:3px}
   .experience{font-size:.97rem;color:var(--text-muted)}
   .hero-cta{justify-content:flex-start;gap:14px;margin:24px 0 0}
   .hero-cta a{text-align:center}
