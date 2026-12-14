@@ -43,6 +43,9 @@ const cases={
   'ai prompts for small business':'/blog/how-to-use-ai-in-your-business/',
   'ai for small business':'/blog/how-to-use-ai-in-your-business/',
   'time between two times':'/time-duration-calculator/',
+  'time zone converter':'/time-zone-converter/',
+  'time conversion chart':'/time-zone-converter/',
+  'time zone meeting planner':'/time-zone-converter/',
   'elapsed time':'/time-duration-calculator/',
   'hours between times':'/time-duration-calculator/',
   'flight duration':'/time-duration-calculator/',
@@ -119,7 +122,7 @@ assert.deepEqual(findPages(index,'missingzz'),[]);
 // A user can reach each standalone tool through the same topic that its
 // visible links and structured data point back to. Validate the rendered HTML.
 const topics={
-  'time-and-dates':['time-card-calculator','time-duration-calculator','time-to-decimal','timesheet-template','business-days-calculator','clock-out-calculator'],
+  'time-and-dates':['time-zone-converter','time-card-calculator','time-duration-calculator','time-to-decimal','timesheet-template','business-days-calculator','clock-out-calculator'],
   'pricing-and-costs':['markup-calculator','contractor-estimate-template'],
   'automation':['automation-roi-calculator','chatbot-builder']
 };

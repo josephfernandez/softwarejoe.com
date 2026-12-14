@@ -1,0 +1,141 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolTrail from '../components/ToolTrail.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/hours.css';
+
+const title = 'Time Zone Converter & Meeting Planner | Software Joe';
+const description = 'Convert a time between cities, print an hourly time zone chart and check the next 12 weekly meetings for daylight saving changes. No sign-up.';
+const examples = [
+  ['March 8', '9 AM', '2 PM', '5 hours'],
+  ['March 15 and 22', '9 AM', '1 PM', '4 hours'],
+  ['March 29', '9 AM', '2 PM', '5 hours']
+];
+---
+<BaseLayout title={title} description={description} image="/og/time-zone-converter.png">
+  <Nav />
+  <main class="hours">
+    <header>
+      <ToolTrail title="Time zone converter" />
+      <h1>Time zone converter</h1>
+      <p>Compare two cities and see when a weekly call will change time.</p>
+    </header>
+    <section id="converter" class="desk" aria-label="Convert a local time" hidden>
+      <div class="places">
+        <label>From<select id="origin"></select></label>
+        <button id="swap" aria-label="Swap cities" title="Swap cities">⇄</button>
+        <label>To<select id="destination"></select></label>
+      </div>
+      <div class="when">
+        <label>Local date<input id="date" type="date" min="1970-01-01" max="2099-12-31" /></label>
+        <label>Local time<input id="time" type="time" /></label>
+        <button id="now">Now</button>
+        <label class="format"><input id="format" type="checkbox" />24-hour results</label>
+      </div>
+      <label id="ambiguity" hidden>Which occurrence?<select id="choice"></select></label>
+      <p role="alert" class="warning" id="error"></p>
+      <div id="output">
+        <div role="status" aria-atomic="true">
+          <div class="pair">
+            {['first','second'].map(key=><div>
+              <b id={key+'-city'}></b>
+              <strong id={key+'-clock'}></strong>
+              <span id={key+'-day'}></span>
+              <span id={key+'-offset'}></span>
+            </div>)}
+            <div id="gap"></div>
+          </div>
+          <h2 id="weekly"></h2>
+          <ul id="schedule"></ul>
+        </div>
+        <div class="actions">
+          <button id="copy" class="primary">Copy times</button>
+          <button id="print">Print chart</button>
+          <span id="message" role="status"></span>
+        </div>
+        <textarea id="manual" readonly hidden rows="5" aria-label="Copy times manually"></textarea>
+        <details id="hours">
+          <summary>Hourly time zone conversion chart</summary>
+          <table>
+            <caption id="chart-date"></caption>
+            <thead><tr><th scope="col" id="from-label"></th><th scope="col" id="to-label"></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <p class="credit">Software Joe · softwarejoe.com/time-zone-converter/</p>
+        </details>
+      </div>
+    </section>
+    <noscript>Enable JavaScript to compare your own cities. The March schedule below works without it.</noscript>
+    <section class="notes">
+      <h2>Why did my 2 PM meeting move to 1 PM?</h2>
+      <p>Suppose you’re in London and a client in New York books Mondays at 9 AM their time. In March 2027, two of your calls land an hour early. The client’s calendar still says 9 AM.</p>
+      <table>
+        <caption>Monday calls in March 2027</caption>
+        <thead><tr>{['Date','New York','London','Gap'].map(t=><th scope="col">{t}</th>)}</tr></thead>
+        <tbody>{examples.map(([day,...times])=><tr><th scope="row">{day}</th>{times.map(t=><td>{t}</td>)}</tr>)}</tbody>
+      </table>
+      <p>New York <a href="https://www.nist.gov/pml/time-and-frequency-division/popular-links/daylight-saving-time-dst">moves forward on the second Sunday in March</a>. London <a href="https://www.gov.uk/when-do-the-clocks-change">moves forward on March 28</a>. Set the recurring invitation to the city whose hour should stay fixed.</p>
+      <button id="example" hidden>Try the March calls</button>
+      <h2>Pacific to Eastern time</h2>
+      <p>For a regular workday, 9 AM in Los Angeles is noon in New York. Going the other way, 5 PM in New York is 2 PM in Los Angeles. For an overnight shift, check the date too. At 10 PM Monday in Los Angeles it’s already 1 AM Tuesday in New York.</p>
+      <p>Choose a city to follow its local rules. PST and EST mean standard time. Los Angeles and New York use PDT and EDT during daylight saving time. The cities change clocks at different instants, so the gap can briefly differ from three hours.</p>
+      <h2>How the meeting planner works</h2>
+      <p>Enter the date and time in the first city. The converter finds that instant in UTC and displays it on both clocks. Swap cities to keep the same instant and plan from the other side.</p>
+      <p>For weekly calls, I check that same local time on 12 dates, starting with the one you picked. If a clock skips an hour or repeats it, check the invitation before you schedule that week. The hourly chart shows both readings of a repeated hour with their UTC offsets.</p>
+      <p>Calculations use your browser’s time zone data and <a href="/time-libraries.txt">Temporal</a>. The planner checks source dates from 1970 through 2099. Future rules can change. <a href="https://github.com/josephfernandez/softwarejoe.com/blob/master/src/lib/zone-converter.mjs">Read the code</a>.</p>
+      <p>Have a departure and arrival time? <a href="/time-duration-calculator/">Calculate the flight duration</a>. For shifts and payroll, <a href="/time-to-decimal/#chart">convert minutes to decimal hours</a>.</p>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+<script>
+  import '../lib/zone-ui.mjs';
+</script>
+<style>
+  .places,.when{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:12px}
+  #swap{font-size:1.55rem;line-height:1;padding:8px;width:46px}
+  .when{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;margin-top:12px}
+  label{min-width:0}
+  .format{display:flex;align-items:center;gap:8px;height:46px;padding-inline:6px}
+  .format input{margin:0;min-height:0;width:19px;height:19px;accent-color:var(--accent)}
+  #ambiguity,.actions{margin-top:16px}
+  .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#123b32;border-radius:16px;text-align:center;padding:22px 12px 14px;color:#e0f2e9;margin:20px 0}
+  .pair div{overflow-wrap:anywhere}
+  .pair div:nth-child(2){border-left:1px solid #ffffff42}
+  .pair strong{display:block;font-size:clamp(1.56rem,5vw,3.3rem);letter-spacing:-.055em;color:white;line-height:1.25}
+  .pair div:nth-child(2) strong{color:#ffdc7a}
+  .pair span{display:block;font-size:.94rem}
+  #gap{grid-column:1/-1;margin-top:14px;padding-top:12px;border-top:1px solid #ffffff42;font-weight:650}
+  #weekly{font-size:1.17rem;letter-spacing:-.025em;margin-bottom:6px}
+  #schedule{list-style:none;line-height:1.55;padding:0;margin:0}
+  details{border-top:1px solid var(--border);margin-top:18px}
+  summary{font-weight:750;color:var(--accent);cursor:pointer;padding-top:15px}
+  table{width:100%;border-collapse:collapse;font-size:1rem;text-align:left}
+  caption{text-align:left;font-weight:700;padding-block:12px}
+  td,th{padding:9px 6px;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+  thead{background:var(--accent-dim)}
+  @media(max-width:600px){
+    .places,.when{gap:8px}
+    .places{grid-template-columns:minmax(0,1fr) 46px}
+    .places label:last-child{grid-row:2}
+    #swap{grid-column:2;grid-row:1/3;align-self:center;transform:rotate(90deg)}
+    .when{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .format{font-size:.86rem;padding:0}
+    .pair{padding:16px 4px 10px;margin:12px 0;font-size:.9rem}
+    .pair span{font-size:.81rem}
+    .pair div{padding-inline:3px}
+    table{font-size:.92rem}
+    td,th{padding:7px 4px}
+    .actions{gap:8px}
+    .actions button{font-size:.94rem;padding-inline:13px}
+  }
+  .credit{display:none}
+  @media print{
+    .credit{display:block;font-size:9pt;margin-top:12pt}
+    .places,.when,#ambiguity,.pair,#weekly,#schedule,summary,.tool-trail,#manual{display:none!important}
+    details{margin:0;border:0}
+    table{font-size:10pt}
+    td,th{padding:3pt}
+  }
+</style>
