@@ -97,7 +97,19 @@ export default defineConfig({
       hooks: {
         'astro:build:done': ({dir}) => {
           const index = new URL('sitemap-index.xml', dir);
-          const single = (readFileSync(index, 'utf8').match(/<loc>/g) || []).length === 1;
+          // The integration expands date-only values to midnight UTC and uses
+          // the newest page date as the child file's edit time. Only the page
+          // dates are known. Keep the index valid without guessing file times.
+          const xml = readFileSync(index, 'utf8').replace(/<lastmod>[^<]+<\/lastmod>/g, '');
+          writeFileSync(index, xml);
+          for (const name of readdirSync(dir).filter(n => /^sitemap-\d+\.xml$/.test(n))) {
+            const file = new URL(name, dir);
+            const pages = readFileSync(file, 'utf8').replace(
+              /<lastmod>(\d{4}-\d{2}-\d{2})T00:00:00\.000Z<\/lastmod>/g, '<lastmod>$1</lastmod>'
+            );
+            writeFileSync(file, pages);
+          }
+          const single = (xml.match(/<loc>/g) || []).length === 1;
           copyFileSync(single ? new URL('sitemap-0.xml', dir) : index, new URL('sitemap.xml', dir));
         },
       },
