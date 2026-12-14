@@ -54,6 +54,41 @@
 #py .guide{max-width:705px;margin:38px auto}
 #py .guide h3{margin-top:25px}
 #py .pack{display:inline-block;padding:12px 16px;background:#ffedb8;border-radius:11px}
+#py #study{scroll-margin-top:84px;background:#e5f3eb;margin:28px 0 0;padding:clamp(16px,3vw,32px);border-radius:20px}
+#py #plan-more{display:inline-block;padding:10px 4px;margin:5px 0 0 8px}
+#py .schedule{display:grid;grid-template-columns:1fr 1.15fr .8fr;gap:12px 16px}
+#py .schedule label{display:grid;min-width:0;gap:5px;font-weight:700}
+#py .schedule input,#py .schedule select{width:100%;min-width:0;min-height:48px;font:550 1rem 'DM Sans',sans-serif;color:#123b32;border-radius:11px;border:1px solid #82a79a;background:white;padding:10px}
+#py .skip{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer;margin-top:8px}
+#py .skip input{accent-color:#09684e;width:20px;height:20px}
+#py #plan-range{color:#123b32;font-weight:700;margin-bottom:0}
+#py .exports{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+#py .exports button:disabled{opacity:.6;cursor:default}
+#py #schedule-list{list-style:none}
+#py #schedule-list li{display:flex;gap:0 22px;flex-wrap:wrap;align-items:center;border-top:1px solid #c7dcd2;padding:5px 0}
+#py #schedule-list time{width:168px;font-variant-numeric:tabular-nums}
+#py #schedule-list a{padding:10px 0}
+#py #plan-message:empty,#py .on-paper{display:none}
+@media(max-width:680px){
+ #py .schedule{grid-template-columns:1fr}
+ #py #schedule-list time{width:100%}
+ #py .exports button{flex:auto}
+ #py #plan-more{margin-left:0}
+}
+@media print{
+ @page{margin:12mm}
+ body.printing-practice{display:block;min-height:0;height:auto;background:white}
+ body.printing-practice :is(.nav,.site-footer),body.printing-practice #py>:not(#study),
+ body.printing-practice #py #study>:not(h2,#plan-range,#preview,.on-paper),body.printing-practice #preview summary{display:none!important}
+ body.printing-practice #py,body.printing-practice #py #study{background:white;margin:0;padding:0}
+ body.printing-practice #py .on-paper{display:block;font-size:10pt}
+ body.printing-practice #py #study h2{font-size:18pt}
+ body.printing-practice #py #plan-range{margin:6pt 0;font-size:11pt}
+ body.printing-practice #py #schedule-list li{font-size:10pt;break-inside:avoid;gap:9pt;padding:2.5pt 0}
+ body.printing-practice #py #schedule-list li:before{content:'';width:9pt;height:9pt;border:1px solid #123b32}
+ body.printing-practice #py #schedule-list time{width:155px}
+ body.printing-practice #py #schedule-list a{padding:0;text-decoration:none;color:black}
+}
 @media(max-width:770px){
  #py .columns{grid-template-columns:minmax(0,1fr)}
  #py #toolbar{justify-content:flex-end;flex-direction:row;gap:9px}

@@ -1,0 +1,27 @@
+<section id="study" hidden aria-labelledby="study-heading">
+  <h2 id="study-heading">Plan your Python practice</h2>
+  <p>Choose your first day and how often you want to practice. Each calendar entry links to a different exercise.</p>
+  <div class="schedule">
+    <label>Start date<input id="practice-date" type="date" min="1900-01-01" max="9998-12-31" required /></label>
+    <label>Practice days<select id="pace"><option value="weekdays">Monday to Friday</option><option value="daily">Every day</option><option value="weekly">Once a week</option></select></label>
+    <label>Exercises<select id="plan-size"><option value="7">Up to 7</option><option value="14">Up to 14</option><option value="28">Up to 28</option></select></label>
+  </div>
+  <label class="skip"><input id="skip" type="checkbox" checked /> Skip challenges I’ve solved</label>
+  <p id="plan-range" role="status"></p>
+  <details id="preview">
+    <summary>Preview dates and exercises</summary>
+    <ol id="schedule-list"></ol>
+  </details>
+  <div class="exports">
+    <button type="button" class="solid" id="calendar-download">Download calendar (.ics)</button>
+    <button type="button" id="plan-print">Print checklist</button>
+  </div>
+  <p class="fine">Events are all day, marked free, with no alarms added. Your calendar’s own notification settings may apply. You decide whether to import the file.</p>
+  <details id="instructions">
+    <summary>How do I use the calendar file?</summary>
+    <p>Open the file in your calendar app or import it on a computer. In Google Calendar, open Settings, then Import &amp; export. Choose the file and the destination calendar. <a href="https://support.google.com/calendar/answer/37118?hl=en">Google’s import instructions</a></p>
+    <p>Import once to avoid duplicates. The plan is a snapshot. Solving more exercises won’t change events you’ve already imported.</p>
+  </details>
+  <p id="plan-message" role="status"></p>
+  <p class="on-paper">Software Joe · softwarejoe.com/python-quiz/ · Choose the challenge by number.</p>
+</section>

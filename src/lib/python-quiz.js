@@ -1,4 +1,5 @@
 import cases from './python-quiz.json';
+import { studyPlan, localToday, ical } from './practice-calendar.mjs';
 import { tag, challengeHash, challengeUrl, utcDay, featured, fromHash, testFile, progress, complete } from './python-lab.mjs';
 
 const el=id=>document.getElementById(id);
@@ -32,6 +33,7 @@ function paint(){
     else a.removeAttribute('aria-current');
   });
   el('reset').hidden=!solved.length;
+  previewPlan();
 }
 function save(){
   try{
@@ -142,10 +144,77 @@ el('kit').onclick=()=>event('kit_click');
 el('reset').onclick=()=>{el('confirm').hidden=false;el('cancel').focus()};
 el('cancel').onclick=()=>{el('confirm').hidden=true;el('reset').focus()};
 el('erase').onclick=()=>{data=progress(null,n);save();show(active,true)};
+const start=el('practice-date');
+start.value=localToday();
+const dateFormat=new Intl.DateTimeFormat('en-US',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const formatted=date=>dateFormat.format(new Date(date+'T00:00:00Z'));
+function previewPlan(){
+  let entries=[],message='',invalid=false;
+  const list=el('schedule-list');
+  list.replaceChildren();
+  say('plan-message','');
+  try{
+    entries=studyPlan(start.value,el('pace').value,Number(el('plan-size').value),cases,el('skip').checked?data.solved:[]);
+    if(!entries.length)message='All 28 solved! Uncheck “Skip challenges I’ve solved” to practice again.';
+  }catch(error){message=error.message;invalid=true}
+  const hasPlan=entries.length>0;
+  for(const id of ['calendar-download','plan-print'])el(id).disabled=!hasPlan;
+  el('preview').hidden=!hasPlan;
+  start.setAttribute('aria-invalid',String(invalid));
+  if(hasPlan){
+    message=entries.length===1?'1 exercise on '+formatted(entries[0].date):
+      entries.length+' exercises from '+formatted(entries[0].date)+' to '+formatted(entries.at(-1).date);
+    for(const entry of entries){
+      const li=document.createElement('li'),date=document.createElement('time'),link=document.createElement('a');
+      date.dateTime=entry.date;date.textContent=formatted(entry.date);
+      link.textContent=tag(entry.i)+' · '+entry.title;
+      link.href=challengeHash(entry.i);
+      link.onclick=e=>{e.preventDefault();navigate(entry.i)};
+      li.append(date,link);list.append(li);
+    }
+  }
+  say('plan-range',message);
+  return entries;
+}
+el('study').oninput=()=>{previewPlan();event('plan_changed')};
+el('preview').querySelector('summary').onclick=()=>{if(!el('preview').open)event('plan_preview')};
+el('calendar-download').onclick=()=>{
+  const plan=previewPlan();
+  if(!plan.length)return;
+  const href=URL.createObjectURL(new Blob([ical(plan)],{type:'text/calendar;charset=utf-8'}));
+  const download=document.createElement('a');
+  download.href=href;
+  download.download='software-joe-python.ics';
+  document.body.append(download);
+  download.click();
+  download.remove();
+  setTimeout(()=>URL.revokeObjectURL(href),30000);
+  say('plan-message','Open software-joe-python.ics in your calendar app to import the exercises.');
+  event('calendar_click');
+};
+el('plan-print').onclick=()=>{
+  if(!previewPlan().length)return;
+  const preview=el('preview'),wasOpen=preview.open;
+  preview.open=true;
+  const links=el('schedule-list').querySelectorAll('a');
+  for(const link of links)link.href='https://softwarejoe.com/python-quiz/?utm_source=python_checklist&utm_medium=referral&utm_campaign=python_quiz'+link.hash;
+  document.body.classList.add('printing-practice');
+  window.addEventListener('afterprint',()=>{
+    document.body.classList.remove('printing-practice');
+    for(const link of links)link.href=link.hash;
+    preview.open=wasOpen;
+  },{once:true});
+  event('plan_print');
+  window.print();
+};
+el('study').hidden=false;
 const open=focus=>show(fromHash(location.hash,n,daily()),focus);
-window.addEventListener('hashchange',()=>open(document.activeElement!==el('choose')));
+window.addEventListener('hashchange',()=>{
+  if(!location.hash||location.hash.startsWith('#case-'))open(document.activeElement!==el('choose'));
+});
 window.addEventListener('storage',e=>{
   if(e.key===key||e.key===null){data=progress(e.newValue,n);paint()}
 });
 open(false);
+if(location.hash==='#study')el('study').scrollIntoView({behavior:'instant'});
 for(const id of ['toolbar','actions','history','options'])el(id).hidden=false;

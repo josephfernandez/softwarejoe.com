@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import PracticePlan from '../components/PracticePlan.astro';
 import cases from '../lib/python-quiz.json';
 import { tag, challengeHash } from '../lib/python-lab.mjs';
 import '../styles/python.css';
@@ -60,6 +61,7 @@ const description='Which input breaks the code? Try 28 free Python debugging exe
         </table>
         <p class="fine">The fixed function gives the expected result in all three cases.</p>
         <button type="button" class="solid" id="next">Next challenge →</button>
+        <a href="#study" id="plan-more">Plan my next practice session</a>
       </aside>
       <div id="actions" hidden>
         <button type="button" id="share-case" hidden>Share challenge</button>
@@ -84,6 +86,7 @@ const description='Which input breaks the code? Try 28 free Python debugging exe
         </details>
       </div>
     </section>
+    <PracticePlan />
     <noscript>
       {cases.slice(1).map((c,i)=>{
         const failed=c.tests.find(t=>t.expected!==t.actual)!;

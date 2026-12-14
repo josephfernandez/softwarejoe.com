@@ -4,6 +4,12 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Booking from '../components/Booking.astro';
 import sheets from '../worksheets.json';
+import { tools } from '../lib/tool-releases.mjs';
+
+const feeds = [
+  ['tools', 'Tools and lessons', '/tools.xml'],
+  ['articles', 'Articles and research', '/rss.xml'],
+];
 
 const title = 'Free Calculators, Timesheets & Excel Templates | Software Joe';
 const description = 'Download eight Excel worksheets for client intake, change orders and quotes. Calculate final grades, total shifts, count workdays or price a project for free.';
@@ -28,7 +34,7 @@ const calculators = [
       <div>
         <h1>Free tools and <span>templates</span></h1>
         <p>Check your hours, plan a deadline or price a project. Use the calculators right here, without a login.</p>
-        <nav aria-label="Jump to tools"><a href="#calculators">Calculators</a><a href="#sheets">Excel worksheets</a><a href="/timesheet-template/" data-cta="tools_timesheet">Timesheets →</a></nav>
+        <nav aria-label="Jump to tools"><a href="#calculators">Calculators</a><a href="#sheets">Excel worksheets</a><a href="/timesheet-template/" data-cta="tools_timesheet">Timesheets →</a><a href="#updates" data-cta="tools_updates">What’s new</a></nav>
       </div>
       <aside aria-label="Everyday tools">
         <div class="tab">What do you need to do?</div>
@@ -44,6 +50,25 @@ const calculators = [
       <div class="grid">
         {calculators.map(([url,label,note],i)=><a href={url} data-cta={'tools_calc_'+(['timecard','decimal'][i]??(i-2))}><strong>{label} →</strong><span>{note}</span></a>)}
       </div>
+    </section>
+    <section id="updates">
+      <h2>New tools and lessons</h2>
+      <div class="latest">
+        {tools.slice(0,3).map(item=><a href={item.path} data-cta={'latest_'+item.path.slice(1,-1)}>
+          <strong>{item.title} →</strong>
+          <span>{item.description}</span>
+        </a>)}
+      </div>
+      <details id="feeds">
+        <summary>Follow Software Joe with RSS</summary>
+        <p>Copy a feed address and paste it into the subscription field in your news reader. Pick one or follow both. No email address needed.</p>
+        {feeds.map(([id,title,url])=><div class="feed">
+          <div><a href={url} data-cta={'open_feed_'+id}>{title} ↗</a>
+            <code>{new URL(url,Astro.site).href}</code></div>
+          <button type="button" hidden data-copy-feed={id} aria-label={'Copy '+title.toLowerCase()+' feed address'}>Copy address</button>
+        </div>)}
+        <p id="feed-message" role="status"></p>
+      </details>
     </section>
     <section id="sheets">
       <h2>Small business Excel templates</h2>
@@ -78,6 +103,21 @@ const calculators = [
   </main>
   <Footer />
 </BaseLayout>
+<script>
+  const status=document.getElementById('feed-message')!;
+  for(const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-feed]')){
+    button.hidden=false;
+    button.onclick=async()=>{
+      const address=button.closest('.feed')!.querySelector('code')!.textContent!.trim();
+      const name=button.dataset.copyFeed==='tools'?'Tools and lessons':'Articles and research';
+      try{
+        await navigator.clipboard.writeText(address);
+        status.textContent=name+' feed address copied.';
+        (window as any).gtag?.('event','feed_copy_'+button.dataset.copyFeed);
+      }catch{status.textContent='Copy this address manually. '+address}
+    };
+  }
+</script>
 <style>
   main{max-width:1040px}
   header{padding:clamp(28px,6vw,72px) 0;display:grid;grid-template-columns:1.36fr 1fr;align-items:center;gap:7%}
@@ -91,6 +131,20 @@ const calculators = [
   .tab{padding:16px 20px;color:white;background:#123b32;font-weight:750;letter-spacing:-.02em}
   aside a{border-top:1px solid var(--border);display:block;padding:16px 18px}
   #sheets,#calculators,#startup-kit,.print{padding:32px 0;border-top:1px solid var(--border);scroll-margin-top:90px}
+  #updates{padding:24px clamp(14px,3vw,28px);background:#e4f3eb;border-radius:20px;margin-bottom:32px;scroll-margin-top:90px}
+  .latest{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0 10px}
+  .latest a{background:white;text-decoration:none;padding:17px;border-radius:13px;line-height:1.35}
+  .latest strong{text-decoration:underline;text-underline-offset:3px;font-size:1.09rem}
+  .latest span{display:block;font-weight:400;color:var(--text-muted);margin-top:10px;line-height:1.45}
+  #feeds{scroll-margin-top:90px}
+  #feeds summary{font-weight:700;cursor:pointer;color:var(--accent);padding:12px 0}
+  #feeds p{max-width:660px;overflow-wrap:anywhere;margin-bottom:14px}
+  #feed-message:empty{display:none}
+  .feed{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:14px 0;border-top:1px solid #bdd4c9}
+  .feed code{display:block;font-size:clamp(.82rem,4vw,.97rem);overflow-wrap:anywhere;user-select:all}
+  .feed button{background:white;font:650 1rem 'DM Sans',sans-serif;padding:10px 16px;color:var(--accent);border:1px solid #8cafa2;border-radius:12px;min-height:44px;cursor:pointer}
+  .feed button:hover,.latest a:hover{background:#fff6d8}
+  @media(max-width:800px){.latest{grid-template-columns:1fr;gap:12px}}
   #sheets .cta-button{margin:6px 0 20px}
   #sheets>p{max-width:760px}
   nav{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:12px}
