@@ -19,6 +19,12 @@ Both notebooks include their sample data and answer keys. You can run them offli
 
 [Print the single-page diagram](public/sql-joins-cheat-sheet.pdf) · [Download the sample tables](public/sql-joins.sql) · [Browse the lessons](https://softwarejoe.com/learn/)
 
+## When does 1:30 AM to 1:30 AM take an hour?
+
+[Try the Los Angeles clock change](https://softwarejoe.com/time-duration-calculator/?utm_source=joe_repository&utm_medium=referral&utm_campaign=elapsed_time#changes). A local clock reading and date can identify zero, one or two instants. The [JavaScript calculator](src/lib/duration-zone.mjs) asks which occurrence you mean. The [Python cross-check](scripts/check-time-zones.py) tries each occurrence and converts it back to the starting zone.
+
+To reproduce the comparison from the repository root, install the dependencies with `npm ci` and run `python scripts/check-time-zones.py` with Python 3.10 or later and Node 22. If your system lacks IANA time zone data, install the Python `tzdata` package. There are 1,248 quarter-hour readings across 13 selected date and zone pairs. Of those, 18 happen twice and 114 never occur. The sample deliberately includes clock changes and a skipped date.
+
 ## Reproduce a failure
 
 Each link opens a specific case in the browser. Choose another case to compare the inputs and outputs. Use **Copy link to this case** to point a teammate to the same result.

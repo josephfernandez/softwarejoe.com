@@ -1,5 +1,7 @@
 // First release timestamps. Keep the permalink and date stable when editing a tool.
 const releases = [
+  ['2026-12-13T17:18:00-08:00', 'time-duration-calculator', 'Work', 'Find the time between two clocks',
+   'Count forward step by step, compare a flight across time zones and find out how 1:30 AM to 1:30 AM can take an hour.'],
   ['2026-12-13T17:06:00-08:00', 'blog/ai-chatbot-for-small-business', 'Work', 'Compare two chatbot quotes',
    'See what happens when 30 customers call back. Try your own prices and take the 100-chat Excel worksheet.'],
   ['2026-12-13T16:57:00-08:00', 'clock-out-calculator', 'Work', 'Find your clock-out time',

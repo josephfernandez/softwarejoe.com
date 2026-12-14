@@ -19,6 +19,10 @@ for (const [url,kind,title,tags] of index) {
   if (fragment) assert(html.includes('id="'+fragment+'"'));
 }
 const cases={
+  'time between two times':'/time-duration-calculator/',
+  'elapsed time':'/time-duration-calculator/',
+  'hours between times':'/time-duration-calculator/',
+  'flight duration':'/time-duration-calculator/',
   'chatbot cost calculator':'/blog/ai-chatbot-for-small-business/',
   'chatbot pricing':'/blog/ai-chatbot-for-small-business/',
   'when can I leave work':'/clock-out-calculator/',

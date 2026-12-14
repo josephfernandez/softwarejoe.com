@@ -117,15 +117,29 @@ const description =
     </section>
     <section class="quick-tools" aria-labelledby="tools-title">
       <h2 id="tools-title">Free tools for school and work</h2>
-      <div>
-        <a href="/business-days-calculator/" data-cta="home_days"><span>Plan the schedule</span>Business days calculator →</a>
-        <a href="/time-card-calculator/" data-cta="home_card"><span>Total shifts and breaks</span>Time card calculator →</a>
-        <a href="/time-to-decimal/" data-cta="home_decimal"><span>Prepare billable hours</span>Time to decimal →</a>
-        <a href="/markup-calculator/" data-cta="home_markup"><span>Price labor and materials</span>Markup calculator →</a>
-        <a href="/final-grade-calculator/" data-cta="home_grade"><span>Plan for your exam</span>Final grade calculator →</a>
-        <a href="/sql-join-visualizer/" data-cta="home_sql"><span>Practice database queries</span>SQL join visualizer →</a>
+      <div class="tool-groups">
+        <div>
+          <h3>Time and shifts</h3>
+          <a href="/time-duration-calculator/" data-cta="home_duration">Time between two clocks →</a>
+          <a href="/clock-out-calculator/" data-cta="home_clock">When can I clock out? →</a>
+          <a href="/time-card-calculator/" data-cta="home_card">Weekly time card →</a>
+          <a href="/time-to-decimal/" data-cta="home_decimal">Time to decimal →</a>
+        </div>
+        <div>
+          <h3>Study and practice</h3>
+          <a href="/final-grade-calculator/" data-cta="home_grade">Final grade calculator →</a>
+          <a href="/python-quiz/" data-cta="home_python">Daily Python challenge →</a>
+          <a href="/sql-join-visualizer/" data-cta="home_sql">SQL join visualizer →</a>
+          <a href="/learn/" data-cta="home_lessons">Engineering exercises →</a>
+        </div>
+        <div>
+          <h3>Plan a project</h3>
+          <a href="/business-days-calculator/" data-cta="home_days">Business days calculator →</a>
+          <a href="/markup-calculator/" data-cta="home_markup">Markup calculator →</a>
+          <a href="/contractor-estimate-template/" data-cta="home_estimate">Contractor estimate →</a>
+          <a href="/blog/how-much-does-custom-software-cost/#compare-quotes" data-cta="home_bids">Compare software quotes →</a>
+        </div>
       </div>
-      <a href="/python-quiz/" data-cta="home_python">Find the bug in today’s Python challenge →</a>
       <a href="/tools/" data-cta="home_tools">Browse all calculators and eight Excel worksheets →</a>
     </section>
     <ResearchPreview />
@@ -171,11 +185,15 @@ const description =
   .next{display:grid;grid-template-columns:1.4fr 1fr;align-items:center;gap:8%;border-top:1px solid var(--border);margin-top:60px;padding:56px 0 0}
   .next p{margin:14px 0;color:var(--text-muted)}aside{border:1px solid var(--border);padding:32px;border-radius:20px;background:var(--surface)}
   .quick-tools{margin-top:44px;padding-top:36px;border-top:1px solid var(--border)}
-  .quick-tools div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:12px;margin:20px 0 12px}
-  .quick-tools a{display:block;color:var(--accent);font-weight:700;text-underline-offset:4px;line-height:1.4;padding:10px 0}
-  .quick-tools div a{background:#e5f3eb;padding:16px;border-radius:14px;text-decoration:none}
-  .quick-tools div a:hover{background:#d3ebdf}
-  .quick-tools span{display:block;color:var(--text-muted);font-weight:500;font-size:.93rem;margin-bottom:5px}
+  .tool-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:14px;margin:20px 0 12px}
+  .tool-groups div{background:#e5f3eb;border-radius:16px;padding:18px 22px 12px}
+  .tool-groups div:nth-child(2){background:#fff0c8}
+  .tool-groups div:nth-child(3){background:#e6f1fb}
+  .tool-groups h3{font-size:1.25rem;letter-spacing:-.03em;margin-bottom:6px}
+  .quick-tools a{display:block;color:var(--accent);font-weight:700;text-underline-offset:4px;line-height:1.4;padding:11px 0}
+  .tool-groups a{color:#175343;text-decoration:none}
+  .tool-groups a+a{border-top:1px solid #103b3220}
+  .tool-groups a:hover{text-decoration:underline}
   @media(max-width:810px){
     .home{max-width:650px;padding:0 18px}
     .intro{grid-template-columns:1fr 29%;gap:10px 8px;padding:19px 0 11px}

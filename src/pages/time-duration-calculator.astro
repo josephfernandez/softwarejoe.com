@@ -1,0 +1,150 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import {cases} from '../lib/duration.mjs';
+import '../styles/hours.css';
+
+const title='Time Duration Calculator | Hours Between Two Times | Software Joe';
+const description='Find elapsed hours, minutes and seconds between two times. See each step, subtract a break or enter dates and time zones for a flight or daylight saving change.';
+---
+<BaseLayout title={title} description={description} image="/og/time-duration-calculator.png">
+  <Nav />
+  <main class="hours">
+    <header>
+      <a href="/tools/">Free calculators</a>
+      <h1>Time duration calculator</h1>
+      <p>How much time passed? Enter two times, or add dates for a trip, a longer span or a clock change.</p>
+    </header>
+    <section class="desk" id="duration" aria-label="Calculate elapsed time" hidden>
+      <div class="modes" role="group" aria-label="Calculation">
+        <button id="simple" aria-pressed="true">Two times</button>
+        <button id="dated" aria-pressed="false">Dates &amp; zones</button>
+      </div>
+      <div class="points">
+        {['start','end'].map((id,i)=><div class="point">
+          <label data-dates hidden>{i?'End date':'Start date'}<input id={id+'-date'} type="date" min="1970-01-01" max="2099-12-31" placeholder="YYYY-MM-DD" /></label>
+          <label>{i?'End time':'Start time'}<input id={id} type="time" value={i?'16:45':'08:15'} placeholder="HH:MM" /></label>
+          <label data-seconds hidden>{i?'End seconds':'Start seconds'}<input id={id+'-sec'} inputmode="numeric" value="0" /></label>
+          <label data-dates hidden>{i?'End zone':'Start zone'}<select id={id+'-zone'}></select></label>
+          <label id={id+'-repeat'} hidden>{i?'End occurrence':'Start occurrence'}<select id={id+'-which'}></select></label>
+        </div>)}
+      </div>
+      <div class="options">
+        <label id="day-label">End day<select id="day"><option value="auto">Auto</option><option value="next">Next day</option></select></label>
+        <label>Break (min)<input id="break" inputmode="numeric" value="0" /></label>
+        <label class="check"><input type="checkbox" id="seconds" />Seconds</label>
+      </div>
+      <p class="help" id="hint">Auto counts an earlier end time as tomorrow. Equal times give zero.</p>
+      <p role="alert" class="warning" id="duration-error"></p>
+      <div id="answer" role="status" aria-atomic="true">
+        <div class="result">
+          <div><span id="kind">Elapsed time</span><strong id="duration-value"></strong><span id="duration-day"></span></div>
+          <div class="numbers">
+            <div>Hours<b id="decimal"></b></div>
+            <div>Minutes<b id="minutes"></b></div>
+            <div>Seconds<b id="total-sec"></b></div>
+          </div>
+        </div>
+        <h2 id="how">Count forward</h2>
+        <div id="steps"></div>
+        <p id="deduction"></p>
+      </div>
+      <div class="actions">
+        <button id="copy">Copy result</button>
+        <button id="reset">Reset</button>
+        <span role="status" id="confirmation"></span>
+      </div>
+      <textarea id="manual" aria-label="Copy result manually" readonly hidden></textarea>
+    </section>
+    <noscript>The interactive version uses JavaScript. The examples below show how to calculate the difference by hand.</noscript>
+    <section class="notes">
+      <div id="examples" hidden>
+        <h2>Try a worked example</h2>
+        <div class="actions" role="group" aria-label="Example times">
+          {cases.map(c=><button data-case={c.id}>{c.label}</button>)}
+        </div>
+        <p class="help">Each example replaces the current entries.</p>
+      </div>
+      <h2>How many hours are there between two times?</h2>
+      <p>From <strong>8:15 AM to 4:45 PM</strong>, count 45 minutes to 9 AM, seven hours to 4 PM and another 45 minutes to the end. Together that’s <strong>8 hours 30 minutes</strong>, or 510 minutes. Subtract a 30-minute break and you have eight hours.</p>
+      <p>For an overnight example, <strong>10:45 PM to 6:15 AM</strong> takes 1 hour 15 minutes to midnight plus 6 hours 15 minutes after it. That’s 7 hours 30 minutes, or <a href="/time-to-decimal/">7.5 decimal hours</a>. To count a full 24 hours, enter equal times and choose “Next day.”</p>
+      <p>Know how many hours you need? <a href="/clock-out-calculator/">Find when to clock out</a>. For a week of shifts, <a href="/time-card-calculator/">add up a time card</a>.</p>
+      <h2 id="changes">Can 1:30 AM to 1:30 AM take an hour?</h2>
+      <p>Yes. In Los Angeles on November 1, 2026, the clocks moved back. The first 1:30 AM was 08:30 UTC. The second was 09:30 UTC. Subtract the two readings on the same UTC clock to see the extra hour.</p>
+      <div class="fallback" aria-label="The repeated hour in Los Angeles">
+        <div>First 1:30 AM <b>08:30 UTC</b></div>
+        <span>+ 1 hr →</span>
+        <div>Second 1:30 AM <b>09:30 UTC</b></div>
+      </div>
+      <p>On March 8, 2026, the clock jumped the other way. From 1:30 AM to 3:30 AM, just one hour elapsed. There was no 2:30 AM. See <a href="https://www.nist.gov/pml/time-and-frequency-division/popular-links/daylight-saving-time-dst">NIST’s explanation of US clock changes</a>.</p>
+      <button type="button" data-case="fall" id="try-fall" hidden>Try both 1:30 AM readings</button>
+      <h2>How I checked the clock changes</h2>
+      <p>I compared this calculator with Python at 15-minute intervals on 13 selected dates and locations. Of <strong>1,248 readings</strong>, 18 occurred twice and 114 didn’t exist. I chose cases with unusual clocks, including a skipped date in Samoa. Those counts apply only to the examples I chose.</p>
+      <p><a href="https://github.com/josephfernandez/softwarejoe.com/blob/master/scripts/check-time-zones.py" id="zone-source">Read the Python check</a> or <a href="https://github.com/josephfernandez/softwarejoe.com/blob/master/src/lib/duration-zone.mjs">inspect the calculator code</a>. For another debugging exercise, <a href="/python-quiz/">try the Python challenges</a>.</p>
+      <h2>How long was the flight?</h2>
+      <p>On June 15, 2026, a 9 AM departure from Los Angeles is 16:00 UTC. A 5:30 PM arrival in New York is 21:30 UTC. That’s <strong>5 hours 30 minutes</strong> in the air if those are the takeoff and landing times. Enter the local date at each end, even if the two dates differ.</p>
+      <p>“Two times” assumes 24-hour days. “Dates &amp; zones” uses your browser’s time zone data and <a href="/time-libraries.txt">time libraries</a> for 1970–2099. Future rules can change. Breaks are whole minutes. Decimal hours and minutes are rounded to four places for display.</p>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+<script>
+  import '../lib/duration-ui.mjs';
+</script>
+<style>
+  #duration{scroll-margin-top:86px}
+  .modes,.points{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .modes{padding:4px;background:#edf4ef;border-radius:36px;gap:4px}
+  .hours .modes button{background:transparent;border:0;padding:8px 2px}
+  .hours .modes button[aria-pressed=true]{background:var(--accent);color:white}
+  .point{min-width:0}
+  .point label,.options{margin-top:14px}
+  .point input[type=time]{font-size:1.25rem}
+  .options{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:16px}
+  .hours .check{display:flex;align-items:center;min-height:46px;gap:8px;cursor:pointer}
+  .hours .check input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--accent)}
+  .hours .help{font-size:.95rem;margin:9px 0 0}
+  .result{background:#123b32;color:#def5eb;display:grid;align-items:center;grid-template-columns:1fr 1.4fr;gap:14px;padding:22px 24px;margin:18px 0;border-radius:16px;font-weight:600;line-height:1.32;overflow-wrap:anywhere}
+  .result strong{color:#ffdc7a;display:block;font-size:clamp(1.85rem,4vw,2.6rem);margin:4px 0;line-height:1.15;letter-spacing:-.045em}
+  .numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .numbers b{display:block;color:white;font-size:clamp(1.12rem,2.4vw,1.55rem);margin-top:4px;letter-spacing:-.03em}
+  .hours #how{font-size:1.15rem;margin:16px 0 6px}
+  #steps :global(div){display:flex;justify-content:space-between;align-items:center;gap:14px;padding:8px 0;border-bottom:1px solid var(--border);font-size:1rem;line-height:1.4}
+  #steps :global(b){text-align:right}
+  #deduction:not(:empty){margin-top:12px;font-weight:650;color:var(--text)}
+  .actions{margin-top:16px}
+  #manual{height:140px}
+  .fallback{display:flex;justify-content:space-around;gap:10px;align-items:center;padding:20px 12px;text-align:center;font-weight:650;background:#ffedba;border-radius:14px}
+  .fallback b{display:block;font-size:1.15em}
+  .fallback span{white-space:nowrap}
+  @media(max-width:750px){
+    .result.long .numbers{grid-template-columns:1fr}
+    .result.long .numbers div{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+    .hours header{padding:16px 0}
+    .points,.options{gap:8px}
+    .hours .point :is(input,select),.hours .options :is(input,select){padding-inline:5px}
+    .point input[type=time]{font-size:1rem}
+    .result{grid-template-columns:1fr;padding:16px}
+    .numbers{gap:8px;font-size:.92rem;border-top:1px solid #ffffff4d;padding-top:12px}
+    .numbers b{font-size:1rem}
+    .fallback{font-size:.88rem}
+    .hours .modes button,.hours label{font-size:.9rem}
+    .hours #steps :global(div){font-size:.93rem}
+  }
+  @media(max-width:450px){
+    .options{grid-template-columns:1fr 1fr;gap:4px 8px}
+    .hours .check{min-height:38px}
+    .hours .help{margin-top:3px}
+    .hours .point select{font-size:1rem}
+    .points:has([data-dates]:not([hidden])){grid-template-columns:1fr}
+    .point:has([data-dates]:not([hidden])){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
+    .point label:has(select){grid-column:1/-1}
+  }
+  @media print{
+    .modes,.check,.help,.actions,#examples,#manual{display:none!important}
+    .result,.result strong,.numbers b{background:white;color:black}
+    .hours .result{padding:5pt;border:1px solid #555}
+    .hours .desk::after{content:'softwarejoe.com/time-duration-calculator/'}
+  }
+</style>

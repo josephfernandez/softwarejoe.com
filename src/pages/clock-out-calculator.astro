@@ -80,7 +80,7 @@ const rows=[6,7,8,9,10,14,22].map(h=>[displayTime(h*60), ...[0,30,60].map(rest=>
         <thead><tr><th scope="col">Start</th><th scope="col">None</th><th scope="col">30 min</th><th scope="col">60 min</th></tr></thead>
         <tbody>{rows.map(([start,...ends])=><tr><th scope="row">{start}</th>{ends.map(end=><td>{end}</td>)}</tr>)}</tbody>
       </table>
-      <p>* The shift ends the next day. Times follow the clock and assume no change in time zone or daylight saving time. Each shift must be shorter than 24 hours. A departure earlier than clock-in counts as the next day.</p>
+      <p>* The shift ends the next day. Times follow the clock. If the clocks change, <a href="/time-duration-calculator/">check elapsed time with dates and zones</a>. Each shift must be shorter than 24 hours. A departure earlier than clock-in counts as the next day.</p>
       <h2>How do I finish a 40-hour week?</h2>
       <p>Subtract completed hours from your goal. If you have 34 hours and 45 minutes, you need <strong>5 hours and 15 minutes</strong>. Start at 9 AM and take a 30-minute unpaid lunch to finish at <strong>2:45 PM</strong>. Leave at 2:30 PM instead and your week totals 39 hours and 45 minutes.</p>
       <p>Use a single week’s hours. If a shift crosses your weekly cutoff, split the time at that cutoff before planning the next week.</p>
