@@ -8,19 +8,11 @@ relatedHub: "/custom-software-development/"
 relatedHubLabel: "Explore custom software projects"
 ---
 
-A small internal tool can cost **$9,000 to build and $10,500 in its first year** if the project takes 72 hours at $125 an hour and costs $125 a month to run. An extra 20 hours of integration work adds $2,500. That’s why I ask to see the two systems that need to talk to each other before I estimate a job.
-
-These are fictional budgets in US dollars. To see how much the hourly rate matters, I also ran the same project against [222 published federal software developer rates](#developer-rates). You can download the figures and try them on your project.
-
-Getting bids? [Start with my software quote request template](#how-to-request-a-custom-software-quote) or [compare two quotes side by side](#compare-quotes).
+At $125 an hour, my sample builds cost **$9,000 for an internal tool, $25,000 for an MVP and $50,000 for a customer portal**.
 
 <span id="what-actually-drives-custom-software-cost"></span>
 
 ## Software development cost calculator
-
-Choose a project and change any value. Count planning and design in core hours. Include hosting, subscriptions and support in monthly costs.
-
-Pricing software by the user? Five Google Workspace Business Starter accounts at the US annual list rate cost $35 a month, or $420 for a full year. For seasonal staff, [watch how hiring dates change the bill](/google-workspace-annual-vs-flexible/) or [calculate your own subscription costs](/google-workspace-pricing/). Include only new costs the project adds.
 
 <section id="software-estimate" class="guide-tool" aria-label="Project cost worksheet">
   <div class="budget-controls" hidden>
@@ -29,19 +21,19 @@ Pricing software by the user? Five Google Workspace Business Starter accounts at
       <button type="button" data-sample="1" aria-pressed="false">Startup MVP</button>
       <button type="button" data-sample="2" aria-pressed="false">Customer portal</button>
     </div>
-    <div class="budget-fields">
-      <label>Core hours<input type="number" id="core-hours" min="0" max="100000" step="1" value="48" required inputmode="numeric"></label>
-      <label>Integration hours<input type="number" id="link-hours" min="0" max="100000" step="1" value="12" required inputmode="numeric"></label>
-      <label>Testing and handoff hours<input type="number" id="test-hours" min="0" max="100000" step="1" value="12" required inputmode="numeric"></label>
-      <label>Hourly rate ($)<input type="number" id="build-rate" min="0" max="100000" step="0.01" value="125" required inputmode="decimal"></label>
-      <label>Other setup costs ($)<input type="number" id="other-costs" min="0" max="10000000" step="0.01" value="0" required inputmode="decimal"></label>
-      <label>Monthly costs ($)<input type="number" id="monthly-costs" min="0" max="1000000" step="0.01" value="125" required inputmode="decimal"></label>
-    </div>
   </div>
   <div class="budget-result" role="status" aria-live="polite" aria-atomic="true">
-    <span>Year one, including 12 months of running costs</span>
+    <span>First-year cost (USD)</span>
     <strong id="year-cost">$10,500</strong>
     <span id="cost-parts">72 hours · $9,000 upfront + $1,500 recurring</span>
+  </div>
+  <div class="budget-fields" hidden>
+    <label>Core hours<input type="number" id="core-hours" min="0" max="100000" step="1" value="48" required inputmode="numeric"></label>
+    <label>Integration hours<input type="number" id="link-hours" min="0" max="100000" step="1" value="12" required inputmode="numeric"></label>
+    <label>Testing and handoff hours<input type="number" id="test-hours" min="0" max="100000" step="1" value="12" required inputmode="numeric"></label>
+    <label>Hourly rate ($)<input type="number" id="build-rate" min="0" max="100000" step="0.01" value="125" required inputmode="decimal"></label>
+    <label>Other setup costs ($)<input type="number" id="other-costs" min="0" max="10000000" step="0.01" value="0" required inputmode="decimal"></label>
+    <label>Monthly costs ($)<input type="number" id="monthly-costs" min="0" max="1000000" step="0.01" value="125" required inputmode="decimal"></label>
   </div>
   <p id="cost-detail">Integration work accounts for $1,500 of the upfront cost.</p>
   <button type="button" id="budget-excel" hidden>Download my budget (Excel)</button>
@@ -50,7 +42,13 @@ Pricing software by the user? Five Google Workspace Business Starter accounts at
 </section>
 <script src="/software-estimate.js" defer></script>
 
+Choose a sample and adjust the numbers. Include planning and design in core hours. For the hourly rate, use your quote or [try rates from 222 federal listings](#developer-rates).
+
+Monthly costs include hosting, support and any new subscriptions. If you pay by the seat, [calculate your subscription costs](/google-workspace-pricing/) or [see how hiring dates change the bill](/google-workspace-annual-vs-flexible/).
+
 **First-year total** = (core hours + integration hours + testing hours) × hourly rate + other setup costs + 12 × monthly costs. For a fixed bid, put the quoted amount under other setup costs and set the hourly rate to zero. Count each cost once.
+
+Getting bids? [Start with my software quote request template](#how-to-request-a-custom-software-quote) or [compare two quotes side by side](#compare-quotes).
 
 Already paid a deposit? Use my [project budget template for Excel](/project-budget-template/) to track unpaid balances and work you still expect to order. Recording a $300 payment reduces the outstanding bill by $300, so your forecast stays the same.
 

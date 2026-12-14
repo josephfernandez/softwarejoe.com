@@ -1,5 +1,10 @@
 .article-body :is(h2,h3,[id]) {scroll-margin-top:5.5rem}
 .article-body code{overflow-wrap:anywhere}
+#software-development-cost-calculator{font-size:clamp(1.2rem,3vw,1.65rem);margin:1.1rem 0 .7rem;line-height:1.15;text-wrap:balance}
+#software-estimate{margin-top:0;padding:clamp(10px,3vw,22px)}
+#software-estimate .presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+#software-estimate .presets button{padding:8px 2px;border-radius:12px;font-size:clamp(.85rem,3.6vw,1rem);text-wrap:balance}
+#software-estimate .budget-result{margin:0 0 16px;padding:14px 16px}
 #budget-template{margin:0 0 1.5rem}
 #budget-template summary{cursor:pointer;color:var(--accent);font-weight:700;padding:9px 0}
 #software-estimate #budget-excel{margin-top:14px;background:var(--accent);color:white}

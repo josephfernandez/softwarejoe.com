@@ -55,8 +55,9 @@
     root.dataset.monthlyCents = String(recurring / 12);
     total.textContent = money(upfront + recurring);
     parts.textContent = hours + (hours === 1 ? ' hour' : ' hours') + ' · ' + money(upfront) + ' upfront + ' + money(recurring) + ' recurring';
-    detail.textContent = rateCents === 0 ? 'Only setup and monthly fees are included at a zero hourly rate.'
-      : 'Integration work accounts for ' + money(integration * rateCents) + ' of the upfront cost.';
+    detail.textContent = total.textContent + ' in year one' + (rateCents === 0
+      ? ' from setup and monthly fees alone.'
+      : ', including ' + money(integration * rateCents) + ' for integration work.');
   }
   let used = false;
   function onEdit() {
@@ -93,4 +94,5 @@
   update();
   window.addEventListener('pageshow', update);
   root.querySelector('.budget-controls').hidden = false;
+  root.querySelector('.budget-fields').hidden = false;
 })();
