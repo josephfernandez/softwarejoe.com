@@ -1,9 +1,22 @@
-import {editions,team,money,compare,scheduleCSV} from './workspace-cost.mjs';
+import {editions,team,money,compare,scheduleCSV,initialSeason,seasonalTeam} from './workspace-cost.mjs';
 const get=id=>document.getElementById(id);
 const inputs=Array.from(get('months').querySelectorAll('input'));
 const picker=get('edition');
 const sent=new Set();
-let current;
+let current, start=0;
+const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function demo(n){
+  start=n;
+  get('season-demo').hidden=!n;
+  get('season-note').hidden=!n;
+  get('early').setAttribute('aria-pressed',String(n===1));
+  get('late').setAttribute('aria-pressed',String(n===10));
+  if(!n)return;
+  const dates=months[n-1]+' – '+months[n+1];
+  get('start-month').value=String(n);
+  get('start-month').setAttribute('aria-valuetext',months[n-1]+' through '+months[n+1]);
+  get('hire-dates').textContent=dates;
+}
 function track(event){
   if(sent.has(event))return;
   sent.add(event);
@@ -32,10 +45,18 @@ function render(){
   get('verdict').textContent=current.summary;
   get('annual').textContent=money(current.annual);
   get('flexible').textContent=money(current.flexible);
+  if(start){
+    const extra=money(current.needed*(plan.flexible-plan.annual));
+    const waste=money(current.unused*plan.annual);
+    get('season-note').textContent=start===7
+      ?'July is the break-even point. The '+extra+' for unused annual seats exactly matches the extra cost of Flexible for months worked.'
+      :(current.unused?'Annual includes '+waste+' for unused seats. ':'All annual seats are in use. ')
+        +'Flexible costs '+extra+' more for the months worked.';
+  }
   get('explain').textContent=current.unused
     ?'The annual plan includes '+current.unused+' unused license-month'+(current.unused===1?'':'s')+' costing '+money(current.unused*plan.annual)+'. That cost is already in the total.'
     :'Every annual license is in use for each month you pay for it.';
-  get('count-label').textContent=users.every(n=>n===users[0])?users[0]+' user'+(users[0]===1?'':'s')+' all year':'Team size varies by month';
+  get('count-label').textContent=start?'5 all year + 5 '+months[start-1]+'–'+months[start+1]:users.every(n=>n===users[0])?users[0]+' user'+(users[0]===1?'':'s')+' all year':'Team size varies by month';
   for(const [i,row] of current.rows.entries()){
     const bar=get('bars').children[i];
     bar.style.setProperty('--paid',100*row.licenses/current.peak+'%');
@@ -54,6 +75,7 @@ function openMonths(){
   (inputs.find(el=>!el.validity.valid)??inputs[0]).focus();
 }
 get('all-users').oninput=()=>{
+  demo(0);
   const n=get('all-users').valueAsNumber;
   if(!Number.isInteger(n)||n<1||n>300){
     get('all-users').setAttribute('aria-invalid','true');
@@ -71,6 +93,7 @@ function variable(){
   get('all-users').setAttribute('aria-invalid','false');
 }
 inputs.forEach(input=>input.oninput=()=>{
+  demo(0);
   variable();
   render();
   if(current)track('monthly');
@@ -79,16 +102,23 @@ picker.onchange=()=>{
   render();
   track('edition');
 };
-function season(code){
+function season(n){
+  demo(n);
   variable();
-  fill(team(5).fill(10,code==='early'?0:9,code==='early'?3:12));
+  fill(seasonalTeam(n));
 }
-const example=new URLSearchParams(location.search).get('season');
+const example=initialSeason(new URLSearchParams(location.search));
+if(example)season(example);
+else demo(0);
 for(const code of ['early','late']){
-  get(code).onclick=()=>{season(code);track(code)};
-  if(example===code)season(code);
+  get(code).onclick=()=>{season(code==='early'?1:10);track(code)};
 }
+get('start-month').oninput=()=>{
+  season(get('start-month').valueAsNumber);
+  track('move_hires');
+};
 get('reset').onclick=()=>{
+  demo(0);
   picker.selectedIndex=0;
   get('all-users').value='5';
   get('all-users').setAttribute('aria-invalid','false');

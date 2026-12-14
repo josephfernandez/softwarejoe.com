@@ -24,6 +24,13 @@ main :focus-visible{outline:3px solid #1760a6;outline-offset:3px}
 .presets{padding:6px 0 10px}
 .presets button{font-size:.96rem}
 .presets button:last-child{margin-left:auto}
+#season-demo{padding:4px 0 14px}
+#season-demo label,.endpoints{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}
+#hire-dates{color:#166447}
+#calculator #start-month{padding:0;margin:0;cursor:pointer;accent-color:#166447}
+.endpoints{font-size:.85rem;color:var(--text-muted);margin-top:-6px}
+#calculator #season-note{font-size:.94rem}
+.presets [aria-pressed=true]{text-decoration-thickness:3px;text-underline-offset:5px;color:#103c32}
 .result{padding:22px 20px;background:#103c32;color:#d6ede1;border-radius:16px}
 .result strong{display:block;font-size:clamp(1.5rem,3.8vw,2.3rem);font-weight:750;line-height:1.18;letter-spacing:-.04em;color:#ffdf86;margin:4px 0 16px}
 .result dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0;border-top:1px solid #ffffff47;padding-top:13px}
@@ -66,5 +73,9 @@ main thead{background:#e2f0e7}
   .result dl{grid-template-columns:1fr}
   .result dl>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
   .key{gap:4px 11px;font-size:.85rem}
+}
+@media(max-width:360px){
+  .presets{column-gap:9px}
+  .presets button{font-size:.85rem}
 }
 @media print{#inputs,#save,.tool-trail{display:none}}

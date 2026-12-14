@@ -12,6 +12,23 @@ export function team(count){
   return Array(12).fill(count);
 }
 
+// A January renewal makes the two sample start dates January and October.
+export function initialSeason(params){
+  const explicit=params.get('season');
+  if(explicit!==null){
+    if(explicit==='early')return 1;
+    if(explicit==='late')return 10;
+    return /^(?:[1-9]|10)$/.test(explicit)?Number(explicit):0;
+  }
+  return params.get('utm_source')==='youtube' && params.get('utm_medium')==='video'
+    && ['workspace_billing','chairs_short'].includes(params.get('utm_campaign')) ? 1 : 0;
+}
+
+export function seasonalTeam(start){
+  if(!Number.isInteger(start)||start<1||start>10)throw RangeError('Choose a start month from January to October.');
+  return team(5).fill(10,start-1,start+2);
+}
+
 export function compare(users,edition){
   if(!Array.isArray(users)||users.length!==12||!editions.includes(edition))throw RangeError('Select an edition and enter 12 months.');
   let peak=0,annual=0,flexible=0,unused=0,needed=0;

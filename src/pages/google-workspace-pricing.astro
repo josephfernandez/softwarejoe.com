@@ -30,8 +30,13 @@ const example=compare(team(5),editions[0]);
           </div>
         </details>
         <div class="presets">
-          <span>Try 5 users plus 5 extra</span>
-          <button id="early">First 3 months</button><button id="late">Last 3 months</button><button id="reset">Reset</button>
+          <span>Try 5 extra hires · January renewal</span>
+          <button id="early">Jan – Mar</button><button id="late">Oct – Dec</button><button id="reset">Reset</button>
+        </div>
+        <div id="season-demo" hidden>
+          <label for="start-month">Move the start date <span id="hire-dates"></span></label>
+          <input type="range" id="start-month" min="1" max="10" value="1" step="1" aria-describedby="season-note"/>
+          <div class="endpoints" aria-hidden="true"><span>Jan</span><span>Oct</span></div>
         </div>
       </div>
       <noscript>The example shows five Business Starter users all year. Enable JavaScript to edit the team.</noscript>
@@ -45,6 +50,7 @@ const example=compare(team(5),editions[0]);
             <div><dt>Flexible · 1 year</dt><dd id="flexible">{money(example.flexible)}</dd></div>
           </dl>
         </div>
+        <p id="season-note" hidden></p>
         <div id="bars" aria-hidden="true">
           {example.rows.map(r=><div><b>{r.users}</b><div class="track"><div></div></div><span>{r.month}</span></div>)}
         </div>
@@ -77,13 +83,18 @@ const example=compare(team(5),editions[0]);
       </div>
       <p>Storage is pooled across the organization. Five Starter licenses contribute 150 GB in total. The Meet limit is the maximum number of participants in a video call.</p>
       <p>I’d start with Starter for a small team that needs company email and shared documents. If you need to record meetings or host a 120-person call, check Standard first. For 200 people on a call, look at Plus. Compare the <a href="https://workspace.google.com/pricing.html">current features and offers from Google</a> before signing up.</p>
+      <h3 id="one-person">Do I pay for every email address?</h3>
+      <p>Suppose you run the shop alone. You want mail for <strong>hello@</strong> and <strong>orders@</strong> to arrive in your own inbox. With a verified business domain, you can add both as aliases. Enter <strong>1 user</strong> in the calculator. Google Workspace Business Starter costs $84 for a year on the annual plan, or $100.80 for 12 full months on Flexible.</p>
+      <p>Google allows <a href="https://knowledge.workspace.google.com/admin/users/add-or-delete-an-alternate-email-address-email-alias">up to 30 aliases per user at no extra charge</a>. An alias sends mail to one person and has no separate sign-in. When a teammate needs their own Workspace account, count them as another user.</p>
       <h2 id="seasonal">When does Flexible cost less?</h2>
       <p>Imagine a shop with five permanent staff and five seasonal staff. Both examples below use 75 months of account access in total. <a href="/google-workspace-annual-vs-flexible/">Watch the 40-second comparison</a> to see why timing matters.</p>
       <h3>Busy at the start of the contract</h3>
       <p>Ten people work for three months. Five stay for nine more. On the annual plan you keep paying for all ten licenses until renewal. That’s 120 license-months at $7, or <strong>$840</strong>. Flexible costs 75 × $8.40 = <strong>$630</strong>. Flexible saves $210.</p>
+      <p><strong>Why does the video show $315 in unused seats?</strong> You pay for 45 unused license-months at $7 each. Flexible avoids that $315 but costs $1.40 more for each of the 75 months of actual use. Subtract the $105 premium and you save $210.</p>
       <h3>Busy at the end of the contract</h3>
       <p>Start with five licenses, then add five at the start of month 10. You pay for 75 license-months either way. Annual costs <strong>$525</strong> and Flexible costs <strong>$630</strong>. Annual saves $105. That assumes you can reduce the commitment at renewal.</p>
-      <p><a href="#calculator">Try both schedules</a> or change the team size each month.</p>
+      <h3>Which month changes the answer?</h3>
+      <p>For a January renewal, try <a href="?season=7#calculator">hiring from July through September</a>. Both plans cost $630. Each month you move those hires later cuts $35 from Annual while Flexible stays flat. June favors Flexible by $35. August favors Annual by $35.</p>
       <p><button id="monthly" hidden>Edit monthly team size</button></p>
       <h3>How many unused licenses erase the discount?</h3>
       <p>For every six months you pay for an annual Starter license, you need five months of use to break even. Six × $7 and five × $8.40 both come to $42. If more than one sixth of the license-months you buy go unused, Flexible costs less at these rates.</p>

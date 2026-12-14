@@ -1,7 +1,31 @@
 import assert from 'node:assert/strict';
-import {team,compare,editions,scheduleCSV} from '../src/lib/workspace-cost.mjs';
+import {team,compare,editions,scheduleCSV,initialSeason,seasonalTeam} from '../src/lib/workspace-cost.mjs';
 
 const [starter]=editions;
+const fromSearch=s=>initialSeason(new URLSearchParams(s));
+for(const id of ['workspace_billing','chairs_short']){
+  const q='utm_medium=video&utm_source=youtube&utm_campaign='+id;
+  assert.equal(fromSearch(q),1);
+  assert.equal(fromSearch(q+'&season=late'),10);
+  assert.equal(fromSearch(q+'&season=7'),7);
+  assert.equal(fromSearch(q+'&season=no'),0);
+}
+for(const q of ['','utm_campaign=chairs_short','utm_source=youtube&utm_medium=video&utm_campaign=other','season=0','season=11','season=1e1','season=0.5'])assert.equal(fromSearch(q),0);
+for(const bad of [NaN,0,11,5.5,'1'])assert.throws(()=>seasonalTeam(bad));
+assert.equal(fromSearch('season=early'),1);
+assert.equal(fromSearch('season=late'),10);
+for(let start=1;start<=10;start++){
+  assert.equal(fromSearch('season='+start),start);
+  const people=seasonalTeam(start);
+  assert.deepEqual(people,Array.from({length:12},(_,i)=>i+1>=start&&i+1<start+3?10:5));
+  for(const e of editions){
+    const b=compare(people,e);
+    assert.equal(b.flexible,75*e.flexible);
+    assert.equal(b.unused,5*(10-start));
+    assert.equal(b.annual,(60+5*(13-start))*e.annual);
+    assert.equal(Math.sign(b.annual-b.flexible),Math.sign(7-start));
+  }
+}
 const totals=users=>{
   const b=compare(users,starter);
   return [b.annual,b.flexible,b.unused,b.summary];
