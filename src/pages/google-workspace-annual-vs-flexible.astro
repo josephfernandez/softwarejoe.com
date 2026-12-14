@@ -1,0 +1,107 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import {billingVideo as film} from '../lib/workspace-video.mjs';
+const absolute=(path:string)=>new URL(path,Astro.site).href;
+const video={
+  '@context':'https://schema.org','@type':'VideoObject',name:film.title,
+  description:film.description,thumbnailUrl:absolute(film.poster),uploadDate:film.published,
+  duration:'PT'+film.duration+'S',contentUrl:absolute(film.file),url:absolute(film.path),
+  inLanguage:'en-US',author:{'@type':'Person',name:'Joe Fernandez',url:absolute('/about/')},
+  hasPart:film.chapters.map(({start,label},i)=>({
+    '@type':'Clip',name:label,startOffset:start,endOffset:film.chapters[i+1]?.start??film.duration,
+    url:absolute(film.path+'?t='+start)
+  }))
+};
+---
+<BaseLayout title={film.title+' | Software Joe'} description={film.description} image={film.poster}>
+  <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify(video)} />
+  <Nav/>
+  <main>
+    <p class="format">Business Starter · 40 seconds · Silent animation</p>
+    <h1>Google Workspace Annual vs Flexible</h1>
+    <video width="1280" height="720" controls playsinline preload="metadata" poster={film.poster}
+      src={film.file} aria-label="How hiring dates change your Google Workspace bill" aria-describedby="equivalent">
+      <a href={film.file}>Download the MP4</a>
+    </video>
+    <div class="chapters" aria-label="Video chapters" role="group" hidden>
+      {film.chapters.map(({start,label})=><a href={film.path+'?t='+start} data-second={start}><span>0:{String(start).padStart(2,'0')}</span> {label}</a>)}
+    </div>
+    <section>
+      <div>
+        <h2>Try the same team in the calculator</h2>
+        <p>Keep five people all year. Add five more for three months.</p>
+      </div>
+      <div class="examples">
+        <a href="/google-workspace-pricing/?season=early#calculator">First 3 months</a>
+        <a href="/google-workspace-pricing/?season=late#calculator">Last 3 months</a>
+      </div>
+    </section>
+    <details id="equivalent">
+      <summary>Read the example and check the math</summary>
+      <p>In this example each person needs one account. The US price per account per month is $7 for a one-year commitment or $8.40 for Flexible. The green bars show accounts in use. Gold shows licenses you pay for after the seasonal staff leave.</p>
+      <p><strong>0:09 · Hiring at the start.</strong> You need ten accounts for three months and five for nine more. Annual keeps all ten licenses until renewal. You pay for 120 months of access at $7, or $840. The 45 unused months cost $315 of that total. Flexible bills 75 months at $8.40, or $630. Flexible saves $210.</p>
+      <p><strong>0:24 · Hiring at the end.</strong> You start with five licenses, then add five at the beginning of month ten. Both plans bill 75 months of access. Annual costs $525 and Flexible still costs $630. Annual saves $105.</p>
+      <p>This assumes a new contract, full months, no promotions and prices before tax. Check <a href="https://knowledge.workspace.google.com/admin/billing/compare-flexible-and-annual-fixed-term-payment-plans">Google’s list prices and renewal rules</a> for your plan.</p>
+    </details>
+    <p class="byline">By <a href="/about/">Joe Fernandez</a> · December 14, 2026</p>
+  </main>
+  <Footer/>
+</BaseLayout>
+<script>
+  const player=document.querySelector('main video') as HTMLVideoElement;
+  const chapters=document.querySelector('.chapters') as HTMLElement;
+  const sent=new Set<string>();
+  function count(action:string){
+    if(sent.has(action))return;
+    sent.add(action);
+    (window as any).gtag?.('event','billing_video_'+action);
+  }
+  player.addEventListener('playing',()=>count('play'));
+  player.addEventListener('ended',()=>count('end'));
+  document.querySelectorAll('.examples a').forEach(a=>a.addEventListener('click',()=>count('try')));
+  const time=new URLSearchParams(location.search).get('t');
+  if(time && /^\d+$/.test(time)){
+    const seek=()=>{if(Number(time)<player.duration)player.currentTime=Number(time)};
+    if(player.readyState>0)seek();
+    else player.addEventListener('loadedmetadata',seek,{once:true});
+  }
+  chapters.hidden=false;
+  chapters.querySelectorAll('a').forEach(button=>button.onclick=e=>{
+    if(e.metaKey||e.altKey||e.ctrlKey||e.shiftKey||e.button!==0)return;
+    e.preventDefault();
+    player.currentTime=Number(button.dataset.second);
+    player.play().catch(()=>player.focus());
+    count('chapter');
+  });
+</script>
+<style>
+  main{max-width:870px;margin:0 auto;padding:25px 20px 32px;color:var(--text);line-height:1.5}
+  .format,.byline{font-size:.94rem;color:var(--text-muted);margin:0}
+  h1{font-size:clamp(1.8rem,4vw,2.48rem);letter-spacing:-.05em;margin:6px 0 18px;line-height:1.12}
+  video{display:block;width:100%;height:auto;aspect-ratio:16/9;border:1px solid #ccd7cd;border-radius:14px;background:#fffaf0}
+  .chapters:not([hidden]),.examples,section{display:flex;flex-wrap:wrap;align-items:center}
+  .chapters{gap:0 26px;margin:6px 0}
+  a,summary{font:inherit;font-weight:700;color:#10614e;cursor:pointer}
+  .chapters a{display:block;min-height:44px;padding:10px 0;text-decoration:none}
+  .chapters a:hover,summary:hover{text-decoration:underline}
+  span{font-variant-numeric:tabular-nums;color:var(--text-muted);font-weight:500;margin-right:3px}
+  section{border-block:1px solid #c8d6ce;gap:14px;justify-content:space-between;padding:20px 0;margin:6px 0 0}
+  section p{margin:4px 0 0}
+  h2{font-size:1.18rem;line-height:1.3;letter-spacing:-.02em}
+  .examples{gap:9px}
+  .examples a{padding:11px 15px;border-radius:30px;background:#103c32;color:white;text-decoration:none}
+  .examples a:hover{text-decoration:underline}
+  summary{padding:16px 0}
+  details p{line-height:1.65;max-width:68ch;margin:0 0 16px}
+  :focus-visible{outline:3px solid #2266a4;outline-offset:3px}
+  @media(max-width:570px){
+    main{padding:20px 14px}.chapters{gap:0 15px;font-size:.91rem}
+    .examples a{font-size:.92rem;padding:12px}
+    .format{font-size:.84rem}
+    .chapters:not([hidden]){display:grid;grid-template-columns:0.78fr 1.1fr 1fr;gap:4px}
+    .chapters a{font-size:clamp(.76rem,3.5vw,1rem);padding:6px 0}
+    .chapters span{display:block;font-size:.87rem}
+  }
+</style>

@@ -44,7 +44,7 @@ If those hours can’t be put to another use, run the comparison again with the 
 4. Only one employee knows which spreadsheet has the latest changes.
 5. The next hire pushes the whole team onto a higher subscription tier.
 
-Even without changing tiers, a busy season can leave you paying for unused licenses. Try the [Google Workspace pricing calculator](/google-workspace-pricing/#seasonal) with five extra users at the beginning of a contract, then move them to the end.
+Even without changing tiers, a busy season can leave you paying for unused licenses. [Watch how the timing of five seasonal hires changes the bill](/google-workspace-annual-vs-flexible/) or [try your own hiring schedule](/google-workspace-pricing/).
 
 Take the most expensive problem to your current supplier first. Ask them to demonstrate the fix on your plan and quote any extra charges. That gives you a realistic price to beat.
 

@@ -1,4 +1,5 @@
 // @ts-check
+import { billingVideo as film } from './src/lib/workspace-video.mjs';
 import { sitemapImages } from './scripts/sitemap-images.mjs';
 import { guideStyles } from './scripts/guide-styles.mjs';
 import { defineConfig } from 'astro/config';
@@ -34,6 +35,7 @@ const changed = new Map([
   ['/sql-practice/', '2026-12-13'],
   ['/sql-join-visualizer/', '2026-12-13'],
   ['/markup-calculator/', '2026-12-14'],
+  [film.path, film.published.slice(0,10)],
   ['/google-workspace-pricing/', '2026-12-14'],
   ['/ebay-fee-calculator/', '2026-12-14'],
   ['/quote-automation/', '2026-12-12'],
@@ -97,6 +99,11 @@ export default defineConfig({
         const images = sitemapImages.get(path);
         return {
           ...entry,
+          ...(path===film.path ? {video:[{
+            title:film.title, description:film.description, duration:film.duration,
+            publication_date:film.published, thumbnail_loc:new URL(film.poster,entry.url).href,
+            content_loc:new URL(film.file,entry.url).href
+          }]} : {}),
           ...(lastmod ? { lastmod } : {}),
           ...(images ? { img: images.map(src=>({url:new URL(src,entry.url).href})) } : {})
         };

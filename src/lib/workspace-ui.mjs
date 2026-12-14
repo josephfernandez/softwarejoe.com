@@ -79,12 +79,14 @@ picker.onchange=()=>{
   render();
   track('edition');
 };
+function season(code){
+  variable();
+  fill(team(5).fill(10,code==='early'?0:9,code==='early'?3:12));
+}
+const example=new URLSearchParams(location.search).get('season');
 for(const code of ['early','late']){
-  get(code).onclick=()=>{
-    variable();
-    fill(team(5).fill(10,code==='early'?0:9,code==='early'?3:12));
-    track(code);
-  };
+  get(code).onclick=()=>{season(code);track(code)};
+  if(example===code)season(code);
 }
 get('reset').onclick=()=>{
   picker.selectedIndex=0;
