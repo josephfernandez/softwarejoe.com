@@ -10,8 +10,8 @@ export function readTime(value) {
   return h * 60 + m;
 }
 
-export function shift(start, end, rest) {
-  if (!start && !end && (!rest || rest === '0')) return {minutes:0, empty:true};
+export function shift(start, end, rest, lunchOut='', lunchIn='') {
+  if (!start && !end && (!rest || rest === '0') && !lunchOut && !lunchIn) return {minutes:0, empty:true};
   const a = readTime(start);
   const b = readTime(end);
   if (!Number.isFinite(a + b)) return {error:'Enter both times.'};
@@ -19,8 +19,19 @@ export function shift(start, end, rest) {
   const overnight = b < a;
   const duration = b - a + (overnight ? 1440 : 0);
   if (rest && !/^\d{1,4}$/.test(rest)) return {error:'Enter whole break minutes.'};
-  if (+rest >= duration) return {error:'Break must be shorter than the shift.'};
-  return {minutes:duration - Number(rest || 0), overnight, start:a, end:b};
+  let lunch=0;
+  if (lunchOut || lunchIn) {
+    // Measure each punch from clock-in so an overnight lunch can cross midnight.
+    const fromStart=value=>(readTime(value)-a+1440)%1440;
+    const out=fromStart(lunchOut), back=fromStart(lunchIn);
+    if (!Number.isFinite(out+back)) return {error:'Enter both lunch times or leave both blank.'};
+    if (out>=duration || back>duration) return {error:'Keep both lunch times inside the shift.'};
+    if (back<=out) return {error:'Lunch must end after it starts.'};
+    lunch=back-out;
+  }
+  const unpaid=lunch+Number(rest || 0);
+  if (unpaid >= duration) return {error:'Break time must be shorter than the shift.'};
+  return {minutes:duration-unpaid, lunch, overnight, start:a, end:b};
 }
 
 export function timesheet(rows, rate, threshold, multiplier) {

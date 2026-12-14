@@ -4,8 +4,8 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/hours.css';
 
-const title='Free Time Card Calculator With Breaks & Overtime | Software Joe';
-const description='Total shifts, breaks and overnight hours over one or two weeks. Estimate pay, print your timesheet or reopen a downloaded CSV next week. No sign-up.';
+const title='Free Time Card Calculator With Lunch Breaks | Software Joe';
+const description='Enter lunch times or break minutes for one or two weeks. Total overnight shifts, overtime and estimated pay. Print or reopen your CSV. No sign-up.';
 ---
 <BaseLayout title={title} description={description} image="/og/time-card-calculator.png">
   <Nav />
@@ -13,22 +13,24 @@ const description='Total shifts, breaks and overnight hours over one or two week
     <header>
       <a href="/tools/">Free business tools</a>
       <h1>Time card calculator</h1>
-      <p>Enter clock-in and clock-out times. Add unpaid breaks in minutes. An earlier end time counts as the next morning.</p>
-      <p class="templates">Still on the clock? <a href="/clock-out-calculator/" data-cta="timecard_finish">Find when to clock out.</a> Prefer a blank form? <a href="/timesheet-template/" data-cta="timecard_forms">Get weekly and biweekly timesheets in Excel or PDF.</a></p>
+      <p>Enter your shifts and unpaid breaks. See weekly hours, overtime and estimated pay as you type.</p>
     </header>
     <noscript>Enable JavaScript to total your time card or use the <a href="/time-to-decimal/#chart">minutes chart</a> by hand.</noscript>
     <div class="desk" id="card" hidden>
+      <div class="layouts" aria-hidden="true">
+        <span id="week"></span><span id="lunch"></span>
+        <span id="two-weeks"></span><span id="two-weeks-lunch"></span>
+      </div>
       <div class="settings">
         <label>First day<input id="start" type="date" placeholder="YYYY-MM-DD" required min="1900-01-01" max="9998-12-31"/></label>
         <label>Period<select id="period"><option value="7">1 week</option><option value="14">2 weeks</option></select></label>
-        <button type="button" id="demo">Try example</button>
-        <button type="button" id="clear">Clear card</button>
-      </div>
-      <div class="reuse">
         <input id="card-file" type="file" accept=".csv,text/csv" hidden />
         <button type="button" id="reopen">Open saved CSV</button>
-        <button type="button" id="next-period" disabled>Reuse shifts next week</button>
-        <a href="#reuse-help">How this works</a>
+        <button type="button" id="demo">Try example</button>
+      </div>
+      <div class="mode">
+        <label><input id="punches" type="checkbox" autocomplete="off" aria-describedby="lunch-help" /> Enter lunch out and back in</label>
+        <p id="lunch-help" hidden>Leave both lunch times blank for a day without lunch. Other minutes are added to lunch. Count each break once.</p>
       </div>
       <p id="file-result" role="status"></p>
       <p id="date-range"></p>
@@ -37,13 +39,15 @@ const description='Total shifts, breaks and overnight hours over one or two week
         <div>Overtime<strong id="extra"></strong></div><div>Est. pay (USD)<strong id="pay"></strong></div>
       </div>
       <p class="warning" id="warning" role="alert"></p>
-      <div class="grid-head" aria-hidden="true"><span>Day</span><span>In</span><span>Out</span><span>Break (min)</span><span>Hours</span></div>
+      <div class="grid-head" aria-hidden="true"><span>Day</span><span>In</span><span class="lunch">Lunch out</span><span class="lunch">Back in</span><span>Out</span><span class="rest-label">Break (min)</span><span>Hours</span></div>
       {[0,1].map(week=><section class="week" aria-label={'Week '+(week+1)} hidden={week===1}>
         {Array.from({length:7},(_,d)=><div class="row">
           <div class="day"></div>
           <label><span>In</span><input type="time" autocomplete="off" /></label>
+          <label class="lunch"><span>Lunch out</span><input type="time" autocomplete="off" /></label>
+          <label class="lunch"><span>Back in</span><input type="time" autocomplete="off" /></label>
           <label><span>Out</span><input type="time" autocomplete="off" /></label>
-          <label><span>Break (min)</span><input type="text" inputmode="numeric" autocomplete="off" placeholder="0" /></label>
+          <label class="rest"><span class="rest-label">Break (min)</span><input type="text" inputmode="numeric" autocomplete="off" placeholder="0" /></label>
           <div class="net"></div>
           <div class="problem" id={'error-'+(week*7+d)}></div>
         </div>)}
@@ -51,6 +55,7 @@ const description='Total shifts, breaks and overnight hours over one or two week
       </section>)}
       <div class="actions duplicate">
         <button id="fill" type="button">Copy first shift to empty weekdays</button>
+        <button type="button" id="clear">Clear card</button>
         <span id="notice" role="status"></span>
       </div>
       <p id="second-week" hidden>Clear the second week’s entries to switch back to one week.</p>
@@ -66,19 +71,27 @@ const description='Total shifts, breaks and overnight hours over one or two week
       <div class="actions export">
         <button type="button" class="primary" id="csv">Download CSV ↓</button>
         <button type="button" id="print">Print or save PDF</button>
+        <button type="button" id="next-period" disabled>Reuse shifts next week</button>
         <a href="#card">See totals ↑</a>
       </div>
-      <p class="privacy">Download a CSV before leaving. It includes any pay you entered. Opening a file runs in this tab. The calculator doesn’t upload your file or save your entries.</p>
+      <p class="privacy">Download a CSV before leaving. <a href="#reuse-help">Reuse or share a blank card</a>. It includes any pay you entered. Opening a file runs in this tab. The calculator doesn’t upload your file or save your entries.</p>
     </div>
     <section class="notes">
-      <h2>How to calculate time worked</h2>
+      <p class="templates">Still on the clock? <a href="/clock-out-calculator/" data-cta="timecard_finish">Find when to clock out.</a> Prefer a blank form? <a href="/timesheet-template/" data-cta="timecard_forms">Get weekly and biweekly timesheets in Excel or PDF.</a></p>
+      <h2>How to calculate time worked with a lunch break</h2>
+      <p>Clock in at 8:15 AM and out at 4:45 PM. Lunch from noon to 12:45 PM leaves <strong>7 hours and 45 minutes, or 7.75 hours</strong>. Enter 45 break minutes or turn on lunch times and enter the two punches. With punches on, an extra 15 unpaid minutes brings the total to 7.5 hours.</p>
+      <p>Working a split shift? For 8 AM to noon and 3 PM to 7 PM, enter 8 AM, noon, 3 PM and 7 PM in order. The three-hour gap is unpaid and the two shifts total eight hours.</p>
       <p>Planning future shifts? Use the <a href="/business-days-calculator/">business days calculator</a> to get monthly hours after holidays and other closures.</p>
-      <p>From 8:15 AM to 4:45 PM is 8 hours and 30 minutes. Subtract a 45-minute lunch and you have <strong>7 hours and 45 minutes, or 7.75 hours</strong>. Add multiple unpaid breaks together before entering them.</p>
       <p>If the clocks changed during your shift, <a href="/time-duration-calculator/">check your actual elapsed hours using dates and time zones</a>.</p>
       <p>For a shift from 10 PM to 6 AM, enter both times on the day the shift starts. The card counts eight hours before breaks and flags a second shift that overlaps it. It assigns all hours to the starting day, even across a week boundary.</p>
       <h2 id="reuse-help">How to reuse a weekly or biweekly time card</h2>
       <p>Choose <strong>Download CSV</strong> to save a copy on your device. When you return, choose <strong>Open saved CSV</strong> and select the original download. This calculator reads its own CSV format and recalculates the totals from the shifts.</p>
       <p>Use it to finish the same week, or choose <strong>Reuse shifts</strong> to move all entries forward seven or fourteen days. Check the copied hours, breaks and pay settings before saving a new file. Your previous download stays on your device.</p>
+      <div id="share-setup" hidden>
+        <button type="button" id="copy-setup">Copy link to a blank card</button>
+        <p id="setup-note">Share just the week count and lunch setting. Dates, shifts and pay stay private.</p>
+        <p id="setup-result" role="status"></p>
+      </div>
       <p>Keep a copy before opening the CSV in a spreadsheet app. Changes to the date or time format can prevent reopening. To work entirely in Excel, use the <a href="/timesheet-template/">timesheet templates</a>.</p>
       <h2>Why the weekly total can differ from the rows</h2>
       <p>Each of five 8-hour, 1-minute days displays as 8.02 decimal hours. Adding those displays gives 40.10. The actual total is 40 hours and 5 minutes, or <strong>40.08 hours</strong> rounded once. This calculator adds the minutes first. <a href="/time-to-decimal/#experiment">Explore all 60 minute values.</a></p>
@@ -93,16 +106,29 @@ const description='Total shifts, breaks and overnight hours over one or two week
   import '../lib/time-card.js';
 </script>
 <style>
+  .layouts span{display:block;scroll-margin-top:110px}
   .settings,.fields{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
   .settings label,.fields label{flex:1 1 138px}
   .hours .templates{margin-top:8px;font-size:1rem}
-  .reuse{display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;margin:12px 0}
-  .reuse button,.reuse a{font-size:.95rem}
-  .reuse button{padding:7px 12px;min-height:44px}
-  .reuse a{display:flex;align-items:center;min-height:44px}
+  .mode label{display:inline-flex;align-items:center;gap:10px;min-height:46px;cursor:pointer}
+  .mode input{width:20px;min-height:20px;height:20px;margin:0;accent-color:var(--accent);cursor:pointer}
+  .hours #lunch-help{font-size:.94rem;line-height:1.4;margin-bottom:10px}
+  .mode{margin-top:8px}
+  #card .totals{margin-top:2px}
+  #card:not(.punches) .lunch{display:none}
+  .punches :is(.grid-head,.row){grid-template-columns:1fr repeat(4,1.25fr) .92fr .82fr;gap:0 8px}
+  .punches .row input{padding-inline:5px}
+  .punches .row label{min-width:0}
+  .punches .lunch input{background:#f3f8ef}
+  .punches .net{font-size:.94rem}
+  .punches .row{font-size:.96rem}
   #file-result:not(:empty){font-size:1rem;color:var(--accent);margin-bottom:12px;font-weight:650}
   #file-result[data-error]:not(:empty){color:#962919}
   #reuse-help{scroll-margin-top:90px}
+  #share-setup{padding:12px 0}
+  #share-setup p{margin:8px 0 0;font-size:.96rem}
+  #setup-result{color:var(--accent);overflow-wrap:anywhere;user-select:all}
+  #share-setup #setup-result:empty{display:none}
   .grid-head,.row{display:grid;grid-template-columns:1.1fr 1.4fr 1.4fr 1.1fr .9fr;gap:0 12px;align-items:center}
   .grid-head{margin-top:14px;font-size:.9rem;font-weight:700}
   #date-range{display:none}
@@ -113,6 +139,7 @@ const description='Total shifts, breaks and overnight hours over one or two week
   .net,.sum{color:var(--accent)}
   .net{white-space:pre-line;line-height:1.35}
   .row .problem{grid-column:1/-1;color:#9d3224;font-weight:650}
+  .row .problem.info{color:var(--text-muted);font-size:.92rem;font-weight:500}
   .row label span{display:none}
   .sum{text-align:right;padding:12px 0}
   .options{padding:20px 0 0;border-top:1px solid var(--border);margin-top:20px}
@@ -135,20 +162,39 @@ const description='Total shifts, breaks and overnight hours over one or two week
     .settings button{padding:8px 11px;flex:auto}
     .row{grid-template-columns:repeat(2,minmax(0,1fr))}
     .day,.net{grid-column:auto}
-    .row label:nth-of-type(3){grid-row:3;grid-column:1/-1;display:flex;align-items:center;gap:12px}
-    .row label:nth-of-type(3) input{width:78px;padding:6px 9px;margin:0}
+    .row .rest{grid-row:3;grid-column:1/-1;display:flex;align-items:center;gap:12px}
+    .row .rest input{width:78px;padding:6px 9px;margin:0}
+  }
+  @media screen and (max-width:960px){
+    .punches .grid-head{display:none}
+    .punches .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding:14px 0}
+    .punches .row label{grid-row:auto;grid-column:auto}
+    .punches .row label span{display:block;font-size:.85rem}
+    .punches .day{grid-column:1;grid-row:1}
+    .punches .net{grid-column:2;grid-row:1}
+    .punches .row .rest{grid-column:1/-1;display:flex;align-items:center;gap:12px}
+    .punches .row .rest input{width:82px;margin:0}
   }
   @media print {
-    .reuse,#file-result{display:none}
+    .mode,#file-result{display:none}
+    #card.punches :is(.grid-head,.week .row){grid-template-columns:1.2fr repeat(4,1fr) .8fr 1.1fr;gap:0}
+    #card.punches .row .rest input{width:100%}
     .settings,.actions,.privacy,.options p,.options h2,.warning,#second-week{display:none}
     #date-range{display:block;font-size:10pt;margin-bottom:8pt}
     .grid-head,.row{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr 1fr;gap:0}
-    .row{padding:4px 0;break-inside:avoid}
-    .row label,.row label:nth-of-type(3),.day,.net{display:block;grid-row:auto;grid-column:auto}
-    .row label span{display:none}
+    #card .row{padding:3pt 0;break-inside:avoid;font-size:10pt;line-height:1.18}
+    #card .row input[type=time].no-value{visibility:hidden}
+    #card .grid-head{margin-top:9pt;line-height:1.2;font-size:9pt}
+    #card .row .problem.info{font-size:8.5pt!important;line-height:1.2}
+    #card .row .net{line-height:1.2;font-size:9pt}
+    #card .sum{padding:4pt 0;line-height:1.2}
+    #card .options{margin-top:6pt}
+    #card::after{margin-top:4pt}
+    .row label,.row .rest,.day,.net{display:block;grid-row:auto;grid-column:auto}
+    .row .problem.info{color:var(--text-muted);font-size:.92rem;font-weight:500}
+  .row label span{display:none}
     .net{white-space:normal;font-size:9pt}
     .week .row{grid-template-columns:1.1fr 1fr 1fr 1fr 1.2fr}
-    .sum{padding:4px 0}
     .options{margin:4px 0 0;padding:6px 0}
     .desk::after{display:block;margin-top:8pt;content:'softwarejoe.com/time-card-calculator/';color:#465b54}
   }

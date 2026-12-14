@@ -4,8 +4,15 @@ import {exportCard, importCard, invalidFile, maxBytes, nextPeriod, validStart} f
 const el = id=>document.getElementById(id);
 const card=el('card');
 const rows=[...card.querySelectorAll('.row')];
-const fields=rows.map(row=>[...row.querySelectorAll('input')]);
-const read=i=>fields[i].map(input=>input.validity.badInput?'?':input.value.trim());
+// Inputs appear in punch order. The file and calculation formats keep the
+// original start, end and minutes together for backward compatibility.
+const fields=rows.map(row=>{
+  const [start,out,back,end,rest]=row.querySelectorAll('input');
+  return [start,end,rest,out,back];
+});
+const punches=el('punches');
+const value=input=>input.validity.badInput?'?':input.value.trim();
+const read=i=>fields[i].slice(0,punches.checked?5:3).map(value);
 const iso=d=>d.toISOString().slice(0,10);
 const today=new Date();
 const monday=new Date(Date.UTC(today.getFullYear(),today.getMonth(),today.getDate()));
@@ -23,6 +30,17 @@ function track(name){
 
 function render(){
   const valid=el('start').validity.valid && validStart(el('start').value);
+  card.classList.toggle('punches',punches.checked);
+  el('setup-result').textContent='';
+  el('lunch-help').hidden=!punches.checked;
+  for(const label of card.querySelectorAll('.rest-label')){
+    label.textContent=punches.checked?'Other (min)':'Break (min)';
+  }
+  if(punches.checked){
+    el('lunch-help').textContent=fields.some(row=>Number(value(row[2]))>0&&!value(row[3])&&!value(row[4]))?
+      'Your existing break minutes are now in Other. Remove any minutes you enter as lunch times to avoid counting them twice.':
+      'Leave both lunch times blank for a day without lunch. Other minutes are added to lunch. Count each break once.';
+  }
   const list=dates();
   const sheet=calculate();
   const error=valid?sheet.error:'Enter a valid first day in YYYY-MM-DD format.';
@@ -33,12 +51,14 @@ function render(){
     const name=valid?dayLabel.format(list[i]):'Day '+(i+1);
     row.querySelector('.day').textContent=name;
     fields[i].forEach((input,j)=>{
-      input.setAttribute('aria-label',name+' '+['clock in','clock out','unpaid break in minutes'][j]);
+      input.setAttribute('aria-label',name+' '+['clock in','clock out',punches.checked?'other unpaid minutes':'unpaid break in minutes','lunch out','back from lunch'][j]);
+      input.classList.toggle('no-value',!input.value);
       input.setAttribute('aria-describedby','error-'+i);
       input.setAttribute('aria-invalid',String(!!day.error));
     });
     row.querySelector('.net').textContent=day.error||day.empty?'—':clock(day.minutes)+'\n('+decimal(day.minutes)+' h)';
-    row.querySelector('.problem').textContent=day.error||(day.overnight?'Ends next day.':'');
+    row.querySelector('.problem').textContent=day.error||[day.overnight?'Ends next day.':'', day.lunch?('Lunch '+day.lunch+' min'+(Number(read(i)[2])?' · '+(day.lunch+Number(read(i)[2]))+' min unpaid':'')+'.'):''].filter(Boolean).join(' ');
+    row.querySelector('.problem').classList.toggle('info',!day.error);
   }
   weeks.forEach((week,i)=>{
     const w=sheet.weeks?.[i];
@@ -63,14 +83,33 @@ function render(){
   return sheet;
 }
 
-function setRow(i,values){ fields[i].forEach((input,j)=>input.value=values[j]); }
+function setRow(i,values){ fields[i].forEach((input,j)=>input.value=values[j]??''); }
 function refresh(){
   el('notice').textContent='';
   fileNotice('');
   const sheet=render();
   if(sheet.minutes)track('time_card_used');
+  return sheet;
 }
-card.addEventListener('input',refresh);
+punches.addEventListener('input',()=>{
+  if(!punches.checked && fields.some(row=>row.slice(3).some(input=>value(input)))){
+    const days=fields.map(row=>row.map(value));
+    const sheet=timesheet(days,'','','1');
+    if(sheet.error){
+      punches.checked=true;
+      window.alert('Fix or clear the marked shifts before converting lunch times to minutes.');
+    }else if(window.confirm('Combine lunch and other unpaid time into break minutes? This removes the lunch timestamps.')){
+      sheet.days.forEach((day,i)=>{
+        if(day.lunch)setRow(i,[days[i][0],days[i][1],String(day.lunch+Number(days[i][2]))]);
+      });
+    }else punches.checked=true;
+  }
+});
+card.addEventListener('input',event=>{
+  const sheet=refresh();
+  const index=rows.indexOf(event.target.closest('.row'));
+  if(sheet.days[index]?.lunch&&!sheet.days[index].error)track('time_card_lunch');
+});
 card.addEventListener('change',render);
 el('start').value=iso(monday);
 function fileNotice(message,error=false){
@@ -89,6 +128,7 @@ el('card-file').onchange=async()=>{
     if(data.error)return fileNotice(data.error,true);
     if((!el('clear').disabled||el('limit').value!=='40'||el('factor').value!=='1.5')&&
       !window.confirm('Replace your current shifts and pay settings with the saved card?'))return;
+    punches.checked=data.rows[0].length===5;
     el('start').value=data.start;
     el('period').value=String(data.rows.length);
     fields.forEach((_,i)=>setRow(i,data.rows[i]||['','','']));
@@ -114,7 +154,7 @@ el('next-period').onclick=()=>{
 };
 el('demo').onclick=()=>{
   fileNotice('');
-  for(let i=0;i<5;i++)setRow(i,['08:15',i===4?'18:15':'16:45','45']);
+  for(let i=0;i<5;i++)setRow(i,['08:15',i===4?'18:15':'16:45',...(punches.checked?['','12:00','12:45']:['45'])]);
   el('rate').value='20';
   el('limit').value='40';
   el('factor').value='1.5';
@@ -151,6 +191,28 @@ el('csv').onclick=()=>{
   a.click();
   setTimeout(()=>URL.revokeObjectURL(url),10000);
   track('time_card_csv');
+};
+// Only these four blank layouts can be shared. Do not copy the current URL
+// or serialize any of the dates, entered shifts or pay settings.
+const layouts=['week','lunch','two-weeks','two-weeks-lunch'];
+const selected=layouts.indexOf(location.hash.slice(1));
+if(selected>=0){
+  punches.checked=selected%2===1;
+  el('period').value=selected>=2?'14':'7';
+}
+el('share-setup').hidden=false;
+el('copy-setup').onclick=async()=>{
+  const two=count()===14, lunch=punches.checked;
+  const layout=layouts[(two?2:0)+(lunch?1:0)];
+  const link='https://softwarejoe.com/time-card-calculator/#'+layout;
+  try{
+    await navigator.clipboard.writeText(link);
+    el('setup-result').textContent='Link copied for a blank '+(two?'two-week':'one-week')+
+      ' card '+(lunch?'with lunch times.':'with break minutes.');
+    track('time_card_blank_link');
+  }catch{
+    el('setup-result').textContent=link;
+  }
 };
 window.addEventListener('pageshow',render);
 card.hidden=false;
