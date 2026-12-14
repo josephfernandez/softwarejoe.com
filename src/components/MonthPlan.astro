@@ -1,5 +1,5 @@
 ---
-import {months,countMonth} from '../lib/month-hours.mjs';
+import {months,countMonth,dayNames} from '../lib/month-hours.mjs';
 const initial=countMonth(2027,3);
 ---
 <p>A month has <strong>672, 696, 720 or 744 hours</strong> when you count 24 hours per day. A 30-day month has 720. A 31-day month has 744. Work hours depend on which days you work.</p>
@@ -11,6 +11,13 @@ const initial=countMonth(2027,3);
     <label>Year<input type="text" id="mp-year" inputmode="numeric" value="2027" maxlength="4" /></label>
     <label>Hours per day<input type="text" id="mp-shift" inputmode="decimal" value="8" /></label>
   </div>
+  <details id="mp-repeat" hidden>
+    <summary>Repeat each week <span id="mp-pattern">Mon–Fri</span></summary>
+    <div id="mp-week" role="group" aria-label="Recurring workdays">
+      {dayNames.map((name,i)=><button type="button" aria-label={name} aria-pressed={i<5}>{name.slice(0,3)}</button>)}
+    </div>
+    <p>These days repeat across months. Date edits apply only to the month you’re viewing and last until you reload.</p>
+  </details>
   <div role="alert" id="mp-error"></div>
   <div id="mp-result">
     <div class="metrics" role="status" aria-atomic="true">
@@ -23,23 +30,39 @@ const initial=countMonth(2027,3);
       {initial.dates.map(({day,working})=><span class:list={{on:working}}>{day}</span>)}
     </div>
     <div class="actions" hidden>
-      <button id="mp-reset" type="button">Reset to weekdays</button>
+      <button id="mp-reset" type="button">Clear date edits</button>
       <button id="mp-save" type="button">Download CSV ↓</button>
     </div>
     <noscript>Green dates are weekdays. Enable JavaScript to change the schedule or download all 4,800 months below.</noscript>
   </div>
 </section>
 <script>
-  import {months,countMonth,scheduleCSV} from '../lib/month-hours.mjs';
+  import {months,countMonth,scheduleCSV,dayNames} from '../lib/month-hours.mjs';
   const root=document.getElementById('month-plan')!;
   const field=(id:string)=>root.querySelector<HTMLInputElement>('#mp-'+id)!;
   const text=(id:string,value:string)=>{document.getElementById(id)!.textContent=value};
   const grid=field('grid');
-  const edits=new Map<string,Set<number>>();
+  const edits=new Map<string,Map<number,boolean>>();
+  const review=new URLSearchParams(location.search).get('plan')==='review';
+  const week=new Set<number>(review?[2]:[0,1,2,3,4]);
+  if(review)field('shift').value='3';
+  const recurring=Array.from(root.querySelectorAll<HTMLButtonElement>('#mp-week button'));
   const key=()=>field('year').value+'-'+field('month').value;
-  const read=()=>[Number(field('year').value),Number(field('month').value),Number(field('shift').value),edits.get(key())??new Set<number>()] as const;
+  const read=()=>[Number(field('year').value),Number(field('month').value),Number(field('shift').value),edits.get(key())??new Map<number,boolean>(),week] as const;
   let last='',tracked=false;
   const log=(name:string)=>(window as Window & {gtag?:(...args:string[])=>void}).gtag?.('event',name);
+  function showWeek(){
+    recurring.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(week.has(i))));
+    const active=dayNames.filter((_,i)=>week.has(i));
+    const pattern=active.map(name=>name.slice(0,3)).join(', ');
+    text('mp-pattern',pattern==='Mon, Tue, Wed, Thu, Fri'?'Mon–Fri':
+      week.size===7?'Every day':week.size===0?'No days':week.size===1?active[0]+'s':pattern);
+  }
+  recurring.forEach((btn,i)=>btn.addEventListener('click',()=>{
+    if(!week.delete(i))week.add(i);
+    showWeek();
+    display(true);
+  }));
   function display(track:boolean){
     const [year,month,shift,changes]=read();
     const validYear=/^2[0-3]\d\d$/.test(field('year').value);
@@ -52,7 +75,8 @@ const initial=countMonth(2027,3);
     const name=months[month-1];
     grid.setAttribute('aria-label', validYear?'Workdays in '+name+' '+year:'Workdays');
     if(message)return;
-    const plan=countMonth(year,month,shift,changes);
+    const plan=countMonth(year,month,shift,changes,week);
+    field('reset').disabled=!changes.size;
     text('mp-total',String(plan.calendar));
     text('mp-work',String(plan.hours));
     text('mp-days',plan.days+' days × 24');
@@ -62,7 +86,8 @@ const initial=countMonth(2027,3);
         const button=document.createElement('button');
         button.type='button';
         button.textContent=String(day);
-        button.setAttribute('aria-label',['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][weekday]+', '+name+' '+day+', '+year);
+        button.dataset.weekday=String(weekday);
+        button.setAttribute('aria-label',dayNames[weekday]+', '+name+' '+day+', '+year);
         if(day===1)button.style.gridColumnStart=String(plan.first+1);
         return button;
       }));
@@ -75,7 +100,10 @@ const initial=countMonth(2027,3);
   grid.addEventListener('click',e=>{
     if(!(e.target instanceof HTMLButtonElement))return;
     const changes=read()[3],day=Number(e.target.textContent);
-    if(!changes.delete(day))changes.add(day);
+    const weekday=Number(e.target.dataset.weekday);
+    const working=e.target.getAttribute('aria-pressed')!=='true';
+    if(week.has(weekday)===working)changes.delete(day);
+    else changes.set(day,working);
     edits.set(key(),changes);
     display(true);
   });
@@ -89,9 +117,10 @@ const initial=countMonth(2027,3);
     setTimeout(()=>URL.revokeObjectURL(url),30000);
     log('month_plan_csv');
   };
-  text('mp-hint','Green dates count as workdays. Select any date to switch it on or off. Holidays count until you remove them.');
+  showWeek();
+  text('mp-hint','Green dates count as workdays. Select a date to add a shift or remove a holiday.');
   display(false);
-  root.querySelectorAll<HTMLElement>('.settings,.actions').forEach(e=>e.hidden=false);
+  root.querySelectorAll<HTMLElement>('.settings,.actions,#mp-repeat').forEach(e=>e.hidden=false);
   window.addEventListener('pageshow',()=>display(false));
 </script>
 <style>
@@ -102,6 +131,16 @@ const initial=countMonth(2027,3);
   input,select,button,#mp-grid :global(button){font:inherit;cursor:pointer;border:1px solid #8d9c95;background:#fffaf1;border-radius:10px;color:var(--text);min-height:44px;padding:8px;min-width:0}
   select,input{font-size:1rem;margin-top:5px;width:100%}
   input{cursor:text}
+  #mp-repeat{margin-top:8px}
+  #mp-repeat summary{padding:11px 0;min-height:44px;cursor:pointer;color:var(--accent);font-weight:700;font-size:.96rem}
+  #mp-pattern{font-weight:500;color:var(--text-muted);margin-left:6px}
+  #mp-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  #mp-week button{font-size:.9rem;font-weight:700;padding:0;background:white;color:var(--text-muted)}
+  #mp-week button[aria-pressed=true]{background:#123b32;color:white;border-color:#123b32}
+  #mp-week button:focus-visible{outline-offset:1px}
+  #mp-repeat p{margin:8px 0;font-size:.9rem}
+  #mp-reset:disabled{cursor:default;color:var(--text-muted);font-weight:500}
+  @media(max-width:410px){#mp-week{grid-template-columns:repeat(4,minmax(0,1fr))}}
   #mp-error{color:#a03012}
   #mp-error:not(:empty){margin-top:12px}
   .metrics{display:grid;grid-template-columns:1fr 1fr;padding:16px 0;background:#123b32;border-radius:16px;margin:16px 0;color:white;font-size:.96rem;text-align:center}
@@ -112,6 +151,7 @@ const initial=countMonth(2027,3);
   .week span{padding:6px 0}
   #mp-grid :global(button){background:#fff;color:#475957;padding:0;border-color:#d2ded5}
   #mp-grid :global(button[aria-pressed=true]),#mp-grid .on{color:var(--accent);background:#dbf3e6;border-color:#83b29e;box-shadow:inset 0 -3px #18745a}
+  #mp-grid :global(button[aria-pressed=false]){box-shadow:none}
   #mp-grid :global(button:focus-visible){outline-offset:1px}
   .actions:not([hidden]){display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:16px}
   .actions button{font-size:.92rem;font-weight:700;color:var(--accent);border:0;background:none}

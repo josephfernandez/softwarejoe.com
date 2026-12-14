@@ -3,7 +3,7 @@ title: "How Much Does Custom Software Cost? Free Calculator"
 description: "Estimate custom software costs, test hourly rates from 222 federal listings and compare two quotes over one, three or five years, including staff time."
 focusKeyword: "custom software cost"
 publishDate: 2026-06-20
-updatedDate: 2026-12-13
+updatedDate: 2026-12-14
 relatedHub: "/custom-software-development/"
 relatedHubLabel: "Explore custom software projects"
 ---
@@ -192,7 +192,11 @@ In this example, A costs $1,500 less to launch. B saves $225 each month, so it p
 
 ### How do I estimate the staff hours in a bid?
 
-Ask each developer to walk you through the work left after a typical order. For a week, track the time spent checking orders and fixing exceptions. Use a [weekly timesheet](/timesheet-template/) on paper or [total the review time online](/time-card-calculator/) if you work in one block a day. Suppose the new tool still needs three hours of review per week. Across 52 weeks, that averages 13 hours per month. At $30 an hour, enter $390 a month in your budget, or use 13 hours and $30 in the comparison above. Count that cost once.
+Ask each developer to walk you through the work left after a typical order. For a week, track the time spent checking orders and fixing exceptions. Use a [weekly timesheet](/timesheet-template/) on paper or [total the review time online](/time-card-calculator/) if you work in one block a day.
+
+Suppose the new tool still needs three hours of review every Wednesday. With 52 reviews a year, that averages **13 hours a month**. At $30 an hour, budget $390 a month. Enter 13 hours and $30 in the comparison above to count that cost once.
+
+For staffing, [try the Wednesday schedule in the monthly hours calculator](/blog/how-many-hours-in-a-month/?plan=review#month-plan). February 2027 has four Wednesdays and March has five. That’s **$360 in February and $450 in March** at the same hourly rate. If you skip a review, select that date to remove it.
 
 If the work happens every day the office opens, use the [annual work calendar](/blog/how-many-business-days-in-a-year/) to count actual shifts. At 20 minutes a day for 249 days, you’d spend 83 hours a year on review. At $30 an hour that’s $2,490 a year, or $207.50 a month. Enter that amount in place of the weekly estimate.
 

@@ -26,6 +26,10 @@ Take January and March 2027. Both have 31 days. January begins on Friday, so the
 
 If your shop schedules two-hour appointments, that difference is eight appointments per person. Try both months in the [monthly planner](#month-plan). Mark the dates your office closes, or use the [annual calendar with US holidays](/blog/how-many-business-days-in-a-year/) to start with a list of observed dates.
 
+### What if I work four days a week?
+
+For a Monday through Thursday schedule, open **Repeat each week** in the calculator and turn off Friday. With eight-hour shifts, March 2027 drops from 184 to **152 hours**. Taking Thursday the 25th off? Select it on the calendar to bring the total to **144 hours**.
+
 ### Why do I see 160, 173.33 and 174 hours?
 
 - **160 hours** covers four 40-hour weeks. That fits a 28-day February with no days off.
