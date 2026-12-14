@@ -76,7 +76,7 @@
             var event = (href === '#book' || el.getAttribute('data-cta') === 'footer_book') ? 'booking_intent' :
                 href === '/quote-automation/#quote-example' ? 'quote_example_open' : '';
             var name = el.getAttribute('data-cta');
-            if (/^guide_next_[12]$/.test(name)) event = name;
+            if (/^(?:guide_next_[12]|workflow_chart_(?:open|download))$/.test(name)) event = name;
             if (event && window.gtag && !intentSeen.has(event)) {
                 intentSeen.add(event);
                 window.gtag('event', event);
