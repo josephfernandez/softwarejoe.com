@@ -12,7 +12,7 @@ A small internal tool can cost **$9,000 to build and $10,500 in its first year**
 
 These are fictional budgets in US dollars. To see how much the hourly rate matters, I also ran the same project against [222 published federal software developer rates](#developer-rates). You can download the figures and try them on your project.
 
-Already have prices? [Compare two software quotes side by side](#compare-quotes) to see when monthly fees outweigh a cheaper build.
+Getting bids? [Start with my software quote request template](#how-to-request-a-custom-software-quote) or [compare two quotes side by side](#compare-quotes).
 
 <span id="what-actually-drives-custom-software-cost"></span>
 
@@ -117,11 +117,24 @@ Imagine that your office wants approved estimates to appear on a job board. Two 
 
 That $2,500 difference buys specific behavior. If the address changes twice a year, a manual correction might be fine. If it changes several times a day, ask for a demonstration with a late edit and a duplicate before deciding. Try a [duplicate order](/data-entry-automation/) and see [how an API integration handles a lost confirmation](/api-integration-services/#office-demo).
 
+## How to request a custom software quote
+
+I’d send the same one-page request to each developer. Name one job, one thing that can go wrong and one feature you could live without. Ask for the first-year price with and without that feature.
+
+<div class="quote-files">
+  <a href="/software-quote-request.docx" download data-quote-file="request">Quote request template (Word)</a>
+  <a href="/software-quote-example.docx" download data-quote-file="example">Completed example (Word)</a>
+</div>
+
+Here’s the test in the cabinet shop example. A customer has a link to a **$360 estimate**. The shop adds a shelf and revises the price to **$420**. When the customer opens the old link, they should see the new price and have to approve it. The shop needs a record of the price they accepted.
+
+The office can upload revisions by hand for now. Ask the developer to price automatic imports separately. That way you can compare two bids for the same working portal, even if only one includes the connection.
+
 <span id="who-builds-it-changes-the-custom-software-cost"></span>
 
 ## How to compare a custom software quote
 
-Ask both developers to price the **same finished job**. Suppose your team approves a revised estimate. Does the new price appear in the customer portal? Can the customer still accept the old price? [Run the outdated quote test](/blog/given-when-then-examples/#case-quote) to see the difference. Who fixes a failed update? If one developer leaves those checks to your staff, include that time below.
+Ask both developers to [run the outdated quote test](/blog/given-when-then-examples/#case-quote). If one proposal relies on staff to check every revision, include those hours in the comparison below. For 80 estimates a month, three minutes each adds **four hours a month**, or **$1,920 a year** at $40 an hour.
 
 ## What will the software cost over three years?
 

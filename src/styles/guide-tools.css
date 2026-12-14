@@ -19,6 +19,8 @@
   .rate-chart div{gap:6px}
   #developer-rates .rate-test :is(td,th){font-size:.83rem;padding:8px 2px}
 }
+.article-body .quote-files {display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;margin:0 0 1rem;padding:6px 0;border-block:1px solid var(--border)}
+.article-body .quote-files a {display:flex;align-items:center;min-height:44px;font-weight:700;font-size:1rem;line-height:1.35;color:var(--accent);text-underline-offset:4px}
 #compare-quotes h3 {margin:0;font-size:1.4rem;letter-spacing:-.035em}
 #compare-quotes .presets,.bid-actions:not([hidden]) {margin:18px 0 12px;display:flex;gap:8px;flex-wrap:wrap}
 .bid-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}

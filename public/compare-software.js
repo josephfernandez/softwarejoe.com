@@ -1,6 +1,11 @@
 (() => {
   const root = document.querySelector('#compare-quotes');
   if (!root) return;
+  for (const link of document.querySelectorAll('a[data-quote-file]')) {
+    link.addEventListener('click', () => {
+      window.gtag?.('event', link.dataset.quoteFile === 'request' ? 'quote_request_word' : 'quote_example_word');
+    }, {once:true});
+  }
   const get = selector => root.querySelector(selector);
   const fields = [...root.querySelectorAll('input')];
   const periods = [...root.querySelectorAll('[data-months]')];

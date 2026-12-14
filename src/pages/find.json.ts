@@ -41,7 +41,7 @@ const extras: Record<string,string> = {
   'workflow-automation': 'workflow automation examples template map design trigger reminders personal tests',
   'what-is-a-token-in-ai': 'AI tokens calculator counter tokenizer count GPT emoji words prompt length token IDs cl100k_base o200k_base text encodings csv vs json token counts tables formats tiktoken',
   'how-does-ai-work': 'how ai works artificial intelligence explained generative language models llm tokens predict predictor prediction next word machine learning text playground experiment moon cheese',
-  'how-much-does-custom-software-cost': 'pricing prices price budget custom integration cost development rates software project quote comparison bids',
+  'how-much-does-custom-software-cost': 'pricing prices price budget custom integration cost development rates software project quote comparison bids request quotation rfq template sample example word download',
   'how-many-business-days-in-a-year': 'working hours in a year work hours annual days PTO planning vacation calculator 4 day week weekday 2080',
   'how-much-does-it-cost-to-make-an-app': 'mobile app development cost calculator make an app build iphone android ios web price budget store fees',
   'minimum-viable-product': 'what is an MVP examples startup minimum viable product template manual test repeat customers bakery validation prototype',
