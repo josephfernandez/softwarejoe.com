@@ -25,6 +25,8 @@ const cases={
   'startup break even calculator':'/blog/custom-software-for-startups/',
   'startup mvp':'/blog/custom-software-for-startups/',
   'mvp examples':'/blog/minimum-viable-product/',
+  'printable time card calculator':'/time-card-calculator/',
+  'print time card without pay':'/time-card-calculator/',
   'time clock calculator':'/time-card-calculator/',
   'timesheet calculator':'/time-card-calculator/',
   'time clock conversion chart':'/time-to-decimal/',

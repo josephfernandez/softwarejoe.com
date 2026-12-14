@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import TimeCardPrint from '../components/TimeCardPrint.astro';
 import Visit from '../components/Visit.astro';
 import ToolTrail from '../components/ToolTrail.astro';
 import Nav from '../components/Nav.astro';
@@ -7,7 +8,7 @@ import Footer from '../components/Footer.astro';
 import '../styles/hours.css';
 
 const title='Free Time Card Calculator With Lunch Breaks | Software Joe';
-const description='Total weekly or biweekly work hours with breaks, overtime and estimated pay. Paste shifts from Excel, save a draft in this browser or download a CSV.';
+const description='Calculate weekly or biweekly hours with lunch breaks and overtime. Print with or without estimated pay, save a draft or download your time card as a CSV.';
 ---
 <BaseLayout title={title} description={description} image="/og/time-card-calculator.png">
   <Nav />
@@ -15,7 +16,7 @@ const description='Total weekly or biweekly work hours with breaks, overtime and
     <header>
       <ToolTrail title="Time card calculator" />
       <h1>Time card calculator</h1>
-      <p>See hours and estimated pay after breaks.</p>
+      <p>Total hours after breaks. Print with or without pay.</p>
     </header>
     <noscript>Enable JavaScript to total your time card or use the <a href="/time-to-decimal/#chart">minutes chart</a> by hand.</noscript>
     <div class="desk" id="card" hidden>
@@ -103,6 +104,15 @@ const description='Total weekly or biweekly work hours with breaks, overtime and
         </div>
         <p>Choose your own weekly rule. Clear the hours limit to turn overtime off. This simple estimate excludes taxes, deductions, daily premiums and clock changes.</p>
       </section>
+      <details id="print-options">
+        <summary>Print options <span id="print-mode">Hours only</span></summary>
+        <div class="fields">
+          <label>Name<input id="print-name" maxlength="36" autocomplete="off" placeholder="Optional" /></label>
+          <label>Project<input id="print-project" maxlength="36" autocomplete="off" placeholder="Optional" /></label>
+        </div>
+        <label class="include-pay"><input id="print-pay" type="checkbox" autocomplete="off" />Include hourly rate and estimated pay</label>
+        <p>Blank labels leave space to write. Your name and project stay out of the saved draft and CSV. A CSV always includes any pay settings you enter.</p>
+      </details>
       <div class="actions export">
         <button type="button" class="primary" id="csv">Download CSV ↓</button>
         <button type="button" id="print">Print or save PDF</button>
@@ -112,6 +122,7 @@ const description='Total weekly or biweekly work hours with breaks, overtime and
       </div>
       <p class="privacy">A draft saves only shifts in this browser. A downloaded CSV includes your pay settings. <a href="#reuse-help">Reopen a card or share a blank layout</a>.</p>
     </div>
+    <TimeCardPrint />
     <section class="notes">
       <p class="templates">Still on the clock? <a href="/clock-out-calculator/" data-cta="timecard_finish">Find when to clock out.</a> Prefer a blank form? <a href="/timesheet-template/" data-cta="timecard_forms">Get weekly and biweekly timesheets in Excel or PDF.</a></p>
       <h2>How to calculate time worked with a lunch break</h2>
@@ -124,8 +135,13 @@ const description='Total weekly or biweekly work hours with breaks, overtime and
       <p>Yes. Choose <a href="#paste">Paste shifts</a> and match the first pasted day to your first spreadsheet row. Copy In, Out and optional unpaid minutes. Tabs and commas work. Check the preview before adding the shifts. Existing entries stay in place.</p>
       <p>For lunch punches, copy four columns starting with In, Lunch out, Back in and Out. A fifth column can hold extra unpaid minutes. For example, <strong>22:00, 23:45, 00:15, 06:00</strong> gives 7 hours and 30 minutes overnight.</p>
       <h2>How do I compare two weeks of work?</h2>
+      <p>My <a href="/sample-time-card.pdf" data-cta="card_sample_pdf">completed time card (PDF)</a> shows a fictional front desk schedule. Week one totals 34 hours 15 minutes. Week two totals 40 hours 15 minutes. That leaves <strong>15 minutes of overtime</strong> under the example’s 40-hour weekly rule, even though the two weeks add up to just 74 hours 30 minutes.</p>
+      <p>To try it, <a href="/sample-time-card.csv" download data-cta="card_sample_csv">download the example CSV</a> and choose <strong>Open CSV</strong>. Save your own shifts first. Change the second Friday’s end time from 6:15 PM to 6:00 PM to bring that week down to exactly 40 hours.</p>
       <p>Choose <strong>2 weeks</strong> and enter at least one shift in each week. The comparison below the second week uses hours and minutes after breaks. Check the number of shifts before you draw conclusions. An empty row adds no time.</p>
       <p>For example, three 9:00 to 10:00 sessions total 3 hours. Three 9:00 to 9:40 sessions total 2 hours. If each session handled the same ten requests, the difference is 1 hour for 30 requests. <a href="/blog/how-to-use-ai-in-your-business/#how-to-use-ai-without-wasting-money">Try it with ten sample customer emails.</a></p>
+      <h2>How do I print a time card without showing my pay?</h2>
+      <p>Choose <strong>Print or save PDF</strong> after entering your shifts. The default printout shows hours, unpaid breaks and overtime with space for signatures. Open <a href="#print-options">Print options</a> to add a name and project or include the pay estimate. Use the print preview to check your copy before sharing it.</p>
+      <p>The printout uses the 24-hour clock. On a night shift from 22:00 to 06:00, the <strong>+1</strong> beside 06:00 means the next morning. A 30-minute lunch leaves 7:30 of work, or 7.50 decimal hours.</p>
       <h2 id="reuse-help">How to reuse a weekly or biweekly time card</h2>
       <p>To save an unfinished time card, choose <strong>Save draft</strong> and then <strong>Save on device</strong>. Return in the same browser and choose <strong>Saved draft</strong> to open or delete it. Save changes manually. Clearing browser data can remove the draft. Only save on a device you trust.</p>
       <p>Choose <strong>Download CSV</strong> to save a copy on your device. When you return, choose <strong>Open CSV</strong> and select the original download. This calculator reads its own CSV format and recalculates the totals from the shifts.</p>
@@ -225,7 +241,14 @@ const description='Total weekly or biweekly work hours with breaks, overtime and
   .options{padding:20px 0 0;border-top:1px solid var(--border);margin-top:20px}
   .options h2 span{color:var(--text-muted);font-size:.95rem;letter-spacing:normal}
   .options p,.privacy{font-size:.94rem;margin:12px 0 0}
-  .export{margin-top:20px}
+  #print-options{margin-top:16px;border-block:1px solid var(--border);scroll-margin-top:96px}
+  #print-options summary{padding:12px 0;cursor:pointer;font-weight:700;color:var(--accent)}
+  #print-mode{margin-left:8px;font-size:.92rem;color:var(--text-muted);font-weight:500}
+  #print-options .fields{margin:4px 0}
+  #print-options .include-pay{display:flex;gap:10px;align-items:center;min-height:46px;cursor:pointer}
+  #print-options input[type=checkbox]{width:20px;height:20px;min-height:20px;flex:none;margin:0;accent-color:var(--accent)}
+  #print-options p{font-size:.93rem;margin:0 0 14px}
+  .export{margin-top:16px}
   @media(max-width:790px){
     .grid-head{display:none}
     .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr);gap:6px 8px;padding:14px 0}
@@ -256,26 +279,6 @@ const description='Total weekly or biweekly work hours with breaks, overtime and
     .punches .row .rest input{width:82px;margin:0}
   }
   @media print {
-    .mode,#file-result,#draft-box{display:none}
-    #card.punches :is(.grid-head,.week .row){grid-template-columns:1.2fr repeat(4,1fr) .8fr 1.1fr;gap:0}
-    #card.punches .row .rest input{width:100%}
-    #card #week-change,.settings,.actions,.privacy,.options p,.options h2,.warning,#second-week{display:none}
-    #date-range{display:block;font-size:10pt;margin-bottom:8pt}
-    .grid-head,.row{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr 1fr;gap:0}
-    #card .row{padding:3pt 0;break-inside:avoid;font-size:10pt;line-height:1.18}
-    #card .row input[type=time].no-value{visibility:hidden}
-    #card .grid-head{margin-top:9pt;line-height:1.2;font-size:9pt}
-    #card .row .problem.info{font-size:8.5pt!important;line-height:1.2}
-    #card .row .net{line-height:1.2;font-size:9pt}
-    #card .sum{padding:4pt 0;line-height:1.2}
-    #card .options{margin-top:6pt}
-    #card::after{margin-top:4pt}
-    .row label,.row .rest,.day,.net{display:block;grid-row:auto;grid-column:auto}
-    .row .problem.info{color:var(--text-muted);font-size:.92rem;font-weight:500}
-  .row label span{display:none}
-    .net{white-space:normal;font-size:9pt}
-    .week .row{grid-template-columns:1.1fr 1fr 1fr 1fr 1.2fr}
-    .options{margin:4px 0 0;padding:6px 0}
-    .desk::after{display:block;margin-top:8pt;content:'softwarejoe.com/time-card-calculator/';color:#465b54}
+    .hours > header,#card{display:none!important}
   }
 </style>

@@ -31,6 +31,7 @@ function track(name){
 }
 
 function render(){
+  printMode();
   const valid=el('start').validity.valid && validStart(el('start').value);
   card.classList.toggle('punches',punches.checked);
   el('setup-result').textContent='';
@@ -93,7 +94,7 @@ function render(){
   el('next-period').textContent=count()===7?'Reuse shifts next week':'Reuse shifts next two weeks';
   const any=fields.some((_,i)=>read(i).some(Boolean))||!!el('rate').value;
   el('demo').disabled=any;
-  el('clear').disabled=!any;
+  el('clear').disabled=!any&&!hasPrintDetails();
   el('fill').disabled=!valid||!sheet.days.some(d=>!d.empty&&!d.error);
   const secondWeek=sheet.days.slice(7).some(d=>!d.empty);
   el('period').querySelector('option[value="7"]').disabled=secondWeek;
@@ -148,6 +149,7 @@ el('card-file').onchange=async()=>{
     if(data.error)return fileNotice(data.error,true);
     if((!el('clear').disabled||el('limit').value!=='40'||el('factor').value!=='1.5')&&
       !window.confirm('Replace your current shifts and pay settings with the saved card?'))return;
+    resetPrint();
     punches.checked=data.rows[0].length===5;
     el('start').value=data.start;
     el('period').value=String(data.rows.length);
@@ -166,6 +168,7 @@ el('next-period').onclick=()=>{
   const start=nextPeriod(el('start').value,count());
   if(!start||el('next-period').disabled)return;
   if(!window.confirm('Move these shifts and pay settings to the period starting '+start+'? Save your current CSV first if you need a copy.'))return;
+  resetPrint();
   el('start').value=start;
   el('notice').textContent='';
   render();
@@ -182,7 +185,8 @@ el('demo').onclick=()=>{
   el('notice').textContent='Example loaded. Change any time to try your own shift.';
 };
 el('clear').onclick=()=>{
-  if(!window.confirm('Clear the shifts and hourly rate on this card?'+(saved!==null?' The saved draft will remain in this browser.':'')))return;
+  if(!window.confirm('Clear the shifts, hourly rate and print options on this card?'+(saved!==null?' The saved draft will remain in this browser.':'')))return;
+  resetPrint();
   fields.forEach((_,i)=>setRow(i,['','','']));
   el('rate').value='';
   pasted.value='';
@@ -201,6 +205,83 @@ el('fill').onclick=()=>{
   refresh();
   el('notice').textContent=n?'Filled '+n+' empty weekday'+(n===1?'.':'s.'):'No empty weekdays.';
 };
+// Use the same validated minutes and weekly rules as the on-screen card.
+// Only build the paper copy for a print request, including the browser shortcut.
+const printPay=el('print-pay');
+function printMode(){
+  el('print-mode').textContent=!printPay.checked?'Hours only':el('rate').value.trim()?'With pay':'Enter a rate for pay';
+}
+function resetPrint(){
+  el('print-name').value=el('print-project').value='';
+  printPay.checked=false;
+  printMode();
+}
+printPay.addEventListener('input',printMode);
+el('print-options').addEventListener('input',event=>{
+  event.stopPropagation();
+  el('clear').disabled=!(fields.some((_,i)=>read(i).some(Boolean))||el('rate').value||hasPrintDetails());
+});
+el('print-options').addEventListener('change',event=>event.stopPropagation());
+function hasPrintDetails(){
+  return !!(el('print-name').value||el('print-project').value||printPay.checked);
+}
+function printOptionsLink(){
+  if(location.hash==='#print-options')el('print-options').open=true;
+}
+window.addEventListener('hashchange',printOptionsLink);
+document.querySelector('a[href="#print-options"]').addEventListener('click',()=>el('print-options').open=true);
+printOptionsLink();
+function preparePaper(){
+  const sheet=calculate(),paper=el('paper');
+  paper.hidden=false;
+  const valid=validStart(el('start').value)&&el('start').validity.valid&&!sheet.error;
+  el('paper-error').hidden=valid;
+  el('paper-data').hidden=!valid;
+  el('paper-period').textContent='';
+  el('paper-rows').replaceChildren();
+  for(const id of ['name','project','pay','rule'])el('paper-'+id).textContent='';
+  if(!valid)return;
+  const list=dates(),meal=punches.checked;
+  paper.classList.toggle('meals',meal);
+  el('paper-period').textContent=iso(list[0])+' through '+iso(list.at(-1));
+  el('paper-name').textContent=el('print-name').value.trim();
+  el('paper-project').textContent=el('print-project').value.trim();
+  const [rate,limit,factor]=limits();
+  const paid=printPay.checked&&sheet.cents!==null&&!!sheet.minutes;
+  el('paper-money').hidden=!paid;
+  if(paid)el('paper-pay').textContent=money.format(sheet.cents/100);
+  el('paper-hours').textContent=sheet.minutes?clock(sheet.minutes):'';
+  el('paper-decimal').textContent=sheet.minutes?decimal(sheet.minutes):'';
+  el('paper-extra').textContent=!limit?'Off':sheet.minutes?clock(sheet.extra):'';
+  const rule=limit?'Overtime after '+Number(limit)+' hours per week':'Overtime off';
+  el('paper-rule').textContent=rule+(paid?' · '+money.format(Number(rate))+' per hour'+(limit?' · '+factor+'× overtime':'')+' · Before deductions':'');
+  for(const [i,day] of sheet.days.entries()){
+    const [start,end,other,out,back]=read(i);
+    const time=t=>t&&t<start?t+' +1':t;
+    const values=[dayLabel.format(list[i]),start];
+    if(meal)values.push(time(out),time(back));
+    values.push(time(end));
+    if(meal)values.push(other?Number(other):'');
+    values.push(day.empty?'':day.lunch+Number(other),day.empty?'':clock(day.minutes),day.empty?'':decimal(day.minutes));
+    const row=el('paper-rows').insertRow();
+    for(const cell of values)row.insertCell().textContent=cell;
+    if(i%7===6){
+      const w=Math.floor(i/7),week=sheet.weeks[w];
+      const total=el('paper-rows').insertRow();
+      total.className='week-total';
+      const label=total.insertCell();
+      label.colSpan=values.length-2;
+      label.textContent='Week '+(w+1);
+      total.insertCell().textContent=sheet.minutes?clock(week.minutes):'';
+      total.insertCell().textContent=sheet.minutes?decimal(week.minutes):'';
+    }
+  }
+}
+window.addEventListener('beforeprint',preparePaper);
+window.addEventListener('afterprint',()=>{
+  el('paper').hidden=true;
+  for(const id of ['name','project','pay','rule','period','hours','decimal','extra','rows'])el('paper-'+id).replaceChildren();
+});
 el('print').onclick=()=>{track('time_card_print');window.print()};
 el('csv').onclick=()=>{
   const text=exportCard(el('start').value,Array.from({length:count()},(_,i)=>read(i)),limits());
@@ -403,6 +484,7 @@ el('draft-open').onclick=()=>{
   if((!el('clear').disabled||el('limit').value!=='40'||el('factor').value!=='1.5')&&
     !window.confirm('Replace the shifts on this card and reset pay settings? Unsaved entries will be lost.'))return;
   if(!unchanged())return;
+  resetPrint();
   punches.checked=data.rows[0].length===5;
   el('start').value=data.start;
   el('period').value=String(data.rows.length);

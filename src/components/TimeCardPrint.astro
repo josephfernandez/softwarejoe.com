@@ -1,0 +1,68 @@
+<section id="paper" aria-label="Printable time card" hidden>
+  <div class="paper-top">
+    <strong>Time card</strong>
+    <span id="paper-period"></span>
+  </div>
+  <div id="paper-error" hidden>Incomplete card. Check the dates, shifts and pay settings before printing.</div>
+  <div id="paper-data">
+    <div class="paper-line">
+      <div>Name <b id="paper-name" dir="auto"></b></div>
+      <div>Project <b id="paper-project" dir="auto"></b></div>
+    </div>
+    <div class="paper-totals">
+      <div>Hours worked<b id="paper-hours"></b></div>
+      <div>Decimal hours<b id="paper-decimal"></b></div>
+      <div>Overtime<b id="paper-extra"></b></div>
+      <div id="paper-money" hidden>Est. pay (USD)<b id="paper-pay"></b></div>
+    </div>
+    <table>
+      <thead><tr>
+        <th scope="col">Day</th><th scope="col">In</th>
+        <th scope="col" class="meal">Lunch out</th><th scope="col" class="meal">Back in</th>
+        <th scope="col">Out</th><th scope="col" class="meal">Other min</th>
+        <th scope="col">Unpaid min</th><th scope="col">Hours</th><th scope="col">Decimal</th>
+      </tr></thead>
+      <tbody id="paper-rows"></tbody>
+    </table>
+    <div class="paper-notes">
+      <div>24-hour clock · +1 means the next day. Hours count toward the day the shift starts.</div>
+      <div>Unpaid minutes include all breaks. Totals use minutes before rounding.</div>
+      <div id="paper-rule"></div>
+    </div>
+    <div class="paper-line sign">
+      <div>Signature <b></b></div><div>Date <b></b></div>
+    </div>
+    <div class="paper-line sign">
+      <div>Approved by <b></b></div><div>Date <b></b></div>
+    </div>
+    <div class="paper-credit">softwarejoe.com/time-card-calculator/</div>
+  </div>
+</section>
+
+<style>
+  #paper{display:none}
+  @media print {
+    #paper:not([hidden]){display:block;font-size:10pt;color:#123b32;line-height:1.25}
+    .paper-top,.paper-line,.paper-line div,.paper-totals{display:flex;align-items:baseline;gap:12pt}
+    .paper-top{justify-content:space-between;border-bottom:2pt solid #123b32;padding-bottom:6pt}
+    .paper-top strong{font-size:22pt;letter-spacing:-.04em}
+    .paper-top span{font-size:12pt;font-weight:650}
+    .paper-line{margin:12pt 0;gap:20pt}
+    .paper-line div{flex:1;gap:6pt;min-width:0}
+    .paper-line b{flex:1;min-width:0;border-bottom:.6pt solid #63766f;min-height:14pt;overflow-wrap:anywhere;padding-bottom:2pt}
+    .paper-totals{margin:12pt 0}
+    .paper-totals div{flex:1;font-size:9pt}
+    .paper-totals b{display:block;font-size:15pt;margin-top:2pt;letter-spacing:-.035em}
+    table{width:100%;font-size:9pt;border-collapse:collapse;white-space:nowrap}
+    #paper:not(.meals) .meal{display:none}
+    th{font-weight:750;border-block:1pt solid #62776e}
+    th,:global(#paper-rows td){text-align:right;padding:5pt 2pt}
+    th:first-child,:global(#paper-rows td:first-child){text-align:left}
+    :global(#paper-rows td){border-bottom:.5pt solid #bccac4;height:20pt}
+    :global(#paper-rows .week-total td){border-block:1pt solid #62776e;font-weight:750}
+    .paper-notes,.paper-credit{font-size:9pt;line-height:1.45;margin-top:10pt}
+    .paper-line.sign{margin:18pt 0 0}
+    .sign div:first-child{flex:2}
+    .paper-credit{font-size:8pt;text-align:right}
+  }
+</style>

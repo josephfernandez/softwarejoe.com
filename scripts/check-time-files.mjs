@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import {planPaste} from '../src/lib/paste-shifts.mjs';
 import assert from 'node:assert/strict';
 import {exportCard,importCard,nextPeriod,maxBytes} from '../src/lib/time-card-file.mjs';
@@ -95,5 +96,21 @@ for(const length of [7,14]){
   const modified=importCard(file.replace('00:25,45,60','00:25,999,999'));
   assert.equal(exportCard(modified.start,modified.rows,modified.limits),file);
   for(const value of ['=2+2','21:00','06:01','25:23',''])assert(importCard(file.replace('00:25',value)).error);
+}
+{
+  const sample=importCard(readFileSync('dist/sample-time-card.csv','utf8'));
+  assert.equal(sample.start,'2027-02-01');
+  assert.deepEqual(sample.limits,['','40','1.5']);
+  const before=timesheet(sample.rows,...sample.limits);
+  assert.equal(before.minutes,4470);
+  assert.deepEqual(before.weeks,[{minutes:2055,extra:0},{minutes:2415,extra:15}]);
+  assert.equal(before.days[3].lunch,30);
+  assert.equal(before.days[3].overnight,true);
+  assert.equal(sample.rows[11][1],'18:15');
+  sample.rows[11][1]='18:00';
+  assert.equal(timesheet(sample.rows,...sample.limits).extra,0);
+  const page=readFileSync('dist/time-card-calculator/index.html','utf8');
+  for (const ext of ['pdf','csv']) assert(page.includes('href="/sample-time-card.'+ext+'"'));
+  console.log('Two-week print example, overnight break, CSV and Friday edit passed.');
 }
 console.log(checks,'lunch intervals, invalid breaks, split shifts and CSV round trips passed');
