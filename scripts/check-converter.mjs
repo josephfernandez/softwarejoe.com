@@ -5,6 +5,34 @@ import {overlaps} from '../src/lib/zone-overlap.mjs';
 import {meetingHash,readMeeting} from '../src/lib/zone-link.mjs';
 
 const east='America/New_York',west='America/Los_Angeles',london='Europe/London';
+import {places,zoneFor,locationIndex,searchPlaces} from '../src/lib/zone-places.mjs';
+const india=zoneFor('city:mumbai');
+assert.equal(india,'Asia/Kolkata');
+const entries=locationIndex([...places].map(([value,p])=>({value,text:p.name+' · '+p.region})));
+assert.equal(searchPlaces(entries,'Bangalore')[0].value,'city:bengaluru');
+assert.equal(searchPlaces(entries,'sAn_fRaN')[0].value,'city:san-francisco');
+assert.deepEqual(searchPlaces(entries,'unknown city'),[]);
+const acronyms=locationIndex([{text:'Istanbul',value:'Europe/Istanbul'},{text:'Kolkata · India (IST)',value:india}]);
+assert.equal(searchPlaces(acronyms,'IST')[0].value,india);
+for(const [key,place] of places){
+  assert.equal(zoneFor(key),place.zone);
+  assert.equal(readMeeting(meetingHash(new Date('2027-01-12T03:30:00Z'),key,east)).from,key);
+}
+for(const [month,ny,sf] of [['01',22,19],['07',23,20]]){
+  for(const [zone,h] of [[east,ny],[zoneFor('city:san-francisco'),sf]]){
+    const morning=convert('2027-'+month+'-12','09:00',india,zone);
+    assert.equal(morning.target.day,11);
+    assert.equal(clock(morning.target,true),h+':30');
+    const evening=convert('2027-'+month+'-12','19:30',india,zone);
+    assert.equal(evening.target.day,12);
+    assert.equal(evening.target.hour,h-13);
+    assert.equal(evening.target.minute,0);
+  }
+}
+for(const [from,to,time,expect] of [[east,india,'09:00',['19:30','18:30']],[india,east,'19:30',['09:00','10:00']]]){
+  const {source}=convert('2027-03-08',time,from,to);
+  assert.deepEqual(weekly(source,to).map(g=>clock(g.target,true)),expect);
+}
 const march=convert('2027-03-08','09:00',east,london);
 assert.equal(clock(march.target),'2:00 PM');
 assert.deepEqual(weekly(march.source,london).map(g=>[String(g.start),String(g.end),clock(g.target,true)]),[

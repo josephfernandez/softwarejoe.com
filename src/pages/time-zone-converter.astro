@@ -9,7 +9,7 @@ import Footer from '../components/Footer.astro';
 import '../styles/hours.css';
 
 const title = 'Time Zone Converter & Meeting Planner | Software Joe';
-const description = 'Convert times between cities, find shared working hours across 12 weeks and print a time zone chart. Compare PST to EST or check daylight saving changes.';
+const description = 'Convert times between cities, compare IST to EST or PST and print an hourly chart. Check how daylight saving changes your next 12 weekly meetings.';
 const pairs=[0,6,9,12,14,17,21,23].map(hour=>{
   const label=(h:number)=>(h%12||12)+(h%24<12?' AM':' PM');
   return [label(hour),label(hour+3)+(hour>=21?' next day':'')];
@@ -27,15 +27,41 @@ const examples = [
     <header>
       <ToolTrail title="Time zone converter" />
       <h1>Time zone converter</h1>
-      <p>Compare two cities and find a meeting time that works for both.</p>
+      <p>Compare two cities or try <a href="#india">India to New York</a> and <a href="#pacific">PST to EST</a>.</p>
     </header>
     <ToolLoading href="#instructions">See a meeting example</ToolLoading>
     <section id="converter" class="desk" aria-label="Convert a local time" inert>
       <div class="places">
-        <label>From<select id="origin"></select></label>
+        <div class="place">
+          <label for="origin">From</label>
+          <div>
+            <select id="origin"></select>
+            <button type="button" aria-label="Search from locations" aria-haspopup="dialog" data-places="origin" hidden>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            </button>
+          </div>
+        </div>
         <button id="swap" aria-label="Swap cities" title="Swap cities">⇄</button>
-        <label>To<select id="destination"></select></label>
+        <div class="place">
+          <label for="destination">To</label>
+          <div>
+            <select id="destination"></select>
+            <button type="button" aria-label="Search to locations" aria-haspopup="dialog" data-places="destination" hidden>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            </button>
+          </div>
+        </div>
       </div>
+      <dialog id="place-search" aria-labelledby="place-title">
+        <div class="search-top">
+          <h2 id="place-title">Find a city</h2>
+          <button type="button" id="close-place" aria-label="Close city search">×</button>
+        </div>
+        <label for="place-input">City or time zone</label>
+        <input id="place-input" type="search" placeholder="Try Mumbai, Seattle or IST" maxlength="80" autocomplete="off" autofocus />
+        <p id="place-count" role="status"></p>
+        <div id="place-results"></div>
+      </dialog>
       <p id="fixed" hidden>Fixed offsets ignore daylight saving. <button id="cities">Use city clocks</button></p>
       <div class="when">
         <label>Local date<input id="date" type="date" min="1970-01-01" max="2099-12-31" /></label>
@@ -115,6 +141,24 @@ const examples = [
       </table>
       <p>New York <a href="https://www.nist.gov/pml/time-and-frequency-division/popular-links/daylight-saving-time-dst">moves forward on the second Sunday in March</a>. London <a href="https://www.gov.uk/when-do-the-clocks-change">moves forward on March 28</a>. Set the recurring invitation to the city whose hour should stay fixed. <a href="#year">See all 15 weekdays with an extra shared hour</a>.</p>
       <button id="example" hidden>Try the March calls</button>
+      <h2 id="india">IST to EST and EST to IST</h2>
+      <p>For <a href="https://www.nplindia.in/clockcode/html/index.php">Indian Standard Time</a> (UTC+5:30), subtract <strong>10 hours and 30 minutes</strong> to get EST. Add the same amount going back. New York uses EDT in summer, so the gap shrinks to <strong>9 hours and 30 minutes</strong>.</p>
+      <p>Imagine your team in Mumbai meets every Monday at 7:30 PM. On March 8, 2027, the New York team joins at 9 AM. A week later they need to join at 10 AM. If you keep 9 AM in New York instead, the Mumbai call moves to 6:30 PM.</p>
+      <div class="actions" id="india-examples" hidden>
+        <button id="mumbai">Keep 7:30 PM in Mumbai</button>
+        <button id="new-york">Keep 9 AM in New York</button>
+      </div>
+      <table>
+        <caption>India to Eastern and Pacific time in 2027</caption>
+        <thead><tr><th scope="col">India (IST)</th><th scope="col">New York</th><th scope="col">San Francisco</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Jan 12, 9&nbsp;AM</th><td>Jan 11, 10:30&nbsp;PM</td><td>Jan 11, 7:30&nbsp;PM</td></tr>
+          <tr><th scope="row">Jan 12, 7:30&nbsp;PM</th><td>Jan 12, 9&nbsp;AM</td><td>Jan 12, 6&nbsp;AM</td></tr>
+          <tr><th scope="row">Jul 12, 9&nbsp;AM</th><td>Jul 11, 11:30&nbsp;PM</td><td>Jul 11, 8:30&nbsp;PM</td></tr>
+          <tr><th scope="row">Jul 12, 7:30&nbsp;PM</th><td>Jul 12, 10&nbsp;AM</td><td>Jul 12, 7&nbsp;AM</td></tr>
+        </tbody>
+      </table>
+      <p>For a stated EST or PST offset, select the fixed zone. For a real office, choose its city. Mumbai, Bengaluru and New Delhi follow Kolkata’s clock. Seattle and San Francisco follow Los Angeles.</p>
       <h2 id="pacific">PST to EST and EST to PST</h2>
       <p><strong>Add three hours to go from PST to EST.</strong> Subtract three going back. If both offices work 9 AM to 5 PM, the overlap runs from 9 AM to 2 PM Pacific, or noon to 5 PM Eastern.</p>
       <div class="actions" id="directions" hidden>
@@ -146,6 +190,18 @@ const examples = [
 </script>
 <style>
   .places,.when{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:12px}
+  .place{min-width:0}
+  .place>div{display:flex;margin-top:4px;gap:5px}
+  .place select{margin:0}
+  .place button,#close-place{flex:none;width:46px;padding:0;display:grid;place-items:center;border-radius:10px}
+  #place-search{width:min(420px,94vw);max-height:85dvh;margin:auto;color:var(--text);padding:18px;border:0;border-radius:18px;overscroll-behavior:contain}
+  #place-search::backdrop{background:#123b327d}
+  .search-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+  .search-top h2{font-size:1.32rem;margin:0}
+  #close-place{font-size:1.45rem;border:0}
+  #place-count{font-size:.95rem;margin:12px 0 6px}
+  #place-results{max-height:42dvh;overflow:auto;overscroll-behavior:contain}
+  #place-results :global(button){display:block;text-align:left;width:100%;padding:10px 6px;border:0;border-radius:0;border-top:1px solid var(--border);outline-offset:-3px}
   #swap{font-size:1.55rem;line-height:1;padding:8px;width:46px}
   .when{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;margin-top:12px}
   label{min-width:0}
@@ -172,7 +228,7 @@ const examples = [
   @media(max-width:600px){
     .places,.when{gap:8px}
     .places{grid-template-columns:minmax(0,1fr) 46px}
-    .places label:last-child{grid-row:2}
+    .places .place:last-child{grid-row:2}
     #swap{grid-column:2;grid-row:1/3;align-self:center;transform:rotate(90deg)}
     .when{grid-template-columns:repeat(2,minmax(0,1fr))}
     .format{font-size:.86rem;padding:0}
@@ -184,6 +240,12 @@ const examples = [
     .actions{gap:8px}
     .actions button{font-size:.94rem;padding-inline:10px}
     #output .actions button{flex:1 0 auto}
+  }
+  @media(max-width:375px){
+    .when label:nth-child(-n+2){grid-column:1/-1}
+    .place select{padding-inline:5px}
+    #india-examples+table{font-size:.85rem;line-height:1.45}
+    #india-examples+table :is(th,td){padding-inline:3px}
   }
   #overlap{scroll-margin-top:95px}
   #overlap p{margin:10px 0;font-size:1rem}
@@ -204,7 +266,7 @@ const examples = [
   #fixed{font-size:.98rem;margin-top:8px}
   #cities{border:none;text-decoration:underline;text-underline-offset:4px;padding:0 2px}
   #device{font-weight:650;color:var(--accent);margin-top:14px}
-  #pacific,#repeat{scroll-margin-top:94px}
+  #india,#pacific,#repeat{scroll-margin-top:94px}
   .credit{display:none}
   @media print{
     .credit{display:block;font-size:9pt;margin-top:12pt}

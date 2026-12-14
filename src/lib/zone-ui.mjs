@@ -1,3 +1,4 @@
+import {places,cityName,zoneFor,locationIndex,searchPlaces} from './zone-places.mjs';
 import {convert,weekly,chart,clock,inZone} from './zone-converter.mjs';
 import {overlaps} from './zone-overlap.mjs';
 import {span} from './duration.mjs';
@@ -12,9 +13,9 @@ const fixed={'-08:00':'PST','-05:00':'EST'};
 const common={
   [west]:'Los Angeles · Pacific',[east]:'New York · Eastern','America/Denver':'Denver · Mountain',
   'America/Chicago':'Chicago · Central','Europe/London':'London',UTC:'UTC',
-  'Asia/Kolkata':'Kolkata · India','Asia/Kathmandu':'Kathmandu','Asia/Tokyo':'Tokyo','Australia/Sydney':'Sydney'
+  'Asia/Kolkata':'Kolkata · India (IST)','Asia/Kathmandu':'Kathmandu','Asia/Tokyo':'Tokyo','Australia/Sydney':'Sydney'
 };
-const city=z=>fixed[z]||z.split('/').at(-1).replaceAll('_',' ').replace('Calcutta','Kolkata');
+const city=z=>cityName(z)||fixed[z]||z.split('/').at(-1).replaceAll('_',' ').replace('Calcutta','Kolkata');
 const zones=Intl.supportedValuesOf?.('timeZone')||[];
 for(const select of [from,to]){
   select.add(new Option((common[local]||city(local))+' · Device',local));
@@ -22,6 +23,12 @@ for(const select of [from,to]){
   for(const [offset,name] of Object.entries(fixed)){
     select.add(new Option(name+' · Fixed UTC'+offset,offset));
   }
+  const cities=document.createElement('optgroup');
+  cities.label='More US and Indian cities';
+  for(const [key,{name}] of [...places].sort((a,b)=>a[1].name.localeCompare(b[1].name))){
+    cities.append(new Option(name,key));
+  }
+  select.append(cities);
   const rest=document.createElement('optgroup');
   rest.label='Other locations';
   for(const z of zones.filter(z=>!common[z]&&z!==local).sort((a,b)=>city(a).localeCompare(city(b)))){
@@ -71,7 +78,7 @@ function showOverlap(){
     text('fits','Choose a date from 1970 through 2099.');
     return;
   }
-  const choices=overlaps(planDate.value,from.value,to.value,range('home'),range('away'),Number(el('length').value),weeks);
+  const choices=overlaps(planDate.value,zoneFor(from.value),zoneFor(to.value),range('home'),range('away'),Number(el('length').value),weeks);
   if(choices.error){text('fits',choices.error);return;}
   const options=choices.slots;
   if(!options.length){
@@ -111,7 +118,7 @@ function drawChart(){
   text('chart-date',day(result.source)+' in '+city(from.value));
   text('from-label',city(from.value));
   text('to-label',city(to.value));
-  for(const {source,target} of chart(date.value,from.value,to.value)){
+  for(const {source,target} of chart(date.value,zoneFor(from.value),zoneFor(to.value))){
     const row=rows.insertRow();
     const label=document.createElement('th');
     label.scope='row';
@@ -126,7 +133,7 @@ function render(interacted=false){
   el('manual').hidden=true;
   el('device').hidden=true;
   el('fixed').hidden=!(fixed[from.value]||fixed[to.value]);
-  result=convert(date.value,time.value,from.value,to.value,choice.value);
+  result=convert(date.value,time.value,zoneFor(from.value),zoneFor(to.value),choice.value);
   const twice=result.options?.length===2;
   el('ambiguity').hidden=!twice;
   if(twice){
@@ -149,7 +156,7 @@ function render(interacted=false){
     output.push(city(z)+' · '+day(t)+' · '+reading(t)+' (UTC'+t.offset+')');
   }
   text('gap',difference?city(to.value)+' is '+span(Math.abs(difference))+(difference>0?' ahead':' behind'):'Same local time');
-  const groups=weekly(source,to.value);
+  const groups=weekly(source,zoneFor(to.value));
   const heading='Weekly on '+weekday(source)+' at '+reading(source)+' in '+city(from.value);
   text('weekly',heading);
   output.push('',heading);
@@ -176,7 +183,7 @@ function setTime(t){
   date.value=t.toPlainDate().toString();
   time.value=t.toPlainTime().toString({smallestUnit:'minute'});
   choice.value='';
-  const test=convert(date.value,time.value,from.value,to.value);
+  const test=convert(date.value,time.value,zoneFor(from.value),zoneFor(to.value));
   if(test.options?.length===2){
     const index=test.options.findIndex(o=>o.instant===t.epochMilliseconds/1000);
     choice.replaceChildren(new Option('',''),new Option('',String(index)));
@@ -184,7 +191,7 @@ function setTime(t){
   }
   render();
 }
-function now(){setTime(inZone(Math.floor(Date.now()/60000)*60,from.value));}
+function now(){setTime(inZone(Math.floor(Date.now()/60000)*60,zoneFor(from.value)));}
 el('now').onclick=()=>{now();track('converted');};
 el('swap').onclick=()=>{
   [from.value,to.value]=[to.value,from.value];
@@ -202,7 +209,7 @@ for(const field of [date,time,from,to,choice,el('format')])field.oninput=()=>{
 function example(source,target,hour,dateString){
   from.value=source;
   to.value=target;
-  date.value=dateString||inZone(Math.floor(Date.now()/1000),source).toPlainDate().toString();
+  date.value=dateString||inZone(Math.floor(Date.now()/1000),zoneFor(source)).toPlainDate().toString();
   time.value=hour;
   choice.value='';
   render(true);
@@ -278,7 +285,7 @@ function openMeeting(){
     return;
   }
   const {seconds,from:a,to:b,military}=request;
-  const t=supported.has(a)&&supported.has(b)?inZone(seconds,a):null;
+  const t=supported.has(a)&&supported.has(b)?inZone(seconds,zoneFor(a)):null;
   if(!t||t.year<1970||t.year>2099||t.second){
     time.value='';
     render();
@@ -291,12 +298,69 @@ function openMeeting(){
   setTime(t);
   const here=inZone(seconds,local);
   text('device','Your device · '+city(local)+' · '+day(here)+' · '+reading(here));
-  el('device').hidden=local===a||local===b;
+  el('device').hidden=local===zoneFor(a)||local===zoneFor(b);
   if(repeated){
     el('hours').open=true;
     el('converter').scrollIntoView({behavior:'instant'});
   }
 }
+// Keep the native pickers available even when a browser lacks dialog support.
+const dialog=el('place-search');
+if(dialog.showModal){
+  const field=el('place-input'),results=el('place-results');
+  const entries=locationIndex(from.options);
+  let destination;
+  function matches(){
+    const matches=searchPlaces(entries,field.value);
+    const count=matches.length;
+    text('place-count',count>10?'Showing 10 of '+count+' locations. Type more to narrow the list.':
+      count?count+(count===1?' location':' locations'):'No match. Try a nearby city or time zone.');
+    results.replaceChildren(...matches.slice(0,10).map(entry=>{
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=entry.text;
+      button.onclick=()=>{
+        destination.value=entry.value;
+        destination.dispatchEvent(new Event('input'));
+        dialog.close();
+        track('place_selected');
+      };
+      return button;
+    }));
+    results.scrollTop=0;
+  }
+  field.oninput=matches;
+  field.onkeydown=e=>{
+    if(e.isComposing)return;
+    if(e.key==='ArrowDown'||e.key==='Enter'){
+      e.preventDefault();
+      if(e.key==='Enter'&&results.childElementCount===1)results.firstChild.click();
+      else results.firstChild?.focus();
+    }
+  };
+  results.onkeydown=e=>{
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();
+      if(e.key==='ArrowDown')e.target.nextElementSibling?.focus();
+      else (e.target.previousElementSibling||field).focus();
+    }
+  };
+  el('close-place').onclick=()=>dialog.close();
+  for(const trigger of document.querySelectorAll('[data-places]')){
+    trigger.hidden=false;
+    trigger.onclick=()=>{
+      destination=el(trigger.dataset.places);
+      text('place-title',destination===from?'Starting location':'Destination');
+      field.value='';
+      matches();
+      dialog.showModal();
+      field.focus();
+    };
+  }
+}
+el('india-examples').hidden=false;
+el('mumbai').onclick=()=>example('city:mumbai',east,'19:30','2027-03-08');
+el('new-york').onclick=()=>example(east,'city:mumbai','09:00','2027-03-08');
 el('converter').removeAttribute('inert');
 el('example').hidden=false;
 el('directions').hidden=false;

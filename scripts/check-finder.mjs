@@ -55,6 +55,8 @@ const cases={
   'time between two times':'/time-duration-calculator/',
   'shared working hours':'/time-zone-converter/#overlap',
   'est to pst':'/time-zone-converter/#pacific',
+  'ist to est':'/time-zone-converter/#india',
+  'est to ist':'/time-zone-converter/#india',
   'pst to est':'/time-zone-converter/#pacific',
   'time zone converter':'/time-zone-converter/',
   'time conversion chart':'/time-zone-converter/',
