@@ -2,6 +2,7 @@ import { comparisons } from '../src/lib/adoption.mjs';
 
 // Only visitor-facing reference material. Keep design assets and social cards out.
 export const sitemapImages = new Map([
+  ['/blog/workflow-automation/', ['/quote-approval-workflow.png']],
   ['/blog/ai-usage-statistics/', ['/ai-use-by-company-size.png','/ai-use-by-industry.png']],
   ['/blog/ai-adoption-business-tasks/', comparisons().map(row=>row.chart)],
   ['/time-to-decimal/', ['/minutes-to-decimal-chart.png']],

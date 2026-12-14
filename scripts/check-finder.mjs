@@ -112,6 +112,8 @@ const cases={
   'learn to code':'/learn/',
   'SQL LEFT JOIN':'/sql-join-visualizer/',
   'custom startup software':'/blog/custom-software-for-startups/',
+  'workflow diagram':'/blog/workflow-automation/',
+  'flowchart':'/blog/workflow-automation/',
   'workflow automation template':'/blog/workflow-automation/',
   'token counter':'/blog/what-is-a-token-in-ai/',
   'app development cost calculator':'/blog/how-much-does-it-cost-to-make-an-app/',

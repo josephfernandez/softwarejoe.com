@@ -1,23 +1,18 @@
 ---
 const fields=['What starts it?','Which record identifies it?','What should happen once?','When should it pause?','Who checks the exception?'];
-const workflows=[
-  ['Appointment reminder','A visit is confirmed.','Booking number and appointment date','Schedule a reminder for the day before.','The visit moves or gets canceled.','I check my calendar and remove the old reminder.'],
-  ['Return deadline','A package arrives.','Order and item number','Set a reminder before the stated return deadline.','The seller changes the deadline or the item goes back.','I check the current policy and update the reminder.'],
-  ['Freelance design review','A client sends feedback.','Project and draft version','Create one revision task.','The client comments on an older draft.','The designer confirms which draft to edit.'],
-  ['Quote approval','A customer signs an estimate.','Customer and quote number','Open one job for scheduling.','A new price is waiting for approval.','The estimator checks the latest signed version.'],
-  ['Supplier invoice','A supplier emails a bill.','Supplier and invoice number','Prepare one invoice draft.','The quantity differs from the delivery receipt.','The receiver checks what actually arrived.'],
-  ['Startup onboarding','A team accepts a trial invitation.','Team and invitation ID','Create one shared workspace.','The invite expired or refers to a different team.','The account owner confirms membership.']
-];
+import {workflows} from '../lib/workflow-map.mjs';
 ---
 <p><strong>Workflow automation</strong> uses software to carry out a task when something happens and a rule is met. For example, a customer signs a quote. If the price is current and the job doesn’t already exist, the software creates one work order.</p>
 <details id="workflow-plan">
-  <summary>Map your own workflow · 6 editable examples</summary>
+  <summary>Make a flowchart · 6 editable examples</summary>
   <div class="plan">
     <label for="plan-task">Start with an example</label>
-    <select id="plan-task" disabled>{workflows.map(([title],i)=><option value={i}>{title}</option>)}</select>
+    <select id="plan-task" disabled>{workflows.map(([title],i)=><option value={i} selected={i===3}>{title}</option>)}</select>
+    <label for="plan-name">Flowchart title</label>
+    <input type="text" id="plan-name" maxlength="60" value={workflows[3][0]} autocomplete="off"/>
     <div class="pathway">
       {fields.map((name,i)=><label><span>{i+1}</span>{name}
-        <textarea rows="2" maxlength="220" autocomplete="off">{workflows[0][i+1]}</textarea>
+        <textarea rows="2" maxlength="220" autocomplete="off">{workflows[3][i+1]}</textarea>
       </label>)}
     </div>
     <small>Use fictional details. Edits stay in this tab until you reload. This is a plan. It never connects to your apps.</small>
@@ -25,7 +20,17 @@ const workflows=[
       <label><input type="checkbox" id="plan-repeat"/> The same message arrives twice</label>
       <label><input type="checkbox" id="plan-hold"/> The pause condition is true</label>
       <div id="plan-result" role="status"></div>
-      <button id="plan-save" type="button">Download plan and four tests (.txt)</button>
+      <div id="plan-chart">
+        <button id="plan-zoom" type="button" aria-controls="plan-scroll" aria-pressed="false" hidden>Enlarge preview</button>
+        <div id="plan-scroll"><img id="plan-preview" alt="Workflow preview" hidden /></div>
+        <div class="files">
+          <button id="plan-png" type="button">Save flowchart (PNG)</button>
+          <button id="plan-svg" type="button">Save vector (SVG)</button>
+          <button id="plan-save" type="button">Plan and four tests (TXT)</button>
+        </div>
+        <small>The chart shows both paths. Use PNG in a slide or email. Open the SVG in a vector editor to change the design.</small>
+        <div role="status" id="plan-note"></div>
+      </div>
     </div>
     <noscript>Write down what you expect for one message, a repeat, a changed record and a repeat after a change. Confirm that a repeat never creates a second action.</noscript>
   </div>
@@ -33,13 +38,69 @@ const workflows=[
 </details>
 <p>Try booking the visit below, then report an extra hour of work. Should the software add $80 to the bill?</p>
 <script>
+  import {drawWorkflow} from '../lib/workflow-map.mjs';
   const root=document.querySelector<HTMLDetailsElement>('#workflow-plan')!;
   const select=root.querySelector('select')!;
   const rows=Array.from(root.querySelectorAll('textarea'));
   const {fields,workflows}=JSON.parse(root.querySelector('#workflow-data')!.textContent!);
   const repeat=root.querySelector<HTMLInputElement>('#plan-repeat')!;
   const hold=root.querySelector<HTMLInputElement>('#plan-hold')!;
-  const save=root.querySelector('button')!;
+  const save=root.querySelector<HTMLButtonElement>('#plan-save')!;
+  const title=root.querySelector<HTMLInputElement>('#plan-name')!;
+  const preview=root.querySelector<HTMLImageElement>('#plan-preview')!;
+  const zoom=root.querySelector<HTMLButtonElement>('#plan-zoom')!;
+  const scroller=root.querySelector<HTMLElement>('#plan-scroll')!;
+  zoom.onclick=()=>{
+    const large=zoom.getAttribute('aria-pressed')!=='true';
+    zoom.setAttribute('aria-pressed',String(large));
+    zoom.textContent=large?'Fit preview to screen':'Enlarge preview';
+    scroller.tabIndex=large?0:-1;
+    scroller.scrollLeft=(scroller.scrollWidth-scroller.clientWidth)/2;
+  };
+  const note=root.querySelector<HTMLElement>('#plan-note')!;
+  const png=root.querySelector<HTMLButtonElement>('#plan-png')!;
+  const svg=root.querySelector<HTMLButtonElement>('#plan-svg')!;
+  let chart:ReturnType<typeof drawWorkflow>|undefined;
+  const name=()=>title.value.trim()||'My workflow';
+  function download(file:Blob,filename:string){
+    const href=URL.createObjectURL(file);
+    const link=document.createElement('a');link.href=href;link.download=filename;link.click();
+    setTimeout(()=>URL.revokeObjectURL(href),30000);
+  }
+  function refreshChart(){
+    chart=undefined;
+    note.textContent='';
+    zoom.hidden=preview.hidden=png.disabled=svg.disabled=true;
+    if(save.disabled||!root.open)return;
+    try{
+      chart=drawWorkflow([name(),...rows.map(row=>row.value)]);
+      preview.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(chart.svg);
+      preview.alt=name()+' flowchart showing both outcomes for the five steps above';
+      zoom.hidden=preview.hidden=png.disabled=svg.disabled=false;
+    }catch{note.textContent='Preview unavailable. You can still save the text plan.'}
+  }
+  svg.onclick=()=>{
+    if(!chart)return;
+    download(new Blob([chart.svg],{type:'image/svg+xml;charset=utf-8'}),'workflow.svg');
+    track('svg');
+  };
+  png.onclick=async()=>{
+    const current=chart;
+    if(!current)return;
+    png.disabled=true;
+    try{
+      await preview.decode();
+      if(chart!==current)return;
+      const canvas=document.createElement('canvas');
+      canvas.width=current.width;canvas.height=current.height;
+      canvas.getContext('2d')!.drawImage(preview,0,0);
+      const file=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/png'));
+      if(!file)throw new Error();
+      if(chart!==current)return;
+      download(file,'workflow.png');track('png');
+    }catch{if(chart===current)note.textContent='Couldn’t save the PNG. Try the SVG or text plan.'}
+    finally{if(chart===current)png.disabled=false}
+  };
   const status=root.querySelector<HTMLElement>('#plan-result')!;
   const tracked=new Set<string>();
   function track(event:string){
@@ -54,28 +115,31 @@ const workflows=[
   }
   function render(load=false){
     const item=workflows[select.selectedIndex];
+    if(load)title.value=item[0];
+    else item[0]=title.value;
     rows.forEach((row,i)=>{
       if(load)row.value=item[i+1];
       else item[i+1]=row.value;
     });
     save.disabled=rows.some(row=>!row.value.trim());
+    refreshChart();
     status.textContent=save.disabled?'Fill in all five steps to test your plan.':decision(repeat.checked,hold.checked);
   }
+  root.ontoggle=refreshChart;
   select.onchange=()=>{render(true);track('edit')};
   root.oninput=e=>{
     if(e.target===select)return;
     render();
-    track(e.target instanceof HTMLTextAreaElement?'edit':'test');
+    track(e.target===title||e.target instanceof HTMLTextAreaElement?'edit':'test');
   };
   save.onclick=()=>{
     const tests=['One message','Repeated message','Pause condition','Repeat while paused'];
-    const text=['Software Joe | Workflow test plan','',...rows.map((row,i)=>fields[i]+'\n'+row.value.trim()+'\n'),
+    const text=['Software Joe | Workflow test plan',name(),'',...rows.map((row,i)=>fields[i]+'\n'+row.value.trim()+'\n'),
       'Run these cases with fictional records in a test workspace. Verify outcomes before connecting live apps.','',
       ...tests.map((test,i)=>test+'\nExpected — '+decision(Boolean(i%2),i>1)+'\nObserved — ______________________\n'),
       'https://softwarejoe.com/blog/workflow-automation/#workflow-plan'];
-    const href=URL.createObjectURL(new Blob([text.join('\r\n')],{type:'text/plain;charset=utf-8'}));
-    const link=document.createElement('a');link.href=href;link.download='workflow-test-plan.txt';link.click();
-    setTimeout(()=>URL.revokeObjectURL(href),30000);track('download');
+    download(new Blob([text.join('\r\n')],{type:'text/plain;charset=utf-8'}),'workflow-test-plan.txt');
+    track('download');
   };
   function openPlan(){if(location.hash==='#workflow-plan')root.open=true}
   select.disabled=false;
@@ -86,7 +150,20 @@ const workflows=[
   details{border:1px solid #a3b9ad;border-radius:16px;background:#fff;margin:1.4rem 0;font-size:1rem;line-height:1.45;overflow-wrap:anywhere}
   summary{cursor:pointer;color:var(--accent);font-weight:750;padding:18px}
   .plan{padding:0 18px 18px}
-  select,textarea{display:block;border:1px solid #96aea2;border-radius:10px;width:100%;padding:10px;font:400 1rem/1.4 'DM Sans',sans-serif;background:#fcfaf4;color:#113d32;margin:6px 0 13px}
+  #plan-zoom{display:none}
+  #plan-scroll{overflow:auto}
+  @media(max-width:680px){
+    #plan-zoom:not([hidden]){display:block;background:none;color:var(--accent);min-height:44px;padding:8px 0;text-decoration:underline;text-underline-offset:4px}
+    #plan-zoom[aria-pressed=true]+#plan-scroll{max-height:56vh;border:1px solid #bcd4cb;border-radius:14px}
+    #plan-zoom[aria-pressed=true]+#plan-scroll #plan-preview{width:560px;max-width:none}
+  }
+  #plan-preview{width:100%;max-width:560px;height:auto;border-radius:14px;border:1px solid #d1dfd6}
+  #plan-preview:not([hidden]){display:block;margin:0 auto}
+  .files{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 10px}
+  .files button:not(#plan-png){color:#153e36;background:#ecf5ef}
+  #plan-note:not(:empty){margin-top:10px}
+  #plan-name{height:auto;min-height:44px}
+  select,textarea,#plan-name{display:block;border:1px solid #96aea2;border-radius:10px;width:100%;padding:10px;font:400 1rem/1.4 'DM Sans',sans-serif;background:#fcfaf4;color:#113d32;margin:6px 0 13px}
   label{font-weight:650}
   .pathway span{display:inline-block;width:24px;height:24px;border-radius:50%;background:#d5eee1;text-align:center;margin-right:7px;color:#12543c}
   .checks label{display:flex;align-items:center;min-height:44px;gap:10px}

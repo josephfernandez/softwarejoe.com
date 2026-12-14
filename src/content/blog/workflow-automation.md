@@ -1,9 +1,9 @@
 ---
 title: "What Is Workflow Automation? Examples & Free Template"
-description: "Try workflow automation from quote to invoice. Test a duplicate approval or an extra hour of work, then map a task with six editable examples."
+description: "See how workflow automation works from quote to invoice. Edit six examples, download your own flowchart and test duplicate approvals or unexpected costs."
 focusKeyword: "workflow automation"
 publishDate: 2026-12-12
-updatedDate: 2026-12-13
+updatedDate: 2026-12-14
 relatedHub: "/workflow-automation-consulting/"
 relatedHubLabel: "Explore workflow automation services"
 ---
@@ -79,6 +79,14 @@ The [follow-up worksheet](/blog/how-to-automate-lead-follow-up/) covers other re
 [Book the visit in the example](#job-example) and select “Finished · 1 extra hour.” On the original quote, the installer’s time and materials now total $440. The customer agreed to $360.
 
 On the revised job, three shelves and five hours total $580 against a $500 approval. Either way, the office has an $80 difference to investigate. I’d have the coordinator check whether the customer requested extra work or the shop simply took longer than expected. An extra hour on a time card doesn’t authorize a higher bill.
+
+## Workflow diagram for a quote approval
+
+Follow the arrows from the signed estimate to the yellow box. If the customer signed the $360 version and the $500 revision is still open, take the **Yes** branch. The estimator needs to check the new price. If the latest version is signed, take the **No** branch and open the job once.
+
+<a href="/quote-approval-workflow.png" data-cta="workflow_chart_open"><img src="/quote-approval-workflow.png" width="1120" height="1420" loading="lazy" style="display:block;width:100%;max-width:560px;height:auto;margin:1.5rem auto;border-radius:14px" alt="Quote approval flowchart. Match the signed estimate to the customer and quote number. If a new price awaits approval, ask the estimator to review it. Otherwise open one job for scheduling." /></a>
+
+[Make your own flowchart](#workflow-plan) or <a href="/quote-approval-workflow.png" download data-cta="workflow_chart_download">download the quote diagram (PNG)</a>. For a team exercise, cover the two outcomes and ask a colleague what should happen if the same signed copy arrives again.
 
 ## How to build your first automated workflow
 
