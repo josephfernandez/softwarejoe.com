@@ -30,6 +30,11 @@ const { source = 'home' } = Astro.props;
                 <a href={job.example[0]} data-cta={`${source}_example_quotes`}>Draft a quote</a>
                 <a href="/blog/workflow-automation/" data-cta={`${source}_workflow_demo`}>Test the workflow</a>
               </div> :
+              job.id === 'field-app' ?
+              <div class="quote-steps">
+                <a href={job.example[0]} data-cta={`${source}_example_${job.id}`}>Check job hours</a>
+                <a href="/invoice-generator/#hourly" data-cta={`${source}_hourly_invoice`}>Make an hourly invoice</a>
+              </div> :
               <a href={job.example[0]} data-cta={`${source}_example_${job.id}`}>{job.example[1]}</a> )}
           </li>
         ))}

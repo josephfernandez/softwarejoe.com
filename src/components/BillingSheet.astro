@@ -1,4 +1,5 @@
 ---
+import HourlyCharge from './HourlyCharge.astro';
 interface Props { estimate?: boolean }
 const {estimate=false} = Astro.props;
 ---
@@ -27,6 +28,7 @@ const {estimate=false} = Astro.props;
           <label><span id="deadline">Due date</span> <small>Optional</small><input id="due" type="date" /></label>
         </div>
         <h2>Items</h2>
+        {!estimate && <HourlyCharge />}
         <div id="lines"></div>
         <template>
           <div class="line" role="group">
@@ -87,6 +89,7 @@ const {estimate=false} = Astro.props;
 </div>
 <script>
   import {example, invoice, limit} from '../lib/invoice.mjs';
+  import {mountHours} from '../lib/hourly-editor.mjs';
   import {readEstimate} from '../lib/estimate-file.mjs';
   const get = (selector:string) => document.querySelector<HTMLElement>(selector)!;
   const field = (id:string) => document.getElementById(id) as HTMLInputElement;
@@ -204,6 +207,7 @@ const {estimate=false} = Astro.props;
   function reset(sample:boolean) {
     if (edited && !confirm('Replace this draft? This will discard your edits.')) return;
     revision++;
+    hoursPanel?.reset();
     setMode(maker);
     fileStatus.textContent = '';
     form.reset();
@@ -228,7 +232,7 @@ const {estimate=false} = Astro.props;
   }
   function render() {
     const {amounts,subtotal,total,due,salesTax,deposit} = update();
-    const ready = form.checkValidity() && due !== undefined;
+    const ready = !hoursPanel?.pending() && form.checkValidity() && due !== undefined;
     get('#incomplete').hidden = ready;
     paper.hidden = !ready;
     if (!ready) return false;
@@ -267,6 +271,7 @@ const {estimate=false} = Astro.props;
   get('#sample').onclick = () => { reset(true); record(maker ? 'estimate_sample_requested' : 'invoice_sample_requested'); };
   form.onsubmit = event => {
     event.preventDefault();
+    if (hoursPanel?.pending()) { hoursPanel.review(); return; }
     if (!render()) { form.reportValidity(); return; }
     record(estimating ? 'estimate_preview' : 'invoice_preview');
     get('main').setAttribute('data-reviewing','');
@@ -294,6 +299,7 @@ const {estimate=false} = Astro.props;
     revision++;
     get('main').removeAttribute('data-reviewing');
     form.reset();
+    hoursPanel?.reset();
     setMode(!asInvoice);
     field('sender').value = quote.sender;
     field('customer').value = quote.customer;
@@ -353,8 +359,26 @@ const {estimate=false} = Astro.props;
     };
   }
   window.addEventListener('beforeprint',render);
-  reset(false);
   form.hidden = false;
+  const hoursPanel=maker ? null : mountHours({
+    record,
+    changed(){ revision++; edited=true; },
+    append(values:string[]){
+      const existing=list();
+      const last=existing.at(-1)!;
+      const blank=!cell(last,'item').value && !cell(last,'price').value &&
+        cell(last,'quantity').value==='1' && cell(last,'kind').value==='charge';
+      if(!blank && existing.length>=limit)return null;
+      if(blank)last.remove();
+      const row=add(values);
+      revision++;
+      edited=true;
+      update();
+      return cell(row,'item');
+    }
+  });
+  reset(false);
+  if(hoursPanel && location.hash==='#hourly')get('#hourly').scrollIntoView({block:'start'});
 </script>
 <style>
   #sheet{color:#163d33;scroll-margin-top:85px}

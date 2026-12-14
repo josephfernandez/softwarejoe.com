@@ -6,7 +6,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 
 const title = 'Free Invoice Generator | Print or Save as PDF | Software Joe';
-const description = 'Make an invoice without signing up. Enter hours or items, deduct credits and deposits, and leave pending changes off the PDF. Your entries stay in your browser.';
+const description = 'Make an invoice without signing up. Bill by the minute, open a time card CSV or add items and deduct deposits. Save a PDF. Your entries stay in your browser.';
 ---
 <BaseLayout title={title} description={description} image="/og/invoice-generator.png">
   <Nav />
@@ -21,8 +21,12 @@ const description = 'Make an invoice without signing up. Enter hours or items, d
     <section>
         <h2>How to make a PDF invoice</h2>
         <p>Prefer to write by hand? <a download href="/blank-invoice.pdf" data-cta="invoice_blank_pdf">Download a blank invoice template</a> with ten lines for items.</p>
-        <p>Add your details and the customer’s, then give the invoice a number. For a flat fee, use a quantity of 1. If you bill by the hour, enter 1.5 for 90 minutes or <a href="/time-to-decimal/">convert a timesheet to decimal hours</a>.</p>
+        <p>Add your details and the customer’s, then give the invoice a number. For a flat fee, use a quantity of 1. For an hourly job, <a href="#hourly">calculate your billable hours</a> or enter an exact decimal quantity like 1.5 for 90 minutes.</p>
         <p>Use positive amounts for credits. Enter any tax you’ve calculated in dollars and put deposits and other payments together under “Already paid.” Check the preview, choose “Print or save PDF” and select “Save as PDF” if your device offers it. Turn off browser headers and footers for a clean copy. Nothing gets emailed.</p>
+        <h2>How to invoice freelance hours and minutes</h2>
+        <p>At $90 an hour, 70 minutes costs <strong>$105.00</strong>. If you <a href="/time-to-decimal/">round the time to 1.17 hours</a> first, you’ll charge $105.30. I multiply 70 by $90 and divide by 60, then round the charge once.</p>
+        <p>Choose <a href="#hourly">Bill by the hour</a> and try the example. To bill several shifts, download a CSV from the <a href="/time-card-calculator/">time card calculator</a>. Open it here, choose the shifts for this client and leave off any extra minutes you can’t bill. Breaks are already deducted.</p>
+        <p>Add the result as one item. The description shows the hours, minutes and rate. To change the time or rate, add the corrected charge and remove the old one. Check the rate and any rounding rules you agreed on with your client.</p>
         <h2>From a contractor estimate to a final invoice</h2>
         <p>Already have an approved estimate? Choose “Open a saved estimate” above and select the editable file from the <a href="/contractor-estimate-template/#sheet">estimate maker</a>. Check the items and tax before adding payments. The invoice keeps a reference to the estimate.</p>
         <p>Try the example above. The <a href="/contractor-estimate-template/">original estimate</a> covers installation, ten shelf sets and delivery for $3,200. The customer approved $360 in extra work and picked up the shelves, so you owe them a $60 delivery credit.</p>

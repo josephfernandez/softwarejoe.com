@@ -125,6 +125,8 @@ const cases={
   'estimate maker':'/contractor-estimate-template/',
   'free estimate generator':'/contractor-estimate-template/',
   'project budget template':'/project-budget-template/',
+  'hourly invoice':'/invoice-generator/',
+  'freelance invoice generator':'/invoice-generator/',
   'invoice maker':'/invoice-generator/',
   'contractor invoice template':'/invoice-generator/',
   'invoice automation':'/invoice-automation/',
