@@ -125,6 +125,8 @@ Before you compare two weeks, [check how many days the team was open](/days-from
 
 ## Do you need a custom tool, or just a subscription?
 
+If you already pay for Google Workspace Business Starter, [Google includes Gemini in Gmail](https://workspace.google.com/pricing.html). Try the two-message test above before buying another assistant. One person handling two addresses in the same inbox may only need one license. [Check the cost for one person with two aliases](/google-workspace-pricing/#one-person).
+
 If an existing assistant produces a reliable draft and a person can finish the job in the same app, keep that setup. If the assistant writes a good reply but nobody records the next step, the missing piece may be [a follow-up workflow](/blog/how-to-automate-lead-follow-up/).
 
 <span id="when-a-draft-gets-the-quantity-wrong"></span>
