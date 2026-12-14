@@ -6,6 +6,7 @@ import yearCSS from '../styles/work-year.css?inline';
 import '../styles/guide-tools.css';
 import '../styles/workflow-example.css';
 import BaseLayout from './BaseLayout.astro';
+import GuideShare from '../components/GuideShare.astro';
 import Nav from '../components/Nav.astro';
 import Booking from '../components/Booking.astro';
 import Footer from '../components/Footer.astro';
@@ -29,7 +30,7 @@ const fmt = (d: Date) =>
   d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 ---
 
-<BaseLayout title={`${title} | Software Joe`} description={description} image={`/og/${slug}.png`}>
+<BaseLayout title={`${title} | Software Joe`} description={description} image={`/og/${slug}.png`} article={{ published: publishDate, modified: updatedDate ?? publishDate }}>
   {slug === 'how-many-business-days-in-a-year' && <style slot="head" is:inline set:html={yearCSS} />}
   {study && <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify(dataRecord(study))} />}
   {study && study.id in tests && <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify(followUpRecord(study.id as Kind))} />}
@@ -62,7 +63,10 @@ const fmt = (d: Date) =>
   <main id="top">
     <article class="section">
       <div class="page">
-        <nav class="crumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a></nav>
+        <div class="guide-bar">
+          <nav class="crumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a></nav>
+          <GuideShare />
+        </div>
         <h1 class="article-title">{title}</h1>
         <p class="article-meta">By <a href="/about/">Joe Fernandez</a> · {fmt(publishDate)}{updatedDate ? ` · Updated ${fmt(updatedDate)}` : ''}</p>
         <div class="article-body">
@@ -103,6 +107,8 @@ const fmt = (d: Date) =>
     font-weight: 800;
     size-adjust: 103%;
   }
+  .guide-bar {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:1rem}
+  .guide-bar .crumbs {margin-bottom:0}
   .article-title {font-family:'DM Sans','Guide heading fallback',Arial,sans-serif}
   .related-reading {margin:2.25rem 0 1.6rem}
   .related-reading h2 {font-size:1.35rem;letter-spacing:-.035em;margin:0 0 10px}

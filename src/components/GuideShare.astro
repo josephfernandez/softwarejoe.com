@@ -1,0 +1,125 @@
+<button id="guide-share" type="button" aria-haspopup="dialog" hidden>
+  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/>
+  </svg>
+  Share
+</button>
+<dialog id="guide-links" aria-labelledby="share-title">
+  <div class="heading">
+    <h2 id="share-title">Share this guide</h2>
+    <button type="button" aria-label="Close" class="close">×</button>
+  </div>
+  <label for="guide-start">Start at</label>
+  <select id="guide-start"><option value="">Top of the guide</option></select>
+  <p class="hint">The link leaves out anything you entered.</p>
+  <div class="actions">
+    <button type="button" class="copy">Copy link</button>
+    <button type="button" class="send" hidden>Share via…</button>
+  </div>
+  <p role="status"></p>
+  <input readonly hidden aria-label="Link to copy" />
+</dialog>
+
+<script>
+  const open = document.querySelector<HTMLButtonElement>('#guide-share')!;
+  const dialog = document.querySelector<HTMLDialogElement>('#guide-links')!;
+  const canonical = document.querySelector<HTMLLinkElement>('link[rel=canonical]')!.href;
+  const start = dialog.querySelector('select')!;
+  const status = dialog.querySelector<HTMLElement>('[role=status]')!;
+  const field = dialog.querySelector('input')!;
+  const send = dialog.querySelector<HTMLButtonElement>('.send')!;
+  const seen = new Set<string>();
+
+  const url = () => canonical + (start.value ? '#' + start.value : '');
+  function reset() {
+    field.hidden = true;
+    field.value = '';
+    status.textContent = '';
+  }
+  function fallback(link: string) {
+    if (!dialog.open || url() !== link) return;
+    status.textContent = 'Select and copy this link';
+    field.value = link;
+    field.hidden = false;
+    field.focus();
+    field.select();
+  }
+  function record(event: string) {
+    if (seen.has(event)) return;
+    seen.add(event);
+    (window as Window & {gtag?: (...args: string[]) => void}).gtag?.('event', event);
+  }
+  if (typeof dialog.showModal === 'function') {
+    for (const h of document.querySelectorAll<HTMLElement>('.article-body h2[id]')) {
+      if (!/^[a-z0-9_-]+$/i.test(h.id) || h.closest('details, [hidden], [aria-hidden="true"]')) continue;
+      const text = h.textContent?.trim().replace(/\s+/g, ' ');
+      if (text) start.add(new Option(text, h.id));
+    }
+    open.hidden = false;
+    send.hidden = typeof navigator.share !== 'function';
+    open.addEventListener('click', () => {
+      reset();
+      dialog.showModal();
+      start.focus();
+    });
+    dialog.querySelector('.close')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !e.isComposing) {
+        e.preventDefault();
+        dialog.close();
+        open.focus({preventScroll: true});
+      }
+    });
+    dialog.addEventListener('click', e => {
+      const box = dialog.getBoundingClientRect();
+      if (e.target === dialog && (e.clientX < box.left || e.clientX > box.right ||
+        e.clientY < box.top || e.clientY > box.bottom)) dialog.close();
+    });
+    start.addEventListener('change', reset);
+    dialog.querySelector('.copy')!.addEventListener('click', async () => {
+      const link = url();
+      reset();
+      try {
+        await navigator.clipboard.writeText(link);
+      } catch {
+        fallback(link);
+        return;
+      }
+      if (url() === link) status.textContent = 'Link copied';
+      record(link === canonical ? 'guide_link_copied' : 'guide_section_copied');
+    });
+    send.addEventListener('click', async () => {
+      const link = url();
+      reset();
+      try {
+        await navigator.share({title: document.title, url: link});
+      } catch (e) {
+        if (!(e instanceof Error && e.name === 'AbortError')) fallback(link);
+        return;
+      }
+      record('guide_share_action');
+      dialog.close();
+    });
+  }
+</script>
+
+<style>
+  button {cursor:pointer;color:var(--accent);border:0;background:none;font:inherit;font-weight:700;min-height:44px}
+  #guide-share:not([hidden]) {display:flex;align-items:center;gap:7px;font-size:.87rem;margin-block:-11px}
+  #guide-share:hover {text-decoration:underline;text-underline-offset:3px}
+  dialog {margin:auto;width:min(27rem,calc(100% - 2rem));border:1px solid var(--border);border-radius:20px;background:var(--bg);color:var(--text);padding:clamp(1rem,4vw,1.6rem);box-shadow:var(--shadow)}
+  dialog::backdrop {background:rgb(10 37 31 / 42%)}
+  .heading,.actions {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .heading {justify-content:space-between;margin-bottom:1rem}
+  .close {font-size:1.6rem;width:44px;margin-right:-8px}
+  h2 {font-size:1.4rem;margin:0}
+  label {font-weight:700;font-size:.95rem}
+  select,input {width:100%;font:inherit;background:white;color:inherit;border:1px solid #85958c;border-radius:9px;padding:10px 8px;margin-top:5px}
+  .hint,[role=status] {color:var(--text-muted);font-size:.9rem}
+  .hint {margin:8px 0 18px}
+  .actions button {padding:0 1rem;border:1px solid var(--accent);border-radius:24px}
+  .copy,.actions button:hover {background:var(--accent);color:white}
+  .copy:hover {background:var(--accent-hover)}
+  [role=status]:not(:empty) {margin-top:12px;color:var(--accent);font-weight:700}
+  @media print {#guide-share:not([hidden]),dialog {display:none}}
+</style>
