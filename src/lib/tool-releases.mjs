@@ -1,5 +1,7 @@
 // First release timestamps. Keep the permalink and date stable when editing a tool.
 const releases = [
+  ['2026-12-14T10:24:00-08:00', 'invoice-generator', 'Work', 'Create a free invoice',
+   'Enter charges and credits, deduct payments and save a PDF. Pending work stays off the customer copy.'],
   ['2026-12-14T08:36:00-08:00', 'days-from-today', 'Work', 'Find a date 30, 60 or 90 days from today',
    'Count forward or back. Compare calendar days with business days and save a date to your calendar.'],
   ['2026-12-14T08:25:00-08:00', 'blog/data-mapping', 'Work', 'Map fields between two apps',

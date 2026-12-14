@@ -28,6 +28,7 @@ const pages = [
   ['/business-days-calculator/', 'Tool', 'Count business days between dates', 'calculator deadline working days workdays calendar holidays weekdays'],
   ['/time-to-decimal/', 'Tool', 'Convert hours and minutes to decimals', 'time clock conversion chart minutes to decimal printable calculator hh mm ss decimal hours seconds spreadsheet column list batch convert excel google sheets'],
   ['/timesheet-template/', 'Tool', 'Download a blank timesheet', 'time sheet template printable weekly biweekly excel pdf attendance work hours'],
+  ['/invoice-generator/', 'Tool', 'Free invoice generator', 'invoice maker pdf printable contractor template billing deposit approved changes freelance credit'],
   ['/contractor-estimate-template/', 'Tool', 'Make a contractor estimate', 'estimate template quote construction excel pdf printable'],
   ['/markup-calculator/', 'Tool', 'Profit margin and markup calculator', 'gross percentage vs versus pricing selling price mark up discount job cost labor materials contractor construction maximum cost fixed price budget target gross margin'],
   ['/automation-quiz/', 'Lesson', 'Test five AI and automation examples', 'quiz practice failures workshop slides'],

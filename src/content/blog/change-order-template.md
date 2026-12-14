@@ -3,7 +3,7 @@ title: "Contractor change order template and cost calculator"
 description: "Download a blank change order worksheet and calculate the revised job total. Try an example with extra labor, new materials and a credit for removed work."
 focusKeyword: "change order template"
 publishDate: 2026-12-12
-updatedDate: 2026-12-13
+updatedDate: 2026-12-14
 relatedHub: "/quote-automation/"
 relatedHubLabel: "See how I automate contractor estimates"
 ---
@@ -32,6 +32,8 @@ The calculator treats the hours and rates as the amounts you intend to charge. I
 ## Try a second change before the first one is approved
 
 Leave the extra shelves pending. Now imagine the customer also asks for a $90 finish. If that request stands alone, it would bring the approved $3,200 job to $3,290. If the customer wants both changes, the combined draft would be $3,590.
+
+Now suppose the customer approves the shelves alone and has already paid $500. The balance is $3,000 before tax. Load the example in the [free invoice generator](/invoice-generator/) and check the print preview. You should see the delivery credit and the deposit. The $90 finish should be missing.
 
 Ask your office to open the earlier email. Can they see which version is current? Can the crew tell what work is approved? [Try a customer portal with a revised price](/customer-portal-development/#portal-demo) to see one way to handle that handoff.
 

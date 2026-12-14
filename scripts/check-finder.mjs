@@ -117,6 +117,8 @@ const cases={
   'next word predictor':'/blog/how-does-ai-work/',
   'app cost':'/blog/how-much-does-it-cost-to-make-an-app/',
   'software cost':'/blog/how-much-does-custom-software-cost/',
+  'invoice maker':'/invoice-generator/',
+  'contractor invoice template':'/invoice-generator/',
   'invoice automation':'/invoice-automation/',
   'duplicate invoice':'/invoice-automation/',
   'workflow automation services':'/workflow-automation-consulting/',
@@ -166,7 +168,7 @@ assert.equal(searchDirectory(index,'Work out the profit on a job after a discoun
 // visible links and structured data point back to. Validate the rendered HTML.
 const topics={
   'time-and-dates':['days-from-today','time-zone-converter','time-card-calculator','time-duration-calculator','time-to-decimal','timesheet-template','business-days-calculator','clock-out-calculator'],
-  'pricing-and-costs':['markup-calculator','contractor-estimate-template'],
+  'pricing-and-costs':['markup-calculator','invoice-generator','contractor-estimate-template'],
   'automation':['automation-roi-calculator','chatbot-builder']
 };
 const directory=read('tools/index.html');

@@ -1,0 +1,321 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolTrail from '../components/ToolTrail.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+const title = 'Free Invoice Generator | Print or Save as PDF | Software Joe';
+const description = 'Make an invoice without signing up. Enter hours or items, deduct credits and deposits, and leave pending changes off the PDF. Your entries stay in your browser.';
+---
+<BaseLayout title={title} description={description} image="/og/invoice-generator.png">
+  <Nav />
+  <main>
+    <div id="editor">
+      <ToolTrail title="Free invoice generator" />
+      <h1>Free invoice generator</h1>
+      <p>Make a US dollar invoice and save it as a PDF. No sign-up. Your entries stay in this tab.</p>
+      <form hidden autocomplete="off" novalidate>
+        <div class="bar">
+          <h2>Invoice details</h2>
+          <div><button type="button" id="sample" data-cta="invoice_example">Try an example</button>
+          <button type="button" id="clear">Clear</button></div>
+        </div>
+        <div class="pair">
+          <label>From<textarea id="sender" required maxlength="350" rows="2" placeholder="Your name or business and contact details"></textarea></label>
+          <label>Bill to<textarea id="customer" required maxlength="350" rows="2" placeholder="Customer name and address"></textarea></label>
+        </div>
+        <div class="dates">
+          <label>Invoice number<input id="number" required maxlength="40" placeholder="INV-001" /></label>
+          <label>Issue date<input id="issued" type="date" required /></label>
+          <label>Due date <small>Optional</small><input id="due" type="date" /></label>
+        </div>
+        <h2>Items</h2>
+        <div id="lines"></div>
+        <template>
+          <div class="line" role="group">
+            <label class="desc">Description<input class="item" maxlength="180" required placeholder="Service or product" /></label>
+            <label>Quantity<input class="quantity" inputmode="decimal" required value="1" /></label>
+            <label>Price ($)<input class="price" inputmode="decimal" required placeholder="0.00" /></label>
+            <label class="type">Type<select class="kind">
+              <option value="charge">Charge</option><option value="addition">Approved extra</option>
+              <option value="credit">Credit</option><option value="pending">Pending</option>
+            </select></label>
+            <strong class="amount"></strong>
+            <button type="button" class="remove">Remove</button>
+          </div>
+        </template>
+        <div class="bar">
+          <button type="button" id="add">+ Add item</button>
+          <small>Pending items stay off the invoice.</small>
+        </div>
+        <div class="pair">
+          <label>Tax ($) <small>Optional</small><input id="tax" inputmode="decimal" placeholder="0.00" /></label>
+          <label>Already paid ($) <small>Optional</small><input id="paid" inputmode="decimal" placeholder="0.00" /></label>
+        </div>
+        <label>Payment instructions or notes <small>Optional</small><textarea id="notes" maxlength="650" rows="2" placeholder="How to pay or whom to contact"></textarea></label>
+        <div class="summary" aria-live="polite" aria-atomic="true">
+          <p id="breakdown"></p>
+          <div class="bar"><strong>Balance due</strong><output></output></div>
+        </div>
+        <div class="bar">
+          <small>Save a copy before leaving. This page doesn’t store drafts.</small>
+          <button class="primary" type="submit" id="review">Preview invoice</button>
+        </div>
+      </form>
+      <noscript><p>Enable JavaScript to fill out the invoice here or print this page for a blank invoice.</p></noscript>
+      <section>
+        <h2>How to make a PDF invoice</h2>
+        <p>Prefer to write by hand? <a download href="/blank-invoice.pdf" data-cta="invoice_blank_pdf">Download a blank invoice template</a> with ten lines for items.</p>
+        <p>Add your details and the customer’s, then give the invoice a number. For a flat fee, use a quantity of 1. If you bill by the hour, enter 1.5 for 90 minutes or <a href="/time-to-decimal/">convert a timesheet to decimal hours</a>.</p>
+        <p>Use positive amounts for credits. Enter any tax you’ve calculated in dollars and put deposits and other payments together under “Already paid.” Check the preview, choose “Print or save PDF” and select “Save as PDF” if your device offers it. Turn off browser headers and footers for a clean copy. Nothing gets emailed.</p>
+        <h2>From a contractor estimate to a final invoice</h2>
+        <p>Try the example above. The <a href="/contractor-estimate-template/">original estimate</a> covers installation, ten shelf sets and delivery for $3,200. The customer approved $360 in extra work and picked up the shelves, so you owe them a $60 delivery credit.</p>
+        <p><strong>$3,200 + $360 − $60 − $500 paid = $3,000 due.</strong> The optional $90 finish is still pending. Switch it to “Approved extra” to see the balance rise to $3,090. If the customer hasn’t decided, keep the request on a <a href="/blog/change-order-template/">change order</a> until they do.</p>
+      </section>
+    </div>
+    <div id="preview" hidden>
+      <div class="bar"><button type="button" id="edit">← Edit invoice</button><button class="primary" id="print" data-cta="invoice_print">Print or save PDF</button></div>
+    </div>
+    <article id="paper" aria-label="Customer invoice">
+      <header><h2 tabindex="-1">Invoice</h2><div id="reference">Number ______________<br />Issued ______________<br />Due ______________</div></header>
+      <div class="parties">
+        <div><b>From</b><p id="from"></p></div>
+        <div><b>Bill to</b><p id="to"></p></div>
+      </div>
+      <table>
+        <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead>
+        <tbody>{Array.from({length:10},()=><tr><td>&nbsp;</td><td></td><td></td><td></td></tr>)}</tbody>
+      </table>
+      <div id="totals">Tax ______________<br />Paid ______________<br />Balance (USD) ______________</div>
+      <p id="memo"></p>
+    </article>
+    <p id="incomplete" hidden>Complete the invoice and check the preview before printing.</p>
+  </main>
+  <Footer />
+</BaseLayout>
+<script>
+  import {example, invoice, limit} from '../lib/invoice.mjs';
+  const get = (selector:string) => document.querySelector<HTMLElement>(selector)!;
+  const field = (id:string) => document.getElementById(id) as HTMLInputElement;
+  const form = document.querySelector<HTMLFormElement>('#editor form')!;
+  const template = form.querySelector('template')!;
+  const lines = get('#lines');
+  const cash = (cents:number) => (cents / 100).toLocaleString('en-US',{style:'currency',currency:'USD'});
+  const today = new Date();
+  const date = new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  const list = () => Array.from(lines.querySelectorAll<HTMLElement>('.line'));
+  const cell = (row:HTMLElement,key:string) => row.querySelector<HTMLInputElement>('.'+key)!;
+  const paper = get('#paper');
+  let edited = false;
+  const seen = new Set<string>();
+  function record(name:string) {
+    if (seen.has(name)) return;
+    seen.add(name);
+    (window as Window & {gtag?:(type:string,name:string)=>void}).gtag?.('event',name);
+  }
+
+  function add([item,quantity,price,kind] = ['', '1', '', 'charge']) {
+    const row = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    cell(row,'item').value = item;
+    cell(row,'quantity').value = quantity;
+    cell(row,'price').value = price;
+    cell(row,'kind').value = kind;
+    cell(row,'remove').onclick = () => {
+      row.remove();
+      edited = true;
+      update();
+      get('#add').focus();
+    };
+    lines.append(row);
+    return row;
+  }
+  function update() {
+    const rows = list();
+    const full = rows.length >= limit;
+    field('add').disabled = full;
+    field('add').textContent = full ? '40 items maximum' : '+ Add item';
+    for (const el of form.querySelectorAll<HTMLInputElement>('input,textarea,select')) {
+      el.setCustomValidity(el.required && el.value && !el.value.trim() ? 'Enter a value.' : '');
+    }
+    const deadline = field('due');
+    const issued = field('issued');
+    deadline.min = issued.value;
+    if (deadline.value && issued.value && Date.parse(deadline.value) < Date.parse(issued.value)) {
+      deadline.setCustomValidity('Choose a due date on or after the issue date.');
+    }
+    const result = invoice(rows.map(row=>['kind','quantity','price'].map(key=>cell(row,key).value)),field('tax').value,field('paid').value);
+    const {amounts,errors,due,totals} = result;
+    rows.forEach((row,i)=>{
+      row.setAttribute('aria-label','Item '+(i+1));
+      cell(row,'remove').disabled = rows.length === 1;
+      const pending = cell(row,'kind').value === 'pending';
+      row.classList.toggle('pending',pending);
+      cell(row,'price').required = !pending;
+      cell(row,'price').placeholder = pending ? 'Optional' : '0.00';
+      cell(row,'amount').textContent = pending ? 'Excluded' : amounts[i] === null ? '—' : cash(amounts[i]);
+    });
+    for (const [key,i,message] of errors) {
+      (['tax','paid'].includes(key) ? field(key) : cell(rows[i],key)).setCustomValidity(message);
+    }
+    get('#editor output').textContent = due === undefined ? '—' : cash(due);
+    get('#breakdown').textContent = errors.length
+      ? (!edited ? 'Enter a price to see the balance.' : errors[0][2])
+      : [cash(totals.charge)+' in charges',totals.addition && cash(totals.addition)+' extra',totals.credit && cash(totals.credit)+' credit',totals.pending && cash(totals.pending)+' pending (excluded)'].filter(Boolean).join(' · ');
+    return result;
+  }
+  function reset(sample:boolean) {
+    if (edited && !confirm('Replace your current invoice? This will discard your edits.')) return;
+    form.reset();
+    lines.replaceChildren();
+    field('issued').value = date;
+    if (sample) {
+      field('sender').value = 'Sample Installations';
+      field('customer').value = 'Example Customer';
+      field('number').value = 'DEMO-1042';
+      field('paid').value = '500';
+      example.forEach(row=>add(row));
+    } else add();
+    edited = false;
+    update();
+  }
+  function append(parent:HTMLElement, tag:string, text:string) {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    parent.append(el);
+    return el;
+  }
+  function render() {
+    const {amounts,subtotal,total,due,salesTax,deposit} = update();
+    const ready = form.checkValidity() && due !== undefined;
+    get('#incomplete').hidden = ready;
+    paper.hidden = !ready;
+    if (!ready) return false;
+    get('#from').textContent = field('sender').value;
+    get('#to').textContent = field('customer').value;
+    get('#reference').textContent = '#'+field('number').value+'\nIssued '+field('issued').value+(field('due').value ? '\nDue '+field('due').value : '');
+    get('#memo').textContent = field('notes').value;
+    const body = get('#paper tbody');
+    body.replaceChildren();
+    list().forEach((row,i)=>{
+      const kind = cell(row,'kind').value;
+      if (kind === 'pending') return;
+      const tr = append(body,'tr','');
+      const label = kind === 'credit' ? 'Credit · ' : kind === 'addition' ? 'Extra · ' : '';
+      append(tr,'td',label+cell(row,'item').value);
+      append(tr,'td',cell(row,'quantity').value);
+      append(tr,'td',cash(Math.round(Number(cell(row,'price').value)*100)));
+      append(tr,'td',cash(amounts[i]));
+    });
+    const totals = get('#totals');
+    totals.replaceChildren();
+    function line(label:string, amount:number) {
+      const pair = append(totals,'div','');
+      append(pair,'span',label);
+      append(pair,'span',cash(amount));
+    }
+    if (salesTax) { line('Subtotal',subtotal); line('Tax',salesTax); }
+    if (deposit || salesTax) line('Total',total);
+    if (deposit) line('Already paid',-deposit);
+    line('Balance due (USD)', due);
+    return true;
+  }
+  form.oninput = () => { edited = true; update(); };
+  get('#add').onclick = () => {const row = add(); edited = true; update(); cell(row,'item').focus();};
+  get('#clear').onclick = () => reset(false);
+  get('#sample').onclick = () => { reset(true); record('invoice_sample_requested'); };
+  form.onsubmit = event => {
+    event.preventDefault();
+    if (!render()) { form.reportValidity(); return; }
+    record('invoice_preview');
+    get('#preview').hidden = false;
+    get('#editor').hidden = true;
+    get('#edit').focus();
+    window.scrollTo(0,0);
+  };
+  get('#edit').onclick = () => {
+    get('#editor').hidden = false;
+    get('#preview').hidden = true;
+    get('#review').focus();
+  };
+  get('#print').onclick = () => { record('invoice_print_requested'); window.print(); };
+  window.addEventListener('beforeprint',render);
+  reset(false);
+  form.hidden = false;
+</script>
+<style>
+  main{max-width:950px;padding:38px 18px 12px;margin:auto;color:#163d33}
+  main [hidden]{display:none!important}
+  h1{font-size:clamp(2rem,6vw,3.6rem);letter-spacing:-.055em;line-height:1.06;margin:14px 0}
+  h2{font-size:1.35rem;letter-spacing:-.035em;line-height:1.2}
+  p{line-height:1.6;font-size:1.075rem;color:var(--text-muted)}
+  form,#paper{border-radius:24px;background:white;border:1px solid var(--border);padding:clamp(15px,3vw,30px);margin:22px 0}
+  form{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+  .bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 14px}
+  button{color:#176b50;background:none;line-height:1.3;font-family:inherit;font-size:1rem;font-weight:700;cursor:pointer;border:none;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+  button+button{margin-left:20px}
+  button:disabled{color:#686c69;cursor:default;text-decoration:none}
+  #add,.primary{border-radius:12px;padding:10px 17px;text-decoration:none;background:#e5f5ec}
+  .primary{background:#115a43;color:white;padding:14px 24px}
+  .primary:hover{background:#173e33}
+  .pair,.dates,.line,.parties{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dates{grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:8px}
+  label{display:block;font-size:.94rem;font-weight:680;min-width:0}
+  small{font-size:.9rem;font-weight:450;color:#50635c}
+  input,select,textarea{display:block;width:100%;min-width:0;min-height:45px;font-weight:400;font-family:inherit;font-size:1rem;line-height:1.35;color:#173c32;border:1px solid #90a99f;background:#fffcf7;border-radius:9px;padding:10px;margin-top:5px}
+  textarea{resize:vertical}
+  input[type=date]{appearance:none}
+  .line{grid-template-columns:2fr .75fr .95fr 1.45fr 1fr auto;gap:10px;align-items:end;border-top:1px solid #d7e2dc;padding:14px 0}
+  .line:last-child{padding-bottom:0}
+  .line strong{align-self:end;line-height:1.35;overflow-wrap:anywhere;text-align:right;padding:12px 0}
+  .pending strong{color:#8d5410}
+  .remove{font-size:.9rem}
+  .summary{background:#123b32;color:#fff;border-radius:16px;padding:18px 22px}
+  .summary p{color:#d9ece2;font-size:.97rem;margin:0 0 3px}
+  output{font-size:clamp(1.5rem,5vw,2rem);font-weight:750;letter-spacing:-.035em;overflow-wrap:anywhere;color:#ffdf89}
+  section{max-width:70ch;margin:38px auto}
+  section h2{margin:26px auto 8px}
+  section p{margin:0 auto 12px}
+  #paper{color:#102c24;font-size:1rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  #paper p,#reference{white-space:pre-wrap;color:inherit;font-size:inherit;line-height:1.45}
+  #paper header{display:flex;justify-content:space-between;gap:1em;align-items:start}
+  #paper h2{font-size:2em}
+  #reference,#totals{text-align:right}
+  .parties{margin:2em 0;min-height:5em}
+  table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:inherit}
+  #paper :global(td),th{padding:.55em .25em;text-align:right;border-bottom:1px solid #acbdb5;vertical-align:top}
+  #paper :global(td:first-child),th:first-child{text-align:left;width:43%}
+  th:nth-child(2){width:12%}
+  #totals{margin:1.5em 0 1.5em auto;max-width:24em;break-inside:avoid}
+  #totals :global(div){display:flex;justify-content:space-between;gap:.5em;padding:.25em 0}
+  #totals :global(div:last-child){font-weight:750;font-size:1.14em;border-top:2px solid}
+  @media screen{
+    #preview[hidden]+#paper,#incomplete{display:none}
+  }
+  @media screen and (max-width:840px){
+    .line{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .desc{grid-column:1/-1}
+    .line strong{text-align:left;grid-column:1/3}
+    .remove{justify-self:end}
+  }
+  @media screen and (max-width:640px){
+    main{padding:24px 12px 4px}
+    .pair,.dates{grid-template-columns:100%}
+    form{gap:14px}
+    .line{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .type{grid-column:1/-1}
+    .line strong{grid-column:auto}
+    .summary{padding:15px}
+    #review{width:100%;margin-top:6px}
+    #paper{font-size:clamp(.75rem,3.3vw,.95rem);padding:12px}
+    th:first-child{width:32%}
+    th:nth-child(2){width:13%}
+    #paper :global(td),th{padding:.5em .1em}
+  }
+  @media print {
+    @page{margin:16mm}
+    :global(body > :not(main)),#preview,#editor{display:none!important}
+    :global(body),main,#paper{background:white!important;margin:0;padding:0;max-width:none;border:0}
+    #paper{font-size:10.5pt;color:black}
+    #paper :global(tr),.parties,#memo{break-inside:avoid}
+  }
+</style>
