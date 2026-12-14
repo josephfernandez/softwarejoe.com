@@ -1,4 +1,5 @@
 ---
+import { guideContents } from '../lib/guide-contents.mjs';
 import { nextSteps } from '../lib/next-steps.mjs';
 import { studies, dataRecord } from '../studies';
 import { tests, followUpRecord, type Kind } from '../recovery';
@@ -25,6 +26,8 @@ const { title, description, slug, publishDate, updatedDate, relatedHub, relatedH
 const url = `https://softwarejoe.com/blog/${slug}/`;
 const study = studies.find(item=>item.slug===slug);
 
+const body = await Astro.slots.render('default');
+const sections = guideContents(body);
 const related=nextSteps[slug] ?? [];
 const fmt = (d: Date) =>
   d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
@@ -65,12 +68,20 @@ const fmt = (d: Date) =>
       <div class="page">
         <div class="guide-bar">
           <nav class="crumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a></nav>
+          {sections.length >= 3 && (
+            <details id="guide-contents">
+              <summary>Contents <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+              <nav aria-label="In this guide">
+                {sections.map(({id,text}) => <a href={'#'+id} tabindex="0">{text}</a>)}
+              </nav>
+            </details>
+          )}
           <GuideShare />
         </div>
         <h1 class="article-title">{title}</h1>
         <p class="article-meta">By <a href="/about/">Joe Fernandez</a> · {fmt(publishDate)}{updatedDate ? ` · Updated ${fmt(updatedDate)}` : ''}</p>
         <div class="article-body">
-          <slot />
+          <Fragment set:html={body} />
         </div>
 
         {related.length > 0 && (
@@ -97,6 +108,28 @@ const fmt = (d: Date) =>
   </main>
 
   <Footer />
+  <script>
+    const menu = document.querySelector<HTMLDetailsElement>('#guide-contents');
+    if (menu) {
+      const summary = menu.querySelector('summary')!;
+      menu.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && menu.open) {
+          menu.open = false;
+          summary.focus({preventScroll:true});
+        }
+      });
+      menu.addEventListener('click', e => {
+        const link = e.target instanceof Element && e.target.closest('a');
+        if (!link || e.defaultPrevented || e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) return;
+        const section = document.getElementById(link.hash.slice(1));
+        if (!section) return;
+        menu.open = false;
+        section.tabIndex = -1;
+        section.focus({preventScroll:true});
+        (window as Window & {gtag?: (...args: string[]) => void}).gtag?.('event','guide_section_jump');
+      });
+    }
+  </script>
 </BaseLayout>
 
 <style>
@@ -107,8 +140,18 @@ const fmt = (d: Date) =>
     font-weight: 800;
     size-adjust: 103%;
   }
-  .guide-bar {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:1rem}
-  .guide-bar .crumbs {margin-bottom:0}
+  .guide-bar {display:grid;grid-template-columns:1fr auto;align-items:start;column-gap:16px;margin-bottom:1rem}
+  .guide-bar .crumbs {grid-area:1/1;justify-self:start;margin:0;z-index:1;line-height:22px}
+  .guide-bar :global(#guide-share) {grid-area:1/2;z-index:1}
+  #guide-contents {grid-area:1/1/2/-1;min-width:0}
+  #guide-contents summary {display:flex;align-items:center;gap:5px;width:fit-content;margin:-11px 83px -11px auto;min-height:44px;cursor:pointer;color:var(--accent);font-size:.87rem;font-weight:700;list-style:none}
+  #guide-contents summary::-webkit-details-marker {display:none}
+  #guide-contents[open] svg {transform:rotate(180deg)}
+  #guide-contents nav {margin-top:14px;border-top:1px solid var(--border)}
+  #guide-contents a {display:flex;align-items:center;min-height:44px;padding:9px 2px;border-bottom:1px solid var(--border);font-size:1rem;line-height:1.35;font-weight:650;color:var(--accent);text-decoration:none}
+  #guide-contents :is(a,summary):hover {text-decoration:underline;text-underline-offset:3px}
+  @media(max-width:349px){#guide-contents summary{margin-right:72px}}
+  @media print{#guide-contents{display:none}}
   .article-title {font-family:'DM Sans','Guide heading fallback',Arial,sans-serif}
   .related-reading {margin:2.25rem 0 1.6rem}
   .related-reading h2 {font-size:1.35rem;letter-spacing:-.035em;margin:0 0 10px}
