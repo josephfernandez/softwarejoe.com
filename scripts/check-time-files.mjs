@@ -1,6 +1,35 @@
+import {planPaste} from '../src/lib/paste-shifts.mjs';
 import assert from 'node:assert/strict';
 import {exportCard,importCard,nextPeriod,maxBytes} from '../src/lib/time-card-file.mjs';
 import {timesheet,shift} from '../src/lib/time.mjs';
+{
+const blank=Array.from({length:14},()=>['','','']);
+const pasted=planPaste('\t\t\r\n8:15 AM\t4:45 PM\t45\r\n22:00,23:45,00:15,06:00,15\r\n',blank);
+assert.equal(pasted.minutes,900);
+assert.deepEqual(pasted.additions.map(a=>a.i),[1,2]);
+assert.equal(pasted.days[2].overnight,true);
+assert.deepEqual(planPaste('12:00:00 am,12:00 PM',blank).additions[0].values,['00:00','12:00','','','']);
+for(const bad of ['=1+2,16:00','08:10:15,16:00','12:15,5:00 PM','13:00pm,6:00 pm','23:59,24:00','22:00,06:00\n05:59,15:00',
+  '08:00,08:00','08:00,12:00,240','10:00,10:15,10:45,10:20','start,end,minutes','08:00,16:00,0.5','08:00,16:00,no','8,5','off',
+  '08:00,16:00\n'.repeat(15),'08:00,12:00,,18:00','08:00,16:00,'.padEnd(4097)]){
+  assert(planPaste(bad,blank).error,bad);
+}
+const week=structuredClone(blank);
+week[6]=['22:00','06:00','0'];
+assert(planPaste('05:59,11:00',week,7).error);
+assert(planPaste('12:00,16:00',week,6).error);
+assert(planPaste('08:00,16:00',week,14).error);
+assert.equal(planPaste('06:00,11:00',week,7).minutes,300);
+assert.deepEqual(week[7],['','','']);
+assert(planPaste('08:00,16:00\n'.repeat(8),blank.slice(0,7)).error);
+for(let m=0;m<1440;m++){
+  const fmt=n=>(Math.floor(n/60)%12||12)+':'+String(n%60).padStart(2,'0')+(n<720?' AM':' PM');
+  const row=planPaste(fmt(m)+'\t'+fmt((m+480)%1440)+'\t30',blank);
+  assert.equal(row.minutes,450);
+  assert.equal(row.days[0].start,m);
+}
+console.log('Spreadsheet import passed 1,440 start times, conflicts, blank rows and invalid values.');
+}
 const overnight=['23:00','06:00','30'];
 const normal=['07:30','15:30',''];
 const blank=['','',''];

@@ -6,7 +6,7 @@ import Footer from '../components/Footer.astro';
 import '../styles/hours.css';
 
 const title='Free Time Card Calculator With Lunch Breaks | Software Joe';
-const description='Enter lunch times or break minutes for one or two weeks. Total overnight shifts, overtime and estimated pay. Print or reopen your CSV. No sign-up.';
+const description='Paste shifts from Excel or Google Sheets, or enter times by hand. Total weekly or biweekly hours, lunch breaks, overtime and estimated pay. Print or save CSV.';
 ---
 <BaseLayout title={title} description={description} image="/og/time-card-calculator.png">
   <Nav />
@@ -32,7 +32,23 @@ const description='Enter lunch times or break minutes for one or two weeks. Tota
       <div class="mode">
         <label><input id="punches" type="checkbox" autocomplete="off" aria-describedby="lunch-help" /> Enter lunch out and back in</label>
         <p id="lunch-help" hidden>Leave both lunch times blank for a day without lunch. Other minutes are added to lunch. Count each break once.</p>
+        <button type="button" id="paste" aria-expanded="false" aria-controls="paste-box">Paste shifts</button>
       </div>
+      <section id="paste-box" aria-label="Paste shifts from a spreadsheet" hidden>
+        <div class="paste-top">
+          <label>First pasted day<select id="paste-day"></select></label>
+          <button type="button" id="paste-example">Try two shifts</button>
+        </div>
+        <label for="paste-data">In, Out, Break (minutes)</label>
+        <p id="paste-help">Copy the time columns without headers or dates. Use 24-hour times or AM/PM. Leave a blank row for a day off.</p>
+        <textarea id="paste-data" rows="3" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="paste-help paste-msg" placeholder="08:15, 16:45, 45"></textarea>
+        <p id="paste-msg" role="status" aria-atomic="true"></p>
+        <ul id="paste-rows" aria-label="Shifts to add"></ul>
+        <div class="paste-actions">
+          <button type="button" class="primary" id="paste-add" disabled>Add shifts</button>
+          <button type="button" id="paste-cancel">Cancel</button>
+        </div>
+      </section>
       <p id="file-result" role="status"></p>
       <p id="date-range"></p>
       <div class="totals" role="status" aria-atomic="true">
@@ -89,6 +105,9 @@ const description='Enter lunch times or break minutes for one or two weeks. Tota
       <p>Planning future shifts? Use the <a href="/business-days-calculator/">business days calculator</a> to get monthly hours after holidays and other closures.</p>
       <p>If the clocks changed during your shift, <a href="/time-duration-calculator/">check your actual elapsed hours using dates and time zones</a>.</p>
       <p>For a shift from 10 PM to 6 AM, enter both times on the day the shift starts. The card counts eight hours before breaks and flags a second shift that overlaps it. It assigns all hours to the starting day, even across a week boundary.</p>
+      <h2>Can I paste a timesheet from Excel or Google Sheets?</h2>
+      <p>Yes. Choose <a href="#paste">Paste shifts</a> and match the first pasted day to your first spreadsheet row. Copy In, Out and optional unpaid minutes. Tabs and commas work. Check the preview before adding the shifts. Existing entries stay in place.</p>
+      <p>For lunch punches, copy four columns starting with In, Lunch out, Back in and Out. A fifth column can hold extra unpaid minutes. For example, <strong>22:00, 23:45, 00:15, 06:00</strong> gives 7 hours and 30 minutes overnight.</p>
       <h2>How do I compare two weeks of work?</h2>
       <p>Choose <strong>2 weeks</strong> and enter at least one shift in each week. The comparison below the second week uses hours and minutes after breaks. Check the number of shifts before you draw conclusions. An empty row adds no time.</p>
       <p>For example, three 9:00 to 10:00 sessions total 3 hours. Three 9:00 to 9:40 sessions total 2 hours. If each session handled the same ten requests, the difference is 1 hour for 30 requests. <a href="/blog/how-to-use-ai-in-your-business/#how-to-use-ai-without-wasting-money">Try it with ten sample customer emails.</a></p>
@@ -122,7 +141,21 @@ const description='Enter lunch times or break minutes for one or two weeks. Tota
   .mode label{display:inline-flex;align-items:center;gap:10px;min-height:46px;cursor:pointer}
   .mode input{width:20px;min-height:20px;height:20px;margin:0;accent-color:var(--accent);cursor:pointer}
   .hours #lunch-help{font-size:.94rem;line-height:1.4;margin-bottom:10px}
-  .mode{margin-top:8px}
+  .mode{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 12px;margin-top:8px}
+  #paste,.hours #paste-example,.hours #paste-cancel{padding:6px 0;min-height:44px;background:transparent;border:none;text-decoration:underline;text-underline-offset:4px}
+  #paste{scroll-margin-top:100px}
+  #lunch-help{order:3;width:100%}
+  #paste-box{background:#f4f8f3;border:1px solid #c6d8ce;border-radius:14px;padding:clamp(12px,2vw,20px);margin:2px 0 16px}
+  .paste-top,.paste-actions,.hours #paste-rows :global(li){display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
+  .paste-top{align-items:end;margin-bottom:14px}
+  #paste-box p{font-size:.96rem;line-height:1.45;margin:4px 0 8px}
+  #paste-box textarea{resize:vertical;tab-size:4}
+  #paste-box [data-error]{color:#962919}
+  #paste-msg:not(:empty){margin-top:14px;font-weight:700}
+  #paste-rows{padding:0}
+  #paste-rows :global(li){padding:6px 0;border-top:1px solid #c6d8ce;font-size:.94rem}
+  .paste-actions{justify-content:start;align-items:center;margin-top:12px;gap:8px 20px}
+  @media print{#card #paste-box{display:none}}
   #card .totals{margin-top:2px}
   #card:not(.punches) .lunch{display:none}
   .punches :is(.grid-head,.row){grid-template-columns:1fr repeat(4,1.25fr) .92fr .82fr;gap:0 8px}

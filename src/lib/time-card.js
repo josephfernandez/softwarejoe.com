@@ -1,3 +1,4 @@
+import {planPaste} from './paste-shifts.mjs';
 import {clock, decimal, timesheet, compareWeeks} from './time.mjs';
 import {exportCard, importCard, invalidFile, maxBytes, nextPeriod, validStart} from './time-card-file.mjs';
 
@@ -96,6 +97,7 @@ function render(){
   const secondWeek=sheet.days.slice(7).some(d=>!d.empty);
   el('period').querySelector('option[value="7"]').disabled=secondWeek;
   el('second-week').hidden=!secondWeek;
+  preview();
   return sheet;
 }
 
@@ -181,6 +183,7 @@ el('clear').onclick=()=>{
   if(!window.confirm('Clear both weeks and the hourly rate?'))return;
   fields.forEach((_,i)=>setRow(i,['','','']));
   el('rate').value='';
+  pasted.value='';
   refresh();
 };
 el('fill').onclick=()=>{
@@ -230,6 +233,91 @@ el('copy-setup').onclick=async()=>{
     el('setup-result').textContent=link;
   }
 };
+const panel=el('paste-box'), pasted=el('paste-data'), first=el('paste-day');
+function preview(){
+  if(panel.hidden)return;
+  const valid=validStart(el('start').value)&&el('start').validity.valid;
+  const list=dates();
+  const key=el('start').value+'/'+count();
+  if(first.dataset.period!==key){
+    const selected=Number(first.value);
+    first.replaceChildren(...list.map((d,i)=>new Option(valid?dayLabel.format(d):'Day '+(i+1),String(i))));
+    first.value=String(Math.min(selected,list.length-1));
+    first.dataset.period=key;
+  }
+  const msg=el('paste-msg'), result=el('paste-rows');
+  result.replaceChildren();
+  el('paste-add').disabled=true;
+  el('paste-example').disabled=!!pasted.value;
+  const plan=!valid?{error:'Choose a valid first day above.'}:pasted.value.trim()?
+    planPaste(pasted.value,Array.from({length:count()},(_,i)=>read(i)),Number(first.value)):null;
+  msg.toggleAttribute('data-error',!!plan?.error);
+  if(!plan||plan.error){
+    msg.textContent=plan?.error||'';
+    return;
+  }
+  for(const {i,values:[start,end,rest]} of plan.additions){
+    const item=document.createElement('li'), time=document.createElement('span'), total=document.createElement('b');
+    const day=plan.days[i], unpaid=day.lunch+Number(rest);
+    time.textContent=dayLabel.format(list[i])+' · '+start+'–'+end+(day.overnight?' next day':'');
+    total.textContent=(unpaid?unpaid+' min off · ':'')+clock(day.minutes)+' worked';
+    item.append(time,total);
+    result.append(item);
+  }
+  msg.textContent='Time to add · '+clock(plan.minutes)+' ('+decimal(plan.minutes)+' hours)';
+  el('paste-add').disabled=false;
+  return plan;
+}
+function togglePaste(show){
+  panel.hidden=!show;
+  el('paste').setAttribute('aria-expanded',String(show));
+  if(show){
+    preview();
+    pasted.focus({preventScroll:true});
+  }else el('paste').focus({preventScroll:true});
+}
+el('paste').onclick=()=>togglePaste(panel.hidden);
+el('paste-cancel').onclick=()=>{
+  pasted.value='';
+  preview();
+  togglePaste(false);
+};
+const exampleShifts='08:15, 16:45, 45\n22:00, 23:45, 00:15, 06:00';
+el('paste-example').onclick=()=>{
+  pasted.value=exampleShifts;
+  preview();
+};
+for(const name of ['input','change'])panel.addEventListener(name,event=>{
+  event.stopPropagation();
+  preview();
+});
+el('paste-add').onclick=()=>{
+  const plan=preview();
+  if(!plan)return;
+  for(const {i,values} of plan.additions){
+    if(values[3])punches.checked=true;
+    setRow(i,values);
+  }
+  const sample=pasted.value.trim()===exampleShifts;
+  el('paste-cancel').click();
+  refresh();
+  const n=plan.additions.length;
+  fileNotice('Added '+n+(n===1?' shift':' shifts')+' · '+clock(plan.minutes)+' worked. Review the dates below.');
+  if(!sample)track('time_card_pasted');
+  if(plan.additions.some(a=>a.values[3]))track('time_card_lunch');
+  el('file-result').scrollIntoView({block:'center'});
+};
+function pasteLink(){
+  if(location.hash==='#paste'){
+    togglePaste(true);
+    el('paste').scrollIntoView({block:'start'});
+  }
+}
+window.addEventListener('hashchange',pasteLink);
+document.querySelector('a[href="#paste"]').addEventListener('click',()=>{
+  if(location.hash==='#paste')pasteLink();
+});
 window.addEventListener('pageshow',render);
 card.hidden=false;
 render();
+pasteLink();
