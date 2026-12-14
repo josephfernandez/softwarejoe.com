@@ -1,0 +1,55 @@
+---
+import WorkExample from './WorkExample.astro';
+import {compare} from '../lib/token-count.mjs';
+const old='Archive, 2024. All shelves can be returned within 30 days.';
+const current='Current, 2026. Standard shelves can be returned within 30 days. Custom shelves are final sale.';
+const choices=[
+  [old,'The archive says yes. Is that still the rule? Try the current policy.'],
+  [current,'No. The current rule excludes custom shelves, even on day ten.'],
+  [old+'\n'+current,'Both excerpts exceed our limit. Keep the current one and leave out the archive.']
+].map(([text,answer])=>({text,answer,n:compare(text)[0].ids.length}));
+const limit=25;
+if(choices[1].n>limit||choices[2].n<=limit)throw Error('Review the policy example.');
+---
+<WorkExample id="manual" title="Can an AI assistant use the wrong return policy?">
+  <p>“I bought custom shelves ten days ago. Can I return them?” You’re choosing what a shop assistant gets to read. I’ve allowed <strong>{limit} tokens</strong> for policy text.</p>
+  <div id="policy-options" hidden>
+    {['Archive','Current','Both'].map((label,i)=><button type="button" aria-pressed={i===0?'true':'false'}>{label}</button>)}
+  </div>
+  <div id="policy-answer" class="readout" role="status" aria-atomic="true" data-choices={JSON.stringify(choices)} data-limit={limit}>
+    <strong>{choices[0].n} of {limit} tokens</strong>
+    <span>{old}</span>
+    <span>{choices[0].answer}</span>
+  </div>
+  <noscript>{current} This version uses {choices[1].n} tokens. Both excerpts together use {choices[2].n}.</noscript>
+  <small>Fictional policies. I counted the excerpts with o200k_base, including one line break between them. The limit is for this exercise alone. I wrote the explanations.</small>
+  <a href="/blog/how-does-ai-work/" data-cta="manual_context">Try a prediction with less context →</a>
+</WorkExample>
+<script>
+  const options=document.getElementById('policy-options')!;
+  const display=document.getElementById('policy-answer')!;
+  const choices=JSON.parse(display.dataset.choices!);
+  const buttons=Array.from(options.querySelectorAll('button'));
+  const [title,excerpt,answer]=Array.from(display.children);
+  buttons.forEach((button,i)=>button.addEventListener('click',()=>{
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    const choice=choices[i];
+    title.textContent=choice.n+' of '+display.dataset.limit+' tokens'+(choice.n>Number(display.dataset.limit)?' · Over limit':'');
+    excerpt.textContent=choice.text;
+    answer.textContent=choice.answer;
+  }));
+  function markSelection(e:Event){
+    if(!(e.target instanceof HTMLButtonElement))return;
+    options.removeEventListener('click',markSelection);
+    (window as any).gtag?.('event','tokens_policy');
+  }
+  options.addEventListener('click',markSelection);
+  options.hidden=false;
+</script>
+<style>
+  #policy-options{display:flex;gap:4px;padding:4px;background:#edf3eb;border-radius:12px;flex-wrap:wrap}
+  #policy-options button{flex:1;font:700 1rem 'DM Sans',sans-serif;color:var(--text);min-height:44px;border:none;background:none;border-radius:10px;cursor:pointer}
+  #policy-options button[aria-pressed="true"]{background:var(--accent);color:white}
+  #policy-answer span:first-of-type{white-space:pre-line;border-bottom:1px solid #ffffff55;padding:6px 0 12px;margin-bottom:7px}
+  small{font-size:.9rem;line-height:1.42;color:var(--text-muted);display:block;margin-top:13px}
+</style>

@@ -1,0 +1,46 @@
+---
+import WorkExample from './WorkExample.astro';
+---
+<WorkExample id="visit" title="What if a three-hour job runs late?">
+  <p>Suppose I quote $360 to install shelves. Materials cost $120 and each hour of labor costs $40. The technician starts at 9 AM and works straight through. How late can we finish and still keep a 25% gross margin?</p>
+  <div id="visit-controls" hidden>
+    <label for="visit-end">Finish time <b>12:00 PM</b></label>
+    <input id="visit-end" type="range" min="180" max="360" step="15" value="180" autocomplete="off" />
+  </div>
+  <div class="readout" role="status" aria-atomic="true" id="visit-result">
+    <strong>3 hours · 33.33% margin</strong>
+    <span>$120 labor + $120 materials leaves $120 gross profit.</span>
+    <span>Above target. Each extra 15 minutes costs $10.</span>
+  </div>
+  <noscript>At 12:45 PM the job costs $270. The remaining $90 is 25% of the quote.</noscript>
+  <a href="/markup-calculator/#shelves" id="visit-link" target="_blank" rel="noopener" data-cta="visit_quote">Check this job in the margin calculator ↗</a>
+  <small>Opens a fictional job in a new tab. Your time card stays here.</small>
+</WorkExample>
+<script>
+  import {visit} from '../lib/visit.mjs';
+  const box=document.getElementById('visit-controls')!;
+  const slider=box.querySelector('input')!;
+  const [title,cost,verdict]=Array.from(document.querySelectorAll<HTMLElement>('#visit-result > *'));
+  const link=document.getElementById('visit-link') as HTMLAnchorElement;
+  function updateVisit(){
+    const v=visit(slider.valueAsNumber);
+    slider.setAttribute('aria-valuetext',v.finish);
+    box.querySelector('b')!.textContent=v.finish;
+    title.textContent=Number(v.hours)+' hours · '+v.margin+'% margin';
+    cost.textContent='$'+v.labor+' labor + $120 materials leaves $'+v.profit+' gross profit.';
+    verdict.textContent=v.profit>90?'Above target. Each extra 15 minutes costs $10.':
+      v.profit===90?'Exactly 25%. Another 15 minutes drops the margin below target.':
+      'Below target. You needed to finish by 12:45 PM to keep $90.';
+    link.href='/markup-calculator/'+v.hash;
+  }
+  slider.addEventListener('input',updateVisit);
+  slider.addEventListener('input',()=>{(window as any).gtag?.('event','time_card_visit')},{once:true});
+  box.hidden=false;
+  updateVisit();
+  window.addEventListener('pageshow',updateVisit);
+</script>
+<style>
+  #visit-controls label{display:flex;align-items:center;justify-content:space-between;font-size:1rem}
+  #visit-end{padding:0;border:none;cursor:pointer;accent-color:var(--accent);height:44px}
+  small{display:block;font-size:.91rem;color:var(--text-muted)}
+</style>

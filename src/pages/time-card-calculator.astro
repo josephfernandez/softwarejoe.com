@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Visit from '../components/Visit.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/hours.css';
@@ -104,6 +105,7 @@ const description='Enter lunch times or break minutes for one or two weeks. Tota
       <p>Each of five 8-hour, 1-minute days displays as 8.02 decimal hours. Adding those displays gives 40.10. The actual total is 40 hours and 5 minutes, or <strong>40.08 hours</strong> rounded once. This calculator adds the minutes first. <a href="/time-to-decimal/#experiment">Explore all 60 minute values.</a></p>
       <h2>How does the overtime estimate work?</h2>
       <p>With a 40-hour limit, 43 hours at $20 and a 1.5× multiplier give $800 for the first 40 hours and $90 for the extra three. The second week starts a new count. The estimate rounds the combined pay once to the nearest cent.</p>
+      <Visit />
       <p>To price a job, use the hours in a <a href="/contractor-estimate-template/">contractor estimate</a>. If copying time cards between systems takes up your Friday, <a href="/workflow-automation-consulting/" data-cta="timecard_workflow">see how I automate office work</a>.</p>
     </section>
   </main>

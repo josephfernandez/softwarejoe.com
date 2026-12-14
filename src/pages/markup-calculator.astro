@@ -16,6 +16,7 @@ const modes=[['sale','Selling price','Selling price ($)','100'],['margin','Targe
       <p>Buy for $80 and sell for $100. The $20 gross profit is a <strong>20% margin</strong> on sales and a <strong>25% markup</strong> on cost.</p>
     </header>
     <section id="pricing" class="desk" aria-label="Calculate margin, markup and selling price">
+      <p id="visit-copy" hidden></p>
       <p id="shelves">Sample shelf installation · At $40 an hour, three hours of labor plus $120 in materials cost $240. A $360 quote leaves $120 in gross profit, or 33.33% of the price.</p>
       <p id="batch">Sample machine shop order · Each part costs $36 and sells for $45. A 10% discount cuts gross profit per piece from $9 to $4.50.</p>
       <div id="controls" hidden>
@@ -101,6 +102,7 @@ const modes=[['sale','Selling price','Selling price ($)','100'],['margin','Targe
   import '../lib/markup.js';
 </script>
 <style>
+  #visit-copy{scroll-margin-top:96px;padding-bottom:14px}
   #shelves,#batch{display:none;scroll-margin-top:96px}
   #shelves:target:not([hidden]),#batch:target:not([hidden]){display:block;padding-bottom:14px}
   :is(#shelves,#batch):target ~ #controls[hidden] ~ #answer{display:none}

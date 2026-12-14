@@ -1,0 +1,30 @@
+---
+interface Props {id:string; title:string}
+const {id,title}=Astro.props;
+---
+<details class="work-example" id={id}>
+  <summary>{title}</summary>
+  <div class="content"><slot /></div>
+</details>
+<script>
+  for(const box of document.querySelectorAll<HTMLDetailsElement>('.work-example')){
+    function reveal(){
+      if(location.hash!=='#'+box.id)return;
+      box.open=true;
+      box.scrollIntoView({block:'start',behavior:'instant'});
+    }
+    reveal();
+    window.addEventListener('hashchange',reveal);
+  }
+</script>
+<style>
+  details.work-example{margin:22px 0;scroll-margin-top:94px;background:#fff;border:1px solid #c8d8cf;border-radius:16px;line-height:1.5}
+  .work-example summary{font-weight:700;color:var(--accent);padding:16px clamp(16px,3vw,26px);font-size:1.06rem;cursor:pointer;letter-spacing:-.015em}
+  .content{padding:0 clamp(16px,3vw,26px) 18px}
+  .work-example .content :global(p){margin:0 0 14px;font-size:1rem;line-height:1.5}
+  .work-example .content :global(a){display:inline-block;min-height:44px;padding:10px 0;font-weight:700;font-size:1rem;text-underline-offset:3px;color:var(--accent)}
+  .work-example .content :global([hidden]){display:none}
+  .work-example .content :global(.readout){display:grid;gap:4px;background:#123e34;color:white;padding:16px 18px;border-radius:12px;font-size:1rem;line-height:1.45;margin-top:10px}
+  .work-example .content :global(.readout strong){font-size:1.13rem;color:#ffde91}
+  .work-example :focus-visible{outline:3px solid #1253b2;outline-offset:2px}
+</style>

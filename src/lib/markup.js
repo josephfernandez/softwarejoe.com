@@ -1,3 +1,4 @@
+import {sampleFor} from './visit.mjs';
 import {price,discountCheck} from './pricing.mjs';
 const el=id=>document.getElementById(id);
 const cash=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
@@ -25,7 +26,7 @@ function compare(result,track) {
   if(track&&!checked){checked=true;window.gtag?.('event','margin_discount_checked')}
 }
 function render(track=false){
-  if(track)el('shelves').hidden=el('batch').hidden=true;
+  if(track)el('visit-copy').hidden=el('shelves').hidden=el('batch').hidden=true;
   const mode=el('mode').value, job=el('source').checked;
   el('job').hidden=!job;
   el('direct').hidden=job;
@@ -54,7 +55,7 @@ function render(track=false){
   if(track&&!tracked){tracked=true;window.gtag?.('event','markup_calculator_used')}
 }
 function reset(example){
-  el('shelves').hidden=el('batch').hidden=true;
+  el('visit-copy').hidden=el('shelves').hidden=el('batch').hidden=true;
   for(const input of document.querySelectorAll('#pricing input[type=text]'))input.value=input.defaultValue;
   el('source').checked=example;
   el('mode').value=example?'margin':'sale';
@@ -62,16 +63,24 @@ function reset(example){
   render(example);
 }
 function preset(scroll=false){
-  if(!['#shelves','#batch'].includes(location.hash))return;
-  const job=location.hash==='#shelves';
+  const sample=sampleFor(location.hash);
+  if(!sample&&location.hash!=='#batch')return;
+  const job=Boolean(sample);
+  const showVisit=job&&location.hash!=='#shelves';
+  const intro=el(showVisit?'visit-copy':job?'shelves':'batch');
   reset(false);
-  el(job?'shelves':'batch').hidden=false;
+  if(sample)el('hours').value=String(Number(sample.hours));
+  if(showVisit){
+    const target=price({mode:'margin',value:'25',cost:sample.cost});
+    intro.textContent='Sample shelf installation · 9:00 AM to '+sample.finish+' at $40 per hour. The $360 quote leaves '+sample.margin+'% gross margin. For at least 25%, charge '+cash(target.price)+' or more.';
+  }
+  intro.hidden=false;
   el('source').checked=job;
   el('sale').value=job?'360':'45';
   if(!job)el('cost').value='36';
   el('check').open=!job;
   render();
-  if(scroll)el(job?'shelves':'batch').scrollIntoView({block:'start',behavior:'instant'});
+  if(scroll||showVisit)intro.scrollIntoView({block:'start',behavior:'instant'});
 }
 el('controls').addEventListener('input',()=>render(true));
 el('check').addEventListener('toggle',()=>render());

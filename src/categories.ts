@@ -51,7 +51,8 @@ export const categories = {
         id: 'staff-answers', name: 'Internal knowledge assistant',
         outcome: 'Help staff find answers in your manuals and see the source behind each answer.',
         scope: 'We start with one set of approved documents. I set up search and answers with links to the source, then test which documents each staff role can use.',
-        test: 'Ask about a retired policy. The answer should point to the current version or ask a manager for help.'
+        test: 'Ask about a retired policy. The answer should point to the current version or ask a manager for help.',
+        example: ['/blog/what-is-a-token-in-ai/#manual', 'Test two versions of a return policy']
       }
     ]
   },
@@ -115,7 +116,8 @@ export const categories = {
         id: 'field-app', name: 'Field service apps',
         outcome: 'Let technicians record a visit, attach photos and hand work back to the office.',
         scope: 'I build a phone-friendly job form and an office view of completed work. We decide which fields and photos are required before a job can move to billing.',
-        test: 'Interrupt an upload on a test visit. The technician should see what still needs to sync.'
+        test: 'Interrupt an upload on a test visit. The technician should see what still needs to sync.',
+        example: ['/time-card-calculator/#visit', 'See how a late finish changes job profit']
       },
       {
         id: 'prototype', name: 'Startup prototypes',
