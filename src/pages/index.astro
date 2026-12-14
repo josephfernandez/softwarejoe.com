@@ -11,9 +11,9 @@ import OfferList from '../components/OfferList.astro';
 import { menu } from '../categories';
 import { getPortrait } from '../portrait';
 
-const title = 'Software Joe | Free Tools, Coding Lessons & Custom Software';
+const title = 'Software Joe | Custom Software & Workflow Automation';
 const description =
-  'Use free calculators, learn SQL with interactive examples or work with Joe Fernandez, a senior software engineer with experience at Meta, on your next project.';
+  'Work directly with Joe Fernandez, a senior software engineer. Try a live invoice or order demo, compare project costs and plan a custom app or integration.';
 ---
 
 <BaseLayout title={title} description={description} image="/og/home.png">
@@ -60,7 +60,7 @@ const description =
     <header class="intro">
       <div class="greeting">
         <h1>Hi, I’m <span>Joe.<svg viewBox="0 0 170 24" aria-hidden="true"><path d="M4 19Q64 -1 165 10Q118 9 46 21" fill="none" stroke="#ed693e" stroke-linecap="round" stroke-width="6"/></svg></span></h1>
-        <h2>I build useful software and show you how it works.</h2>
+        <h2>I build custom apps and connect the tools you already use.</h2>
       </div>
       <div class="bio">
         <p>I’m <a href="/about/" data-cta="hero_about">Joe Fernandez</a>, a senior software engineer. I’ve written code for autonomous rovers and worked on payments and AI training data at Meta.</p>
@@ -81,9 +81,9 @@ const description =
       </figure>
     </header>
     <nav class="paths" aria-label="Start here">
-      <a href="/tools/" data-cta="home_use"><strong>Use a free tool <span>→</span></strong>Check hours, grades or project costs.</a>
-      <a href="/learn/" data-cta="home_learn"><strong>Learn by doing <span>→</span></strong>Try Python and SQL puzzles.</a>
       <a href="#build" data-cta="home_hire"><strong>Work with me <span>→</span></strong>Build an app or automate a task.</a>
+      <a href="/tools/" data-cta="home_use"><strong>Use a free tool <span>→</span></strong>Check hours, prices or project costs.</a>
+      <a href="/learn/" data-cta="home_learn"><strong>Learn by doing <span>→</span></strong>Try Python and SQL puzzles.</a>
     </nav>
     <script>
       const routes=['tools','learn','services'];
@@ -116,7 +116,7 @@ const description =
       </aside>
     </section>
     <section class="quick-tools" aria-labelledby="tools-title">
-      <h2 id="tools-title">Free tools for school and work</h2>
+      <h2 id="tools-title">Free tools and coding exercises</h2>
       <div class="tool-groups">
         <div>
           <h3>Time and shifts</h3>
@@ -126,7 +126,7 @@ const description =
           <a href="/time-to-decimal/" data-cta="home_decimal">Time to decimal →</a>
         </div>
         <div>
-          <h3>Study and practice</h3>
+          <h3>Practice with code</h3>
           <a href="/final-grade-calculator/" data-cta="home_grade">Final grade calculator →</a>
           <a href="/python-quiz/" data-cta="home_python">Daily Python challenge →</a>
           <a href="/sql-join-visualizer/" data-cta="home_sql">SQL join visualizer →</a>
