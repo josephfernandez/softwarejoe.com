@@ -1,0 +1,122 @@
+// Render with Node, playwright-core and Chrome. No network access is needed.
+// node scripts/reference-charts.mjs --render   to regenerate the static assets
+import {createRequire} from 'node:module';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+import {orders,pickups,joins,joinModel} from '../src/lib/joins.mjs';
+import {decimal} from '../src/lib/time.mjs';
+
+const font = readFileSync('public/fonts/dm-sans.woff2').toString('base64');
+const styles = `
+@font-face{font-family:DM;font-weight:100 1000;src:url(data:font/woff2;base64,${font})}
+*{box-sizing:border-box;margin:0}
+body{width:540px;font:500 17px/1.2 DM;color:#103830;background:#fffaf1}
+header{padding:20px 24px 17px;background:#103830;color:#fffaf1}
+h1{font-size:38px;font-weight:800;letter-spacing:-.05em;line-height:1.1}
+h1 span{color:#ffda75}
+header p{color:#ebfbf3;margin-top:7px}
+footer{padding:15px 24px;font-weight:800;display:flex;align-items:center;justify-content:space-between}
+footer a{color:inherit;text-underline-offset:4px}
+footer b{background:#ffda75;padding:3px 8px;border-radius:4px;letter-spacing:-.04em}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 19px}
+.line{display:grid;grid-template-columns:1fr 1.15fr;text-align:center;font-size:21px;line-height:30px;background:white;font-variant-numeric:tabular-nums}
+.line:nth-child(even){background:#e5f2ea}
+.line.top{border-radius:9px 9px 0 0;background:#145a47;color:white;font-size:17px;font-weight:800;line-height:34px}
+.line.q{background:#ffdc7a}
+.line b{font-weight:800}
+.rule{display:flex;align-items:center;justify-content:space-between;padding:15px 19px;font-size:17px;font-weight:750}
+.rule>div{display:flex;gap:6px;align-items:center}
+.examples{line-height:1.35;padding:12px 20px;font-size:17px;background:#dcefe8;border-bottom:1px solid #bfd6cc}
+.examples div{display:flex;justify-content:space-between}
+.examples b{width:77px}
+.examples span{text-align:left;width:104px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.examples p{margin-top:7px}
+.joins{display:grid;grid-template-columns:1fr 236px;gap:4px;align-items:center;padding:8px 22px;background:white;border-bottom:1px solid #c9ddd1}
+.joins:nth-child(even){background:#fafaf2}
+.joins h2{font-size:23px;letter-spacing:-.035em;display:flex;align-items:center;gap:9px}
+.joins small{border-radius:6px;background:#dcefe8;color:#11553e;padding:4px 6px;font-size:16px;letter-spacing:0}
+.joins p{max-width:230px;margin-top:5px;line-height:1.25;font-size:17px}
+.grid{display:grid;grid-template-columns:44px repeat(4,34px) 48px;gap:2px;align-items:center;text-align:center;font-weight:750;font-size:15px}
+.grid span{display:grid;place-items:center;height:19px;border-radius:3px}
+.empty{background:#e6eee9}
+.hit{background:#09684e;color:white;font-size:18px}
+.extra{background:#ffda75;color:#103830;font-size:18px}
+@page{size:540px 872px;margin:0}
+`;
+function foot(url){
+  return '<footer><b>Software Joe</b><a href="https://softwarejoe.com/'+url+'/">softwarejoe.com/'+url+'/</a></footer>';
+}
+function timeChart(){
+  const clocks = [15,30,45].map(m=>`<div><svg width="35" height="35" viewBox="0 0 36 36">
+    <circle cx="18" cy="18" r="16" fill="white" stroke="#103830" stroke-width="2"/>
+    <circle cx="18" cy="18" r="7" stroke-width="14" fill="none" stroke="#ed713b" pathLength="60" stroke-dasharray="${m} 60" transform="rotate(-90 18 18)"/>
+    </svg>${m} min = ${decimal(m)} h</div>`).join('');
+  const groups = [0,20,40].map(start=>`<div><div class="line top"><span>Min</span><span>Hours</span></div>`+
+    Array.from({length:20},(_,i)=>{
+      const m=start+i+1, value=decimal(m);
+      assert.equal(value,(Math.round(m*100/60)/100).toFixed(2));
+      return `<div class="line${m%15?'':' q'}"><span>${m}</span><b>${value}</b></div>`;
+    }).join('')+'</div>').join('');
+  return `<header><h1>Minutes to <span>decimal hours</span></h1><p>Divide by 60. Add whole hours. Round the total last.</p></header>
+    <div class="rule">${clocks}</div>
+    <div class="times">${groups}</div>
+    <div style="padding:14px 20px 0">Two decimals. <b>7 h 30 min = 7.50 h</b> &nbsp; · &nbsp; 7.30 h = 7 h 18 min</div>`+foot('time-to-decimal');
+}
+function joinChart(){
+  const source = (title,rows,prefix)=>'<div><b>'+title+'</b>'+rows.map(([i,shop,job])=>`<span>${prefix}${i} ${shop} ${job}</span>`).join('')+(rows.length===3?'<span></span>':'')+'</div>';
+  const copy=[
+    'Keep matching pairs. O1 appears twice because two pickups match.',
+    'Keep every order. O3 has no pickup, so its pickup ID is NULL.',
+    'Keep every pickup. P4 has no order, so its order ID is NULL.',
+    'Keep matches and both unmatched records, O3 and P4.',
+    'Pair each order with every pickup. No matching rule is applied.'
+  ];
+  const sections=joins.map((kind,i)=>{
+    const rows=joinModel(kind).result;
+    const ids=[...pickups.map(p=>p[0]),null];
+    let grid='<span></span>'+ids.map(p=>'<span>'+(p?'P'+p:'NULL')+'</span>').join('');
+    for(const a of [...orders.map(o=>o[0]),null]){
+      grid+='<span>'+(a?'O'+a:'NULL')+'</span>';
+      for(const b of ids){
+        const hit=rows.some(([o,p])=>a===o&&b===p);
+        const extra=hit&&(!a||!b);
+        grid+='<span class="'+(hit?(extra?'extra':'hit'):'empty')+'">'+(hit?(extra?'+':'●'):'')+'</span>';
+      }
+    }
+    assert.equal((grid.match(/class="(extra|hit)"/g)??[]).length,rows.length);
+    return `<div class="joins"><div><h2>${kind} JOIN<small>${rows.length} rows</small></h2><p>${copy[i]}</p></div><div class="grid">${grid}</div></div>`;
+  }).join('');
+  return `<header><h1>SQL joins <span>cheat sheet</span></h1>
+    <p>Match shop and job number, except in CROSS JOIN.</p></header>
+    <div class="examples">${source('Orders',orders,'O')}${source('Pickups',pickups,'P')}
+    <p><b>●</b> One pair &nbsp; &nbsp; <b>+</b> One unmatched row with a NULL</p></div>`+sections+foot('sql-join-visualizer');
+}
+const charts={'minutes-to-decimal-chart':timeChart(),'sql-joins-cheat-sheet':joinChart()};
+const hash=data=>createHash('sha256').update(data).digest('hex');
+const render=process.argv.includes('--render');
+const browser=render?await createRequire(import.meta.url)('playwright-core').chromium.launch({channel:'chrome'}):null;
+const manifest={};
+try {
+  for(const [slug,body] of Object.entries(charts)){
+    const html='<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>'+slug.replaceAll('-',' ')+'</title><style>'+styles+'</style><body>'+body+'</body></html>';
+    const png='public/'+slug+'.png',pdf='public/'+slug+'.pdf';
+    const sql=slug.startsWith('sql');
+    if(render){
+      const page=await browser.newPage({viewport:{width:540,height:940},deviceScaleFactor:3});
+      await page.setContent(html);
+      await page.evaluate(()=>document.fonts.ready);
+      assert.equal(await page.evaluate(()=>document.body.scrollWidth),540);
+      await page.locator('body').screenshot({path:png});
+      if(sql)await page.pdf({path:pdf,preferCSSPageSize:true,printBackground:true,tagged:true});
+      await page.close();
+    }
+    const image=readFileSync(png);
+    manifest[slug]={width:image.readUInt32BE(16),height:image.readUInt32BE(20),
+      source:hash(html),png:hash(image),...(sql?{pdf:hash(readFileSync(pdf))}:{})};
+  }
+}finally{await browser?.close()}
+const file='src/reference-charts.json';
+if(render)writeFileSync(file,JSON.stringify(manifest,null,2)+'\n');
+else assert.deepEqual(manifest,JSON.parse(readFileSync(file,'utf8')),'Refresh references with scripts/reference-charts.mjs --render');
+console.log('Reference charts match all five join models and 60 minute conversions.');

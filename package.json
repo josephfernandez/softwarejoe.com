@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "seo:check": "astro build && node scripts/check-site.mjs && node scripts/check-build-buy.mjs && node scripts/check-pickups.mjs && node scripts/check-joins.mjs && node scripts/check-grades.mjs && node scripts/check-python-quiz.mjs && node scripts/check-subscriptions.mjs && node scripts/check-finder.mjs",
+    "seo:check": "astro build && node scripts/check-site.mjs && node scripts/check-build-buy.mjs && node scripts/check-pickups.mjs && node scripts/check-joins.mjs && node scripts/check-grades.mjs && node scripts/check-python-quiz.mjs && node scripts/check-subscriptions.mjs && node scripts/check-finder.mjs && node scripts/reference-charts.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "seo-audit": "node scripts/seo-audit.mjs",

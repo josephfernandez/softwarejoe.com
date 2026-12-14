@@ -2,10 +2,18 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import ReferenceChart from '../components/ReferenceChart.astro';
 import {orders,pickups,joins,joinModel,explain} from '../lib/joins.mjs';
 const first=joinModel();
 const title='SQL Join Visualizer with Interactive Examples | Software Joe';
-const description='Trace INNER, LEFT, RIGHT, FULL and CROSS JOIN rows back to two tables. Fix duplicate matches, compare ON and WHERE, and download the SQL to practice.';
+const description='Trace INNER, LEFT, RIGHT, FULL and CROSS JOIN rows back to two tables. Fix duplicate matches, compare ON and WHERE, and save a free SQL joins cheat sheet.';
+const samples = [
+  ['INNER',2,'See the second pickup for O1'],
+  ['LEFT',4,'Find O3 without a pickup'],
+  ['RIGHT',4,'Find P4 without an order'],
+  ['FULL',5,'Keep both unmatched records'],
+  ['CROSS',12,'See the last of 12 pairs'],
+] as const;
 const labels=['Keep matching pairs','Keep every order','Keep every pickup','Keep both sides','Pair every row'];
 ---
 <BaseLayout title={title} description={description} image="/og/sql-join-visualizer.png">
@@ -14,7 +22,7 @@ const labels=['Keep matching pairs','Keep every order','Keep every pickup','Keep
     <header>
       <a href="/learn/">← Learn with Joe</a>
       <h1>SQL join visualizer</h1>
-      <p>Two shops both have an order numbered 42. Can you join orders to pickups without mixing up the shops? <a href="#practice">Try three challenges</a>.</p>
+      <p>Two shops both have an order numbered 42. Can you join orders to pickups without mixing up the shops? <a href="#practice">Try three challenges</a> or <a href="#cheat-sheet">save the SQL joins cheat sheet</a>.</p>
     </header>
     <section id="lab" aria-label="SQL join examples">
       <div id="choices" hidden>
@@ -75,8 +83,29 @@ const labels=['Keep matching pairs','Keep every order','Keep every pickup','Keep
         <p><a href="?join=FULL#lab">Open the FULL JOIN</a>. Find both unmatched records. What changes when you switch to CROSS JOIN?</p>
         <details><summary>Check your answer</summary><p>Oak order 77 has no pickup. Elm pickup P4 has no order for job 90. FULL JOIN keeps these two rows alongside three matching pairs. CROSS JOIN makes all 3 × 4 = 12 pairs, including unrelated ones.</p></details>
       </article>
-      <h2>Five joins on the same tables</h2>
-      <p>With both keys and no status filter, INNER returns three pairs. LEFT adds one unmatched order, RIGHT adds one unmatched pickup, and FULL keeps both unmatched rows. CROSS skips the matching rule entirely.</p>
+    </section>
+    <section id="cheat-sheet" aria-labelledby="sheet-title">
+      <h2 id="sheet-title">SQL joins cheat sheet</h2>
+      <p>Read across an order to see all its pickups. Each dot or plus sign is one result row. The same order can appear twice. The diagrams use both keys and all pickup states.</p>
+      <ReferenceChart slug="sql-joins-cheat-sheet" event="sql_sheet" alt="SQL join diagrams for the three orders and four pickups above. INNER returns 3 rows, LEFT and RIGHT each return 4, FULL returns 5 and CROSS returns 12.">
+        <h3>Follow a row into the query</h3>
+        <p>On the first line, O1 has dots under both P1 and P2. They’re two locations for one order. The plus signs in the other diagrams mark rows where SQL fills the missing side with NULL.</p>
+        <div id="example-links" hidden>
+          <div class="examples">
+            {samples.map(([name,row,action])=><a href={'?join='+name+'&row='+row+'#lab'} data-reference="sql_sheet_example">
+              <b>{name} JOIN · {joinModel(name).result.length} rows</b>
+              <span>{action} →</span>
+            </a>)}
+          </div>
+          <p>Each link opens the matching example above. The diagram stays fixed so you can compare your changes with the original result.</p>
+        </div>
+        <noscript>
+          {joins.map(name=><p><b>{name} JOIN</b> · {joinModel(name).result.map(([o,p])=>(o?'O'+o:'NULL')+' + '+(p?'P'+p:'NULL')).join(', ')}</p>)}
+        </noscript>
+      </ReferenceChart>
+    </section>
+    <section class="reading">
+      <h2>Check the queries yourself</h2>
       <p>To check my work, open the downloaded setup in a fresh SQLite database and run the displayed query. The visualizer models these examples in the browser. I checked all 25 combinations against SQLite. See the <a href="https://sqlite.org/lang_select.html">SQLite SELECT documentation</a> for join processing and use <a href="https://sqlite.org/releaselog/3_39_0.html">SQLite 3.39 or later</a> for RIGHT and FULL joins.</p>
       <p>Why this matters in an app &nbsp;·&nbsp; <a href="/blog/custom-software-for-startups/?pickups=BCA#pickup-lab" data-cta="sql_mvp">See what happens to a customer’s confirmation when two shops share an order number.</a></p>
       <p>Ready to test a function? <a href="/python-quiz/#case-04" data-cta="sql_python">Find the duplicate badge scan in Python →</a></p>
@@ -151,7 +180,7 @@ const labels=['Keep matching pairs','Keep every order','Keep every pickup','Keep
   };
   document.querySelectorAll('#practice details').forEach(d=>d.addEventListener('toggle',()=>{if(d.hasAttribute('open'))track('sql_answer_opened')}));
   render(Number(params.get('row'))-1);
-  for(const id of ['choices','hint','copy-sql','file','share'])get(id).hidden=false;
+  for(const id of ['choices','hint','copy-sql','file','share','example-links'])get(id).hidden=false;
 </script>
 <style>
   main{max-width:1020px}
@@ -163,7 +192,13 @@ const labels=['Keep matching pairs','Keep every order','Keep every pickup','Keep
   p{line-height:1.55;color:var(--text-muted);max-width:720px}
   a,summary{font-weight:700;color:var(--accent);text-underline-offset:4px}
   #jump{display:none}
-  #lab,#practice,#result{scroll-margin-top:90px}
+  #lab,#practice,#result,#cheat-sheet{scroll-margin-top:90px}
+  #cheat-sheet{max-width:930px;margin-inline:auto}
+  #cheat-sheet p{margin:12px 0 16px}
+  #cheat-sheet h3{font-size:1.4rem;margin-top:6px}
+  .examples a{display:block;padding:15px 6px;border-top:1px solid #bfd6cc;text-decoration:none}
+  .examples b{display:block;color:var(--text)}
+  .examples a:hover span{text-decoration:underline}
   #lab{background:#e2f1e9;border-radius:22px;padding:clamp(14px,3vw,28px);font-size:1rem}
   .switch{display:flex;gap:7px;flex-wrap:wrap}
   main :global(button),select{background:#fff;color:#123b32;border:1px solid #8cb6a7;border-radius:11px;min-height:44px;padding:9px 12px;font:700 1rem/1.25 'DM Sans',sans-serif;cursor:pointer}

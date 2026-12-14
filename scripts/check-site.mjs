@@ -49,11 +49,18 @@ for (const file of fs.readdirSync('dist', {recursive:true}).filter(x=>x.endsWith
   assert(img && fs.existsSync(path.join('dist',new URL(img).pathname)),'missing social image '+url);
   for(const m of html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)) {
     const data = JSON.parse(m[1]);
+    if (data.primaryImageOfPage) {
+      const image = new URL(data.primaryImageOfPage.contentUrl);
+      assert.equal(image.origin,base);
+      assert.equal(data.url,url.href);
+      assert(html.includes('<img src="'+image.pathname+'"') && fs.existsSync(path.join('dist',image.pathname)));
+    }
     if (data['@type']==='Article') assert.equal(dates.get(url.href),data.dateModified.slice(0,10),'article sitemap date '+url);
   }
   const edges = [];
   for (const m of html.matchAll(/<a\b[^>]*?\bhref="([^"]*)"/g)) {
-    const target = new URL(m[1],url);
+    // Astro escapes ampersands in computed hrefs. Decode before parsing the fragment.
+    const target = new URL(m[1].replace(/&(?:amp|#0*38|#x0*26);/gi,'&'),url);
     if(target.origin!==base) continue;
     const file = target.pathname+(target.pathname.endsWith('/')?'index.html':'');
     assert(fs.existsSync(path.join('dist',file)),'missing link '+target+' from '+url);

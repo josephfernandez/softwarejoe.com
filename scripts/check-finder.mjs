@@ -19,6 +19,8 @@ for (const [url,kind,title,tags] of index) {
   if (fragment) assert(html.includes('id="'+fragment+'"'));
 }
 const cases={
+  'sql joins cheat sheet':'/sql-join-visualizer/',
+  'minutes to decimal chart':'/time-to-decimal/',
   'how many hours did I work':'/time-card-calculator/',
   'lunch break':'/time-card-calculator/',
   'minutes to hours':'/time-to-decimal/',

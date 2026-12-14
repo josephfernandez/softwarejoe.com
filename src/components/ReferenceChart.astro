@@ -1,0 +1,48 @@
+---
+import charts from '../reference-charts.json';
+
+interface Props {
+  slug: keyof typeof charts;
+  alt: string;
+  event: 'sql_sheet'|'minute_chart';
+}
+const {slug,alt,event} = Astro.props;
+const {width,height} = charts[slug];
+---
+<script type="application/ld+json" is:inline set:html={JSON.stringify({
+  '@context':'https://schema.org','@type':'WebPage',
+  url:new URL(Astro.url.pathname,Astro.site).href,
+  primaryImageOfPage:{
+    '@type':'ImageObject',contentUrl:new URL('/'+slug+'.png',Astro.site).href,
+    width,height,caption:alt,
+    creator:{'@type':'Person','@id':new URL('/about/#joe',Astro.site).href,name:'Joe Fernandez'}
+  }
+})} />
+<div class="reference">
+  <div class="visual">
+    <a class="preview" href={'/'+slug+'.png'} data-reference={event+'_open'}>
+      <img src={'/'+slug+'.png'} {alt} {width} {height} loading="lazy" decoding="async" />
+    </a>
+    <div class="files">
+      <a download href={'/'+slug+'.png'} data-reference={event+'_png'}>Save image (PNG)</a>
+      <a href={'/'+slug+'.pdf'} data-cta={event==='minute_chart'?'time_chart_pdf':undefined} data-reference={event+'_pdf'}>Printable PDF</a>
+    </div>
+  </div>
+  <div class="instructions"><slot/></div>
+</div>
+<script>
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-reference]')) {
+    a.addEventListener('click', () => (window as any).gtag?.('event',a.dataset.reference));
+  }
+</script>
+<style>
+  .reference{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(20px,3vw,42px);margin:22px auto;max-width:930px;align-items:start}
+  .visual{max-width:440px;min-width:0;margin-inline:auto}
+  .preview,img{display:block;width:100%;border-radius:14px}
+  .preview{border:1px solid #b0c8b9;background:white;box-shadow:0 6px 18px #123b320d;cursor:zoom-in}
+  img{height:auto}
+  .files{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin-top:6px}
+  .files a{display:inline-flex;min-height:44px;align-items:center;font-weight:750;color:var(--accent);text-underline-offset:4px}
+  @media(max-width:756px){.reference{grid-template-columns:minmax(0,1fr);gap:12px}.files{font-size:.92rem}}
+  @media print{.reference{display:block}.visual{max-width:340px;break-inside:avoid}.files{display:none}}
+</style>

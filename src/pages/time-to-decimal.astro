@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import ReferenceChart from '../components/ReferenceChart.astro';
 import { decimal } from '../lib/time.mjs';
 import { rounding } from '../studies';
 import '../styles/hours.css';
@@ -49,14 +50,33 @@ const groups=[0,15,30,45];
     </div>
     <section id="chart" aria-labelledby="minutes-chart">
       <h2 id="minutes-chart">Minutes to decimal hours chart</h2>
-      <p>Divide the minutes by 60 and add the whole hours. For 8:20, use 8 + 20 ÷ 60 = 8.333… hours. The chart shows two decimal places. A full 60 minutes adds 1.00 hour.</p>
+      <p>Divide the minutes by 60 and add the whole hours. For 8:20, use 8 + 20 ÷ 60 = 8.333… hours. The chart shows two decimal places. A full 60 minutes adds 1.00 hour. <a href="#lookup">Look up a minute in the tables</a>.</p>
+      <ReferenceChart slug="minutes-to-decimal-chart" event="minute_chart" alt="Minutes 1 through 60 converted to decimal hours. Quarter hours are highlighted at 0.25, 0.50, 0.75 and 1.00. The full table follows.">
+        <h3>How much of an hour is that?</h3>
+        <p>30 minutes is half an hour. If your time card says 0.30 hours, multiply by 60 to get 18 minutes.</p>
+        <div id="fraction" hidden>
+          <label for="minute-slider">Minutes in one hour</label>
+          <input type="range" id="minute-slider" min="0" max="60" step="1" value="18" />
+          <div class="scale"><span>0</span><span>15</span><span>30</span><span>45</span><span>60</span></div>
+          <output for="minute-slider" id="hour-share"></output>
+          <div id="math"></div>
+          <div class="presets">
+            {[15,18,20,30,45].map(n=><button type="button" data-minute={n}>{n} min</button>)}
+          </div>
+        </div>
+        <h3>Why keep the original minutes?</h3>
+        <p>Three 20-minute tasks add up to an hour. Enter 0.33 three times and you’ll get 0.99 hours. That’s 36 seconds short. Add the minutes first, then round the total.</p>
+        <a href="#experiment">See what happens across five shifts ↓</a>
+      </ReferenceChart>
+      <details id="lookup">
+      <summary>Minutes 0 to 59 in text tables</summary>
       <div class="chart">
         {groups.map(start=><table aria-label={'Minutes '+start+' to '+(start+14)}>
           <thead><tr><th scope="col">Min</th><th scope="col">Hours</th></tr></thead>
           <tbody>{Array.from({length:15},(_,i)=>start+i).map(m=><tr><th scope="row">{m}</th><td>{decimal(m)}</td></tr>)}</tbody>
         </table>)}
       </div>
-      <a class="pdf" href="/minutes-to-decimal-chart.pdf" data-cta="time_chart_pdf">Open the one-page conversion chart (PDF) ↓</a>
+      </details>
     </section>
     <section id="experiment" class="notes">
       <h2>Does rounding every shift change the total?</h2>
@@ -90,6 +110,38 @@ const groups=[0,15,30,45];
 <script>
   import { clock, decimal, decimalToMinutes, parseDuration } from '../lib/time.mjs';
   const byId=(id:string)=>document.getElementById(id)!;
+  const slider=byId('minute-slider') as HTMLInputElement;
+  function showMinute(){
+    const n=slider.valueAsNumber;
+    let a=n,b=60;
+    while(b) [a,b]=[b,a%b];
+    const fraction=n===60?'1':n===0?'0':n/a+'/'+60/a;
+    const label=n+' min '+(n*100%60===0?'=':'≈')+' '+decimal(n)+' h';
+    byId('hour-share').textContent=label;
+    slider.setAttribute('aria-valuetext',label);
+    byId('math').textContent=n===60?'60 minutes make one whole hour.':n===0?'Start at zero minutes.':n+' ÷ 60 = '+fraction+' of an hour';
+  }
+  slider.oninput=showMinute;
+  document.querySelectorAll<HTMLButtonElement>('[data-minute]').forEach(btn=>btn.onclick=()=>{
+    slider.value=btn.dataset.minute!;
+    showMinute();
+  });
+  let tried=false;
+  function trackMinute(){
+    if(tried)return;
+    tried=true;
+    (window as any).gtag?.('event','minute_chart_tried');
+  }
+  slider.addEventListener('input',trackMinute);
+  byId('fraction').querySelector('.presets')!.addEventListener('click',e=>{
+    if(e.target instanceof HTMLButtonElement)trackMinute();
+  });
+  byId('fraction').hidden=false;
+  window.addEventListener('pageshow',showMinute);
+  showMinute();
+  function expandLookup(){if(location.hash==='#lookup')(byId('lookup') as HTMLDetailsElement).open=true}
+  window.addEventListener('hashchange',expandLookup);
+  expandLookup();
   const desk=byId('convert');
   const value=(id:string)=>(byId(id) as HTMLInputElement).value.trim();
   const tabs=[...desk.querySelectorAll<HTMLButtonElement>('.switch button')];
@@ -174,6 +226,15 @@ const groups=[0,15,30,45];
   .result div,#usage,figure p{font-size:.96rem}
   #usage{margin-top:10px}
   #chart{margin:38px 0}
+  #chart h3{font-size:1.35rem;line-height:1.2;letter-spacing:-.03em}
+  #chart p{margin:10px 0 14px}
+  #lookup{scroll-margin-top:92px;border-block:1px solid var(--border)}
+  #fraction{padding:18px;background:#e4f1e9;border-radius:18px;margin:18px 0 28px}
+  #minute-slider{accent-color:var(--accent);padding:0;border:none;background:transparent;cursor:pointer;margin-top:2px}
+  .scale{display:flex;justify-content:space-between;margin-top:-6px;color:var(--text-muted);font-size:.9rem}
+  #hour-share{display:block;font-weight:800;letter-spacing:-.04em;font-size:clamp(1.45rem,3.9vw,2rem);margin-top:15px}
+  .presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+  .presets button{font-size:.92rem;padding:6px 10px}
   .chart{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
   table{width:100%;border-spacing:0;background:white;border-radius:13px;overflow:hidden;border:1px solid var(--border)}
   td,th{text-align:center;padding:5px;line-height:1.4}
