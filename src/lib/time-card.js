@@ -319,6 +319,7 @@ el('copy-setup').onclick=async()=>{
   }
 };
 const panel=el('paste-box'), pasted=el('paste-data'), first=el('paste-day');
+const order=el('paste-order');
 const checks=el('paste-check'),undo=el('paste-undo');
 const edits=[];
 let sampleCheck=false;
@@ -343,7 +344,11 @@ undo.onclick=()=>{
   undo.hidden=!edits.length;
   showReview();
 };
-pasted.oninput=()=>{resetEdits();sampleCheck=false;};
+pasted.oninput=event=>{
+  if(event.inputType==='insertFromPaste'||!pasted.value)order.value='';
+  resetEdits();
+  sampleCheck=false;
+};
 function action(parent,label,click){
   const button=document.createElement('button');
   button.type='button';
@@ -420,7 +425,12 @@ function preview(){
   el('paste-add').disabled=true;
   el('paste-example').disabled=!!pasted.value;
   const plan=!valid?{error:'Choose a valid first day above.'}:pasted.value.trim()?
-    planPaste(pasted.value,Array.from({length:count()},(_,i)=>read(i)),Number(first.value)):null;
+    planPaste(pasted.value,Array.from({length:count()},(_,i)=>read(i)),Number(first.value),list.map(iso),order.value):null;
+  first.parentElement.hidden=!!plan?.dated;
+  el('paste-by-date').hidden=!plan?.dated||plan.needsOrder;
+  el('paste-example').hidden=!!plan?.dated;
+  order.parentElement.hidden=!plan?.needsOrder;
+  if(!plan?.needsOrder)order.value='';
   msg.toggleAttribute('data-error',!!plan?.error);
   if(!plan||plan.error){
     msg.textContent=plan?.error||'';
@@ -430,7 +440,7 @@ function preview(){
   for(const {i,values:[start,end,rest]} of plan.additions){
     const item=document.createElement('li'), time=document.createElement('span'), total=document.createElement('b');
     const day=plan.days[i], unpaid=day.lunch+Number(rest);
-    time.textContent=dayLabel.format(list[i])+' · '+start+'–'+end+(day.overnight?' next day':'');
+    time.textContent=dayLabel.format(list[i])+(plan.dated?', '+list[i].getUTCFullYear():'')+' · '+start+'–'+end+(day.overnight?' next day':'');
     total.textContent=rest===''&&!day.lunch?'Break unconfirmed':(unpaid?unpaid+' min off · ':'0 min off · ')+clock(day.minutes)+' worked';
     item.append(time,total);
     result.append(item);
@@ -468,6 +478,21 @@ el('paste-example').onclick=()=>{
   pasted.value=exampleShifts;
   preview();
 };
+el('paste-dates').hidden=false;
+el('paste-dates').onclick=()=>{
+  if(!pasted.value&&validStart(el('start').value)){
+    const list=dates();
+    const i=fields.findIndex((_,i)=>i+2<count()&&!read(i).some(Boolean)&&!read(i+2).some(Boolean));
+    if(i>=0){
+      resetEdits();
+      sampleCheck=true;
+      pasted.value='Date, In, Out, Minutes\n'+iso(list[i+2])+', 08:30, 17:00, 30\n'+iso(list[i])+', 09:00, 17:00, 30';
+    }
+  }
+  togglePaste(true);
+  showReview();
+  if(!pasted.value)el('paste-msg').textContent='To try this example, choose a valid week with two open days separated by a day.';
+};
 el('check-example').hidden=false;
 el('check-example').onclick=()=>{
   if(!pasted.value){
@@ -501,6 +526,7 @@ el('paste-add').onclick=()=>{
   const n=plan.additions.length;
   fileNotice('Added '+n+(n===1?' shift':' shifts')+' · '+clock(plan.minutes)+' worked. Review the dates below.');
   if(!sample)track('time_card_pasted');
+  if(!sample&&plan.dated)track('time_card_dated');
   if(plan.additions.some(a=>a.values[3]))track('time_card_lunch');
   el('file-result').scrollIntoView({block:'center'});
 };

@@ -10,7 +10,7 @@ import Footer from '../components/Footer.astro';
 import '../styles/hours.css';
 
 const title='Free Time Card Calculator With Lunch Breaks | Software Joe';
-const description='Paste shifts and check for overlapping hours or missing breaks. Calculate weekly or biweekly hours, lunch breaks and overtime. Print or download your time card.';
+const description='Paste shifts from Excel or Google Sheets. Match dates, check overlaps and lunch breaks, then total weekly or biweekly hours and overtime. Print or save a CSV.';
 ---
 <BaseLayout title={title} description={description} image="/og/time-card-calculator.png">
   <Nav />
@@ -55,10 +55,16 @@ const description='Paste shifts and check for overlapping hours or missing break
       <section id="paste-box" aria-label="Check and add shifts" hidden>
         <div class="paste-top">
           <label>First pasted day<select id="paste-day"></select></label>
+          <label hidden>Spreadsheet date order<select id="paste-order" autocomplete="off">
+            <option value="">Choose date order</option>
+            <option value="mdy">Month / day / year</option>
+            <option value="dmy">Day / month / year</option>
+          </select></label>
+          <strong id="paste-by-date" hidden>Matching rows by date</strong>
           <button type="button" id="paste-example">Try two shifts</button>
         </div>
         <label for="paste-data">One shift per day</label>
-        <p id="paste-help">Type <strong>9 AM to 5 PM, 30 min</strong> or paste In, Out and unpaid minutes from a spreadsheet. Skip dates and headers. Leave a blank line for a day off.</p>
+        <p id="paste-help">Type <strong>9 AM to 5 PM, 30 min</strong> or paste In, Out and unpaid minutes. Add dates in the first column or leave a blank line for each day off.</p>
         <textarea id="paste-data" rows="3" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="paste-help paste-msg" placeholder="08:15, 16:45, 45"></textarea>
         <p id="paste-msg" tabindex="-1" role="status" aria-atomic="true"></p>
         <ul id="paste-rows" aria-label="Shifts to add"></ul>
@@ -141,8 +147,11 @@ const description='Paste shifts and check for overlapping hours or missing break
       <p>A shift from 9 PM to 5 AM and a second from 4 AM to noon the next day each last eight hours. Adding them gives 16 hours, but 4 AM to 5 AM appears twice. If you worked continuously from 9 PM to noon, that’s 15 hours before breaks. A 30-minute unpaid break leaves 14 hours and 30 minutes.</p>
       <p>Check the original times before choosing which one to correct. Enter unpaid minutes or confirm zero for a shift without a break. Review the dates, then choose <strong>Add shifts</strong>. Edits stay in the preview until you add them.</p>
       <button id="check-example" type="button" hidden>Try the overlapping shifts</button>
-      <h2>Can I paste a timesheet from Excel or Google Sheets?</h2>
-      <p>Yes. Choose <a href="#paste">Paste shifts</a> and match the first pasted day to your first spreadsheet row. Copy In, Out and optional unpaid minutes. Tabs and commas work. Check the preview before adding the shifts. Existing entries stay in place.</p>
+      <h2 id="spreadsheet">Can I paste a timesheet from Excel or Google Sheets?</h2>
+      <p>Yes. Choose the first day of your week and select <a href="#paste">Paste shifts</a>. Copy Date, In, Out and unpaid minutes. Use dates like 2026-12-14 or choose the order for dates like 12/14/2026. Tabs and commas work. Leave out total rows.</p>
+      <p>Say you worked Monday and Wednesday. With dates, you can paste those two rows in either order. Tuesday stays empty. Without dates, start on Monday and keep a blank line for Tuesday. Review the dates before you add shifts. The calculator leaves existing entries in place.</p>
+      <button id="paste-dates" type="button" hidden>Try two shifts with a day off</button>
+      <p>Using my <a href="/timesheet-template/">Excel timesheet</a>? Copy A7 through D13. For dates like Mon, Dec 14, the calculator checks the weekday, month and day against your card. Check the year in the preview.</p>
       <p>For lunch punches, copy four columns starting with In, Lunch out, Back in and Out. A fifth column can hold extra unpaid minutes. For example, <strong>22:00, 23:45, 00:15, 06:00</strong> gives 7 hours and 30 minutes overnight.</p>
       <h2>How do I compare two weeks of work?</h2>
       <p>My <a href="/sample-time-card.pdf" data-cta="card_sample_pdf">completed time card (PDF)</a> shows a fictional front desk schedule. Week one totals 34 hours 15 minutes. Week two totals 40 hours 15 minutes. That leaves <strong>15 minutes of overtime</strong> under the example’s 40-hour weekly rule, even though the two weeks add up to just 74 hours 30 minutes.</p>
@@ -214,11 +223,12 @@ const description='Paste shifts and check for overlapping hours or missing break
   #paste-box p{font-size:.96rem;line-height:1.45;margin:4px 0 8px}
   #paste-box textarea{resize:vertical;tab-size:4}
   #paste-box [data-error]{color:#962919}
-  #paste-msg:not(:empty){margin-top:14px;font-weight:700}
+  #paste-box #paste-msg:not(:empty){margin-top:14px;font-weight:700}
   #paste-rows{padding:0}
   #paste-rows :global(li){padding:6px 0;border-top:1px solid #c6d8ce;font-size:.94rem}
   .paste-actions{justify-content:start;align-items:center;margin-top:12px;gap:8px 20px}
-  #check-shifts,#paste-msg{scroll-margin-top:100px}
+  #paste-dates{margin:0 0 14px}
+  #spreadsheet,#check-shifts,#paste-msg{scroll-margin-top:100px}
   #paste-check{padding:12px;background:white;border:1px solid #c6d8ce;border-radius:12px;margin-top:12px}
   #paste-check :global(div){display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
   #paste-check :global(button),#paste-undo{padding:6px 12px;font-size:.94rem}

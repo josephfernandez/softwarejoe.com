@@ -33,71 +33,146 @@ function readRange(line){
   return start&&end?[start,end,rest?.[1]||'']:null;
 }
 
-function printValues([start,end,rest,out,back]){
-  return (out||back?[start,out,back,end]:[start,end]).concat(rest?[rest]:[]).join(', ');
+// Read the first column only. A weekday from our workbook must agree
+// with the date on this card. Numeric slash dates always need a choice.
+const workbook=/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat),\s*([a-z]{3})\s+(\d{1,2})$/i;
+const slash=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
+const iso=/^\d{4}-\d\d-\d\d$/;
+function splitRow(line){
+  const sep=line.includes('\t')?'\t':',';
+  const parts=line.split(sep);
+  const token=parts[0].trim();
+  const kind=iso.test(token)?'iso':slash.test(token)?'slash':workbook.test(token)?'workbook':'';
+  return {kind,token,body:kind?parts.slice(1).join(sep):line,sep};
+}
+
+function matchDay({token,kind},dates,order){
+  if(kind==='workbook'){
+    const [,weekday,month,day]=token.toLowerCase().match(workbook);
+    return dates.findIndex(date=>{
+      const d=new Date(date+'T00:00:00Z');
+      return d.getUTCDate()===Number(day)&&
+        'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ')[d.getUTCMonth()]===month&&
+        'sun mon tue wed thu fri sat'.split(' ')[d.getUTCDay()]===weekday;
+    });
+  }
+  if(kind==='iso')return dates.indexOf(token);
+  const [,a,b,year]=token.match(slash);
+  const [month,day]=order==='mdy'?[a,b]:[b,a];
+  return dates.indexOf(year+'-'+month.padStart(2,'0')+'-'+day.padStart(2,'0'));
+}
+
+function prepareRows(lines,dates,order){
+  const input=lines.map(splitRow);
+  const header=/^date[\t,]/i.test(lines[0]?.trim()||'');
+  const dated=header||input.some(row=>row.kind);
+  if(!dated)return {input,dated:false};
+  const needsOrder=input.some(row=>row.kind==='slash');
+  const fail=error=>({error,dated,needsOrder});
+  let expectedLunch;
+  if(header){
+    const fields=lines[0].split(input[0].sep).map(x=>x.trim().toLowerCase()).join('|');
+    expectedLunch=fields.includes('|lunch out|');
+    if(!/^date\|(in|start|clock in)\|(?:lunch out\|(?:lunch in|back in)\|)?(out|end|clock out)(?:\|(?:break|break \(min\)|minutes|unpaid minutes|break minutes|other \(min\)))?$/.test(fields)){
+      return fail('Check the header order. Try Date, In, Out, Minutes or remove the header.');
+    }
+  }
+  if(needsOrder&&!['mdy','dmy'].includes(order))return fail('Choose the date order used in your spreadsheet.');
+  const used=new Set();
+  for(const [line,row] of input.entries()){
+    if((header&&line===0)||!lines[line].replace(/[,\t\s]/g,'')){
+      row.skip=true;
+      continue;
+    }
+    if(!row.kind)return fail('Row '+(line+1)+' · Include the shift date on every row. Use YYYY-MM-DD or a four-digit year with slashes.');
+    const i=matchDay(row,dates,order);
+    if(i<0)return fail('Row '+(line+1)+' · '+row.token+' does not match a day on this card. Check the date, First day and Period.');
+    if(used.has(i))return fail('Row '+(line+1)+' · '+dates[i]+' appears twice. Use one row per date.');
+    used.add(i);
+    row.day=i;
+    if(!lines[line].includes(row.sep))return fail('Row '+(line+1)+' · Include In and Out after the date.');
+  }
+  return {input,dated,needsOrder,expectedLunch};
+}
+
+function printValues([start,end,rest,out,back],lunch=false){
+  return (lunch||out||back?[start,out,back,end]:[start,end]).concat(rest?[rest]:[]).join(', ');
 }
 
 // Return an editable preview, leaving original text and existing card rows alone.
 export function rewriteShift(text,line,values){
   const lines=text.replace(/\r\n?/g,'\n').split('\n');
-  lines[line]=printValues(values);
+  const {kind,token,sep,body}=splitRow(lines[line]);
+  const printed=printValues(values,body.split(sep).length>=4);
+  lines[line]=kind?token+sep+printed.split(', ').join(sep):printed;
   return lines.join('\n');
 }
 
-function overlapReview(rows,days,index,additions,offset){
+function overlapReview(rows,days,index,additions){
   const prev=days[index-1],day=days[index];
   if(!prev?.overnight||!(day.start<prev.end))return null;
   const minutes=Math.min(prev.end,day.end+(day.overnight?1440:0))-day.start;
   const edits=[];
   // A new time must shorten the shift and leave lunch and break punches valid.
   for(const [i,field,replacement] of [[index,0,rows[index-1][1]],[index-1,1,rows[index][0]]]){
-    if(!additions.some(item=>item.i===i))continue;
+    const addition=additions.find(item=>item.i===i);
+    if(!addition)continue;
     const values=rows[i].slice();
     values[field]=replacement;
     const adjusted=shift(...values);
     if(adjusted.error||adjusted.minutes>=days[i].minutes)continue;
-    edits.push({i,line:i-offset,field,values});
+    edits.push({i,line:addition.line,field,values});
   }
   return {index,minutes,start:rows[index][0],end:day.overnight||day.end>=prev.end?rows[index-1][1]:rows[index][1],edits};
 }
 
-// A spreadsheet selection starts on the selected day. Preserve empty
-// rows, including leading ones. Never overwrite a partial or completed shift.
-export function planPaste(text,current,offset=0){
-  if(text.length>4096)return {error:'Copy just the time columns for up to 14 days.'};
+// Undated rows use the selected day and keep leading gaps. Dated rows use
+// the card's calendar. Preserve input line numbers for edits in either mode.
+export function planPaste(text,current,offset=0,dates=[],order=''){
+  if(text.length>4096)return {error:'Copy just the dates and shift columns for up to 14 days.'};
   const lines=text.replace(/\r\n?/g,'\n').split('\n');
   if(lines.at(-1)==='')lines.pop();
   if(!Number.isInteger(offset)||offset<0||offset>=current.length)return {error:'Select a day on this card.'};
-  if(lines.length+offset>current.length)return {error:lines.length+offset<=14&&current.length===7?
+  const prepared=prepareRows(lines,dates,order);
+  if(prepared.error)return prepared;
+  const {input,dated,needsOrder}=prepared;
+  if(dated&&dates.length!==current.length)return {dated,needsOrder,error:'Check the dates on this card.'};
+  if(!dated&&lines.length+offset>current.length)return {error:lines.length+offset<=14&&current.length===7?
     'Choose 2 weeks above to fit these rows.':'Too many days. Copy each week separately and skip any total rows.'};
   const additions=[];
   const rows=current.slice();
-  for(const [index,line] of lines.entries()){
-    const i=offset+index;
-    const error=message=>({error:'Row '+(index+1)+' · '+message});
+  for(const [index,row] of input.entries()){
+    if(row.skip)continue;
+    const line=row.body;
+    const i=dated?row.day:offset+index;
+    const error=message=>({dated,needsOrder,error:'Row '+(index+1)+' · '+message});
     const cells=readRange(line)||line.split(line.includes('\t')?'\t':',').map(s=>s.trim());
     if(cells.every(s=>!s)||/^off$/i.test(line.trim()))continue;
     if(cells.length<2||cells.length>5)return error('Try 9 AM to 5 PM, 30 min or 09:00, 17:00, 30. Include AM or PM on both 12-hour times.');
     const lunch=cells.length>=4;
+    if(prepared.expectedLunch!==undefined&&prepared.expectedLunch!==lunch){
+      return error('Check the lunch columns against the header.');
+    }
     const [start,out,back,end,rest='']=lunch?cells:[cells[0],'','',cells[1],cells[2]];
     const raw=[start,end,out,back];
     const times=raw.map(parseClock);
     const marked=raw.filter(t=>/m$/i.test(t)).length;
     if(!times[0]||!times[1]||(out&&!times[2])||(back&&!times[3])||(marked&&marked!==raw.filter(Boolean).length)){
-      return error('Use times like 08:15 and 16:45, or include AM or PM on each time. Leave out headers and dates.');
+      return error('Use times like 08:15 and 16:45, or include AM or PM on each time. Use Date, In, Out, Minutes for dated rows.');
     }
-    if(current[i].some(Boolean))return error('That day already has an entry. Leave the pasted row blank to keep it.');
+    if(current[i].some(Boolean))return error(dated?dates[i]+' already has an entry. Remove this row to keep it.':'That day already has an entry. Leave the pasted row blank to keep it.');
     const values=[times[0],times[1],rest,times[2]||'',times[3]||''];
     rows[i]=values;
-    additions.push({i,values});
+    additions.push({i,values,line:index});
   }
-  if(!additions.length)return {error:'Include at least one shift.'};
+  additions.sort((a,b)=>a.i-b.i);
+  if(!additions.length)return {dated,needsOrder,error:'Include at least one shift.'};
   const sheet=timesheet(rows,'','','1');
   const problem=sheet.days.findIndex(d=>d.error);
   if(problem!==-1){
-    const conflict=overlapReview(rows,sheet.days,problem,additions,offset);
-    return {error:'Day '+(problem+1)+' · '+sheet.days[problem].error,conflict};
+    const conflict=overlapReview(rows,sheet.days,problem,additions);
+    return {dated,needsOrder,error:'Day '+(problem+1)+' · '+sheet.days[problem].error,conflict};
   }
-  const missing=additions.filter(({values:v})=>!v[2]&&!v[3]).map(({i,values})=>({i,line:i-offset,values}));
-  return {additions,missing,days:sheet.days,minutes:additions.reduce((n,{i})=>n+sheet.days[i].minutes,0)};
+  const missing=additions.filter(({values:v})=>!v[2]&&!v[3]);
+  return {dated,needsOrder,additions,missing,days:sheet.days,minutes:additions.reduce((n,{i})=>n+sheet.days[i].minutes,0)};
 }
