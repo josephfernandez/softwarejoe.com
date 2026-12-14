@@ -13,7 +13,7 @@ relatedHubLabel: "Explore AI consulting for small businesses"
 
 ## Can you catch the mistakes in this reply?
 
-If you already have a task in mind, [make a pilot plan with the free AI readiness checklist](/blog/ai-readiness-assessment/). Otherwise, try this example first.
+If you already have a task in mind, [make a pilot plan with the free AI readiness checklist](/blog/ai-readiness-assessment/). Want to test your instincts first? [Predict what five real software tests uncovered](/automation-quiz/).
 
 You run a small installation shop. Read these two messages from the same customer.
 

@@ -3,6 +3,7 @@ import { getPortrait } from '../portrait';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Booking from '../components/Booking.astro';
+import RepeatedHour from '../components/RepeatedHour.astro';
 import OrderLinks from '../components/OrderLinks.astro';
 import Footer from '../components/Footer.astro';
 
@@ -30,78 +31,59 @@ const description =
   <Nav />
 
   <main id="top">
-    <header class="hero">
-      <img src={(await getPortrait()).src} alt="Joe Fernandez" width="148" height="148" fetchpriority="high" decoding="sync" style="border-radius:50%;margin-bottom:1rem;border:5px solid white;box-shadow:0 4px 16px #17352e20" />
-      <h1>I'm Joe Fernandez, the engineer <span class="accent">behind Software Joe.</span></h1>
-      <p class="subtitle">
-        I’m a senior software engineer in Ventura County. I build tools you can use today, teach through working examples and develop custom software for clients worldwide.
-      </p>
-      <div class="hero-cta">
-        <a href="#book" class="cta-button" data-cta="about_hero_book">Book a free consultation</a>
-        <a href="#examples" class="cta-secondary" data-cta="about_examples">Try my work ↓</a>
+    <header class="identity">
+      <img src={(await getPortrait()).src} alt="Joe Fernandez" width="188" height="188" fetchpriority="high" decoding="sync" />
+      <div>
+        <h1>I’m Joe Fernandez<span>.</span></h1>
+        <p>I’m the engineer behind Software Joe. I’ve worked on payments, privacy and AI training data at Meta. Today I build software for clients and share the interesting problems I find along the way.</p>
+        <div class="links">
+          <a href="#examples" class="cta-button" data-cta="about_examples">Try my work ↓</a>
+          <a href="#book" data-cta="about_hero_book">Talk about a project</a>
+        </div>
       </div>
     </header>
-
-    <section class="section">
+    <RepeatedHour />
+    <section class="bio">
       <div class="page">
-        <h2 id="examples" style="scroll-margin-top:96px">Try something I built</h2>
-        <p>A customer submits an order, then the connection drops. <a href="/api-integration-services/#office-demo">Try sending the same order again</a> and see how I keep a second job from opening.</p>
-        <h2>What could we build together?</h2>
-        <p>Try a job your team might recognize. <a href="/ai-assistant-setup/#call-demo" data-cta="about_receptionist">Take an after-hours call</a>, <a href="/quote-automation/#quote-example" data-cta="about_quote">check a draft quote</a> or <a href="/customer-portal-development/#portal-demo" data-cta="about_portal">approve a revised estimate</a> as the customer. All the details are fictional.</p>
-        <OrderLinks source="about" />
-        <p><a href="/#build" data-cta="about_services">Explore all services →</a></p>
         <h2>From Ventura County to Meta</h2>
-        <p>
-          My name is Joseph Fernandez. I go by Joe. I’m a senior software engineer based in Oxnard,
-          California. My engineering career has included GBL Systems Corporation in Camarillo,
-          two stints at Meta and a role at Dust Labs. Software Joe is my independent consulting practice.
-        </p>
-        <p>
-          I earned my computer science degree at California State University Channel Islands, where
-          I helped students debug their code. In a research internship, I wrote an algorithm in C++
-          to help autonomous rovers search for resources. I tested it in simulation, then on physical rovers.
-        </p>
-        <p>
-          That’s how I like to approach a business problem, too. If we’re automating quotes, I want
-          to try the ordinary job and the one where a supplier changed a price halfway through.
-          Your team should know what the software does in both cases before relying on it.
-          You can find my <a href="https://www.linkedin.com/in/jfernandez1988/">professional background on LinkedIn</a>
-          and <a href="https://github.com/josephfernandez">public code on GitHub</a>.
-        </p>
-
-        <h2>What my work at Meta taught me to ask</h2>
-        <p>At Meta, my engineering work has spanned privacy and security, payments and collecting training data for a range of AI projects. Here’s how that experience shapes the way I approach a new project at Software Joe.</p>
-        <ul class="feature-list">
-          <li><strong>Privacy and security.</strong> Which customer details does this tool actually need? Who should be able to see them?</li>
-          <li><strong>Payments.</strong> What happens if a payment update arrives twice, or an invoice only gets paid in part?</li>
-          <li><strong>AI training data.</strong> Where did the examples come from? Do they cover the messy cases a real team will encounter?</li>
-        </ul>
-        <p>My consulting work is independent. The examples here illustrate how I approach client projects.</p>
-
-        <h2>Would “do not approve” pass the test?</h2>
-        <p>It did when I tried a simple keyword rule on 24 fictional quote replies. A stricter rule caught that mistake but missed four genuine approvals. <a href="/blog/ai-readiness-assessment/#trial" data-cta="about_trial">Inspect the decisions and run the test yourself</a>. This is the kind of tradeoff I want us to uncover before we connect anything to your inbox.</p>
-
-        <h2>How I work</h2>
-        <p>You can check the numbers behind my advice. My <a href="/research/" data-cta="about_research">research library</a> includes source data, calculations and the limits of each finding.</p>
-        <p>
-          I’ll scope the project with you, quote a fixed price for the agreed work and write the code myself.
-          You get the software and its documentation. If an existing tool already solves the problem,
-          I’ll show you where I’d start with that tool.
-        </p>
-
-        <h2>Who I work with</h2>
-        <p>
-          I work with founders and small to midsize businesses remotely across the US and worldwide, and in person
-          locally in <a href="/software-developer-ventura-county/">Ventura County</a> (Oxnard, Ventura, and
-          nearby). Whether you need <a href="/custom-software-development/">custom software</a>,
-          <a href="/ai-consulting-for-small-business/">AI consulting</a>, or just a straight answer on what's
-          worth building, that's what I'm here for.
-        </p>
+        <p>I’m based in Oxnard, California. I studied computer science at California State University Channel Islands. During a research internship I wrote a search algorithm for autonomous rovers in C++. First I tested it in simulation. Then I had to make it work on physical rovers.</p>
+        <p>I’ve worked at GBL Systems Corporation in Camarillo, Dust Labs and twice at Meta. Software Joe is my independent practice. You can find me on <a href="https://www.linkedin.com/in/jfernandez1988/">LinkedIn</a> and browse my <a href="https://github.com/josephfernandez">public code on GitHub</a>.</p>
+        <h2>What I test before a launch</h2>
+        <p>If you ask me to automate a quote, I’ll want to see a job that went wrong. What if a customer writes “do not approve”? A simple keyword rule I tested approved it. A stricter rule caught it and missed four genuine approvals.</p>
+        <p><a href="/blog/ai-readiness-assessment/#trial" data-cta="about_trial">Inspect all 24 sample replies</a> or see the <a href="/research/" data-cta="about_research">data and code behind my experiments</a>.</p>
+        <details>
+          <summary>Try more examples from my work</summary>
+          <p>Use a fictional installation job to <a href="/ai-assistant-setup/#call-demo" data-cta="about_receptionist">take an after-hours call</a>, <a href="/quote-automation/#quote-example" data-cta="about_quote">check a draft quote</a> or <a href="/customer-portal-development/#portal-demo" data-cta="about_portal">approve a revised estimate</a>.</p>
+          <OrderLinks source="about" />
+          <p>Curious about the math? See how <a href="/time-to-decimal/#experiment" data-cta="about_rounding">rounding five shifts can lose 72 seconds</a>. Planning a shift? <a href="/clock-out-calculator/" data-cta="about_clock_out">Find when to clock out</a> with a lunch break.</p>
+        </details>
+        <h2>Working with me</h2>
+        <p>I work with founders and small businesses around the world and meet locally in <a href="/software-developer-ventura-county/">Ventura County</a>. I scope the first version with you, quote a fixed price and write the code myself. You get the software and documentation.</p>
+        <p>We can plan a <a href="/custom-software-development/">custom app</a> or <a href="/ai-consulting-for-small-business/">test an AI workflow</a>. If an existing tool already does the job, I’ll show you where to start.</p>
+        <p><a href="/#build" data-cta="about_services">Explore all services →</a></p>
       </div>
     </section>
-
     <Booking />
   </main>
-
   <Footer />
 </BaseLayout>
+<style>
+  main{max-width:990px;scroll-margin-top:92px}
+  .identity{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:6%;padding:clamp(42px,6vw,78px) 0}
+  img{width:23%;height:auto;border-radius:50%;border:6px solid white;box-shadow:0 4px 18px #17352e20}
+  h1{font-size:clamp(2.1rem,4.7vw,3.75rem);line-height:1.04;letter-spacing:-.06em}
+  h1 span{color:#d85e34}
+  .identity p{margin:18px 0 22px;font-size:1.14rem;max-width:55ch;line-height:1.56}
+  .links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+  .links a:last-child{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:650;text-underline-offset:4px}
+  .bio{padding-top:12px}
+  .bio .page{margin:0 auto}
+  details{border-block:1px solid #cfdbd2}
+  summary{cursor:pointer;font-weight:700;font-size:1.05rem;padding:16px 0}
+  @media(max-width:740px){
+    .identity{display:block;padding:30px 0}
+    img{width:86px;border-width:3px;margin-bottom:14px}
+    .identity p{font-size:1.04rem;margin:14px 0 16px}
+    .links .cta-button{padding-inline:18px}
+  }
+</style>

@@ -177,7 +177,7 @@ In this example, A costs $1,500 less to launch. B saves $225 each month, so it p
 
 ### How do I estimate the staff hours in a bid?
 
-Ask each developer to walk you through the work left after a typical order. For a week, time the work of checking orders and fixing exceptions. If you do that in one block each day, log the start and end times on a [weekly timesheet](/timesheet-template/). Suppose the new tool still needs three hours of review in a typical week. Across 52 weeks, that averages 13 hours per month. At $30 an hour, enter $390 a month in your budget, or use 13 hours and $30 in the comparison above. Count that cost once.
+Ask each developer to walk you through the work left after a typical order. For a week, track the time spent checking orders and fixing exceptions. Use a [weekly timesheet](/timesheet-template/) on paper or [total the review time online](/time-card-calculator/) if you work in one block a day. Suppose the new tool still needs three hours of review per week. Across 52 weeks, that averages 13 hours per month. At $30 an hour, enter $390 a month in your budget, or use 13 hours and $30 in the comparison above. Count that cost once.
 
 ### How much should I allow for software maintenance?
 

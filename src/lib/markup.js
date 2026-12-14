@@ -4,6 +4,7 @@ const cash=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
 const percentage=n=>n.toLocaleString('en-US',{maximumFractionDigits:2})+'%';
 let tracked=false;
 function render(track=false){
+  if(track)el('shelves').hidden=true;
   const mode=el('mode').value, job=el('source').value==='job';
   el('job').hidden=!job;
   el('direct').hidden=job;
@@ -30,6 +31,7 @@ function render(track=false){
   if(track&&!tracked){tracked=true;window.gtag?.('event','markup_calculator_used')}
 }
 function reset(example){
+  el('shelves').hidden=true;
   for(const input of el('controls').querySelectorAll('input'))input.value=input.defaultValue;
   el('source').value=example?'job':'total';
   el('mode').value=example?'margin':'markup';
@@ -40,5 +42,10 @@ el('sample').onclick=()=>reset(true);
 el('reset').onclick=()=>reset(false);
 el('print').onclick=()=>{window.gtag?.('event','markup_print');window.print()};
 el('controls').hidden=el('buttons').hidden=false;
+if(location.hash==='#shelves'){
+  el('source').value='job';
+  el('mode').value='sale';
+  el('sale').value='360';
+}
 render();
 window.addEventListener('pageshow',()=>render());

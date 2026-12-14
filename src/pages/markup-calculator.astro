@@ -16,6 +16,7 @@ const modes=[['markup','Markup on cost','Markup (%)','25'],['margin','Target gro
       <p>A <strong>25% markup</strong> on an $80 cost gives you a $100 selling price and a <strong>20% gross margin</strong>. Try a different cost, set a target margin or check a price you’ve already quoted.</p>
     </header>
     <section id="pricing" class="desk" aria-label="Calculate your selling price">
+      <p id="shelves">Sample shelf installation · At $40 an hour, three hours of labor plus $120 in materials cost $240. A $360 quote leaves $120 in gross profit, or 33.33% of the price.</p>
       <div id="controls" hidden>
         <div class="inputs">
           <label>Cost method<select id="source"><option value="total">Enter a total</option><option value="job">Add job costs</option></select></label>
@@ -49,7 +50,7 @@ const modes=[['markup','Markup on cost','Markup (%)','25'],['margin','Target gro
         <button type="button" id="reset">Reset</button>
         <button type="button" class="primary" id="print">Print calculation</button>
       </div>
-      <noscript>Showing the $80 example. Enable JavaScript to enter your own figures.</noscript>
+      <noscript>Enable JavaScript to enter your own figures.</noscript>
     </section>
     <section class="notes">
       <h2>Markup vs. margin</h2>
@@ -81,6 +82,10 @@ const modes=[['markup','Markup on cost','Markup (%)','25'],['margin','Target gro
   import '../lib/markup.js';
 </script>
 <style>
+  #shelves{display:none;scroll-margin-top:96px}
+  #shelves:target:not([hidden]){display:block;padding-bottom:14px}
+  #shelves:target ~ #controls[hidden] ~ #answer{display:none}
+  @media print{#shelves:target:not([hidden]){display:none}}
   .inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin-bottom:14px}
   small{grid-column:1/-1;font-size:.97rem;color:var(--text-muted)}
   #bar{height:12px;background:#f6c957;border-radius:12px;overflow:hidden;margin:22px 0 12px}

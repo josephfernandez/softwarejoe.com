@@ -1,0 +1,75 @@
+<section id="examples" aria-labelledby="repeat-title">
+  <div class="story">
+    <h2 id="repeat-title">Clock in at 1:30&nbsp;AM. <br />Clock out at 1:30&nbsp;AM.</h2>
+    <p>How long did you work? In Los Angeles on November 1, 2026, the minute after 1:59 AM was 1:00 AM. An entire hour fits between those two punches.</p>
+    <p>I built a <a href="/time-duration-calculator/#changes" data-cta="about_duration">time duration calculator</a> that asks which 1:30 you mean. That question can keep an hour from disappearing.</p>
+  </div>
+  <div class="dial">
+    <div class="display">
+      <svg viewBox="0 0 100 100" aria-hidden="true" width="100" height="100">
+        <circle cx="50" cy="50" r="48" fill="#ffde91"/>
+        <circle cx="50" cy="50" r="42" fill="#fffaf1"/>
+        <g stroke="#123b32" stroke-linecap="round">
+          {Array.from({length:12},(_,i)=><path d="M50 13v4" stroke-width="2.5" transform={'rotate('+i*30+' 50 50)'}/>)}
+          <path class="short" d="M50 50V28" stroke-width="6" transform="rotate(45 50 50)"/>
+          <path class="long" d="M50 50V22" stroke-width="4" transform="rotate(180 50 50)"/>
+        </g>
+        <circle cx="50" cy="50" r="4" fill="#e66837"/>
+      </svg>
+      <div>
+        <span>Los Angeles</span>
+        <b>1:30 AM</b>
+        <span class="universal">08:30 UTC</span>
+      </div>
+    </div>
+    <div class="slider" hidden>
+      <label for="elapsed">Minutes worked <strong>0</strong></label>
+      <input type="range" min="0" max="60" step="1" value="0" id="elapsed" aria-describedby="repeat-help" />
+      <p id="repeat-help">Move to 30 minutes to see the clock turn back.</p>
+    </div>
+    <noscript>At 09:30 UTC, an hour later, the local clock shows 1:30 AM again.</noscript>
+  </div>
+</section>
+<script>
+  const example=document.querySelector<HTMLElement>('#examples')!;
+  const range=example.querySelector<HTMLInputElement>('#elapsed')!;
+  const start=Date.UTC(2026,10,1,8,30);
+  const clock=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit',hour12:true});
+  function showTime(){
+    const elapsed=range.valueAsNumber;
+    const instant=new Date(start+elapsed*60000);
+    const time=clock.format(instant).replace(/\s+/g,' ');
+    const utc=instant.toISOString().slice(11,16)+' UTC';
+    const minute=instant.getUTCMinutes();
+    example.querySelector('.short')!.setAttribute('transform','rotate('+(30+minute/2)+' 50 50)');
+    example.querySelector('.long')!.setAttribute('transform','rotate('+minute*6+' 50 50)');
+    example.querySelector('b')!.textContent=time;
+    example.querySelector('.universal')!.textContent=utc;
+    example.querySelector('strong')!.textContent=String(elapsed);
+    range.setAttribute('aria-valuetext',elapsed+(elapsed===1?' minute':' minutes')+' worked, '+time+' Los Angeles, '+utc);
+    example.querySelector('#repeat-help')!.textContent=elapsed<30?'Move to 30 minutes to see the clock turn back.':
+      elapsed===60?'Same clock reading. A full hour of work.':'The hour repeats. Your minutes keep adding up.';
+  }
+  range.addEventListener('input',showTime);
+  range.addEventListener('input',()=>{(window as any).gtag?.('event','about_clock_used')},{once:true});
+  window.addEventListener('pageshow',showTime);
+  showTime();
+  example.querySelector<HTMLElement>('.slider')!.hidden=false;
+</script>
+<style>
+  section{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:clamp(24px,5vw,64px);border-block:1px solid #cbd9cf;padding:40px 0;scroll-margin-top:84px}
+  h2{font-size:clamp(1.5rem,3.2vw,2.2rem);line-height:1.13;letter-spacing:-.045em;text-wrap:balance}
+  p{margin:14px 0 0;font-size:1.02rem;line-height:1.5}
+  a{color:var(--accent);font-weight:650;text-underline-offset:4px}
+  .dial{background:#123b32;color:#fffaf1;border-radius:24px;padding:clamp(20px,3.2vw,36px);font-variant-numeric:tabular-nums;min-width:0}
+  .display{display:flex;align-items:center;gap:clamp(14px,2.2vw,28px);margin-bottom:22px}
+  svg{width:32%;height:auto}
+  b{display:block;font-size:clamp(1.65rem,3.1vw,2.5rem);letter-spacing:-.04em;line-height:1.18}
+  span{font-size:.96rem;line-height:1.5}
+  .universal,strong{color:#ffde91}
+  label{font-size:1rem;font-weight:650;display:flex;justify-content:space-between;align-items:center}
+  input{display:block;width:100%;height:44px;cursor:pointer;accent-color:#ffde91}
+  input:focus-visible{outline:2px solid white;outline-offset:3px}
+  .dial p{font-size:.97rem;margin-top:2px;line-height:1.38;min-height:2.76em;color:#ecf5ef}
+  @media(max-width:740px){section{grid-template-columns:1fr;padding:28px 0;gap:18px}.dial{max-width:420px;width:100%;margin:auto}}
+</style>
