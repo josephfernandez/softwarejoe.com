@@ -1,0 +1,235 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolTrail from '../components/ToolTrail.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import {examples} from '../lib/chatbot-builder.mjs';
+const title='Free Chatbot Builder for Your Website | Software Joe';
+const description='Try three chatbot examples, edit the replies and add a button-based chat widget to your website. Download the HTML or copy the embed code. No account needed.';
+---
+<BaseLayout title={title} description={description} image="/og/chatbot-builder.png">
+  <Nav />
+  <main>
+    <ToolTrail title="Free chatbot builder" />
+    <h1>Free chatbot builder</h1>
+    <p class="intro">Pick a conversation, write the answers and take the chat widget to your website. Visitors choose buttons. Every reply comes from you.</p>
+    <div class="workspace" hidden>
+      <div class="chooser">
+        <label for="starter">Start with an example</label>
+        <select id="starter">{examples.map(e=><option value={e.id}>{e.label}</option>)}</select>
+        <span>Edits stay in this tab until you reload.</span>
+      </div>
+      <div class="preview" id="try">
+        <iframe id="preview" title="Try your chatbot" sandbox="allow-scripts"></iframe>
+        <a href="#edit">Edit these replies ↓</a>
+      </div>
+      <form id="edit" autocomplete="off">
+        <h2>Make it yours</h2>
+        <div class="editor">
+          <label>Business name<input id="shop" maxlength="54" required /></label>
+          <label>Welcome message<input id="intro" maxlength="130" required /></label>
+          {[0,1,2].map(i=><details>
+            <summary><span>Question {i+1}</span><b id={'label'+i}></b></summary>
+            <label>Button text<input id={'q'+i} maxlength="65" required /></label>
+            <label>Reply<textarea id={'a'+i} maxlength="420" rows="3" required></textarea></label>
+          </details>)}
+          <details>
+            <summary>Contact the team</summary>
+            <label>How to reach a person<textarea id="help" rows="3" maxlength="300" required></textarea></label>
+          </details>
+        </div>
+        <p class="note">Replace the sample answers and contact details before publishing. Use public information only.</p>
+        <p role="alert" id="invalid"></p>
+        <div class="actions">
+          <button class="cta-button" type="button" id="save">Download HTML ↓</button>
+          <button type="button" id="copy">Copy embed code</button>
+        </div>
+        <p role="status" id="status"></p>
+        <label id="manual" hidden>Copy this code into an HTML block<textarea readonly rows="3"></textarea></label>
+        <a class="return" href="#try">Try your changes ↑</a>
+      </form>
+    </div>
+    <noscript>Enable JavaScript to edit and download a widget. You can read the sample scripts below.</noscript>
+    <section class="guide">
+      <h2>Three website chatbot examples</h2>
+      <p>Try “Is my bike ready?” The shop can tell you what to have handy when you call. Only someone with the repair ticket can confirm that the bike is ready.</p>
+      {examples.map(e=><details id={e.id}>
+        <summary>{e.label} script</summary>
+        <p>{e.intro}</p>
+        <dl>{e.pairs.map(([q,a])=><><dt>{q}</dt><dd>{a}</dd></>)}</dl>
+        <p><strong>Contact the team</strong> · {e.contact}</p>
+        <button type="button" data-use={e.id} hidden>Use this example ↑</button>
+      </details>)}
+      <h2>How to add the chatbot to your website</h2>
+      <ol>
+        <li>Change the business name, all three replies and the contact instructions. Test each button and try <strong>Contact the team</strong> from an answer.</li>
+        <li>Choose <strong>Copy embed code</strong>. Paste the code into a custom HTML block on your site. Preview the page on your phone before publishing.</li>
+        <li>If your editor removes frames or scripts, choose <strong>Download HTML</strong>. Open the file locally to check it, then host it as a separate page and link to it from your site.</li>
+      </ol>
+      <p>The widget includes no analytics, account, subscription or links back to me. It displays your contact instructions. It can’t send messages or schedule appointments. To change the answers later, replace the file or embed.</p>
+      <h2>When would you need AI?</h2>
+      <p>For three common questions, I’d start with these buttons or a short FAQ. If visitors describe a problem in their own words, I’d test whether a model can recognize what they mean and when to ask a person. Try <a href="/blog/how-does-ai-work/#how-can-a-chatbot-invent-a-delivery-date">a delivery date the model made up</a>.</p>
+      <p>To compare paid options, use the <a href="/blog/ai-chatbot-for-small-business/">small business chatbot cost calculator</a>. If your answers depend on live orders, <a href="/ai-consulting-for-small-business/#website-chat">see how I test a website assistant</a>.</p>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+<script>
+  import {page,embed,examples} from '../lib/chatbot-builder.mjs';
+  const pick=document.querySelector<HTMLSelectElement>('#starter')!;
+  const form=document.querySelector<HTMLFormElement>('#edit')!;
+  const frame=document.querySelector<HTMLIFrameElement>('#preview')!;
+  const fields=Array.from(form.querySelectorAll<HTMLInputElement|HTMLTextAreaElement>('[required]'));
+  const drafts=examples.map(e=>[e.name,e.intro,...e.pairs.flat(),e.contact]);
+  const manual=document.querySelector<HTMLElement>('#manual')!;
+  const status=document.getElementById('status')!;
+  const issue=document.getElementById('invalid')!;
+  const logged=new Set<string>();
+  function log(event:string){
+    if(logged.has(event))return;
+    logged.add(event);
+    (window as Window & {gtag?:(...args:string[])=>void}).gtag?.('event','chat_builder_'+event);
+  }
+  const selection=examples.findIndex(e=>e.id===new URLSearchParams(location.search).get('example'));
+  let active=Math.max(selection,0);
+  function model(){
+    const [name,intro,q,a,r,b,s,c,contact]=fields.map(f=>f.value.trim());
+    return {name,intro,pairs:[[q,a],[r,b],[s,c]],contact};
+  }
+  function validate(focus=false){
+    const seen=new Set(['contact the team']);
+    let error:string|undefined;
+    for(const field of fields){
+      const v=field.value.trim().toLowerCase();
+      const question=field.id.startsWith('q');
+      const message=!v?'Fill in the empty field before exporting.':question&&seen.has(v)?'Give each question button a different name.':'';
+      if(question)seen.add(v);
+      field.setAttribute('aria-invalid',String(!!message));
+      if(message&&!error){
+        error=message;
+        if(focus){
+          const section=field.closest('details');
+          if(section)section.open=true;
+          field.focus();
+        }
+      }
+    }
+    issue.textContent=error??'';
+    return !error;
+  }
+  let revision=0;
+  let timer=0;
+  function refresh(immediate=false){
+    window.clearTimeout(timer);
+    revision++;
+    manual.hidden=true;
+    manual.querySelector('textarea')!.value='';
+    status.textContent='';
+    const current=model();
+    current.pairs.forEach(([q],i)=>document.getElementById('label'+i)!.textContent=q);
+    const valid=validate();
+    const paint=()=>{
+      frame.srcdoc=valid?page(current):'<p style="font:16px system-ui;padding:24px">Complete each field and use distinct questions to see the preview.</p>';
+    };
+    if(immediate)paint();
+    else timer=window.setTimeout(paint,160);
+  }
+  function choose(index:number){
+    active=index;
+    pick.selectedIndex=index;
+    fields.forEach((field,i)=>field.value=drafts[index][i]);
+    refresh(true);
+  }
+  pick.onchange=()=>{if(pick.selectedIndex!==active)choose(pick.selectedIndex);log('sample')};
+  form.onsubmit=e=>e.preventDefault();
+  form.oninput=()=>{
+    drafts[active]=fields.map(f=>f.value);
+    refresh();
+    log('edited');
+  };
+  form.querySelector<HTMLButtonElement>('#save')!.onclick=()=>{
+    if(!validate(true))return;
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([page(model())],{type:'text/html;charset=utf-8'}));
+    a.download='website-chatbot.html';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    status.textContent='Open website-chatbot.html to test the file.';
+    log('download');
+  };
+  form.querySelector<HTMLButtonElement>('#copy')!.onclick=async()=>{
+    if(!validate(true))return;
+    const code=embed(model()),request=revision;
+    try{
+      await navigator.clipboard.writeText(code);
+      if(request!==revision)return;
+      status.textContent='Copied. Paste the code into a custom HTML block.';
+      manual.hidden=true;
+      log('copied');
+    }catch{
+      if(request!==revision)return;
+      manual.hidden=false;
+      const box=manual.querySelector('textarea')!;
+      box.value=code;
+      box.focus();
+      box.select();
+      status.textContent='Use your device’s copy command.';
+    }
+  };
+  for(const button of document.querySelectorAll<HTMLButtonElement>('[data-use]')){
+    button.hidden=false;
+    button.onclick=()=>{
+      choose(examples.findIndex(e=>e.id===button.dataset.use));
+      pick.focus({preventScroll:true});
+      pick.scrollIntoView({block:'start'});
+      log('sample');
+    };
+  }
+  choose(active);
+  document.querySelector<HTMLElement>('.workspace')!.hidden=false;
+</script>
+<style>
+  main{max-width:1040px;margin:24px auto 60px;padding-inline:24px}
+  h1{font-size:clamp(2.1rem,5vw,3.3rem);line-height:1.07;letter-spacing:-.055em;margin:18px 0 10px}
+  .intro{font-size:1.14rem;line-height:1.5;max-width:660px;color:var(--text-muted)}
+  .workspace:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:18px 36px;margin:28px 0 46px;align-items:start}
+  .chooser{display:flex;align-items:center;gap:8px 14px;grid-column:1/-1;flex-wrap:wrap}
+  .chooser span,.note,#status{font-size:.94rem;color:var(--text-muted)}
+  .preview{grid-area:2/2;position:sticky;top:95px;background:#e0f1e8;border-radius:24px;padding:clamp(12px,2vw,24px);min-width:0}
+  iframe{border:0;width:100%;height:500px;display:block;border-radius:15px;background:white;box-shadow:0 4px 18px #0a4b3910}
+  form,#try,select{scroll-margin-top:92px}
+  form{grid-area:2/1;min-width:0}
+  h2{font-size:1.55rem;line-height:1.25;letter-spacing:-.035em;margin:0 0 13px}
+  label,summary{font-weight:700}
+  input,textarea,select{font:inherit;font-size:1rem;line-height:1.4;color:var(--text);background:white;min-height:46px;border:1px solid #8da89c;border-radius:11px;padding:10px 12px}
+  input,textarea{width:100%;display:block;margin:4px 0 15px;font-weight:450}
+  textarea{resize:vertical}
+  input[aria-invalid=true],textarea[aria-invalid=true]{border-color:#982611}
+  select,button,summary{cursor:pointer}
+  details{border-top:1px solid var(--border)}
+  details:last-of-type{border-bottom:1px solid var(--border)}
+  summary{color:var(--accent);padding:13px 0;line-height:1.35;overflow-wrap:anywhere}
+  summary b{color:var(--text);font-weight:500;margin-left:12px}
+  .note{line-height:1.45;margin:16px 0}
+  .actions{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center}
+  button{border:0;background:none;font:inherit;font-weight:700;color:var(--accent);min-height:46px}
+  button:not(.cta-button),a{text-decoration:underline;text-underline-offset:4px;color:var(--accent);font-weight:650}
+  button.cta-button{background:#09684e;color:white;padding:12px 20px;border-radius:30px}
+  #status:not(:empty),#invalid:not(:empty){margin:12px 0}
+  #invalid{color:#982611}
+  .preview a,.return{display:none}
+  .guide{max-width:680px;margin:auto;line-height:1.65}
+  .guide h2{margin-top:38px}
+  .guide p,.guide dd,.guide li{color:var(--text-muted);margin-bottom:14px}
+  .guide dt{font-weight:700}
+  .guide ol{padding-left:20px}
+  @media(max-width:740px){
+    main{padding-inline:18px;margin-top:12px}
+    .workspace:not([hidden]){grid-template-columns:1fr;gap:18px;margin-top:18px}
+    form,.preview{grid-area:auto;position:static}
+    .preview a,.return{display:block;margin:12px 0 0;text-align:center;padding-block:9px}
+    .chooser span{width:100%}
+    .preview{padding:10px}
+    iframe{height:445px}
+  }
+</style>

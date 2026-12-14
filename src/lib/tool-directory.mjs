@@ -19,6 +19,7 @@ export const toolGroups = [
     ["/blog/ai-chatbot-for-small-business/#chatbot-cost", "Chatbot cost calculator", "Compare two quotes against the same 100 conversations. Download the Excel worksheet.", "tools_calc_8"],
   ]},
   {id: 'automation', name: 'Automation', items: [
+    ["/chatbot-builder/", "Free chatbot builder", "Customize three replies and a handoff. Copy the widget or save the HTML.", "tools_chat_builder"],
     ["/automation-roi-calculator/", "Automation ROI", "Estimate hours saved and the time it takes to recover your setup cost.", "tools_calc_0"],
     ["/blog/cost-of-manual-data-entry/#study", "Manual data entry costs", "Compare the cost of typing records with the cost of reviewing them.", "tools_calc_3"],
     ["/blog/build-vs-buy-software/#decision", "Build vs buy calculator", "Compare buying, connecting and building software. Download the Excel decision matrix.", "tools_calc_6"],

@@ -15,6 +15,7 @@ export function findPages(index, input) {
     ['ai receptionist for small business','/ai-assistant-setup/'],
     ['time clock calculator','/time-card-calculator/'],
     ['software rfq','/blog/how-much-does-custom-software-cost/'],
+    ['chatbots','/blog/ai-chatbot-for-small-business/'],
     ['pricing','/blog/how-much-does-custom-software-cost/'], ['ai','/blog/how-to-use-ai-in-your-business/'],
     ['calculator','/tools/'], ['calculators','/tools/'], ['excel','/tools/']
   ]).get(all.join(' '));

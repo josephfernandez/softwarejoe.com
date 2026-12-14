@@ -43,6 +43,9 @@ const cases={
   'hours between times':'/time-duration-calculator/',
   'flight duration':'/time-duration-calculator/',
   'chatbot cost calculator':'/blog/ai-chatbot-for-small-business/',
+  'website chatbot builder':'/chatbot-builder/',
+  'chatbot examples':'/chatbot-builder/',
+  'chat widget':'/chatbot-builder/',
   'chatbot pricing':'/blog/ai-chatbot-for-small-business/',
   'clock out after lunch':'/clock-out-calculator/',
   'when can I leave work':'/clock-out-calculator/',
@@ -114,7 +117,7 @@ assert.deepEqual(findPages(index,'missingzz'),[]);
 const topics={
   'time-and-dates':['time-card-calculator','time-duration-calculator','time-to-decimal','timesheet-template','business-days-calculator','clock-out-calculator'],
   'pricing-and-costs':['markup-calculator','contractor-estimate-template'],
-  'automation':['automation-roi-calculator']
+  'automation':['automation-roi-calculator','chatbot-builder']
 };
 const directory=read('tools/index.html');
 const base='https://softwarejoe.com';

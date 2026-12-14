@@ -1,5 +1,7 @@
 // First release timestamps. Keep the permalink and date stable when editing a tool.
 const releases = [
+  ['2026-12-14T01:21:00-08:00', 'chatbot-builder', 'Work', 'Build a website chatbot',
+   'Try three scripted conversations and edit the replies. Save the HTML or copy a widget for your website.'],
   ['2026-12-14T00:35:32-08:00', 'blog/how-many-hours-in-a-month', 'Work', 'Count hours in a month',
    'Select your workdays, compare hours and download a schedule. Explore weekday counts for 4,800 months.'],
   ['2026-12-13T21:42:00-08:00', 'blog/how-much-does-it-cost-to-make-an-app', 'Work', 'Estimate an app launch',

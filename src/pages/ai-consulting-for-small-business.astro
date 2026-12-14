@@ -102,6 +102,7 @@ const faqs = [
             <p>{job.scope}</p>
             <p><strong>How we’ll test it.</strong> {job.test}</p>
             <div class="next">
+              {job.id==='website-chat' && <a href="/chatbot-builder/?example=bakery" data-cta="consult_builder">Try a bakery chat widget →</a>}
               {job.example && <a href={job.example[0]} data-cta={'example_'+job.id}>{job.example[1]} →</a>}
               <a href="#book" data-cta={'consult_'+job.id}>Discuss this project</a>
             </div>

@@ -3,7 +3,7 @@ title: "Small Business AI Chatbot Cost Calculator"
 description: "Compare chatbot pricing by conversation or outcome. Include setup, review and repeat calls, then use the free Excel worksheet to audit 100 chats."
 focusKeyword: "AI chatbot for small business"
 publishDate: 2026-06-20
-updatedDate: 2026-12-13
+updatedDate: 2026-12-14
 relatedHub: "/ai-assistant-setup/"
 relatedHubLabel: "See how I set up an AI assistant"
 ---
@@ -22,6 +22,8 @@ Those answers can differ. For example, [Tidio’s Lyro guide](https://help.tidio
 ## When a simple FAQ is enough
 
 Before you pay for a website chatbot, put your three most common answers where visitors already look. Then count the questions people still ask. If customers need help choosing the right service or leaving a useful message after hours, an assistant might earn its keep.
+
+Try my [free chatbot builder](/chatbot-builder/). Choose “Is my bike ready?” in the bike shop example. The reply tells the customer which ticket number to have ready. To confirm a repair, a person still has to check the ticket. You can change the answers and use the widget on your website without a subscription.
 
 My first test for an **AI chatbot for a small business** is whether the owner can tell when it has made a promise the business can’t keep.
 
