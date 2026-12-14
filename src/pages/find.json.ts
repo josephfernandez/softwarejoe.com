@@ -4,6 +4,7 @@ import type { APIRoute } from 'astro';
 // Short display names for narrow screens. Keep search vocabulary out of page metadata.
 const pages = [
   ['/custom-software-development/', 'Service', 'Build a custom app with Joe', 'custom software development services hire developer app project scope'],
+  ['/custom-software-development/#mvp-development', 'Service', 'MVP development services', 'founders developer hire pilot dispatch'],
   ['/workflow-automation-consulting/', 'Service', 'Automate a workflow', 'workflow automation consulting consultant services'],
   ['/ai-consulting-for-small-business/', 'Service', 'AI consulting for small businesses', 'consultant consultants implementation strategy assessment services small business entrepreneurs hire hiring compare interview questions worksheet word'],
   ['/chatbot-builder/', 'Tool', 'Free chatbot builder', 'chatbot examples chat widget website download embed html scripts maker FAQ buttons build create conversation'],
@@ -53,7 +54,7 @@ const extras: Record<string,string> = {
   'minimum-viable-product': 'what is an MVP examples startup minimum viable product template manual test repeat customers bakery validation prototype',
   'prd-template': 'product requirements document PRD template example markdown word software specification founder MVP',
   'given-when-then-examples': 'acceptance criteria template user story examples BDD behavior driven development Gherkin Cucumber product requirements test cases',
-  'custom-software-for-startups': 'startup prototype scope python order pickup tests mvp break even calculator excel build launch delay',
+  'custom-software-for-startups': 'startup prototype scope python order pickup tests mvp break even calculator excel build launch delay compare proposals bids worksheet',
   'ai-chatbot-for-small-business': 'chatbots affordably affordable chatbot pricing calculator ROI cost break even excel audit monthly',
   'webhook-retries': 'queue retry duplicate delivery idempotency',
 };
@@ -63,5 +64,5 @@ export const GET: APIRoute = async () => {
   const posts = (await getCollection('blog')).filter(p => !p.data.draft)
     .sort((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   return Response.json([...pages, ...posts.map(({id, data}) =>
-    ['/blog/' + id + '/', 'Guide', data.title, [data.description, extras[id]].join(' ')])]);
+    ['/blog/' + id + '/', 'Guide', id==='custom-software-for-startups' ? 'Custom software development for startups and MVP planning' : data.title, [data.description, extras[id]].join(' ')])]);
 };

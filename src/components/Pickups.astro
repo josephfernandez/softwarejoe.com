@@ -2,13 +2,13 @@
 import {analyze,examples,signals} from '../lib/pickups.mjs';
 const start=analyze('AAB');
 ---
-<p>I’d pay for custom software when customers keep coming back and the tools I have keep letting them down.</p>
+<p>I help founders build and test a first release. Show me one job your current tools can’t handle on a <a href="#book" data-cta="startup_scope_intro">free 30-minute call</a>.</p>
 <section class="choices" aria-labelledby="when-startups-actually-need-custom-software">
   <h2 id="when-startups-actually-need-custom-software">What should you try first?</h2>
   <dl>
     <div><dt>Test demand</dt><dd>Still looking for repeat buyers? Run a <a href="/blog/minimum-viable-product/">manual MVP</a> and see who pays twice.</dd></div>
     <div><dt>Connect tools</dt><dd>Retyping approved quotes into a calendar? Try a <a href="/workflow-automation-consulting/">simple integration</a>.</dd></div>
-    <div><dt>Build a feature</dt><dd>Pickup alerts go out too early? <a href="#pickup-lab">Test the prototype</a>.</dd></div>
+    <div><dt>Build a feature</dt><dd><a href="#pickup-lab">Test the pickup prototype</a> and <a href="#how-to-compare-mvp-development-proposals">compare two MVP proposals</a> for the same job.</dd></div>
   </dl>
 </section>
 <p><a href="#startup-example">Check your break-even point</a>. My $7,500 example needs <strong>40 orders a week</strong> to cover costs in year one after an eight-week build.</p>
@@ -132,6 +132,7 @@ const start=analyze('AAB');
     }
   };
   document.querySelectorAll('a[href="/startup-mvp-kit.zip"]').forEach(a=>a.addEventListener('click',()=>track('pickup_kit_click')));
+  document.querySelector('[data-cta="startup_bids"]')?.addEventListener('click',()=>track('startup_bids_requested'),{once:true});
   render(code,false);
   root.querySelectorAll<HTMLElement>('.inputs,.export').forEach(div=>div.hidden=false);
   window.addEventListener('pageshow',()=>render(code,false));

@@ -1,7 +1,7 @@
 ---
-title: "Custom Software for Startups | When to Build an MVP"
-description: "Should you build an MVP or keep your current app? Try a working prototype and calculate how late you can launch a custom tool and still break even in year one."
-focusKeyword: "custom software for startups"
+title: "Custom Software Development for Startups"
+description: "Try a working MVP, compare two developer proposals in Excel and check whether the build pays off. See what I’d deliver first and what can wait."
+focusKeyword: "custom software development for startups"
 publishDate: 2026-06-20
 updatedDate: 2026-12-14
 relatedHub: "/custom-software-development/"
@@ -123,6 +123,23 @@ Recovered hours have value if the team can use them. Payroll may stay the same. 
 An order number is enough to group the pickups. AI might help when a customer writes “leave the second box at the back entrance after lunch” in a free-text field. I’d first test whether a separate delivery instructions field solves the problem.
 
 If the notes still need interpretation, collect a few representative examples with identifying details removed. Have a dispatcher write the expected instruction for each, compare the drafts and flag any mistake that could send a driver to the wrong place. Keep a person responsible for those decisions. See [AI consulting for small business](/ai-consulting-for-small-business/) for how I’d scope that test.
+
+## How to compare MVP development proposals
+
+Suppose one developer quotes **$6,000** for the pickup app and another quotes **$7,500**. Before you choose, show both developers [the duplicate scan](?pickups=AAB#pickup-lab) and [the two shops with order 42](?pickups=BCA#pickup-lab). Ask them to show what their price covers.
+
+In this fictional example, the first developer charges $2,100 extra to handle both cases. The second includes them. Now compare the first 12 months after launch.
+
+| Cost | Proposal A | Proposal B |
+| --- | ---: | ---: |
+| Base build | $6,000 | $7,500 |
+| Required extras | $2,100 | $0 |
+| Monthly fees | $150 | $100 |
+| **First year** | **$9,900** | **$8,700** |
+
+The higher starting bid costs **$1,200 less** over that year. This compares bills only. The [break-even calculator](#startup-example) above also accounts for launch delays and staff time.
+
+<a href="/mvp-proposal-comparison.xlsx" download data-cta="startup_bids">Download the MVP proposal comparison (Excel)</a>. One sheet has the example. The other is yours to edit. Replace the four pickup tests with your own, then ask who can run the tests after handoff and what you’ll do if launch goes wrong. The sheet waits for prices and all six answers before it compares bids.
 
 ## The startup checklist
 

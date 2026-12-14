@@ -130,7 +130,25 @@ for(const invalid of ['-4','', '0.01','1e2','0,45','1,000,000,000']){
 control('#launch-reset').onclick();
 assert(!control('.startup-summary').hidden);
 console.log(comparisons+' custom quote balances and latest launch dates passed.');
+import {unzipSync,strFromU8} from 'fflate';
 const html=readFileSync('dist/blog/custom-software-for-startups/index.html','utf8');
+assert(html.includes('href="/mvp-proposal-comparison.xlsx"'));
+const workbook=unzipSync(readFileSync('dist/mvp-proposal-comparison.xlsx'));
+assert(strFromU8(workbook['xl/workbook.xml']).includes('Worked example'));
+for(const sheet of [1,2]){
+  const src=strFromU8(workbook['xl/worksheets/sheet'+sheet+'.xml']);
+  for(const key of ['sqref="B6:C8"','sqref="B12:C17"','Included,Extra,Open,Excluded','COUNTIF(B18:C18','Check extras','Check scope','Check prices'])assert(src.includes(key),key);
+  if(sheet===2){
+    for(const [col,base,extras,fees] of [['B',6000,2100,150],['C',7500,0,100]]){
+      for(const [n,value] of [base,extras,fees,base+extras+12*fees].entries()){
+        const cell=src.split('<c r="'+col+(6+n)+'"')[1].split('</c>')[0];
+        assert(cell.includes('<v>'+value+'</v>'));
+      }
+    }
+    assert(src.includes('B costs $1,200.00 less in year one.'));
+  }
+}
+console.log('Startup proposal prices, cached totals, scope checks and workbook links passed.');
 assert(html.includes('id="launch-weeks"')&&html.includes('href="/startup-break-even.xlsx"'));
 assert.equal(readFileSync('dist/startup-break-even.xlsx').subarray(0,2).toString(),'PK');
 console.log('5,353 startup launch dates and volumes, thresholds, example and workbook link passed.');
