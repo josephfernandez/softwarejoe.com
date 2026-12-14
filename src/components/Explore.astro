@@ -1,0 +1,55 @@
+---
+const discoveries=[
+  ['Language','Can a machine learn that the Moon is made of cheese?','Change the next word','/blog/how-does-ai-work/','moon'],
+  ['Time','Can an hour pass between 1:30 and 1:30?','Try the clock change','/time-duration-calculator/#changes','clock'],
+  ['Sound','Can a second voice change an appointment?','Inspect what the software heard','/blog/ai-voice-agent-testing/','sound'],
+  ['Vision','How did a scanner turn 36 into 4,136?','See the handwriting','/blog/invoice-ocr-accuracy/','vision'],
+  ['Software','Can a canceled order come back to life?','Replay the messages','#engineering','order'],
+  ['Numbers','When does rounding your hours cost you time?','Compare two time cards','/time-to-decimal/#experiment','math']
+];
+---
+<section id="explore" aria-labelledby="explore-title">
+  <div class="top">
+    <h1 id="explore-title">Explore software and AI</h1>
+    <button hidden type="button">Surprise me ↗</button>
+  </div>
+  <p>Pick a question and see for yourself. No special background or account needed.</p>
+  <div class="ideas">
+    {discoveries.map(([theme,title,action,href,id])=><a href={href} data-cta={'explore_'+id}>
+      <small>{theme}</small><strong>{title}</strong><span>{action} →</span>
+    </a>)}
+  </div>
+</section>
+<script>
+  const root=document.querySelector('#explore')!;
+  const items=Array.from(root.querySelectorAll('a'));
+  const button=root.querySelector('button')!;
+  button.hidden=false;
+  button.onclick=()=>{
+    let last=-1;
+    try{last=Number(sessionStorage.getItem('joe.explore')??-1)}catch{}
+    const options=items.map((a,i)=>i).filter(i=>i!==last);
+    const chosen=options[Math.floor(Math.random()*options.length)];
+    try{sessionStorage.setItem('joe.explore',String(chosen))}catch{}
+    (window as any).gtag?.('event','explore_random');
+    items[chosen].click();
+  };
+  for(const item of items)item.addEventListener('click',()=>{(window as any).gtag?.('event','explore_open')},{once:true});
+</script>
+<style>
+  section{margin:48px 0 38px;scroll-margin-top:95px}
+  .top{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:18px}
+  h1{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.045em;line-height:1.1}
+  button{background:#143d32;color:white;font:700 1rem 'DM Sans',sans-serif;cursor:pointer;padding:10px 20px;border-radius:28px;min-height:44px;border:0}
+  p{font-size:1.05rem;color:var(--text-muted);margin-bottom:24px}
+  .ideas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  a{background:#fff;border:1px solid #cdded3;border-radius:19px;padding:21px;display:flex;flex-direction:column;text-decoration:none;color:var(--text)}
+  a:first-child{background:#133c34;color:white}
+  a:first-child :is(small,span){color:#ffe394}
+  small{font:700 .87rem monospace;text-transform:uppercase;letter-spacing:.06em;color:#49615b}
+  strong{font-size:1.33rem;line-height:1.2;letter-spacing:-.035em;margin:14px 0 20px}
+  span{margin-top:auto;color:var(--accent);font-size:1rem;font-weight:700}
+  a:hover span,button:hover{text-decoration:underline;text-underline-offset:4px}
+  @media(max-width:860px){.ideas{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:590px){.ideas{grid-template-columns:1fr}a{padding:15px 18px}strong{margin:5px 0 9px;font-size:1.17rem}}
+</style>

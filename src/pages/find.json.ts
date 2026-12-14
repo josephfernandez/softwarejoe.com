@@ -23,6 +23,7 @@ const pages = [
   ['/automation-quiz/', 'Lesson', 'Test five AI and automation examples', 'quiz practice failures workshop slides'],
   ['/learn/', 'Lesson', 'Learn software engineering', 'practice code programming interactive examples quiz student beginners lessons'],
   ['/tools/', 'Tool', 'Browse all tools and templates', 'calculator calculators excel spreadsheets worksheets downloads free'],
+  ['/explore/', 'Guide', 'Explore software and AI', 'experiments curiosity interactive discover try fun demonstrations playground'],
   ['/research/', 'Research', 'Explore Joe’s research and tests', 'studies datasets data methods source experiments evidence'],
   ['/blog/', 'Guide', 'Browse all guides', 'blog articles writing newsletter rss'],
   ['/about/', 'About', 'Meet Joe Fernandez', 'who biography experience meta resume background portfolio about'],
@@ -36,6 +37,7 @@ const pages = [
   ['/quote-automation/', 'Service', 'Automate quotes and estimates', 'quote automation services bids pricing'],
 ];
 const extras: Record<string,string> = {
+  'how-does-ai-work': 'how ai works artificial intelligence explained generative language models llm tokens predict predictor prediction next word machine learning text playground experiment moon cheese',
   'how-much-does-custom-software-cost': 'pricing prices price budget app custom integration cost development rates software project quote comparison bids',
   'custom-software-for-startups': 'startup prototype scope python order pickup tests',
   'ai-chatbot-for-small-business': 'chatbots affordably affordable chatbot pricing calculator ROI cost break even excel audit monthly',

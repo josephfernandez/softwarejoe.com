@@ -1,12 +1,13 @@
 ---
 const examples=[
-  {id:'calls',name:'Missed calls',question:'Can an after-hours caller request a time without getting a false booking?',action:'Try the AI receptionist',href:'/ai-assistant-setup/#call-demo'},
-  {id:'invoices',name:'Invoice errors',question:'You ordered 14 bins. Only 12 arrived. Would your system flag the extra $36 before you paid the bill?',action:'Check the sample invoice',href:'/invoice-automation/#office-demo'},
-  {id:'startup',name:'New app',question:'A customer checks in twice at one pickup point. Should both locations show as ready?',action:'Test the startup prototype',href:'/blog/custom-software-for-startups/?pickups=AA#pickup-lab'}
+  {id:'moon',name:'AI',question:'Can you teach a computer that the Moon is made of cheese?',action:'Train a tiny language model',href:'/blog/how-does-ai-work/'},
+  {id:'calls',name:'Calls',question:'Can an after-hours caller request a time without getting a false booking?',action:'Try the AI receptionist',href:'/ai-assistant-setup/#call-demo'},
+  {id:'invoices',name:'Invoices',question:'You ordered 14 bins. Only 12 arrived. Would your system flag the extra $36 before you paid the bill?',action:'Check the sample invoice',href:'/invoice-automation/#office-demo'},
+  {id:'startup',name:'Apps',question:'A customer checks in twice at one pickup point. Should both locations show as ready?',action:'Test the startup prototype',href:'/blog/custom-software-for-startups/?pickups=AA#pickup-lab'}
 ];
 ---
 <section id="business-demo" aria-labelledby="business-title">
-  <h3 id="business-title">What’s on your plate?</h3>
+  <h3 id="business-title">What are you curious about?</h3>
   <div role="group" aria-labelledby="business-title" hidden>
     {examples.map((e,i)=><button type="button" aria-pressed={i===0?'true':'false'} aria-controls={'demo-'+e.id} data-case={e.id}>{e.name}</button>)}
   </div>

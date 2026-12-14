@@ -1,0 +1,80 @@
+---
+import {starter,examples} from '../lib/tiny-language-model.mjs';
+---
+<p>What if you could teach a computer that the Moon is made of cheese? I built a tiny language model you can change in your browser. It learns from eight lines of text. You can inspect every one.</p>
+<section id="moon-lab" aria-label="Next word predictor">
+  <div class="sky">
+    <svg viewBox="0 0 120 112" aria-hidden="true" width="112" height="104">
+      <path d="M14 9v14M7 16h14m85 59v16m-8-8h16M95 5v10m-5-5h10" stroke="#ffe394" stroke-linecap="round" stroke-width="3"/>
+      <circle cx="58" cy="55" r="42" fill="var(--moon)"/>
+      <path d="M58 13a42 42 0 0 1 19 79Q111 46 58 13" fill="#552507" opacity=".12"/>
+      <g fill="#452b18" opacity=".18"><circle cx="49" cy="27" r="6"/><circle cx="75" cy="33" r="4"/><circle cx="38" cy="78" r="6"/><circle cx="31" cy="69" r="3"/><circle cx="79" cy="72" r="5"/></g>
+      <path d="M43 48v5m26-5v5m-18 9q6 6 11 0" stroke="#143730" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <path d="M17 90q-20 25 39-2t58-45" fill="none" stroke="#fa9770" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <div><small>Next word predictor</small><div id="phrase">{starter} <mark id="guess">rock</mark></div></div>
+  </div>
+  <div class="paper">
+    <div id="chances" aria-label="Next word probabilities">
+      <div><b>rock</b><meter min="0" max="3" value="2" aria-label="rock"></meter><span>2/3 · 67%</span></div>
+      <div><b>cheese</b><meter min="0" max="3" value="1" aria-label="cheese"></meter><span>1/3 · 33%</span></div>
+    </div>
+    <div role="status" id="explain">“Moon is made of” occurs three times. Twice it’s followed by “rock.”</div>
+    <div id="lab-controls" hidden>
+      <div class="actions"><button id="cheese">Add two cheese lines</button><button id="draw">Draw a word</button><button id="restart">Reset</button></div>
+      <div class="memory"><span>Look back</span><button aria-pressed="false" data-depth="2">2 words</button><button aria-pressed="true" data-depth="4">4 words</button></div>
+      <details id="remix">
+        <summary>See the training text or try your own</summary>
+        <label for="training">Training examples · one per line</label>
+        <textarea id="training" maxlength="2000" rows="8" spellcheck="false" autocomplete="off">{examples.join('\n')}</textarea>
+        <label for="prompt">Start a phrase</label>
+        <input type="text" id="prompt" value={starter} maxlength="100" autocomplete="off"/>
+        <small>Try “a window is made of” with 4 words. Your text stays in this tab. Use made-up examples.</small>
+        <button id="apply-model">Update predictions</button>
+      </details>
+      <button id="share-moon">Copy the original experiment link</button>
+      <div id="copy-note" role="status"></div>
+    </div>
+    <noscript>With JavaScript off, follow the numbers below. Two more cheese lines make cheese the favorite at 3 out of 5.</noscript>
+  </div>
+</section>
+<script>
+  import '../lib/moon-lab.js';
+</script>
+<style>
+  #moon-lab{--moon:#fff1cd;border:1px solid #90b3a7;border-radius:23px;overflow:hidden;background:white;margin:20px auto 32px;box-shadow:0 6px #dfebdf;line-height:1.42}
+  .sky{background:#123b36;color:#fffdf4;padding:18px 22px;display:flex;gap:20px;align-items:center}
+  .sky svg{flex:none;height:auto;width:clamp(70px,15vw,116px)}
+  .sky small{font:700 .8rem monospace;text-transform:uppercase;letter-spacing:.075em;color:#acdbca}
+  #phrase{font-size:clamp(1.3rem,4vw,1.95rem);font-weight:700;letter-spacing:-.04em;overflow-wrap:anywhere}
+  #phrase :global(mark){color:#183d35;background:#ffe393;border-radius:7px;padding:0 6px}
+  .paper{padding:20px 24px;font-size:1rem}
+  #chances{display:grid;gap:9px;max-height:206px;overflow:auto;font-variant-numeric:tabular-nums}
+  #chances :global(div){display:grid;align-items:center;grid-template-columns:minmax(70px,1fr) 3fr auto;gap:12px}
+  #chances :global(b){overflow-wrap:anywhere}
+  #chances :global(meter){width:100%;height:24px;border:0;min-width:0;background:transparent}
+  #chances :global(meter::-webkit-meter-bar){border:none;background:#e9efe9;border-radius:9px}
+  #chances :global(meter::-webkit-meter-optimum-value){background:#17806b;border-radius:9px}
+  #explain{margin:15px 0;font-size:1rem;overflow-wrap:anywhere}
+  button,textarea,input{background:#fff;border:1px solid #82a69a;padding:9px 13px;border-radius:12px;font:inherit;font-size:1rem;color:var(--text)}
+  button,summary{font-weight:700;color:var(--accent);cursor:pointer;min-height:44px}
+  button:hover,summary:hover{text-decoration:underline}
+  button[aria-pressed=true],#cheese,#apply-model{background:#113e36;color:white;border-color:#113e36}
+  button:disabled{opacity:.55;cursor:default}
+  .actions,.memory{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .memory{border-top:1px solid #d4ded8;margin:16px 0 7px;padding-top:14px}
+  .memory button{font-size:.94rem;border-radius:25px}
+  summary{padding:10px 0}
+  label{font-weight:650;font-size:.95rem}
+  textarea,input{display:block;width:100%;margin:5px 0 13px;background:#fffaf0}
+  textarea{font:1rem/1.45 monospace;resize:vertical}
+  details small{display:block;margin-bottom:10px}
+  #share-moon{padding-inline:0;border:0;text-decoration:underline;text-underline-offset:4px;text-align:left;font-size:.94rem}
+  @media(max-width:520px){
+    .sky{gap:8px;padding:14px 12px}.paper{padding:14px}.sky small{font-size:.7rem}
+    #chances :global(div){gap:7px;font-size:.93rem;grid-template-columns:minmax(52px,1fr) 1.6fr auto}
+    .memory button{font-size:.87rem;padding:7px 10px}
+    button{font-size:.93rem;flex:auto}
+    #cheese{flex-basis:100%}
+  }
+</style>

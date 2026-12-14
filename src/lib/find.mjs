@@ -4,7 +4,10 @@ function words(text) {
 }
 
 export function findPages(index, input) {
-  if (!input.trim()) return index.slice(0, 5);
+  if (!input.trim()) {
+    const shortcuts=['/blog/how-does-ai-work/', '/time-duration-calculator/', '/custom-software-development/', '/explore/', '/#book'];
+    return shortcuts.map(url=>index.find(page=>page[0]===url)).filter(Boolean);
+  }
   const all = words(input);
   const preferred = new Map([
     ['hire joe','/#book'], ['get a quote','/#book'], ['about','/about/'], ['about joe','/about/'],

@@ -3,17 +3,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Booking from '../components/Booking.astro';
-import ResearchPreview from '../components/ResearchPreview.astro';
-import OrderTest from '../components/OrderTest.astro';
-import BusinessDemo from '../components/BusinessDemo.astro';
 
 import OfferList from '../components/OfferList.astro';
 import { menu } from '../categories';
 import { getPortrait } from '../portrait';
 
-const title = 'Software Joe | Custom Software & Workflow Automation';
+const title = 'Software Joe | Explore AI, Free Tools & Custom Software';
 const description =
-  'Work directly with Joe Fernandez, a senior software engineer. Try a live invoice or order demo, compare project costs and plan a custom app or integration.';
+  'Play with a tiny language model, try everyday calculators or work with Joe Fernandez on a custom app. Explore how software works with hands-on experiments.';
 ---
 
 <BaseLayout title={title} description={description} image="/og/home.png">
@@ -60,14 +57,13 @@ const description =
     <header class="intro">
       <div class="greeting">
         <h1>Hi, I’m <span>Joe.<svg viewBox="0 0 170 24" aria-hidden="true"><path d="M4 19Q64 -1 165 10Q118 9 46 21" fill="none" stroke="#ed693e" stroke-linecap="round" stroke-width="6"/></svg></span></h1>
-        <h2>I build custom apps and connect the tools you already use.</h2>
+        <h2>I build software and show you how it works.</h2>
       </div>
       <div class="bio">
-        <p>I’m <a href="/about/" data-cta="hero_about">Joe Fernandez</a>, a senior software engineer. I bring my experience with payments and AI training data at Meta to startups and small businesses.</p>
-        <BusinessDemo />
-        <div class="actions">
-          <a class="cta-button" href="#book" data-cta="hero_book">Book a free 30-min call <span aria-hidden="true">→</span></a>
-          <a class="story" href="#engineering" data-cta="hero_engineering">See how I test my work ↓</a>
+        <p>I’m <a href="/about/" data-cta="hero_about">Joe Fernandez</a>, a senior software engineer. I’ve worked on payments and AI training data at Meta. Now I build custom apps and interactive experiments.</p>
+        <div class="paths">
+          <a class="cta-button" href="/explore/" data-cta="home_explore" data-path="explore">Explore software &amp; AI <span aria-hidden="true">→</span></a>
+          <a class="story" href="#build" data-cta="home_hire" data-path="services">Work with me</a>
         </div>
       </div>
       <figure>
@@ -80,143 +76,86 @@ const description =
         </svg>
       </figure>
     </header>
-    <nav class="paths" aria-label="Start here">
-      <a href="#build" data-cta="home_hire" data-path="services"><strong>Work with me <span>→</span></strong>Build an app or automate a task.</a>
-      <a href="/tools/" data-cta="home_use" data-path="tools"><strong>Use a free tool <span>→</span></strong>Check hours, prices or project costs.</a>
-      <a href="/blog/how-much-does-custom-software-cost/#software-estimate" data-cta="home_budget" data-path="budget"><strong>Price a project <span>→</span></strong>Estimate setup and running costs.</a>
-    </nav>
     <script>
-      if(location.hash==='#bug-hunt')location.replace('/learn/'+location.search+'#bug-hunt');
-      document.querySelectorAll<HTMLAnchorElement>('.paths a[data-path]').forEach(link=>{
+      const destinations:Record<string,string>={'#bug-hunt':'/learn/','#engineering':'/explore/','#explore':'/explore/','#business-demo':'/explore/'};
+      function legacyAnchor(){
+        const page=destinations[location.hash];
+        if(page)location.replace(page+location.search+location.hash);
+      }
+      legacyAnchor();
+      window.addEventListener('hashchange',legacyAnchor);
+      document.querySelectorAll<HTMLAnchorElement>('a[data-path]').forEach(link=>{
         link.addEventListener('click',()=>{
           (window as any).gtag?.('event','home_path_'+link.dataset.path);
         },{once:true});
       });
     </script>
-    <OrderTest />
     <section id="build" aria-labelledby="offer-title">
-      <span id="services" aria-hidden="true"></span>
-      <h2 id="offer-title">What can I build for you?</h2>
-      <p class="promise">I’ll scope the project with you, quote a fixed price for the agreed work and write the code myself. You get the software and its documentation.</p>
+      <span id="services"></span>
+      <span id="process"></span>
+      <h2 id="offer-title">How I can help</h2>
       <OfferList />
-      <p class="more">Unsure where to start? <a href="#book" data-cta="home_consult">Walk me through one task on a free call →</a></p>
+      <p id="how">I’ll scope the first version with you, quote a fixed price and write the code myself. <a href="/blog/how-much-does-custom-software-cost/#software-estimate" data-cta="home_budget" data-path="budget">Estimate your project cost →</a></p>
     </section>
-    <section class="next" id="process">
-      <div id="how">
-        <h2>Show me one task.</h2>
-        <p>Bring a blank form, an old quote or a question your team gets every day. On our first call, we’ll walk through it together and decide what’s worth changing.</p>
-        <p>I’m based in <a href="/software-developer-ventura-county/">Ventura County, California</a> and work remotely worldwide.</p>
-        <p><a href="tel:+16508046179" data-cta="hero_phone">Call 650-804-6179</a> · <a href="https://www.linkedin.com/in/jfernandez1988/" data-cta="hero_linkedin">My LinkedIn</a></p>
-      </div>
-      <aside>
-        <h2>Worth automating?</h2>
-        <p>Enter how often a task happens and how long it takes to see when the setup could pay for itself. Weighing a software purchase? <a href="/blog/build-vs-buy-software/" data-cta="home_build_buy">Compare buying, connecting and building.</a></p>
-        <a href="/automation-roi-calculator/" data-cta="home_calculator">Try the free ROI calculator →</a>
-        <p>Planning a build? <a href="/blog/how-much-does-custom-software-cost/#developer-rates" data-cta="home_rates">See what 222 developer rates mean for your budget.</a></p>
-      </aside>
-    </section>
-    <section class="quick-tools" aria-labelledby="tools-title">
-      <h2 id="tools-title">Free tools for your business</h2>
-      <div class="tool-groups">
-        <div>
-          <h3>Time and shifts</h3>
-          <a href="/time-duration-calculator/" data-cta="home_duration">Time between two clocks →</a>
-          <a href="/clock-out-calculator/" data-cta="home_clock">When can I clock out? →</a>
-          <a href="/time-card-calculator/" data-cta="home_card">Weekly time card →</a>
-          <a href="/time-to-decimal/" data-cta="home_decimal">Time to decimal →</a>
-        </div>
-        <div>
-          <h3>Plan an automation</h3>
-          <a href="/automation-roi-calculator/" data-cta="home_roi">Automation ROI calculator →</a>
-          <a href="/blog/ai-receptionist-vs-answering-service/#answering-cost" data-cta="home_call_cost">Compare call services →</a>
-          <a href="/blog/cost-of-manual-data-entry/#study" data-cta="home_entry_cost">Price manual data entry →</a>
-          <a href="/blog/build-vs-buy-software/#decision" data-cta="home_buy">Build or buy software? →</a>
-        </div>
-        <div>
-          <h3>Plan a project</h3>
-          <a href="/business-days-calculator/" data-cta="home_days">Business days calculator →</a>
-          <a href="/markup-calculator/" data-cta="home_markup">Markup calculator →</a>
-          <a href="/contractor-estimate-template/" data-cta="home_estimate">Contractor estimate →</a>
-          <a href="/blog/how-much-does-custom-software-cost/#compare-quotes" data-cta="home_bids">Compare software quotes →</a>
-        </div>
-      </div>
-      <a href="/tools/" data-cta="home_tools">Browse all calculators and eight Excel worksheets →</a>
-    </section>
-    <ResearchPreview />
     <Booking />
   </main>
-  <nav class="callbar" aria-label="Quick contact">
-    <a href="tel:+16508046179" class="btn-outline" data-cta="bar_phone">Call Joe</a>
-    <a href="#book" class="cta-button" data-cta="bar_book">Book a free call</a>
-  </nav>
   <Footer />
 </BaseLayout>
 <style>
-  .home{max-width:1140px;scroll-margin-top:100px}
-  .intro{display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:auto auto;align-items:center;padding:clamp(44px,5.5vw,78px) 0;gap:20px 32px}
+  .home{max-width:1050px;scroll-margin-top:90px}
+  .intro{display:grid;grid-template-columns:1.5fr 1fr;grid-template-rows:auto auto;align-items:center;gap:22px 54px;padding:clamp(64px,9vw,128px) 0}
   .greeting{align-self:end}
-  .greeting h1{font-size:clamp(4rem,7.9vw,6.4rem);letter-spacing:-.06em;line-height:1;font-weight:850}
+  h1{font-weight:850;font-size:clamp(4.2rem,7.7vw,6.2rem);line-height:1;letter-spacing:-.067em}
   h1 span{position:relative;color:var(--accent)}
   h1 svg{position:absolute;bottom:1%;left:1%;width:105%}
-  .greeting h2{font-size:clamp(1.65rem,3vw,2.24rem);line-height:1.12;margin-top:24px;font-weight:680}
-  h2{font-size:clamp(1.65rem,3vw,2.15rem);letter-spacing:-.05em;line-height:1.15}
-  .bio{align-self:start}.bio p{font-size:1.17rem;color:var(--text-muted);line-height:1.49;max-width:550px}
-  .bio p a{font-weight:700;color:var(--accent);text-underline-offset:3px}
-  .paths{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 34px}
-  .paths a{display:block;padding:22px;border:1px solid #15393414;border-radius:17px;background:#daf1e5;text-decoration:none;color:var(--text);line-height:1.43;font-size:1rem}
-  .paths a:nth-child(2){background:#ffedba}
-  .paths a:last-child{background:#dfeefd}
-  .paths strong{display:flex;justify-content:space-between;gap:7px;align-items:center;letter-spacing:-.03em;line-height:1.17;margin-bottom:9px;font-size:1.32rem}
-  .paths a:hover strong{text-decoration:underline;text-underline-offset:4px}
-  .paths span{font-size:1.35em;line-height:1}
-  .promise{max-width:720px;margin:-7px 0 20px;color:var(--text-muted)}
-  .actions{display:flex;align-items:center;gap:26px;margin-top:26px}
-  .actions .cta-button{font-size:1.03rem;gap:14px;font-weight:700;padding:.72rem 1.4rem}
-  .cta-button span{font-size:1.36rem;line-height:1}
-  .story,.more a,.next a{color:var(--accent);font-weight:700;text-underline-offset:4px;text-decoration-thickness:1px}
-  figure{position:relative;grid-area:1/2/3/3;justify-self:center;width:min(78%,308px);background:white;padding:13px 13px 6px;transform:rotate(4deg);box-shadow:0 13px 24px #3722141a,0 2px 5px #39261326}
+  .greeting h2{font-size:clamp(1.65rem,3vw,2.34rem);line-height:1.14;letter-spacing:-.045em;max-width:24ch;margin-top:26px;font-weight:680;text-wrap:balance}
+  .bio{align-self:start}
+  .bio p,#how{font-size:1.12rem;color:var(--text-muted);line-height:1.6;max-width:49ch}
+  .bio p a{color:inherit;text-decoration:none}
+  .bio p a:hover{text-decoration:underline}
+  .paths{display:flex;align-items:center;flex-wrap:wrap;gap:8px 28px;margin-top:32px}
+  .paths a{display:inline-flex;align-items:center;min-height:48px;font-weight:700}
+  .paths .cta-button{border-radius:28px;font-size:1rem;padding:12px 22px;gap:16px}
+  .cta-button span{font-size:1.35em;line-height:1}
+  .story,#how a{color:var(--accent);text-underline-offset:5px;font-weight:700}
+  .story{font-size:1rem}
+  figure{position:relative;grid-area:1/2/3/3;justify-self:center;width:min(84%,302px);background:white;padding:13px 13px 6px;transform:rotate(4deg);box-shadow:0 16px 32px #37221418,0 2px 5px #39261321}
   figure img{display:block;width:100%;height:auto}
   figcaption{text-align:center;font:650 2.05rem/1.46 'Caveat',cursive;white-space:nowrap}
   .sun{position:absolute;top:-10%;right:-13%;width:33%;transform:rotate(10deg)}
-  #build h2{margin-bottom:22px}
-  #services{display:block}
-  #services,#process,#how{scroll-margin-top:96px}
-  .more{margin:24px auto 0;text-align:center;color:var(--text-muted);font-size:1rem}
-  .next{display:grid;grid-template-columns:1.4fr 1fr;align-items:center;gap:8%;border-top:1px solid var(--border);margin-top:60px;padding:56px 0 0}
-  .next p{margin:14px 0;color:var(--text-muted)}aside{border:1px solid var(--border);padding:32px;border-radius:20px;background:var(--surface)}
-  .quick-tools{margin-top:44px;padding-top:36px;border-top:1px solid var(--border)}
-  .tool-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:14px;margin:20px 0 12px}
-  .tool-groups div{background:#e5f3eb;border-radius:16px;padding:18px 22px 12px}
-  .tool-groups div:nth-child(2){background:#fff0c8}
-  .tool-groups div:nth-child(3){background:#e6f1fb}
-  .tool-groups h3{font-size:1.25rem;letter-spacing:-.03em;margin-bottom:6px}
-  .quick-tools a{display:block;color:var(--accent);font-weight:700;text-underline-offset:4px;line-height:1.4;padding:11px 0}
-  .tool-groups a{color:#175343;text-decoration:none}
-  .tool-groups a+a{border-top:1px solid #103b3220}
-  .tool-groups a:hover{text-decoration:underline}
-  @media(max-width:810px){
-    .home{max-width:650px;padding:0 18px}
-    .intro{grid-template-columns:1fr 29%;gap:10px 8px;padding:19px 0 11px}
-    .greeting{align-self:center}.greeting h1{font-size:clamp(2.45rem,10vw,4.2rem)}
-    .greeting h2{font-size:clamp(1.36rem,5.6vw,1.9rem);margin-top:14px}
-    figure{grid-area:1/2;width:91%;justify-self:start;padding:5px 5px 2px}
-    figcaption{font-size:clamp(.95rem,4.1vw,1.38rem);line-height:1.35}
-    .bio{grid-column:1/-1}.bio p{font-size:1rem}.actions{margin-top:6px}
-    .actions .cta-button{display:none}.story{font-size:.98rem}
-    #build h2{margin-bottom:14px;font-size:1.54rem}
-    .paths{grid-template-columns:1fr;gap:5px;margin-bottom:22px}
-    .paths a{padding:7px 15px;font-size:.94rem}
-    .paths strong{font-size:1.1rem;margin-bottom:2px}
-    .more{text-align:left;margin-top:16px}
-    .next{display:block;margin-top:32px;padding-top:32px}.next aside{margin-top:28px;padding:24px}
+  #build{padding:48px 0 38px;border-top:1px solid var(--border)}
+  #build,#services,#process,#how{scroll-margin-top:90px}
+  #build h2{font-size:clamp(1.65rem,3vw,2rem);letter-spacing:-.045em;margin-bottom:23px}
+  #how{margin:24px 0 0;max-width:65ch;font-size:1rem}
+  #how a{display:inline-block}
+  .home #build :global(.offers){gap:0;display:block}
+  .home #build :global(.offer){display:grid;grid-template-columns:1fr 32px;background:none;border-radius:0;border-bottom:1px solid var(--border);padding:18px 0}
+  .home #build :global(.offer svg){display:none}
+  .home #build :global(.offer h3){font-size:1.2rem;margin:0}
+  .home #build :global(.offer p){margin-top:4px;font-size:1rem}
+  .home #build :global(.offer span){position:static;text-align:center;align-self:center;color:var(--accent)}
+  .home #build :global(.offer:hover){box-shadow:none}
+  .home #build :global(.offer:hover h3){text-decoration:underline;text-underline-offset:4px}
+  @media(min-width:781px) and (max-width:1140px){.sun{right:-7%}figure{width:76%}}
+  @media(max-width:780px){
+    .home{max-width:570px;padding:0 24px}
+    .intro{grid-template-columns:1fr 33%;gap:23px 8px;padding:clamp(52px,10vh,92px) 0}
+    .greeting{align-self:center}h1{font-size:clamp(2.6rem,10.3vw,4.1rem)}
+    .greeting h2{font-size:clamp(1.28rem,5.45vw,1.8rem);margin-top:20px}
+    figure{grid-area:1/2;width:92%;padding:6px 6px 2px;justify-self:start}
+    figcaption{font-size:clamp(.85rem,4.1vw,1.42rem)}
+    .bio{grid-column:1/-1}.bio p{font-size:1.05rem;line-height:1.55}
+    .paths{margin-top:24px;gap:6px 16px}
+    .paths .cta-button{padding:10px 16px;gap:9px}
+    .paths a{font-size:.95rem}
+    .greeting h2{max-width:16ch}
+    #build{padding:32px 0 16px}
+    #build h2{margin-bottom:8px}
   }
-  @media(max-width:360px){
-    figcaption{font-size:.76rem}
-    .callbar a{padding:.5rem .25rem;font-size:.93rem}
-  }
-  @media(min-width:811px) and (max-height:920px){
-    .intro{padding-block:32px;gap:14px 32px}.greeting h1{font-size:4.8rem}
-    .greeting h2{font-size:1.9rem;margin-top:17px}.actions{margin-top:18px}
-    figure{max-width:260px}
+  @media(max-width:430px){.paths .cta-button span{display:none}.paths .cta-button{font-size:.92rem}}
+  @media(max-width:380px){
+    .home{padding:0 17px}.paths{gap:6px 14px}
+    .paths a{font-size:.87rem}.paths .cta-button{padding-inline:10px;font-size:.85rem}
+    h1{font-size:2.24rem}.intro{padding:48px 0}
   }
 </style>

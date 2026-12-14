@@ -7,7 +7,7 @@ import sheets from '../worksheets.json';
 import { tools } from '../lib/tool-releases.mjs';
 
 const feeds = [
-  ['tools', 'Business tools', '/tools.xml'],
+  ['tools', 'Free tools', '/tools.xml'],
   ['articles', 'Articles and research', '/rss.xml'],
 ];
 
@@ -35,15 +35,15 @@ const calculators = [
     <header>
       <div>
         <h1>Free tools and <span>templates</span></h1>
-        <p>Price a job, compare software quotes or check what automation could save your team. Use the calculators right here, without a login.</p>
+        <p>Check the hours between two times, plan a deadline or price a job. Use the calculators right here, without a login.</p>
         <nav aria-label="Jump to tools"><a href="#calculators">Calculators</a><a href="#sheets">Excel worksheets</a><a href="/timesheet-template/" data-cta="tools_timesheet">Timesheets →</a><a href="#updates" data-cta="tools_updates">What’s new</a></nav>
       </div>
-      <aside aria-label="Business tools">
+      <aside aria-label="Free tools">
         <div class="tab">What do you need to do?</div>
+        <a href="/time-duration-calculator/" data-cta="quick_duration">How long between two times? →</a>
         <a href="/automation-roi-calculator/" data-cta="quick_roi">What could automation save me? →</a>
         <a href="/blog/how-much-does-custom-software-cost/#compare-quotes" data-cta="quick_quotes">Compare two software quotes →</a>
         <a href="/contractor-estimate-template/" data-cta="quick_estimate">Price a job for a customer →</a>
-        <a href="/time-duration-calculator/" data-cta="quick_duration">How long between two times? →</a>
         <a href="/clock-out-calculator/" data-cta="quick_clock">When can I clock out? →</a>
         <a href="/time-card-calculator/" data-cta="quick_hours">Add up my shifts →</a>
         <a href="/time-to-decimal/" data-cta="quick_decimal">Turn minutes into decimal hours →</a>
@@ -57,7 +57,7 @@ const calculators = [
       </div>
     </section>
     <section id="updates">
-      <h2>New business tools</h2>
+      <h2>New tools</h2>
       <div class="latest">
         {tools.slice(0,3).map(item=><a href={item.path} data-cta={'latest_'+item.path.slice(1,-1)}>
           <strong>{item.title} →</strong>
@@ -114,7 +114,7 @@ const calculators = [
     button.hidden=false;
     button.onclick=async()=>{
       const address=button.closest('.feed')!.querySelector('code')!.textContent!.trim();
-      const name=button.dataset.copyFeed==='tools'?'Business tools':'Articles and research';
+      const name=button.dataset.copyFeed==='tools'?'Free tools':'Articles and research';
       try{
         await navigator.clipboard.writeText(address);
         status.textContent=name+' feed address copied.';

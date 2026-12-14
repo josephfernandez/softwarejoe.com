@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Explore from '../components/Explore.astro';
+import OrderTest from '../components/OrderTest.astro';
+import BusinessDemo from '../components/BusinessDemo.astro';
+---
+<BaseLayout title="Interactive AI & Software Experiments | Software Joe" description="Teach a tiny language model, see a clock repeat an hour or replay a lost order. Pick an experiment and discover how software works. No signup." image="/og/how-does-ai-work.png">
+  <Nav />
+  <main>
+    <Explore />
+    <OrderTest />
+    <section id="more">
+      <div>
+        <h2>Try a real-world example</h2>
+        <p>I’m <a href="/about/">Joe Fernandez</a>. I build little experiments to see where software breaks. If you like digging into the evidence, <a href="/research/">explore the data and code</a>.</p>
+        <a href="/tools/">Browse free tools →</a>
+      </div>
+      <BusinessDemo />
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+<style>
+  main{max-width:1090px}
+  #more{display:grid;grid-template-columns:1fr 1fr;gap:38px;align-items:center;margin:44px auto 72px}
+  #more h2{letter-spacing:-.04em;line-height:1.16}
+  #more p{font-size:1.05rem;line-height:1.5;margin:14px 0}
+  #more a{color:var(--accent);font-weight:700;text-underline-offset:4px}
+  @media(max-width:740px){#more{display:block}}
+</style>

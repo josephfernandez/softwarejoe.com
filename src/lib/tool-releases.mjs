@@ -38,4 +38,4 @@ const releases = [
 // Keep historical URLs available. The public tools feed is for business owners.
 export const tools = releases.filter(r=>r[2]==='Work').map(([published,slug,topic,title,description])=>
   ({ published, path: '/'+slug+'/', topic, title, description }));
-export const feedTitle = 'Software Joe’s business tools';
+export const feedTitle = 'Software Joe’s everyday and business tools';
