@@ -23,6 +23,15 @@ export const rounding = {
 };
 export const studies = [
   {
+    slug:'how-many-hours-in-a-month',id:'months',heading:'Weekdays and work hours across 4,800 months',
+    source:'Software Joe · Gregorian calendar · December 14, 2026',original:'https://aa.usno.navy.mil/faq/leap_years',
+    finding:'1,715 of 4,800',sub:'Months with exactly 22 weekdays',
+    description:'Count Monday through Friday in each calendar month from 2000 through 2399. Compare calendar hours with eight-hour weekdays.',
+    caveat:'The counts include holidays and assume 24 hours per calendar day. Actual shifts vary by workplace.',
+    csv:'monthly-hours.csv',code:'monthly-hours.py.txt',period:'2000-01-01/2399-12-31',
+    published:'2026-12-14',fragment:'#calendar-study'
+  },
+  {
     slug:'what-is-a-token-in-ai',id:'formats',heading:'CSV vs JSON token counts',
     source:'Software Joe · tiktoken 0.14.0 · December 13, 2026',original:'https://github.com/openai/tiktoken',
     finding:'115 vs 263',sub:'Tokens in ten calendar rows as CSV vs compact JSON objects with o200k_base',
@@ -131,7 +140,7 @@ export function dataRecord(study: typeof studies[number]) {
     creator:{'@type':'Person','@id':site+'/about/#joe',name:'Joe Fernandez',url:site+'/about/'},
     publisher:{'@type':'Organization','@id':site+'/#business',name:'Software Joe'},
     datePublished:study.published ?? '2026-12-12',temporalCoverage:study.period,
-    ...(['voice','document','webhook','pickups','formats'].includes(study.id) ? {measurementTechnique:study.source} : {isBasedOn:study.original}), citation:study.source,
+    ...(['voice','document','webhook','pickups','formats','months'].includes(study.id) ? {measurementTechnique:study.source} : {isBasedOn:study.original}), citation:study.source,
     distribution:{'@type':'DataDownload',encodingFormat:'text/csv',contentUrl:site+'/'+study.csv}
   };
 }

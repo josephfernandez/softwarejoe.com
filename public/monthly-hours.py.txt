@@ -1,0 +1,16 @@
+"""Rebuild the Software Joe monthly reference with Python 3 and the standard library.
+Run python monthly-hours.py > monthly-hours.csv after saving this file as monthly-hours.py.
+https://softwarejoe.com/blog/how-many-hours-in-a-month/#calendar-study
+"""
+from calendar import monthrange
+from datetime import date
+import csv
+import sys
+
+out = csv.writer(sys.stdout, lineterminator="\n")
+out.writerow(["Year", "Month", "Days", "Calendar hours at 24 per day", "Monday to Friday days", "Work hours at 8 per weekday"])
+for year in range(2000, 2400):
+    for month in range(1, 13):
+        days = monthrange(year, month)[1]
+        weekdays = sum(date(year, month, day).weekday() < 5 for day in range(1, days + 1))
+        out.writerow([year, month, days, days * 24, weekdays, weekdays * 8])

@@ -1,0 +1,127 @@
+---
+import {months,countMonth} from '../lib/month-hours.mjs';
+const initial=countMonth(2027,3);
+---
+<p>A month has <strong>672, 696, 720 or 744 hours</strong> when you count 24 hours per day. A 30-day month has 720. A 31-day month has 744. Work hours depend on which days you work.</p>
+<section id="month-plan" aria-labelledby="month-title">
+  <h2 id="month-title">Monthly hours calculator</h2>
+  <noscript>March 2027 · Sample schedule</noscript>
+  <div class="settings" hidden>
+    <label>Month<select id="mp-month">{months.map((name,i)=><option value={i+1} selected={i===2}>{name}</option>)}</select></label>
+    <label>Year<input type="text" id="mp-year" inputmode="numeric" value="2027" maxlength="4" /></label>
+    <label>Hours per day<input type="text" id="mp-shift" inputmode="decimal" value="8" /></label>
+  </div>
+  <div role="alert" id="mp-error"></div>
+  <div id="mp-result">
+    <div class="metrics" role="status" aria-atomic="true">
+      <div>Calendar hours<strong id="mp-total">{initial.calendar}</strong><span id="mp-days">31 days × 24</span></div>
+      <div>Work hours<strong id="mp-work">{initial.hours}</strong><span id="mp-count">23 days × 8</span></div>
+    </div>
+    <p id="mp-hint">Monday through Friday, before holidays and time off.</p>
+    <div class="week" aria-hidden="true">{['M','T','W','T','F','S','S'].map(name=><span>{name}</span>)}</div>
+    <div class="week" id="mp-grid" role="group" aria-label="Workdays" aria-describedby="mp-hint">
+      {initial.dates.map(({day,working})=><span class:list={{on:working}}>{day}</span>)}
+    </div>
+    <div class="actions" hidden>
+      <button id="mp-reset" type="button">Reset to weekdays</button>
+      <button id="mp-save" type="button">Download CSV ↓</button>
+    </div>
+    <noscript>Green dates are weekdays. Enable JavaScript to change the schedule or download all 4,800 months below.</noscript>
+  </div>
+</section>
+<script>
+  import {months,countMonth,scheduleCSV} from '../lib/month-hours.mjs';
+  const root=document.getElementById('month-plan')!;
+  const field=(id:string)=>root.querySelector<HTMLInputElement>('#mp-'+id)!;
+  const text=(id:string,value:string)=>{document.getElementById(id)!.textContent=value};
+  const grid=field('grid');
+  const edits=new Map<string,Set<number>>();
+  const key=()=>field('year').value+'-'+field('month').value;
+  const read=()=>[Number(field('year').value),Number(field('month').value),Number(field('shift').value),edits.get(key())??new Set<number>()] as const;
+  let last='',tracked=false;
+  const log=(name:string)=>(window as Window & {gtag?:(...args:string[])=>void}).gtag?.('event',name);
+  function display(track:boolean){
+    const [year,month,shift,changes]=read();
+    const validYear=/^2[0-3]\d\d$/.test(field('year').value);
+    const validHours=/^(?:\d{1,2}(?:\.\d{1,2})?|\.\d{1,2})$/.test(field('shift').value)&&shift>0&&shift<=24&&Number.isInteger(shift*4);
+    const message=!validYear?'Choose a year from 2000 to 2399.':!validHours?'Use 0.25 to 24 hours in quarter-hour steps.':'';
+    text('mp-error',message);
+    field('result').hidden=!!message;
+    field('shift').setAttribute('aria-invalid',String(!validHours));
+    field('year').setAttribute('aria-invalid',String(!validYear));
+    const name=months[month-1];
+    grid.setAttribute('aria-label', validYear?'Workdays in '+name+' '+year:'Workdays');
+    if(message)return;
+    const plan=countMonth(year,month,shift,changes);
+    text('mp-total',String(plan.calendar));
+    text('mp-work',String(plan.hours));
+    text('mp-days',plan.days+' days × 24');
+    text('mp-count',plan.workdays+(plan.workdays===1?' day × ':' days × ')+shift);
+    if(key()!==last){
+      grid.replaceChildren(...plan.dates.map(({day,weekday})=>{
+        const button=document.createElement('button');
+        button.type='button';
+        button.textContent=String(day);
+        button.setAttribute('aria-label',['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][weekday]+', '+name+' '+day+', '+year);
+        if(day===1)button.style.gridColumnStart=String(plan.first+1);
+        return button;
+      }));
+      last=key();
+    }
+    plan.dates.forEach(({working},i)=>grid.children[i].setAttribute('aria-pressed',String(working)));
+    if(track&&!tracked){log('month_plan_used');tracked=true}
+  }
+  for(const id of ['month','year','shift'])field(id).addEventListener('input',()=>display(true));
+  grid.addEventListener('click',e=>{
+    if(!(e.target instanceof HTMLButtonElement))return;
+    const changes=read()[3],day=Number(e.target.textContent);
+    if(!changes.delete(day))changes.add(day);
+    edits.set(key(),changes);
+    display(true);
+  });
+  field('reset').onclick=()=>{edits.delete(key());display(false)};
+  field('save').onclick=()=>{
+    const url=URL.createObjectURL(new Blob([scheduleCSV(...read())],{type:'text/csv;charset=utf-8'}));
+    const link=document.createElement('a');
+    link.href=url;
+    link.download='work-hours-'+key()+'.csv';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+    log('month_plan_csv');
+  };
+  text('mp-hint','Green dates count as workdays. Select any date to switch it on or off. Holidays count until you remove them.');
+  display(false);
+  root.querySelectorAll<HTMLElement>('.settings,.actions').forEach(e=>e.hidden=false);
+  window.addEventListener('pageshow',()=>display(false));
+</script>
+<style>
+  #month-plan{background:white;border:1px solid var(--border);border-radius:22px;padding:clamp(12px,3vw,26px);margin:22px 0;line-height:1.35}
+  #month-title{font-size:1.45rem;margin:0 0 16px}
+  .settings:not([hidden]){display:grid;grid-template-columns:1.3fr .9fr 1fr;gap:12px}
+  label{display:flex;flex-direction:column;justify-content:end;font-size:.91rem;font-weight:700;min-width:0}
+  input,select,button,#mp-grid :global(button){font:inherit;cursor:pointer;border:1px solid #8d9c95;background:#fffaf1;border-radius:10px;color:var(--text);min-height:44px;padding:8px;min-width:0}
+  select,input{font-size:1rem;margin-top:5px;width:100%}
+  input{cursor:text}
+  #mp-error{color:#a03012}
+  #mp-error:not(:empty){margin-top:12px}
+  .metrics{display:grid;grid-template-columns:1fr 1fr;padding:16px 0;background:#123b32;border-radius:16px;margin:16px 0;color:white;font-size:.96rem;text-align:center}
+  .metrics div+div{border-left:1px solid #64857a}
+  .metrics strong{font-size:clamp(1.55rem,5vw,2rem);letter-spacing:-.04em;display:block;color:#ffdb88}
+  #mp-hint{font-size:.97rem;margin-bottom:14px}
+  .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center;font-size:.92rem;font-weight:700}
+  .week span{padding:6px 0}
+  #mp-grid :global(button){background:#fff;color:#475957;padding:0;border-color:#d2ded5}
+  #mp-grid :global(button[aria-pressed=true]),#mp-grid .on{color:var(--accent);background:#dbf3e6;border-color:#83b29e;box-shadow:inset 0 -3px #18745a}
+  #mp-grid :global(button:focus-visible){outline-offset:1px}
+  .actions:not([hidden]){display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:16px}
+  .actions button{font-size:.92rem;font-weight:700;color:var(--accent);border:0;background:none}
+  #mp-save{background:#09684e;border-radius:24px;color:white;padding-inline:16px}
+  @media(max-width:520px){
+    .settings:not([hidden]){grid-template-columns:1.1fr .9fr;gap:10px}
+    .settings label:last-child{grid-column:1/-1;display:grid;grid-template-columns:1.1fr .9fr;gap:10px;align-items:center}
+    #mp-shift{margin-top:0}
+    .week{gap:3px}
+    .metrics{font-size:.86rem}
+    .actions button{padding-inline:0}
+  }
+</style>

@@ -11,7 +11,7 @@ publishDate: 2026-12-13
 
 That extra Friday gives a Monday through Friday team 261 scheduled days, or **2,088 hours** before holidays. Twelve observed closures take away 96 hours. If you also take ten full vacation days on days you would have worked, that leaves **1,912 hours**.
 
-A shorter shift changes the calculation. At 7½ hours per weekday the same 249 days give you 1,867½ hours before vacation. The planner counts time available to work. Paid time off and hours on a paycheck can differ.
+A shorter shift changes the calculation. At 7½ hours per weekday the same 249 days give you 1,867½ hours before vacation. To see why two 31-day months can differ by 16 work hours, [compare January and March in the monthly hours calculator](/blog/how-many-hours-in-a-month/). The planner counts time available to work. Paid time off and hours on a paycheck can differ.
 
 ## The 30-hour difference between two four-day weeks
 

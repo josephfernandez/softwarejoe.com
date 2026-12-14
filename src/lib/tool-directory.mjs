@@ -7,6 +7,7 @@ export const toolGroups = [
     ["/clock-out-calculator/", "Clock out calculator", "Find when your shift ends with lunch or see when you’ll reach your weekly hours.", "tools_calc_7"],
     ["/time-to-decimal/", "Time to decimal", "Convert a time or a spreadsheet column and check rounding. Print the minutes chart.", "tools_calc_decimal"],
     ["/business-days-calculator/", "Business days calculator", "Count working days between dates or find a future date. Print the 2027 calendar.", "tools_calc_4"],
+    ["/blog/how-many-hours-in-a-month/", "Monthly hours calculator", "Compare calendar and work hours. Select shifts and download a daily schedule.", "tools_month_hours"],
     ["/blog/how-many-business-days-in-a-year/", "Annual work calendar", "Count working days and hours after holidays and vacation. Print the year or download each day.", "tools_calc_10"],
   ]},
   {id: 'pricing-and-costs', name: 'Pricing and costs', items: [

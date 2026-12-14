@@ -4,6 +4,7 @@ import FormatStudy from '../../components/FormatStudy.astro';
 import AppCost from '../../components/AppCost.astro';
 import TokenCounter from '../../components/TokenCounter.astro';
 import ProductBrief from '../../components/ProductBrief.astro';
+import MonthPlan from '../../components/MonthPlan.astro';
 import WorkYear from '../../components/WorkYear.astro';
 import Acceptance from '../../components/Acceptance.astro';
 import WorkflowPlan from '../../components/WorkflowPlan.astro';
@@ -64,6 +65,7 @@ const followUp=(Object.keys(tests) as Kind[]).find(k=>tests[k].slug===post.id);
   {post.id === 'what-are-ai-agents' && <CinemaAgent />}
   {post.id === 'how-does-ai-work' && <MoonModel />}
   {post.id === 'workflow-automation' && <WorkflowPlan />}
+  {post.id === 'how-many-hours-in-a-month' && <MonthPlan />}
   {post.id === 'how-many-business-days-in-a-year' && <WorkYear />}
   {post.id === 'given-when-then-examples' && <Acceptance />}
   {post.id === 'what-is-a-token-in-ai' && <TokenCounter />}

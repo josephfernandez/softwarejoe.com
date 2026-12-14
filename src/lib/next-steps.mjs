@@ -84,6 +84,10 @@ export const nextSteps={
     guide('how-to-use-ai-in-your-business','Spot unsupported claims in an AI reply'),
     tool('automation-quiz','Predict the outcome of five software experiments')
   ],
+  'how-many-hours-in-a-month':[
+    tool('timesheet-template','Print a weekly or biweekly timesheet'),
+    tool('clock-out-calculator','Find your finish time after a break')
+  ],
   'how-many-business-days-in-a-year':[
     tool('timesheet-template','Print a weekly or biweekly timesheet'),
     tool('clock-out-calculator','Find your finish time after a lunch break')
