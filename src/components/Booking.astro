@@ -1,6 +1,7 @@
 ---
 // Booking section: Cal.com embed + contact form + the scripts that power them.
 // Drop <Booking /> onto any page that should convert.
+const home=Astro.url.pathname==='/';
 ---
 <section id="book" class="section">
   <div class="card featured contact-card">
@@ -12,7 +13,10 @@
     </div>
     <div class="contact-methods">
       <div id="calendar-panel">
-        <a href="https://cal.com/softwarejoe/30min" data-cta="calendar_external" target="_blank" rel="noopener">Open calendar in a new tab ↗</a>
+        <div class="calendar-links">
+          <a href="https://cal.com/softwarejoe/30min" data-cta="calendar_external" target="_blank" rel="noopener">{home?'Open calendar ↗':'Open calendar in a new tab ↗'}</a>
+          {home && <a href="/time-zone-converter/#pacific-call" data-path="pacific" data-cta="home_compare_pacific" target="_blank" rel="noopener">Compare with Pacific time ↗</a>}
+        </div>
         <div class="cal-embed" id="cal-inline"></div>
       </div>
       <div id="message-panel" hidden>
@@ -47,6 +51,7 @@
   #show-times:hover{background:var(--accent)}
   #book [hidden],#message-panel:not(:target){display:none!important}
   #calendar-panel{margin-top:8px}
+  .calendar-links{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:0 22px}
   #cal-inline:empty{min-height:0;margin:0}
   #message-panel{width:100%;scroll-margin-top:92px;margin:18px auto 0}
   #message-heading{margin-bottom:14px}

@@ -41,6 +41,7 @@ for (const file of fs.readdirSync('dist', {recursive:true}).filter(x=>x.endsWith
     assert(lastmod<=new Date().toISOString().slice(0,10),'future sitemap date '+url);
   }
   if (url.pathname === '/') {
+    assert.match(html,/<div id="calendar-panel"[^>]*>[^]*?href="\/time-zone-converter\/#pacific-call" data-path="pacific"[^>]+target="_blank"[^>]*>Compare with Pacific time/);
     assert(!html.includes('rel="stylesheet"'), 'homepage has a render-blocking stylesheet');
     assert(html.includes('src="data:image/webp;base64,'), 'homepage portrait must arrive with the markup');
     assert(html.includes('href="#top" class="brand"'), 'logo should stay on the current homepage');
