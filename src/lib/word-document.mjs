@@ -29,10 +29,35 @@ function paragraph(type,text){
   const lines=clean.split(/\r\n?|\n/).map(line=>'<w:t xml:space="preserve">'+line+'</w:t>').join('<w:br/>');
   return '<w:p><w:pPr><w:pStyle w:val="'+type+'"/></w:pPr><w:r>'+lines+'</w:r></w:p>';
 }
-export function wordDocument({title, sections, source}) {
+// Equal writing space for two suppliers on a US Letter page.
+function comparisonTable({headers,rows}){
+  const widths=[4320,2880,2880];
+  const rules=['top','bottom','left','right','insideV','insideH'].map(edge=>
+    '<w:'+edge+' w:val="single" w:sz="5" w:color="A0BCB1"/>').join('');
+  const margins=['top','left','bottom','right'].map(side=>
+    '<w:'+side+' w:w="110" w:type="dxa"/>').join('');
+  const grid=widths.map(width=>'<w:gridCol w:w="'+width+'"/>').join('');
+  const body=[headers,...rows].map((cells,i)=>{
+    if(cells.length!==widths.length)throw new Error('Expected one question and two responses');
+    const tr=i===0?'<w:tblHeader/>':'<w:trHeight w:val="795" w:hRule="atLeast"/>';
+    const content=cells.map((text,j)=>{
+      const fill=i===0?'BEEBD5':j===0?'F0F6F2':'FFFFFF';
+      const value=paragraph('Normal',text);
+      return '<w:tc><w:tcPr><w:tcW w:w="'+widths[j]+'" w:type="dxa"/>'+
+        '<w:shd w:val="clear" w:fill="'+fill+'"/><w:vAlign w:val="center"/></w:tcPr>'+
+        (i===0?value.replace('<w:r>','<w:r><w:rPr><w:b/></w:rPr>'):value)+'</w:tc>';
+    }).join('');
+    return '<w:tr><w:trPr><w:cantSplit/>'+tr+'</w:trPr>'+content+'</w:tr>';
+  }).join('');
+  return '<w:tbl><w:tblPr><w:tblW w:w="10080" w:type="dxa"/><w:tblBorders>'+rules+
+    '</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar>'+margins+
+    '</w:tblCellMar></w:tblPr><w:tblGrid>'+grid+'</w:tblGrid>'+body+'</w:tbl>';
+}
+
+export function wordDocument({title, sections, source, comparison}) {
   const body=paragraph('Title',title)+
     sections.map(([label,text])=>paragraph('Heading1',label)+paragraph('Normal',text)).join('')+
-    paragraph('Source',source);
+    (comparison?comparisonTable(comparison):'')+paragraph('Source',source);
   const document=xml+'<w:document xmlns:w="'+word+'"><w:body>'+body+
     '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="850" w:right="1080" w:bottom="850" w:left="1080" w:header="360" w:footer="360" w:gutter="0"/></w:sectPr></w:body></w:document>';
   return zipSync({
