@@ -47,7 +47,7 @@ const releases = [
   ['2026-12-13T14:21:37-08:00', 'markup-calculator', 'Work', 'Check the margin in a quote',
    'Enter a cost and selling price. Check gross margin, markup and how many extra sales it takes to cover a discount.'],
   ['2026-12-13T14:10:30-08:00', 'time-card-calculator', 'Work', 'Add up a week of shifts',
-   'Enter start times, end times and breaks. Save your time card and reuse the schedule for another week.'],
+   'Paste shift notes, check for double-counted hours and confirm breaks before saving your time card.'],
   ['2026-12-13T14:10:30-08:00', 'time-to-decimal', 'Work', 'Convert hours and minutes to decimals',
    'Find out why 7 hours and 45 minutes is 7.75 hours, convert back or add several shifts together.'],
   ['2026-12-13T13:59:27-08:00', 'tools', 'Work', 'Download eight business worksheets',

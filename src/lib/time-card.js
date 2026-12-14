@@ -1,5 +1,5 @@
 import {draftKey, encodeDraft, decodeDraft} from './shift-draft.mjs';
-import {planPaste} from './paste-shifts.mjs';
+import {planPaste,rewriteShift} from './paste-shifts.mjs';
 import {clock, decimal, timesheet, compareWeeks} from './time.mjs';
 import {exportCard, importCard, invalidFile, maxBytes, nextPeriod, validStart} from './time-card-file.mjs';
 
@@ -190,6 +190,8 @@ el('clear').onclick=()=>{
   fields.forEach((_,i)=>setRow(i,['','','']));
   el('rate').value='';
   pasted.value='';
+  resetEdits();
+  sampleCheck=false;
   refresh();
 };
 el('fill').onclick=()=>{
@@ -317,6 +319,89 @@ el('copy-setup').onclick=async()=>{
   }
 };
 const panel=el('paste-box'), pasted=el('paste-data'), first=el('paste-day');
+const checks=el('paste-check'),undo=el('paste-undo');
+const edits=[];
+let sampleCheck=false;
+function resetEdits(){
+  edits.length=0;
+  undo.hidden=true;
+}
+function showReview(){
+  preview();
+  el('paste-msg').focus({preventScroll:true});
+  el('paste-msg').scrollIntoView({block:'center'});
+}
+function updateNote(next){
+  edits.push(pasted.value);
+  undo.hidden=false;
+  pasted.value=next;
+  showReview();
+}
+undo.onclick=()=>{
+  if(!edits.length)return;
+  pasted.value=edits.pop();
+  undo.hidden=!edits.length;
+  showReview();
+};
+pasted.oninput=()=>{resetEdits();sampleCheck=false;};
+function action(parent,label,click){
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent=label;
+  button.onclick=click;
+  parent.append(button);
+}
+function explain(message){
+  checks.hidden=false;
+  const note=document.createElement('p');
+  note.textContent=message;
+  checks.append(note);
+}
+function reviewConflict({index,start,end,minutes,edits:choices},list){
+  const day=i=>dayLabel.format(list[i]);
+  explain(day(index)+' · '+start+'–'+end+' appears twice ('+minutes+' min). Check your records before changing either time.');
+  const actions=document.createElement('div');
+  for(const {field,values,line} of choices){
+    action(actions,(field?'End earlier shift at ':'Start later shift at ')+values[field],()=>{
+      updateNote(rewriteShift(pasted.value,line,values));
+    });
+  }
+  if(choices.length)checks.append(actions);
+  else explain('Edit the source times above or check the existing card. No entries have changed.');
+}
+function reviewBreaks(missing,list){
+  explain('Enter unpaid minutes for each blank break. Use 0 if you took no unpaid break.');
+  const inputs=missing.map(({i})=>{
+    const label=document.createElement('label');
+    const field=document.createElement('input');
+    field.type='number';
+    field.min='0';
+    field.max='1439';
+    field.required=true;
+    field.setAttribute('inputmode','numeric');
+    label.textContent=dayLabel.format(list[i])+' · min';
+    label.append(field);
+    return {field,label};
+  });
+  const fields=document.createElement('div');
+  fields.append(...inputs.map(input=>input.label));
+  const actions=document.createElement('div');
+  checks.append(fields,actions);
+  function apply(zero){
+    if(!zero&&inputs.some(({field})=>!field.reportValidity()))return;
+    let next=pasted.value;
+    missing.forEach(({line,values},i)=>{
+      const fixed=values.slice();
+      fixed[2]=zero?'0':String(inputs[i].field.valueAsNumber);
+      next=rewriteShift(next,line,fixed);
+    });
+    updateNote(next);
+  }
+  fields.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();apply(false)}};
+  action(actions,'Apply minutes',()=>apply(false));
+  action(actions,missing.length>1?'No unpaid breaks on these days':'No unpaid break',()=>apply(true));
+  fields.oninput=()=>{actions.lastChild.disabled=inputs.some(({field})=>field.value!==''||field.validity.badInput)};
+}
 function preview(){
   if(panel.hidden)return;
   const valid=validStart(el('start').value)&&el('start').validity.valid;
@@ -330,6 +415,8 @@ function preview(){
   }
   const msg=el('paste-msg'), result=el('paste-rows');
   result.replaceChildren();
+  checks.replaceChildren();
+  checks.hidden=true;
   el('paste-add').disabled=true;
   el('paste-example').disabled=!!pasted.value;
   const plan=!valid?{error:'Choose a valid first day above.'}:pasted.value.trim()?
@@ -337,15 +424,21 @@ function preview(){
   msg.toggleAttribute('data-error',!!plan?.error);
   if(!plan||plan.error){
     msg.textContent=plan?.error||'';
+    if(plan?.conflict)reviewConflict(plan.conflict,list);
     return;
   }
   for(const {i,values:[start,end,rest]} of plan.additions){
     const item=document.createElement('li'), time=document.createElement('span'), total=document.createElement('b');
     const day=plan.days[i], unpaid=day.lunch+Number(rest);
     time.textContent=dayLabel.format(list[i])+' · '+start+'–'+end+(day.overnight?' next day':'');
-    total.textContent=(unpaid?unpaid+' min off · ':'')+clock(day.minutes)+' worked';
+    total.textContent=rest===''&&!day.lunch?'Break unconfirmed':(unpaid?unpaid+' min off · ':'0 min off · ')+clock(day.minutes)+' worked';
     item.append(time,total);
     result.append(item);
+  }
+  if(plan.missing.length){
+    msg.textContent='Check '+plan.missing.length+' blank break'+(plan.missing.length===1?'':'s')+' before adding shifts.';
+    reviewBreaks(plan.missing,list);
+    return;
   }
   msg.textContent='Time to add · '+clock(plan.minutes)+' ('+decimal(plan.minutes)+' hours)';
   el('paste-add').disabled=false;
@@ -363,17 +456,36 @@ function togglePaste(show){
 el('paste').onclick=()=>togglePaste(panel.hidden);
 el('paste-cancel').onclick=()=>{
   pasted.value='';
+  resetEdits();
+  sampleCheck=false;
   preview();
   togglePaste(false);
 };
 const exampleShifts='08:15, 16:45, 45\n22:00, 23:45, 00:15, 06:00';
 el('paste-example').onclick=()=>{
+  resetEdits();
+  sampleCheck=false;
   pasted.value=exampleShifts;
   preview();
 };
+el('check-example').hidden=false;
+el('check-example').onclick=()=>{
+  if(!pasted.value){
+    resetEdits();
+    sampleCheck=true;
+    pasted.value='9 PM to 5 AM\n4 AM to noon';
+    const index=fields.findIndex((_,i)=>i+1<count()&&!read(i).some(Boolean)&&!read(i+1).some(Boolean));
+    togglePaste(true);
+    first.value=String(Math.max(0,index));
+    track('time_card_overlap_example');
+  }else togglePaste(true);
+  showReview();
+};
 for(const name of ['input','change'])panel.addEventListener(name,event=>{
   event.stopPropagation();
-  preview();
+  // Blurring a textarea also emits change. Rebuilding the actions on
+  // blur would discard the button between pointer-down and click.
+  if(name==='input'&&!checks.contains(event.target))preview();
 });
 el('paste-add').onclick=()=>{
   const plan=preview();
@@ -382,7 +494,8 @@ el('paste-add').onclick=()=>{
     if(values[3])punches.checked=true;
     setRow(i,values);
   }
-  const sample=pasted.value.trim()===exampleShifts;
+  const sample=sampleCheck||pasted.value.trim()===exampleShifts;
+  if(edits.length&&!sample)track('time_card_review_applied');
   el('paste-cancel').click();
   refresh();
   const n=plan.additions.length;

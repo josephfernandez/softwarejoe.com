@@ -10,7 +10,7 @@ import Footer from '../components/Footer.astro';
 import '../styles/hours.css';
 
 const title='Free Time Card Calculator With Lunch Breaks | Software Joe';
-const description='Calculate weekly or biweekly hours with lunch breaks and overtime. Print with or without estimated pay, save a draft or download your time card as a CSV.';
+const description='Paste shifts and check for overlapping hours or missing breaks. Calculate weekly or biweekly hours, lunch breaks and overtime. Print or download your time card.';
 ---
 <BaseLayout title={title} description={description} image="/og/time-card-calculator.png">
   <Nav />
@@ -52,18 +52,20 @@ const description='Calculate weekly or biweekly hours with lunch breaks and over
         </div>
         <p role="status" id="draft-status"></p>
       </section>
-      <section id="paste-box" aria-label="Paste shifts from a spreadsheet" hidden>
+      <section id="paste-box" aria-label="Check and add shifts" hidden>
         <div class="paste-top">
           <label>First pasted day<select id="paste-day"></select></label>
           <button type="button" id="paste-example">Try two shifts</button>
         </div>
-        <label for="paste-data">In, Out, Break (minutes)</label>
-        <p id="paste-help">Copy the time columns without headers or dates. Use 24-hour times or AM/PM. Leave a blank row for a day off.</p>
+        <label for="paste-data">One shift per day</label>
+        <p id="paste-help">Type <strong>9 AM to 5 PM, 30 min</strong> or paste In, Out and unpaid minutes from a spreadsheet. Skip dates and headers. Leave a blank line for a day off.</p>
         <textarea id="paste-data" rows="3" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="paste-help paste-msg" placeholder="08:15, 16:45, 45"></textarea>
-        <p id="paste-msg" role="status" aria-atomic="true"></p>
+        <p id="paste-msg" tabindex="-1" role="status" aria-atomic="true"></p>
         <ul id="paste-rows" aria-label="Shifts to add"></ul>
+        <div id="paste-check" hidden></div>
         <div class="paste-actions">
           <button type="button" class="primary" id="paste-add" disabled>Add shifts</button>
+          <button type="button" id="paste-undo" hidden>Undo edit</button>
           <button type="button" id="paste-cancel">Cancel</button>
         </div>
       </section>
@@ -134,6 +136,10 @@ const description='Calculate weekly or biweekly hours with lunch breaks and over
       <p>Planning future shifts? Use the <a href="/business-days-calculator/">business days calculator</a> to get monthly hours after holidays and other closures.</p>
       <p>If the clocks changed during your shift, <a href="/time-duration-calculator/">check your actual elapsed hours using dates and time zones</a>.</p>
       <p>For a shift from 10 PM to 6 AM, enter both times on the day the shift starts. The card counts eight hours before breaks and flags a second shift that overlaps it. It assigns all hours to the starting day, even across a week boundary.</p>
+      <h2 id="check-shifts">How do I check overlapping shifts on a time card?</h2>
+      <p>A shift from 9 PM to 5 AM and a second from 4 AM to noon the next day each last eight hours. Adding them gives 16 hours, but 4 AM to 5 AM appears twice. If you worked continuously from 9 PM to noon, that’s 15 hours before breaks. A 30-minute unpaid break leaves 14 hours and 30 minutes.</p>
+      <p>Check the original times before choosing which one to correct. Enter unpaid minutes or confirm zero for a shift without a break. Review the dates, then choose <strong>Add shifts</strong>. Edits stay in the preview until you add them.</p>
+      <button id="check-example" type="button" hidden>Try the overlapping shifts</button>
       <h2>Can I paste a timesheet from Excel or Google Sheets?</h2>
       <p>Yes. Choose <a href="#paste">Paste shifts</a> and match the first pasted day to your first spreadsheet row. Copy In, Out and optional unpaid minutes. Tabs and commas work. Check the preview before adding the shifts. Existing entries stay in place.</p>
       <p>For lunch punches, copy four columns starting with In, Lunch out, Back in and Out. A fifth column can hold extra unpaid minutes. For example, <strong>22:00, 23:45, 00:15, 06:00</strong> gives 7 hours and 30 minutes overnight.</p>
@@ -211,6 +217,13 @@ const description='Calculate weekly or biweekly hours with lunch breaks and over
   #paste-rows{padding:0}
   #paste-rows :global(li){padding:6px 0;border-top:1px solid #c6d8ce;font-size:.94rem}
   .paste-actions{justify-content:start;align-items:center;margin-top:12px;gap:8px 20px}
+  #check-shifts,#paste-msg{scroll-margin-top:100px}
+  #paste-check{padding:12px;background:white;border:1px solid #c6d8ce;border-radius:12px;margin-top:12px}
+  #paste-check :global(div){display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+  #paste-check :global(button),#paste-undo{padding:6px 12px;font-size:.94rem}
+  #paste-check :global(input){width:6rem;padding:7px}
+  #paste-check :global(label){flex:1 0 7rem}
+  #paste-box #paste-msg:focus{outline:2px solid var(--accent);outline-offset:3px}
   @media print{#card #paste-box{display:none}}
   #card .totals{margin-top:2px}
   #card[inert] :is(.totals strong,.day):empty::before{content:"\00a0"}
