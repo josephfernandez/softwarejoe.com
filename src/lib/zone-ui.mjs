@@ -1,21 +1,26 @@
 import {convert,weekly,chart,clock,inZone} from './zone-converter.mjs';
 import {span} from './duration.mjs';
+import {meetingHash,readMeeting} from './zone-link.mjs';
 
 const el=id=>document.getElementById(id);
 const text=(id,value)=>el(id).textContent=value;
 const from=el('origin'),to=el('destination'),date=el('date'),time=el('time'),choice=el('choice');
 const local=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
 const east='America/New_York',west='America/Los_Angeles';
+const fixed={'-08:00':'PST','-05:00':'EST'};
 const common={
   [west]:'Los Angeles · Pacific',[east]:'New York · Eastern','America/Denver':'Denver · Mountain',
   'America/Chicago':'Chicago · Central','Europe/London':'London',UTC:'UTC',
   'Asia/Kolkata':'Kolkata · India','Asia/Tokyo':'Tokyo','Australia/Sydney':'Sydney'
 };
-const city=z=>z.split('/').at(-1).replaceAll('_',' ').replace('Calcutta','Kolkata');
+const city=z=>fixed[z]||z.split('/').at(-1).replaceAll('_',' ').replace('Calcutta','Kolkata');
 const zones=Intl.supportedValuesOf?.('timeZone')||[];
 for(const select of [from,to]){
   select.add(new Option((common[local]||city(local))+' · Device',local));
   for(const [zone,name] of Object.entries(common))if(zone!==local)select.add(new Option(name,zone));
+  for(const [offset,name] of Object.entries(fixed)){
+    select.add(new Option(name+' · Fixed UTC'+offset,offset));
+  }
   const rest=document.createElement('optgroup');
   rest.label='Other locations';
   for(const z of zones.filter(z=>!common[z]&&z!==local).sort((a,b)=>city(a).localeCompare(city(b)))){
@@ -56,6 +61,8 @@ function drawChart(){
 function render(interacted=false){
   text('message','');
   el('manual').hidden=true;
+  el('device').hidden=true;
+  el('fixed').hidden=!(fixed[from.value]||fixed[to.value]);
   result=convert(date.value,time.value,from.value,to.value,choice.value);
   const twice=result.options?.length===2;
   el('ambiguity').hidden=!twice;
@@ -123,29 +130,50 @@ for(const field of [date,time,from,to,choice,el('format')])field.oninput=()=>{
   if([date,time,from].includes(field))choice.value='';
   render(field!==el('format'));
 };
-el('example').onclick=()=>{
-  from.value=east;
-  to.value='Europe/London';
-  date.value='2027-03-08';
-  time.value='09:00';
+function example(source,target,hour,dateString){
+  from.value=source;
+  to.value=target;
+  date.value=dateString||inZone(Math.floor(Date.now()/1000),source).toPlainDate().toString();
+  time.value=hour;
   choice.value='';
   render(true);
   from.focus({preventScroll:true});
   el('converter').scrollIntoView();
+}
+el('example').onclick=()=>example(east,'Europe/London','09:00','2027-03-08');
+el('cities').onclick=()=>{
+  const cities={'-08:00':west,'-05:00':east};
+  from.value=cities[from.value]||from.value;
+  to.value=cities[to.value]||to.value;
+  choice.value='';
+  render(true);
+  from.focus();
 };
-el('copy').onclick=async()=>{
-  const value=copyText;
+el('pst').onclick=()=>example('-08:00','-05:00','09:00');
+el('est').onclick=()=>example('-05:00','-08:00','17:00');
+
+function meetingURL(){
+  const hash=meetingHash(new Date(result.source.epochMilliseconds),from.value,to.value,el('format').checked);
+  return location.origin+location.pathname+hash;
+}
+async function copy(link){
+  const current=result;
+  const value=link?meetingURL():copyText;
+  el('manual').hidden=true;
+  text('message','');
   try{
     await navigator.clipboard.writeText(value);
-    if(value===copyText)text('message','Times copied');
-    track('copied');
+    if(result===current)text('message',link?'Link copied with time and zones':'Times copied');
+    track(link?'link_copied':'copied');
   }catch{
-    if(value!==copyText)return;
+    if(result!==current)return;
     el('manual').value=value;
     el('manual').hidden=false;
     el('manual').select();
   }
-};
+}
+el('copy').onclick=()=>copy(false);
+el('link').onclick=()=>copy(true);
 el('hours').ontoggle=()=>{if(el('hours').open&&!result.error)drawChart();};
 let wasOpen=false;
 window.addEventListener('beforeprint',()=>{
@@ -156,6 +184,37 @@ window.addEventListener('beforeprint',()=>{
 });
 window.addEventListener('afterprint',()=>{el('hours').open=wasOpen;});
 el('print').onclick=()=>{track('print');window.print();};
-now();
+// Reject unsupported zones instead of silently changing a shared appointment.
+const supported=new Set(Array.from(from.options,o=>o.value));
+function openMeeting(){
+  const repeated=location.hash==='#repeat';
+  const request=repeated?{from:west,to:east,seconds:Date.UTC(2026,10,1,8,30)/1000}:readMeeting(location.hash);
+  if(!request){
+    if(!result)now();
+    return;
+  }
+  const {seconds,from:a,to:b,military}=request;
+  const t=supported.has(a)&&supported.has(b)?inZone(seconds,a):null;
+  if(!t||t.year<1970||t.year>2099||t.second){
+    time.value='';
+    render();
+    text('error','This link has an invalid time or an unsupported zone. Choose the zones and enter a time to start over.');
+    return;
+  }
+  from.value=a;
+  to.value=b;
+  el('format').checked=!!military;
+  setTime(t);
+  const here=inZone(seconds,local);
+  text('device','Your device · '+city(local)+' · '+day(here)+' · '+reading(here));
+  el('device').hidden=local===a||local===b;
+  if(repeated){
+    el('hours').open=true;
+    el('converter').scrollIntoView({behavior:'instant'});
+  }
+}
 el('converter').hidden=false;
 el('example').hidden=false;
+el('directions').hidden=false;
+openMeeting();
+window.addEventListener('hashchange',openMeeting);

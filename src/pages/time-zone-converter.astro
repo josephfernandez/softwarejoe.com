@@ -7,6 +7,10 @@ import '../styles/hours.css';
 
 const title = 'Time Zone Converter & Meeting Planner | Software Joe';
 const description = 'Convert a time between cities, print an hourly time zone chart and check the next 12 weekly meetings for daylight saving changes. No sign-up.';
+const pairs=[0,6,9,12,14,17,21,23].map(hour=>{
+  const label=(h:number)=>(h%12||12)+(h%24<12?' AM':' PM');
+  return [label(hour),label(hour+3)+(hour>=21?' next day':'')];
+});
 const examples = [
   ['March 8', '9 AM', '2 PM', '5 hours'],
   ['March 15 and 22', '9 AM', '1 PM', '4 hours'],
@@ -27,6 +31,7 @@ const examples = [
         <button id="swap" aria-label="Swap cities" title="Swap cities">⇄</button>
         <label>To<select id="destination"></select></label>
       </div>
+      <p id="fixed" hidden>Fixed offsets ignore daylight saving. <button id="cities">Use city clocks</button></p>
       <div class="when">
         <label>Local date<input id="date" type="date" min="1970-01-01" max="2099-12-31" /></label>
         <label>Local time<input id="time" type="time" /></label>
@@ -35,6 +40,7 @@ const examples = [
       </div>
       <label id="ambiguity" hidden>Which occurrence?<select id="choice"></select></label>
       <p role="alert" class="warning" id="error"></p>
+      <p role="status" id="device" hidden></p>
       <div id="output">
         <div role="status" aria-atomic="true">
           <div class="pair">
@@ -51,6 +57,7 @@ const examples = [
         </div>
         <div class="actions">
           <button id="copy" class="primary">Copy times</button>
+          <button id="link">Copy link</button>
           <button id="print">Print chart</button>
           <span id="message" role="status"></span>
         </div>
@@ -77,11 +84,22 @@ const examples = [
       </table>
       <p>New York <a href="https://www.nist.gov/pml/time-and-frequency-division/popular-links/daylight-saving-time-dst">moves forward on the second Sunday in March</a>. London <a href="https://www.gov.uk/when-do-the-clocks-change">moves forward on March 28</a>. Set the recurring invitation to the city whose hour should stay fixed.</p>
       <button id="example" hidden>Try the March calls</button>
-      <h2>Pacific to Eastern time</h2>
-      <p>For a regular workday, 9 AM in Los Angeles is noon in New York. Going the other way, 5 PM in New York is 2 PM in Los Angeles. For an overnight shift, check the date too. At 10 PM Monday in Los Angeles it’s already 1 AM Tuesday in New York.</p>
-      <p>Choose a city to follow its local rules. PST and EST mean standard time. Los Angeles and New York use PDT and EDT during daylight saving time. The cities change clocks at different instants, so the gap can briefly differ from three hours.</p>
+      <h2 id="pacific">PST to EST and EST to PST</h2>
+      <p><strong>Add three hours to go from PST to EST.</strong> Subtract three going back. If both offices work 9 AM to 5 PM, the overlap runs from 9 AM to 2 PM Pacific, or noon to 5 PM Eastern.</p>
+      <div class="actions" id="directions" hidden>
+        <button id="pst">9 AM PST to EST</button>
+        <button id="est">5 PM EST to PST</button>
+      </div>
+      <table>
+        <caption>Pacific and Eastern standard time</caption>
+        <thead><tr><th scope="col">PST (UTC−8)</th><th scope="col">EST (UTC−5)</th></tr></thead>
+        <tbody>{pairs.map(([a,b])=><tr><th scope="row">{a}</th><td>{b}</td></tr>)}</tbody>
+      </table>
+      <p>For a call between Los Angeles and New York, choose the cities. They switch to PDT and EDT in summer. If an invitation specifies a fixed offset, choose that instead. For example, 9 AM at UTC−8 is 10 AM in Los Angeles in July.</p>
+      <p id="repeat">On November 1, 2026, Los Angeles had two 1:30 AM readings. The first was 3:30 AM in New York and the second was 4:30 AM. The cities <a href="https://www.nist.gov/pml/time-and-frequency-division/local-time-faqs">change clocks at 2 AM local time</a>, three hours apart.</p>
       <h2>How the meeting planner works</h2>
       <p>Enter the date and time in the first city. The converter finds that instant in UTC and displays it on both clocks. Swap cities to keep the same instant and plan from the other side.</p>
+      <p>Use <strong>Copy link</strong> to share the selected time and both zones. Anyone with the link can open it and see the same instant on their own clock.</p>
       <p>For weekly calls, I check that same local time on 12 dates, starting with the one you picked. If a clock skips an hour or repeats it, check the invitation before you schedule that week. The hourly chart shows both readings of a repeated hour with their UTC offsets.</p>
       <p>Calculations use your browser’s time zone data and <a href="/time-libraries.txt">Temporal</a>. The planner checks source dates from 1970 through 2099. Future rules can change. <a href="https://github.com/josephfernandez/softwarejoe.com/blob/master/src/lib/zone-converter.mjs">Read the code</a>.</p>
       <p>Have a departure and arrival time? <a href="/time-duration-calculator/">Calculate the flight duration</a>. For shifts and payroll, <a href="/time-to-decimal/#chart">convert minutes to decimal hours</a>.</p>
@@ -107,7 +125,7 @@ const examples = [
   .pair div:nth-child(2) strong{color:#ffdc7a}
   .pair span{display:block;font-size:.94rem}
   #gap{grid-column:1/-1;margin-top:14px;padding-top:12px;border-top:1px solid #ffffff42;font-weight:650}
-  #weekly{font-size:1.17rem;letter-spacing:-.025em;margin-bottom:6px}
+  #weekly{text-wrap:balance;font-size:1.17rem;letter-spacing:-.025em;margin-bottom:6px}
   #schedule{list-style:none;line-height:1.55;padding:0;margin:0}
   details{border-top:1px solid var(--border);margin-top:18px}
   summary{font-weight:750;color:var(--accent);cursor:pointer;padding-top:15px}
@@ -128,12 +146,17 @@ const examples = [
     table{font-size:.92rem}
     td,th{padding:7px 4px}
     .actions{gap:8px}
-    .actions button{font-size:.94rem;padding-inline:13px}
+    .actions button{font-size:.94rem;padding-inline:10px}
+    #output .actions button{flex:1 0 auto}
   }
+  #fixed{font-size:.98rem;margin-top:8px}
+  #cities{border:none;text-decoration:underline;text-underline-offset:4px;padding:0 2px}
+  #device{font-weight:650;color:var(--accent);margin-top:14px}
+  #pacific,#repeat{scroll-margin-top:94px}
   .credit{display:none}
   @media print{
     .credit{display:block;font-size:9pt;margin-top:12pt}
-    .places,.when,#ambiguity,.pair,#weekly,#schedule,summary,.tool-trail,#manual{display:none!important}
+    #fixed,#device,.places,.when,#ambiguity,.pair,#weekly,#schedule,summary,.tool-trail,#manual{display:none!important}
     details{margin:0;border:0}
     table{font-size:10pt}
     td,th{padding:3pt}

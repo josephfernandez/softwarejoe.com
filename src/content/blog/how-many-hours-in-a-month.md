@@ -16,7 +16,7 @@ publishDate: 2026-12-14
 
 When someone asks me to build a scheduling app, I ask **which clock are we using?** If we’re planning daily deliveries, I count dates. If we’re measuring how long a machine ran, I compare two timestamps.
 
-In Los Angeles, March 2026 had 31 days but only **743 elapsed hours** between the two local midnights that started March and April. The clocks skipped an hour on March 8. November gained one, for 721 hours. The [US clock change rules](https://www.nist.gov/pml/time-and-frequency-division/popular-links/daylight-saving-time-dst) explain the switch. Try an overnight shift in the [time duration calculator](/time-duration-calculator/).
+In Los Angeles, March 2026 had 31 days but only **743 elapsed hours** between the two local midnights that started March and April. The clocks skipped an hour on March 8. November gained one, for 721 hours. [See the hour that repeats on November 1](/time-zone-converter/#repeat) in Los Angeles alongside New York’s clock. The [US clock change rules](https://www.nist.gov/pml/time-and-frequency-division/popular-links/daylight-saving-time-dst) explain the switch. Try an overnight shift in the [time duration calculator](/time-duration-calculator/).
 
 ## How many work hours are in a month?
 

@@ -43,6 +43,8 @@ const cases={
   'ai prompts for small business':'/blog/how-to-use-ai-in-your-business/',
   'ai for small business':'/blog/how-to-use-ai-in-your-business/',
   'time between two times':'/time-duration-calculator/',
+  'est to pst':'/time-zone-converter/#pacific',
+  'pst to est':'/time-zone-converter/#pacific',
   'time zone converter':'/time-zone-converter/',
   'time conversion chart':'/time-zone-converter/',
   'time zone meeting planner':'/time-zone-converter/',
