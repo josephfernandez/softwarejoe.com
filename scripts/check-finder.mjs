@@ -152,8 +152,20 @@ assert.deepEqual(findPages(index,' '),[]);
 for(const path of sitemap){
   const dialog=read(path.slice(1)+'index.html').split('id="finder"')[1].split('</dialog>')[0];
   const shortcuts=[...dialog.matchAll(/<a href="([^"]+)"/g)].map(m=>m[1]);
-  assert.equal(shortcuts.length,6,path);
-  assert.equal(new Set(shortcuts).size,6,path);
+  assert.deepEqual(shortcuts,[
+    '/time-card-calculator/',
+    '/time-zone-converter/',
+    '/time-duration-calculator/',
+    '/days-from-today/',
+    '/invoice-generator/',
+    '/markup-calculator/',
+    '/blog/how-does-ai-work/',
+    '/blog/what-is-an-api/',
+    '/blog/how-much-does-custom-software-cost/',
+    '/#book'
+  ],path);
+  const codes=[...dialog.matchAll(/data-destination="([a-z]+)"/g)].map(m=>m[1]);
+  assert.equal(new Set(codes).size,shortcuts.length,path);
   for(const dest of shortcuts)assert(index.some(([url])=>url===dest),dest);
 }
 assert.deepEqual(findPages(index,'missingzz'),[]);

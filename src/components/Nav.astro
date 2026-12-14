@@ -1,12 +1,17 @@
 ---
 const home = Astro.url.pathname === '/';
+// Each row pairs two related destinations. Load the full directory on first input.
 const shortcuts=[
-  ['/time-card-calculator/', 'Tool', 'Time card calculator'],
-  ['/time-duration-calculator/', 'Tool', 'Time between two times'],
-  ['/markup-calculator/', 'Tool', 'Profit margin and markup'],
-  ['/blog/how-does-ai-work/', 'Guide', 'How does AI work?'],
-  ['/blog/how-much-does-custom-software-cost/', 'Guide', 'Estimate software costs'],
-  ['/#book', 'Service', 'Talk to Joe about a project']
+  ['/time-card-calculator/', 'Tool', 'Time card calculator', 'shifts'],
+  ['/time-zone-converter/', 'Tool', 'Time zone converter', 'zones'],
+  ['/time-duration-calculator/', 'Tool', 'Elapsed time', 'duration'],
+  ['/days-from-today/', 'Tool', 'Days from today', 'days'],
+  ['/invoice-generator/', 'Tool', 'Invoice generator', 'invoice'],
+  ['/markup-calculator/', 'Tool', 'Markup and margin', 'margin'],
+  ['/blog/how-does-ai-work/', 'Guide', 'How does AI work?', 'ai'],
+  ['/blog/what-is-an-api/', 'Guide', 'What is an API?', 'api'],
+  ['/blog/how-much-does-custom-software-cost/', 'Guide', 'Software costs', 'cost'],
+  ['/#book', 'Service', 'Talk to Joe', 'book']
 ];
 ---
 <nav class="nav" aria-label="Main">
@@ -34,8 +39,8 @@ const shortcuts=[
     <div role="status" id="find-status">Quick links</div>
     <button id="find-retry" type="button" hidden>Try search again</button>
   </div>
-  <div class="find-list">
-    {shortcuts.map(([url,group,title])=><a href={url} data-quick={group}><span>{group}</span>{title}</a>)}
+  <div class="find-list quick">
+    {shortcuts.map(([url,group,title,id])=><a href={url} data-quick={group} data-destination={id}>{title}</a>)}
   </div>
   <div class="find-footer">Search stays in this tab.</div>
 </dialog>
@@ -51,13 +56,14 @@ const shortcuts=[
   const retry = dialog.querySelector<HTMLButtonElement>('#find-retry')!;
   const quick = Array.from(list.querySelectorAll<HTMLAnchorElement>('a[data-quick]'));
   let pending=false, failed=false, submitted='';
-  function choose(group:string, shortcut=false) {
+  function choose(group:string, shortcut?:string) {
     track('select_'+group.toLowerCase());
-    if(shortcut)track('shortcut');
+    if(shortcut){track('shortcut');track('quick_'+shortcut)}
     dialog.close();
   }
-  for(const link of quick)link.addEventListener('click',()=>choose(link.dataset.quick!,true));
+  for(const link of quick)link.addEventListener('click',()=>choose(link.dataset.quick!,link.dataset.destination));
   function resetList(){
+    list.classList.add('quick');
     list.replaceChildren(...quick);
     list.scrollTop=0;
     status.textContent='Quick links';
@@ -84,6 +90,7 @@ const shortcuts=[
       related ? 'Closest matches' : matches.length + (matches.length === 1 ? ' result' : ' results');
     const results = matches.length ? matches : pages.filter(([url]) =>
       ['/tools/', '/custom-software-development/', '/blog/', '/#book'].includes(url));
+    list.classList.remove('quick');
     list.replaceChildren();
     list.scrollTop = 0;
     for (const [url, group, title] of results) {
@@ -174,9 +181,18 @@ const shortcuts=[
       e.preventDefault();
       openFirst();
     }
+    // Keep left and right available for editing the search field.
+    const paired = list.classList.contains('quick') && links.length > 1 &&
+      links[0].offsetTop === links[1].offsetTop;
+    if (paired && i >= 0 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      e.preventDefault();
+      if (i % 2 === (e.key === 'ArrowRight' ? 0 : 1)) links[i + (i % 2 ? -1 : 1)]?.focus();
+    }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      const next = i + (e.key === 'ArrowDown' ? 1 : -1);
+      const step = paired ? 2 : 1;
+      const next = i < 0 ? (e.key === 'ArrowDown' ? 0 : links.length - 1) :
+        i + (e.key === 'ArrowDown' ? step : -step);
       (links[next] ?? input).focus();
     }
   });
@@ -213,6 +229,14 @@ const shortcuts=[
 }
 @media(max-width:600px){#finder{margin-top:12px}}
 @media(max-height:490px){#finder{margin-top:6px;max-height:96dvh}.find-footer{display:none}.find-head{padding-block:5px}.find-row{margin-bottom:3px}}
+.find-list.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(50px,auto);background:var(--border);gap:1px}
+.find-list.quick a[data-quick]{display:flex;align-items:center;background:white;border:0;line-height:1.25;padding:12px 20px;font-weight:650;text-wrap:balance}
+.find-list.quick a[data-quick]:is(:hover,:focus-visible){background:#fff3cb;color:var(--accent)}
+@media(max-width:510px){
+  .find-list.quick a[data-quick]{font-size:.91rem;padding:9px 13px}
+  .find-list.quick{grid-auto-rows:minmax(48px,auto)}
+}
+@media(max-width:335px){.find-list.quick a[data-quick]{font-size:.86rem;padding:9px 10px}}
 .nav{max-width:1140px;background:var(--bg);border-color:#193b3426;padding:15px 24px;flex-wrap:wrap;column-gap:10px}
 .brand{font-size:1.48rem;letter-spacing:-.065em;line-height:1;white-space:nowrap}
 .brand span{font:700 1.59em/.85 'Caveat',cursive;color:var(--accent);margin-left:2px;letter-spacing:-.05em}
