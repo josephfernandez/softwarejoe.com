@@ -55,7 +55,7 @@ const releases = [
   ['2026-12-13T13:59:27-08:00', 'tools', 'Work', 'Download eight business worksheets',
    'Track intake, estimates and changes in a single workbook or take one CSV to use in your own spreadsheet.'],
   ['2026-12-13T13:46:10-08:00', 'contractor-estimate-template', 'Work', 'Build a contractor estimate',
-   'Price an installation, check for missing rates and take a blank estimate to your next job walk.'],
+   'Make an estimate online, save a PDF and turn approved work into an invoice. Download blank Excel and PDF templates.'],
   ['2026-12-12T09:18:41-08:00', 'automation-roi-calculator', 'Work', 'Estimate the return on automation',
    'Compare the time your team could recover with the cost of building and running a new workflow.']
 ];

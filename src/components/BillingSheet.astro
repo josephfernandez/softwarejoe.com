@@ -1,0 +1,440 @@
+---
+interface Props { estimate?: boolean }
+const {estimate=false} = Astro.props;
+---
+<div id="sheet" data-mode={estimate ? 'estimate' : 'invoice'}>
+  <div id="editor">
+      <form hidden autocomplete="off" novalidate>
+        <div class="bar">
+          <h2 id="heading" tabindex="-1">{estimate ? 'Free estimate maker' : 'Invoice details'}</h2>
+          <div><button type="button" id="sample" data-cta={estimate ? "estimate_example":"invoice_example"}>Try an example</button>
+          <button type="button" id="clear">Clear</button></div>
+        </div>
+        <details id="files">
+          <summary>Open a saved estimate</summary>
+          <p>Choose a Software Joe estimate file (.json) from your device. Check every item and confirm approval with your customer before billing.</p>
+          <input type="file" id="load" accept=".json,application/json" aria-label="Choose estimate file" />
+          <p id="load-status" role="status"></p>
+        </details>
+        <p id="converted" hidden></p>
+        <div class="pair">
+          <label>From<textarea id="sender" required maxlength="350" rows="2" placeholder="Your name or business and contact details"></textarea></label>
+          <label><span id="recipient">Bill to</span><textarea id="customer" required maxlength="350" rows="2" placeholder="Customer name and address"></textarea></label>
+        </div>
+        <div class="dates">
+          <label><span id="identifier">Invoice number</span><input id="number" required maxlength="40" placeholder="INV-001" /></label>
+          <label>Issue date<input id="issued" type="date" required /></label>
+          <label><span id="deadline">Due date</span> <small>Optional</small><input id="due" type="date" /></label>
+        </div>
+        <h2>Items</h2>
+        <div id="lines"></div>
+        <template>
+          <div class="line" role="group">
+            <label class="desc">Description<input class="item" maxlength="180" required placeholder="Service or product" /></label>
+            <label>Quantity<input class="quantity" inputmode="decimal" maxlength="20" required value="1" /></label>
+            <label>Price ($)<input class="price" inputmode="decimal" maxlength="20" required placeholder="0.00" /></label>
+            <label class="type">Type<select class="kind">
+              <option value="charge">Charge</option><option value="addition">Approved extra</option>
+              <option value="credit">Credit</option><option value="pending">Pending</option>
+            </select></label>
+            <strong class="amount"></strong>
+            <button type="button" class="remove">Remove</button>
+          </div>
+        </template>
+        <div class="bar">
+          <button type="button" id="add">+ Add item</button>
+          <small id="hint">Pending items stay off the invoice.</small>
+        </div>
+        <div class="pair">
+          <label>Tax ($) <small>Optional</small><input id="tax" inputmode="decimal" maxlength="20" placeholder="0.00" /></label>
+          <label id="paid-label">Already paid ($) <small>Optional</small><input id="paid" inputmode="decimal" maxlength="20" placeholder="0.00" /></label>
+        </div>
+        <label><span id="memo-label">Payment instructions or notes</span> <small>Optional</small><textarea id="notes" maxlength="650" rows="2" placeholder="How to pay or whom to contact"></textarea></label>
+        <div class="summary" aria-live="polite" aria-atomic="true">
+          <p id="breakdown"></p>
+          <div class="bar"><strong id="balance">Balance due</strong><output></output></div>
+        </div>
+        <div class="bar">
+          <small>Save a copy before leaving. This page doesn’t store drafts.</small>
+          <button class="primary" type="submit" id="review">Preview invoice</button>
+        </div>
+      </form>
+  </div>
+    <div id="preview" hidden>
+      <div class="bar"><button type="button" id="edit">← Edit invoice</button><button class="primary" id="print" data-cta={estimate ? "estimate_print":"invoice_print"}>Print or save PDF</button></div>
+      {estimate && <div id="next">
+        <p>Keep the editable file for yourself. It contains customer details. Give your customer the PDF.</p>
+        <div class="bar">
+          <button type="button" id="save">Save editable estimate (.json)</button>
+          <button type="button" id="convert">Start invoice from this estimate →</button>
+        </div>
+      </div>}
+    </div>
+    <article id="paper" aria-label="Customer invoice">
+      <header><h2 tabindex="-1">{estimate ? 'Estimate' : 'Invoice'}</h2><div id="reference">Number ______________<br />Issued ______________<br />{estimate ? "Valid through" : "Due"} ______________</div></header>
+      <div class="parties">
+        <div><b>From</b><p id="from"></p></div>
+        <div><b id="paper-recipient">{estimate ? 'Prepared for' : 'Bill to'}</b><p id="to"></p></div>
+      </div>
+      <table>
+        <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead>
+        <tbody>{Array.from({length:10},()=><tr><td>&nbsp;</td><td></td><td></td><td></td></tr>)}</tbody>
+      </table>
+      <div id="totals">Tax ______________<br />{!estimate && <>Paid ______________<br /></>}{estimate ? 'Estimated total' : 'Balance'} (USD) ______________</div>
+      <p id="memo"></p>
+    </article>
+    <p id="incomplete" hidden>Complete the invoice and check the preview before printing.</p>
+</div>
+<script>
+  import {example, invoice, limit} from '../lib/invoice.mjs';
+  import {readEstimate} from '../lib/estimate-file.mjs';
+  const get = (selector:string) => document.querySelector<HTMLElement>(selector)!;
+  const field = (id:string) => document.getElementById(id) as HTMLInputElement;
+  const form = document.querySelector<HTMLFormElement>('#editor form')!;
+  const template = form.querySelector('template')!;
+  const lines = get('#lines');
+  const cash = (cents:number) => (cents / 100).toLocaleString('en-US',{style:'currency',currency:'USD'});
+  function localDate() {
+    const today = new Date();
+    return new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  }
+  const list = () => Array.from(lines.querySelectorAll<HTMLElement>('.line'));
+  const cell = (row:HTMLElement,key:string) => row.querySelector<HTMLInputElement>('.'+key)!;
+  const paper = get('#paper');
+  const maker = get('#sheet').dataset.mode === 'estimate';
+  let estimating = maker;
+  let edited = false;
+  let revision = 0;
+  let reference = '';
+  const fileStatus = get('#load-status');
+  function setMode(estimate:boolean) {
+    estimating = estimate;
+    reference = '';
+    get('#converted').hidden = true;
+    get('#heading').textContent = estimate ? 'Free estimate maker' : 'Invoice details';
+    get('#recipient').textContent = get('#paper-recipient').textContent = estimate ? 'Prepared for' : 'Bill to';
+    get('#identifier').textContent = estimate ? 'Estimate number' : 'Invoice number';
+    field('number').placeholder = estimate ? 'EST-001' : 'INV-001';
+    get('#deadline').textContent = estimate ? 'Valid through' : 'Due date';
+    get('#hint').textContent = estimate ? 'Enter credits as positive amounts.' : 'Pending items stay off the invoice.';
+    get('#paid-label').hidden = estimate;
+    get('#memo-label').textContent = estimate ? 'Scope and exclusions' : 'Payment instructions or notes';
+    field('notes').placeholder = estimate ? 'What’s included, what’s excluded and how to approve' : 'How to pay or whom to contact';
+    get('#balance').textContent = estimate ? 'Estimated total' : 'Balance due';
+    get('#review').textContent = estimate ? 'Preview estimate' : 'Preview invoice';
+    get('#edit').textContent = estimate ? '← Edit estimate' : '← Edit invoice';
+    get('#paper h2').textContent = estimate ? 'Estimate' : 'Invoice';
+    paper.setAttribute('aria-label',estimate ? 'Customer estimate' : 'Customer invoice');
+    get('#incomplete').textContent = estimate ? 'Complete the estimate and check the preview before printing.' : 'Complete the invoice and check the preview before printing.';
+    if (maker) {
+      get('#print').setAttribute('data-cta', estimate ? 'estimate_print' : 'invoice_print');
+      get('#next').hidden = !estimate;
+      get('#clear').textContent = estimate ? 'Clear' : 'New estimate';
+      get('#sample').hidden = !estimate;
+    }
+  }
+  const seen = new Set<string>();
+  function record(name:string) {
+    if (seen.has(name)) return;
+    seen.add(name);
+    (window as Window & {gtag?:(type:string,name:string)=>void}).gtag?.('event',name);
+  }
+
+  function add([item,quantity,price,kind] = ['', '1', '', 'charge']) {
+    const row = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    cell(row,'item').value = item;
+    cell(row,'quantity').value = quantity;
+    cell(row,'price').value = price;
+    if (estimating) row.querySelectorAll('option[value="addition"],option[value="pending"]').forEach(option=>option.remove());
+    cell(row,'kind').value = kind;
+    cell(row,'remove').onclick = () => {
+      revision++;
+      row.remove();
+      edited = true;
+      update();
+      get('#add').focus();
+    };
+    lines.append(row);
+    return row;
+  }
+  function update() {
+    const rows = list();
+    const full = rows.length >= limit;
+    field('add').disabled = full;
+    field('add').textContent = full ? '40 items maximum' : '+ Add item';
+    for (const el of form.querySelectorAll<HTMLInputElement>('input,textarea,select')) {
+      el.setCustomValidity(el.required && el.value && !el.value.trim() ? 'Enter a value.' : '');
+    }
+    const deadline = field('due');
+    const issued = field('issued');
+    deadline.min = issued.value;
+    if (deadline.value && issued.value && Date.parse(deadline.value) < Date.parse(issued.value)) {
+      deadline.setCustomValidity(estimating ? 'Use an expiration date on or after the issue date.' : 'Choose a due date on or after the issue date.');
+    }
+    if (estimating) {
+      for (const el of form.querySelectorAll<HTMLInputElement>('input:not([type=file]),textarea')) {
+        if (/[\u0000-\u0009\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(el.value))
+          el.setCustomValidity('Remove special formatting or tabs before saving.');
+      }
+      for (const entry of [issued,deadline]) {
+        if (entry.value && !/^[1-9]\d{3}-/.test(entry.value)) entry.setCustomValidity('Use a four-digit year from 1000 to 9999.');
+      }
+      if (!rows.some(row=>cell(row,'kind').value==='charge')) cell(rows[0],'kind').setCustomValidity('Include at least one charge.');
+    }
+    const result = invoice(rows.map(row=>['kind','quantity','price'].map(key=>cell(row,key).value)),field('tax').value,field('paid').value);
+    const {amounts,errors,due,totals} = result;
+    rows.forEach((row,i)=>{
+      row.setAttribute('aria-label','Item '+(i+1));
+      cell(row,'remove').disabled = rows.length === 1;
+      const pending = cell(row,'kind').value === 'pending';
+      row.classList.toggle('pending',pending);
+      cell(row,'price').required = !pending;
+      cell(row,'price').placeholder = pending ? 'Optional' : '0.00';
+      cell(row,'amount').textContent = pending ? 'Excluded' : amounts[i] === null ? '—' : cash(amounts[i]);
+    });
+    for (const [key,i,message] of errors) {
+      (['tax','paid'].includes(key) ? field(key) : cell(rows[i],key)).setCustomValidity(message);
+    }
+    get('#editor output').textContent = due === undefined ? '—' : cash(due);
+    get('#breakdown').textContent = errors.length
+      ? (!edited ? 'Enter a price to see the total.' : errors[0][2])
+      : [cash(totals.charge)+' in charges',totals.addition && cash(totals.addition)+' extra',totals.credit && cash(totals.credit)+' credit',totals.pending && cash(totals.pending)+' pending (excluded)'].filter(Boolean).join(' · ');
+    return result;
+  }
+  function reset(sample:boolean) {
+    if (edited && !confirm('Replace this draft? This will discard your edits.')) return;
+    revision++;
+    setMode(maker);
+    fileStatus.textContent = '';
+    form.reset();
+    lines.replaceChildren();
+    field('issued').value = localDate();
+    if (sample) {
+      field('sender').value = 'Sample Installations';
+      field('customer').value = 'Example Customer';
+      field('number').value = 'DEMO-1042';
+      if (estimating) field('notes').value = 'Install ten shelves on the east wall. Painting and wall repairs excluded.';
+      else field('paid').value = '500';
+      (estimating ? example.slice(0,3) : example).forEach(row=>add(row));
+    } else add();
+    edited = false;
+    update();
+  }
+  function append(parent:HTMLElement, tag:string, text:string) {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    parent.append(el);
+    return el;
+  }
+  function render() {
+    const {amounts,subtotal,total,due,salesTax,deposit} = update();
+    const ready = form.checkValidity() && due !== undefined;
+    get('#incomplete').hidden = ready;
+    paper.hidden = !ready;
+    if (!ready) return false;
+    get('#from').textContent = field('sender').value;
+    get('#to').textContent = field('customer').value;
+    get('#reference').textContent = '#'+field('number').value+'\nIssued '+field('issued').value+(field('due').value ? (estimating ? '\nValid through ' : '\nDue ')+field('due').value : '')+(reference ? '\nEstimate #'+reference : '');
+    get('#memo').textContent = field('notes').value;
+    const body = get('#paper tbody');
+    body.replaceChildren();
+    list().forEach((row,i)=>{
+      const kind = cell(row,'kind').value;
+      if (kind === 'pending') return;
+      const tr = append(body,'tr','');
+      const label = kind === 'credit' ? 'Credit · ' : kind === 'addition' ? 'Extra · ' : '';
+      append(tr,'td',label+cell(row,'item').value);
+      append(tr,'td',cell(row,'quantity').value);
+      append(tr,'td',cash(Math.round(Number(cell(row,'price').value)*100)));
+      append(tr,'td',cash(amounts[i]));
+    });
+    const totals = get('#totals');
+    totals.replaceChildren();
+    function line(label:string, amount:number) {
+      const pair = append(totals,'div','');
+      append(pair,'span',label);
+      append(pair,'span',cash(amount));
+    }
+    if (salesTax) { line('Subtotal',subtotal); line('Tax',salesTax); }
+    if (deposit || (salesTax && !estimating)) line('Total',total);
+    if (deposit) line('Already paid',-deposit);
+    line(estimating ? 'Estimated total (USD)' : 'Balance due (USD)', due);
+    return true;
+  }
+  form.oninput = event => { if (event.target !== field('load')) { revision++; edited = true; update(); } };
+  get('#add').onclick = () => {const row = add(); revision++; edited = true; update(); cell(row,'item').focus();};
+  get('#clear').onclick = () => reset(false);
+  get('#sample').onclick = () => { reset(true); record(maker ? 'estimate_sample_requested' : 'invoice_sample_requested'); };
+  form.onsubmit = event => {
+    event.preventDefault();
+    if (!render()) { form.reportValidity(); return; }
+    record(estimating ? 'estimate_preview' : 'invoice_preview');
+    get('main').setAttribute('data-reviewing','');
+    get('#preview').hidden = false;
+    get('#editor').hidden = true;
+    get('#edit').focus();
+    get('#preview').scrollIntoView({block:'start',behavior:'instant'});
+  };
+  get('#edit').onclick = () => {
+    get('main').removeAttribute('data-reviewing');
+    get('#editor').hidden = false;
+    get('#preview').hidden = true;
+    get('#review').focus();
+  };
+  get('#print').onclick = () => { record(estimating ? 'estimate_print_requested' : 'invoice_print_requested'); window.print(); };
+  function currentEstimate() {
+    return readEstimate(JSON.stringify({
+      format:'softwarejoe-estimate-1', sender:field('sender').value, customer:field('customer').value,
+      number:field('number').value, issued:field('issued').value, expires:field('due').value,
+      notes:field('notes').value, tax:field('tax').value,
+      rows:list().map(row=>['item','quantity','price','kind'].map(key=>cell(row,key).value))
+    }));
+  }
+  function loadQuote(quote:ReturnType<typeof readEstimate>, asInvoice:boolean) {
+    revision++;
+    get('main').removeAttribute('data-reviewing');
+    form.reset();
+    setMode(!asInvoice);
+    field('sender').value = quote.sender;
+    field('customer').value = quote.customer;
+    field('tax').value = quote.tax;
+    field('issued').value = asInvoice ? localDate() : quote.issued;
+    if (asInvoice) {
+      reference = quote.number;
+      get('#converted').textContent = 'Based on estimate #'+reference+'. Check customer approval, prices and tax. Enter a new invoice number and any payment received. The estimate notes and expiration date stay off this invoice.';
+      get('#converted').hidden = false;
+    } else {
+      field('number').value = quote.number;
+      field('due').value = quote.expires;
+      field('notes').value = quote.notes;
+    }
+    lines.replaceChildren();
+    quote.rows.forEach((row:string[])=>add(row));
+    edited = true;
+    update();
+    fileStatus.textContent = '';
+    (get('#files') as HTMLDetailsElement).open = false;
+    get('#editor').hidden = false;
+    get('#preview').hidden = true;
+    get('#heading').focus({preventScroll:true});
+    get('#sheet').scrollIntoView({behavior:'instant'});
+    record(asInvoice ? 'estimate_to_invoice' : 'estimate_opened');
+  }
+  field('load').onchange = async () => {
+    const file = field('load').files?.[0];
+    if (!file) return;
+    field('load').value = '';
+    const ticket = ++revision;
+    fileStatus.textContent = '';
+    try {
+      if (file.size > 64000) throw new Error();
+      const quote = readEstimate(await file.text());
+      if (revision !== ticket || get('#editor').hidden) return;
+      if (edited && !confirm('Replace this draft with the selected estimate? Unsaved changes will be lost.')) return;
+      loadQuote(quote,!estimating);
+    } catch {
+      fileStatus.textContent = 'Couldn’t open this file. Choose the editable .json estimate saved here, up to 64 KB.';
+    }
+  };
+  if (maker) {
+    get('#save').onclick = () => {
+      const data = new Blob([JSON.stringify(currentEstimate())],{type:'application/json'});
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(data);
+      link.download = 'softwarejoe-estimate.json';
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+      record('estimate_file_requested');
+    };
+    get('#convert').onclick = () => {
+      if (confirm('Start a new invoice draft? Save your editable estimate first if you need it later. Nothing will be sent.')) {
+        loadQuote(currentEstimate(),true);
+      }
+    };
+  }
+  window.addEventListener('beforeprint',render);
+  reset(false);
+  form.hidden = false;
+</script>
+<style>
+  #sheet{color:#163d33;scroll-margin-top:85px}
+  #sheet [hidden]{display:none!important}
+  :global(main[data-reviewing] > :not(#sheet)){display:none!important}
+  #preview{scroll-margin-top:85px}
+  #next,#converted{background:#e6f2e9;padding:14px 18px;border-radius:12px;margin-top:10px;overflow-wrap:anywhere}
+  #files summary{cursor:pointer;color:#176b50;font-weight:650;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+  #files{margin:-10px 0}
+  #files p{font-size:.95rem}
+  #files input{margin-bottom:10px}
+  #files[open]{padding-bottom:10px}
+  #load-status{font-weight:650}
+  #files[open] summary{margin-bottom:6px}
+  h2{font-size:1.35rem;letter-spacing:-.035em;line-height:1.2}
+  p{line-height:1.6;font-size:1.075rem;color:var(--text-muted)}
+  form,#paper{border-radius:24px;background:white;border:1px solid var(--border);padding:clamp(15px,3vw,30px);margin:22px 0}
+  form{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+  .bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 14px}
+  button{color:#176b50;background:none;line-height:1.3;font-family:inherit;font-size:1rem;font-weight:700;cursor:pointer;border:none;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+  button+button{margin-left:20px}
+  button:disabled{color:#686c69;cursor:default;text-decoration:none}
+  #add,.primary{border-radius:12px;padding:10px 17px;text-decoration:none;background:#e5f5ec}
+  .primary{background:#115a43;color:white;padding:14px 24px}
+  .primary:hover{background:#173e33}
+  .pair,.dates,.line,.parties{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dates{grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:8px}
+  label{display:block;font-size:.94rem;font-weight:680;min-width:0}
+  small{font-size:.9rem;font-weight:450;color:#50635c}
+  input,select,textarea{display:block;width:100%;min-width:0;min-height:45px;font-weight:400;font-family:inherit;font-size:1rem;line-height:1.35;color:#173c32;border:1px solid #90a99f;background:#fffcf7;border-radius:9px;padding:10px;margin-top:5px}
+  textarea{resize:vertical}
+  input[type=date]{appearance:none}
+  .line{grid-template-columns:2fr .75fr .95fr 1.45fr 1fr auto;gap:10px;align-items:end;border-top:1px solid #d7e2dc;padding:14px 0}
+  .line:last-child{padding-bottom:0}
+  .line strong{align-self:end;line-height:1.35;overflow-wrap:anywhere;text-align:right;padding:12px 0}
+  .pending strong{color:#8d5410}
+  .remove{font-size:.9rem}
+  .summary{background:#123b32;color:#fff;border-radius:16px;padding:18px 22px}
+  .summary p{color:#d9ece2;font-size:.97rem;margin:0 0 3px}
+  output{font-size:clamp(1.5rem,5vw,2rem);font-weight:750;letter-spacing:-.035em;overflow-wrap:anywhere;color:#ffdf89}
+  #paper{color:#102c24;font-size:1rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  #paper p,#reference{white-space:pre-wrap;color:inherit;font-size:inherit;line-height:1.45}
+  #paper header{display:flex;justify-content:space-between;gap:1em;align-items:start}
+  #paper h2{font-size:2em}
+  #reference,#totals{text-align:right}
+  .parties{margin:2em 0;min-height:5em}
+  table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:inherit}
+  #paper :global(td),th{padding:.55em .25em;text-align:right;border-bottom:1px solid #acbdb5;vertical-align:top}
+  #paper :global(td:first-child),th:first-child{text-align:left;width:43%}
+  th:nth-child(2){width:12%}
+  #totals{margin:1.5em 0 1.5em auto;max-width:24em;break-inside:avoid}
+  #totals :global(div){display:flex;justify-content:space-between;gap:.5em;padding:.25em 0}
+  #totals :global(div:last-child){font-weight:750;font-size:1.14em;border-top:2px solid}
+  @media screen{
+    #preview[hidden]+#paper,#incomplete{display:none}
+  }
+  @media screen and (max-width:840px){
+    .line{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .desc{grid-column:1/-1}
+    .line strong{text-align:left;grid-column:1/3}
+    .remove{justify-self:end}
+  }
+  @media screen and (max-width:640px){
+    .pair,.dates{grid-template-columns:100%}
+    form{gap:14px}
+    .line{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .type{grid-column:1/-1}
+    .line strong{grid-column:auto}
+    .summary{padding:15px}
+    #review{width:100%;margin-top:6px}
+    #paper{font-size:clamp(.75rem,3.3vw,.95rem);padding:12px}
+    th:first-child{width:32%}
+    th:nth-child(2){width:13%}
+    #paper :global(td),th{padding:.5em .1em}
+  }
+  @media print {
+    @page{margin:16mm}
+    :global(body > :not(main)),:global(main > :not(#sheet)),#preview,#editor{display:none!important}
+    :global(body),:global(main),#paper{background:white!important;margin:0;padding:0;max-width:none;border:0}
+    #paper{font-size:10.5pt;color:black}
+    #paper :global(tr),.parties,#memo{break-inside:avoid}
+  }
+</style>

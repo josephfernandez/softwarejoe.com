@@ -1,13 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BillingSheet from '../components/BillingSheet.astro';
 import FormPreview from '../components/FormPreview.astro';
 import ToolTrail from '../components/ToolTrail.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Booking from '../components/Booking.astro';
 
-const title = 'Free Contractor Estimate Template (Excel & PDF) | Software Joe';
-const description = 'Download a printable contractor estimate or an Excel worksheet with automatic totals. Price a sample installation and see how one missing rate changes the job.';
+const title = 'Contractor Estimate Template & Free Estimate Maker | Software Joe';
+const description = 'Create an itemized estimate online, save a PDF and turn approved work into an invoice. Download a free contractor estimate template in Excel or PDF.';
 const fields = [
   ['Labor hours', 18], ['Hourly rate ($)', 80],
   ['Material sets', 10], ['Price per set ($)', 170],
@@ -21,13 +22,22 @@ const fields = [
       <header>
         <ToolTrail title="Free contractor estimate template" />
         <h1>Free contractor estimate template</h1>
-        <p>Use the Excel sheet at your desk or take a one-page PDF to the job site. Both have 12 rows for labor, materials and other charges, plus space for the work you’re leaving out.</p>
+        <p>Make an estimate online, save a PDF and turn approved work into an invoice. No sign-up.</p>
         <div class="downloads">
-          <a href="/contractor-estimate.xlsx" class="cta-button" download data-cta="estimate_excel">Download Excel</a>
-          <a href="/contractor-estimate.pdf" class="btn-outline" download data-cta="estimate_pdf">Get printable PDF</a>
+          <a href="/contractor-estimate.xlsx" class="btn-outline" download data-cta="estimate_excel">Excel template</a>
+          <a href="/contractor-estimate.pdf" class="btn-outline" download data-cta="estimate_pdf">Blank PDF</a>
         </div>
         <FormPreview file="contractor-estimate" />
+        <noscript><p>Enable JavaScript to make an estimate here, or use the Excel and PDF templates above.</p></noscript>
       </header>
+    </div>
+    <BillingSheet estimate />
+    <div class="estimate guide">
+      <section>
+        <h2>How to save your estimate and bill later</h2>
+        <p>Enter your customer, the work, quantities and prices in US dollars. Add an expiration date and list anything you’ve excluded. Preview the estimate and use your browser’s print dialog to save a PDF for the customer.</p>
+        <p>Save the editable file on your own device. It contains the customer’s details. After approval, open the file in the <a href="/invoice-generator/">free invoice generator</a> or start an invoice directly from the preview. Check the tax, add any deposit and assign a new invoice number. Nothing gets sent automatically.</p>
+      </section>
       <section aria-labelledby="example">
         <h2 id="example">What would you charge for ten shelves?</h2>
         <p>In this example, each set includes one shelf, brackets and hardware. The crew bills 18 hours in total. Delivery is a flat fee. Try changing the hours or setting delivery to zero for customer pickup.</p>
@@ -59,7 +69,6 @@ const fields = [
         <p>Clear the material price in the calculator. A total of $1,500 would look plausible, but it would leave out every shelf. The calculator pauses until you fill in the price. In Excel, an incomplete line shows “Check row” and holds the total. Enter zero only when the item really is included at no charge.</p>
         <h2>When a customer changes the order</h2>
         <p>Keep the original estimate. If the customer adds two shelves and picks up the materials, show the extra work and the $60 delivery credit separately. The <a href="/blog/change-order-template/">change order worksheet</a> starts with the same $3,200 job.</p>
-        <p>Ready to bill? Use the <a href="/invoice-generator/">free invoice generator</a> to subtract the deposit and leave unapproved work off the customer’s copy.</p>
         <p>If your crew retypes the same rates every week, see <a href="/blog/how-to-automate-quotes/">how to turn job notes into an estimate</a> or <a href="/quote-automation/" data-cta="estimate_service">try a custom quoting workflow</a>.</p>
       </section>
     </div>
@@ -92,8 +101,15 @@ const fields = [
   update();
 </script>
 <style>
+  main > :global(#sheet){max-width:918px;margin:auto;width:calc(100% - 32px)}
+  .estimate:first-child{max-width:950px}
+  @media(max-width:640px){main > :global(#sheet){width:calc(100% - 24px)}}
+  .estimate.guide{padding-top:0}
+  header{padding-bottom:0}
   .estimate{max-width:820px;margin:auto;padding:48px 16px 0}
-  header,section{padding-bottom:32px}
+  section{padding-bottom:18px}
+  .downloads a.btn-outline{padding:11px 18px}
+  @media print{main > :global(#sheet){width:100%}}
   header a:not(.cta-button,.btn-outline),section a{color:var(--accent);font-weight:700;text-underline-offset:4px}
   h1{font-size:clamp(2.2rem,6vw,3.7rem);letter-spacing:-.055em;line-height:1.05;margin:16px 0}
   h2{font-size:clamp(1.55rem,4vw,2rem);line-height:1.18;letter-spacing:-.04em;margin:22px 0 14px}
@@ -114,5 +130,5 @@ const fields = [
   dl div{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;border-top:1px solid #ffffff50;padding:7px 0}
   .totals p{color:white;font-size:.9rem;margin:15px 0 0}
   @media(max-width:740px){form:not([hidden]){grid-template-columns:100%;gap:12px}.numbers{padding:16px;gap:12px}.estimate{padding:28px 0 0}}
-  @media(max-width:430px){h1{font-size:clamp(1.9rem,9vw,2.2rem)}.downloads a{width:100%;text-align:center}}
+  @media(max-width:430px){h1{font-size:clamp(1.9rem,9vw,2.2rem)}.downloads{gap:8px;margin-top:12px}.downloads a.btn-outline{flex:1 1 auto;padding-inline:9px;text-align:center}}
 </style>

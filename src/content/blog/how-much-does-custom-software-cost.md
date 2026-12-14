@@ -53,6 +53,7 @@ Choose a project and change any value. Count planning and design in core hours. 
 <details id="budget-template">
   <summary>How to track invoices in the Excel budget</summary>
   <p>Save the original estimate. In the Invoices tab, pick a category and enter each charge once. If a $1,800 bill covers $1,200 of development and $600 of testing, split it into two rows with the same reference. Enter a credit as a negative amount.</p>
+  <p>To try this from the other side, put eight hours of development and four hours of testing at $150 per hour into the <a href="/invoice-generator/">free invoice generator</a>. The two invoice lines should match the two budget entries, down to the dollar.</p>
   <p>On the Budget tab, parentheses mark an overrun. In the internal tool example, a $1,750 integration bill puts that line $250 over budget. I’d ask what changed before approving more work. The unused balance on another line may already be committed.</p>
 </details>
 

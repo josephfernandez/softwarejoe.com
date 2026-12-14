@@ -117,6 +117,8 @@ const cases={
   'next word predictor':'/blog/how-does-ai-work/',
   'app cost':'/blog/how-much-does-it-cost-to-make-an-app/',
   'software cost':'/blog/how-much-does-custom-software-cost/',
+  'estimate maker':'/contractor-estimate-template/',
+  'free estimate generator':'/contractor-estimate-template/',
   'invoice maker':'/invoice-generator/',
   'contractor invoice template':'/invoice-generator/',
   'invoice automation':'/invoice-automation/',
