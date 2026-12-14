@@ -1,5 +1,6 @@
 ---
-import { getPortrait } from '../portrait';
+import ServiceIntro from '../components/ServiceIntro.astro';
+import CrewStop from '../components/CrewStop.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Booking from '../components/Booking.astro';
@@ -12,20 +13,12 @@ const description =
 
 const faqs = [
   {
-    q: 'Are you a local software developer in Ventura County?',
-    a: 'Yes. I\'m based in the Oxnard/Ventura area and work with businesses across Ventura County — building custom software, automations, and AI tools. We can meet in person locally, or work remotely, whichever is easier for you.'
+    q: 'Can we meet in person in Ventura County?',
+    a: 'Yes. I’m based in Oxnard. After a free 30-minute video call, we can arrange a walkthrough at your shop or office. I work with teams in Oxnard, Ventura, Camarillo, Thousand Oaks and Simi Valley. Remote projects are welcome too.'
   },
   {
-    q: 'Which Ventura County areas do you serve?',
-    a: 'Oxnard and Ventura primarily, plus Camarillo, Thousand Oaks, Simi Valley, and surrounding communities. I also offer remote projects across the US and internationally.'
-  },
-  {
-    q: 'Do you work with small businesses in Oxnard and Ventura?',
-    a: 'Absolutely — local small businesses are a core focus. Whether you need a custom app, automation to kill manual work, or honest advice on where AI helps, I scope to your budget and stage.'
-  },
-  {
-    q: 'Can we meet in person?',
-    a: 'Yes — for Ventura County clients we can meet locally in the Oxnard/Ventura area. For everyone else, the same work happens smoothly over video.'
+    q: 'What should I bring to the first call?',
+    a: 'A blank form or a made-up job is enough. Show me one ordinary request and one change that tends to get lost. Leave out passwords and customer details.'
   },
   {
     q: 'What does it cost to hire a local software developer?',
@@ -68,37 +61,19 @@ const faqs = [
   <Nav />
 
   <main id="top">
-    <header class="hero">
-      <div class="eyebrow">Ventura County, CA</div>
-      <h1>Custom software development in <span class="accent">Ventura County</span></h1>
-      <p class="subtitle">
-        I’m Joe Fernandez, a software developer and AI consultant based in Oxnard.
-        I studied computer science at CSU Channel Islands and worked at GBL Systems in Camarillo.
-        I help local teams connect their software and simplify the work between a quote and a paid invoice.
-      </p>
-      <div class="hero-cta">
-        <a href="#book" class="cta-button" data-cta="local_hero_book">Book a free consultation</a>
-        <a href="#shop-example" class="cta-secondary" data-cta="local_example">Try a local example ↓</a>
-      </div>
-      <div class="trust-row">
-        <span>Serving:</span>
-        <span class="chip">Oxnard</span>
-        <span class="chip">Ventura</span>
-        <span class="chip">Camarillo</span>
-        <span class="chip">Thousand Oaks</span>
-        <span class="chip">Simi Valley</span>
-      </div>
-    </header>
+    <ServiceIntro
+      heading="Custom software development in" accent="Ventura County"
+      summary="I build custom apps and help small businesses use AI. We can meet at your shop or online."
+      experience="I studied computer science at CSU Channel Islands and worked at GBL Systems in Camarillo."
+      action="Try the crew app" target="#shop-example" cta="local_hero_book" demo="local_example">
+      <CrewStop />
+    </ServiceIntro>
 
-    <section class="section">
+    <section class="section local-body">
       <div class="page">
-        <section class="shop" id="shop-example" aria-labelledby="shop-title">
-          <div class="who">
-            <img src={(await getPortrait()).src} alt="" width="54" height="54" />
-            <div><strong>Joe Fernandez</strong><span>Oxnard, California · Sample job</span></div>
-          </div>
-          <h2 id="shop-title">From a missed call to a written quote</h2>
-          <p>Imagine you run an installation shop in Oxnard. A customer calls after closing about two shelves, then calls again to change the day. Your office should open tomorrow with one callback and the right details.</p>
+        <section class="shop" aria-labelledby="shop-title">
+          <h2 id="shop-title">Before the crew gets the job</h2>
+          <p>Here’s how I’d connect the first call to the quote for that installation. Try either step with the same fictional order for two shelves.</p>
           <ol>
             <li>
               <a href="/ai-assistant-setup/#call-demo" data-cta="local_receptionist">Try the AI receptionist →</a>
@@ -113,21 +88,15 @@ const faqs = [
           <p>Which step slows you down? <a href="#book" data-cta="local_walkthrough">Walk me through it on a free call.</a></p>
         </section>
 
-        <h2>What I help local businesses with</h2>
-        <ul class="feature-list">
-          <li><a href="/custom-software-development/">Custom software development</a> — web apps, internal tools, automations</li>
-          <li><a href="/ai-consulting-for-small-business/">AI consulting</a> — where AI actually saves your business time and money</li>
-          <li><a href="/workflow-automation-consulting/">Workflow automation consulting</a> for quoting, scheduling and invoicing</li>
-          <li>Honest, vendor-neutral advice — build vs. buy, what's worth it, what isn't</li>
-        </ul>
-
-        <p>Start with <a href="/blog/automate-order-entry/#office-demo" data-cta="local_orders">a sample order from a distributor</a> or <a href="/#build" data-cta="local_services">browse all services</a>.</p>
+        <h2>What would I build for your team?</h2>
+        <p>If your scheduling app already records changes, I’d start there. If the office has to enter each update twice, we can <a href="/workflow-automation-consulting/">connect the two systems</a>. If dispatch still can’t tell who saw a change, I’d prototype a <a href="/custom-software-development/">custom job board</a> with a record of each confirmation.</p>
+        <p>For an office that takes orders by email, <a href="/blog/automate-order-entry/#office-demo" data-cta="local_orders">try a distributor’s order</a> or <a href="/#build" data-cta="local_services">browse all services</a>.</p>
 
         <LocalWork />
         <p>Which local technology businesses are growing? My <a href="/blog/ventura-county-technology-report/" data-cta="county_report">Ventura County technology report</a> compares four years of payroll jobs in computer services, including custom programming.</p>
         <p>Planning for a busy dispatch season? <a href="/blog/plumbing-hvac-employment/#jobs" data-cta="local_trade_jobs">Compare Ventura County plumbing and HVAC employment with California</a> and check the timing against your own call log. Before adding overflow coverage, <a href="/blog/hvac-answering-service/" data-cta="local_hvac_calls">test an answering service with four HVAC calls</a>.</p>
         <h2 id="local-ai">AI consulting in Oxnard</h2>
-        <p>Before we connect an AI assistant to your inbox, we can test it together with a made-up customer request. Try “We moved the install from Ventura to Oxnard. Same day if possible.” The draft should flag the new address and ask the dispatcher to confirm availability. It shouldn’t promise the old time.</p>
+        <p>In a first <a href="/ai-consulting-for-small-business/">AI consulting</a> session, we can test it together with a made-up customer request. Try “We moved the install from Ventura to Oxnard. Same day if possible.” The draft should flag the new address and ask the dispatcher to confirm availability. It shouldn’t promise the old time.</p>
         <p><a href="/blog/ai-readiness-assessment/" data-cta="local_ready">Make a free AI test plan</a> or <a href="#book" data-cta="local_ai_call">bring one example to a free 30-minute call</a>. If an existing app setting handles the change, I’ll show you where I’d start.</p>
         <h2>What we can cover at your shop or office</h2>
         <p>
@@ -147,10 +116,10 @@ const faqs = [
           <h2>Local software developer questions</h2>
         </div>
         {faqs.map((f) => (
-          <div class="faq-item">
-            <h3>{f.q}</h3>
+          <details class="faq-item">
+            <summary>{f.q}</summary>
             <p>{f.a}</p>
-          </div>
+          </details>
         ))}
       </div>
     </section>
@@ -161,13 +130,12 @@ const faqs = [
   <Footer />
 </BaseLayout>
 <style>
-  .hero{padding-bottom:0}
+  .local-body{padding-top:clamp(12px,2vw,26px)}
   #local-ai{scroll-margin-top:90px}
-  .shop{scroll-margin-top:90px;background:white;padding:clamp(18px,4vw,34px);border:1px solid var(--border);border-radius:24px}
-  .shop .who{display:flex;gap:12px;align-items:center;line-height:1.35}
-  .who img{border-radius:50%;object-fit:cover}
-  .who span{display:block;font-size:.9rem;color:var(--text-muted)}
-  .shop h2{margin:20px 0 12px}
+  .faq-item{padding:0}
+  .faq-item summary{cursor:pointer;color:var(--accent);padding:16px 0;font-weight:700}
+  .faq-item p{margin:0 0 15px}
+  .shop h2{margin:10px 0 12px}
   .shop ol{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
   .shop li{padding:18px;background:#d9eee5;border-radius:16px}
   .shop li+li{background:#ffedbd}

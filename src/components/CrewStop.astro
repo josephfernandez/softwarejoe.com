@@ -1,0 +1,98 @@
+---
+import {current, original, cue} from '../lib/crew-stop.mjs';
+---
+<section id="shop-example" aria-labelledby="crew-title">
+  <div class="label"><span>Dispatch demo</span><span>Job 104</span></div>
+  <h2 id="crew-title">Which stop will the crew see?</h2>
+  <p>The customer moved the installation to Oxnard while the crew’s phone was offline.</p>
+  <div class="board" role="status" aria-atomic="true">
+    <dl>
+      <div>
+        <dt>Office <small>Updated</small></dt>
+        <dd>{current.city} · {current.time}</dd>
+      </div>
+      <div>
+        <dt>Crew phone <small id="crew-state">Offline</small></dt>
+        <dd id="crew-stop">{original.city} · {original.time}</dd>
+      </div>
+    </dl>
+    <div class="signal"><b id="crew-decision">On hold</b><span id="crew-reason">{cue.offline}</span></div>
+  </div>
+  <div id="crew-actions" hidden>
+    <button id="crew-next" type="button">Try to leave</button>
+    <button id="crew-other" type="button">Sync phone</button>
+  </div>
+  <noscript>Once the phone reconnects, the installer sees Oxnard at 3 PM. The office waits for the installer to acknowledge the change before dispatching the crew.</noscript>
+  <p class="fine">Fictional job · No messages are sent.</p>
+</section>
+<script>
+  import {initial,updateStop,canLeave,cue} from '../lib/crew-stop.mjs';
+  const get=(id:string)=>document.getElementById('crew-'+id)!;
+  const primary=get('next'),other=get('other');
+  const steps={
+    offline:['start','Try to leave','sync','Sync phone'],
+    blocked:['sync','Sync phone','reset','Reset'],
+    review:['confirm','Confirm new stop','reset','Reset'],
+    ready:['late','Replay old update','reset','Reset'],
+    ignored:['reset','Try again','','']
+  };
+  let state=initial;
+  const tracked=new Set<string>();
+  function change(action:string){
+    if(!action)return;
+    state=updateStop(state,action);
+    const stage=state.step as keyof typeof steps;
+    get('state').textContent=state.online?'Online':'Offline';
+    get('stop').textContent=state.phone.city+' · '+state.phone.time;
+    get('decision').textContent=canLeave(state)?'Ready':'On hold';
+    get('reason').textContent=cue[stage];
+    document.getElementById('shop-example')!.classList.toggle('cleared',canLeave(state));
+    const step=steps[stage];
+    primary.textContent=step[1];
+    other.textContent=step[3];
+    other.hidden=!step[2];
+    if(action!=='reset'&&!tracked.has(action)){
+      tracked.add(action);
+      (window as Window & {gtag?:(...args:string[])=>void}).gtag?.('event','local_crew_'+action);
+    }
+  }
+  primary.onclick=()=>change(steps[state.step as keyof typeof steps][0]);
+  other.onclick=()=>{
+    change(steps[state.step as keyof typeof steps][2]);
+    primary.focus({preventScroll:true});
+  };
+  get('actions').hidden=false;
+  document.querySelector('a[data-cta="local_example"]')?.addEventListener('click',()=>{
+    requestAnimationFrame(()=>primary.focus({preventScroll:true}));
+  });
+</script>
+<style>
+  section{background:#123b32;color:white;padding:clamp(20px,3vw,30px);border-radius:24px;scroll-margin-top:94px;min-width:0}
+  .label,dl>div,#crew-actions{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .label{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;font-weight:750;color:#b2e9d0}
+  h2{font-size:clamp(1.45rem,2.6vw,1.8rem);letter-spacing:-.04em;line-height:1.13;margin:15px 0 10px}
+  p{color:#e2f0ea;line-height:1.48;font-size:1rem}
+  dl{border-block:1px solid #ffffff42;margin:17px 0}
+  dl>div{padding:12px 0}
+  dl>div+div{border-top:1px solid #ffffff30}
+  dt{font-size:.95rem;line-height:1.35}
+  small{display:block;color:#c0ded3;font-size:.83rem}
+  dd{margin:0;font-weight:720;font-size:1.08rem;letter-spacing:-.018em;text-align:right;font-variant-numeric:tabular-nums}
+  .signal{display:flex;gap:10px;align-items:baseline;line-height:1.4;font-size:.96rem;min-height:5.6em}
+  b{background:#ffdf88;color:#352c0c;flex:none;padding:4px 9px;border-radius:7px;font-size:.85rem}
+  .cleared b{color:#10382d;background:#aceaca}
+  #crew-actions{justify-content:flex-start;flex-wrap:wrap;margin-top:14px}
+  [hidden]{display:none!important}
+  button{font:700 1rem/1.25 'DM Sans',sans-serif;min-height:46px;cursor:pointer;background:white;color:#123b32;border:0;padding:10px 18px;border-radius:28px}
+  button:hover{background:#d6eee5}
+  button:focus-visible{outline-color:#ffdf88}
+  #crew-other{background:none;color:white;text-decoration:underline;text-underline-offset:4px;padding-inline:8px}
+  .fine{font-size:.85rem;color:#c0ded3;margin-top:14px}
+  @media(max-width:420px){
+    section{padding:20px 16px}
+    .signal{display:block;min-height:7.2em}
+    b{display:table;margin-bottom:7px}
+    dd{font-size:.98rem}
+    button{padding-inline:12px;font-size:.93rem}
+  }
+</style>
