@@ -37,7 +37,7 @@ const imageURL = new URL(image, Astro.site).href;
 
   <title>{title}</title>
   <meta name="description" content={description} />
-  {noindex && <meta name="robots" content="noindex" />}
+  <meta name="robots" content={noindex ? 'noindex' : 'max-image-preview:large'} />
   <link rel="canonical" href={canonical} />
   <link rel="alternate" type="application/rss+xml" title="Software Joe’s field notes" href={new URL('/rss.xml', Astro.site).href} />
 

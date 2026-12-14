@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ReferenceChart from '../components/ReferenceChart.astro';
+import {fromMargin,fromMarkup} from '../lib/margin-chart.mjs';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/hours.css';
@@ -66,6 +68,7 @@ const modes=[['sale','Selling price','Selling price ($)','100'],['margin','Targe
       <noscript>Enable JavaScript to enter your own figures.</noscript>
     </section>
     <section class="notes">
+      <a href="#chart">Jump to the printable conversion chart ↓</a>
       <h2>How to calculate gross profit margin</h2>
       <p>Subtract the cost of the goods sold from sales, divide the difference by sales and multiply by 100. Use the same quantity for both amounts. For ten parts that cost $360 and sell for $450, the gross margin is ($450 − $360) ÷ $450 × 100 = <strong>20%</strong>.</p>
       <p>For a single item, enter its cost and selling price. For a job, add the labor and materials. If you already know the margin you want, choose “Target gross margin” to calculate the price.</p>
@@ -80,13 +83,29 @@ const modes=[['sale','Selling price','Selling price ($)','100'],['margin','Targe
         <li><strong>Gross margin</strong> divides profit by selling price. $20 ÷ $100 = 20%.</li>
       </ul>
       <p>To get a 25% margin, leave 75% of the sale to cover cost. Divide $80 by 0.75 to get <strong>$106.67</strong>. The calculator rounds the target price up to the next cent when necessary. Displayed percentages use up to two decimal places.</p>
-      <h2 id="chart">Markup to margin conversion chart</h2>
-      <p>To convert markup to margin, divide the markup percentage by 100 plus that percentage, then multiply by 100. For example, 50 ÷ 150 × 100 gives 33.33%.</p>
-      <table aria-labelledby="chart">
-        <thead><tr><th scope="col">Markup</th><th scope="col">Gross margin</th><th scope="col">Price on $100 cost</th></tr></thead>
-        <tbody>{[10,15,20,25,30,40,50,75,100].map(m=>
-          <tr><th scope="row">{m}%</th><td>{Number((100*m/(100+m)).toFixed(2))}%</td><td>${100+m}</td></tr>)}</tbody>
-      </table>
+      <h2 id="chart">Margin and markup conversion chart</h2>
+      <p>Start on the left if you know the margin you want. Start on the right if you know the markup you add to cost.</p>
+      <ReferenceChart slug="markup-vs-margin-chart" event="margin_chart"
+        alt="Margin to markup and markup to margin conversions. A 25% margin needs 33.33% markup, while a 25% markup gives a 20% margin. Full tables follow.">
+        <p><strong>Margin to markup</strong></p>
+        <p>Divide the margin percentage by 100 minus that percentage, then multiply by 100. A 25% margin means 25 ÷ 75 × 100 ≈ 33.33% markup.</p>
+        <p><strong>Markup to margin</strong></p>
+        <p>Divide the markup percentage by 100 plus that percentage, then multiply by 100. A 25% markup means 25 ÷ 125 × 100 = 20% margin.</p>
+        <p><a href="#pricing">Try your own cost</a> or look up prices for a $100 cost below.</p>
+      </ReferenceChart>
+      {[
+        {from:'Margin',to:'Markup',rows:fromMargin},
+        {from:'Markup',to:'Margin',rows:fromMarkup}
+      ].map(({from,to,rows})=>
+        <details class="lookup">
+          <summary>{from} to {to.toLowerCase()} table</summary>
+          <table aria-label={from+' to '+to.toLowerCase()+' with prices on a $100 cost'}>
+            <thead><tr><th scope="col">{from}</th><th scope="col">{to}</th><th scope="col">Price on $100 cost</th></tr></thead>
+            <tbody>{rows.map(r=>
+              <tr><th scope="row">{r.value}%</th><td>{r.equivalent}%</td><td>${r.sale}</td></tr>)}</tbody>
+          </table>
+        </details>)}
+      <p>Percentages are rounded for display. Target prices round up to the cent. For a 25% margin on a $100 cost, charge <strong>$133.34</strong>. At $133.33 you’d fall just short.</p>
       <h2>How much markup gives a 30% margin?</h2>
       <p>Divide 30 by the remaining 70 and multiply by 100. That gives about <strong>42.86% markup</strong>. To hit the target on a specific job, select “Target gross margin” above and enter 30. That avoids rounding the markup before pricing the job.</p>
       <h2>Contractor example with labor and materials</h2>
@@ -144,6 +163,8 @@ const modes=[['sale','Selling price','Selling price ($)','100'],['margin','Targe
   #note{font-size:.96rem;margin:5px 0}
   .actions{margin-top:18px}
   li{margin:8px 0 8px 24px;font-size:1.05rem}
+  #pricing,#chart{scroll-margin-top:96px}
+  .lookup+.lookup{border-top:0;margin-top:0}
   table{border-spacing:0;width:100%;background:white}
   th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--border)}
   th:first-child{text-align:left}

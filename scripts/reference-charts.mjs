@@ -5,6 +5,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {orders,pickups,joins,joinModel} from '../src/lib/joins.mjs';
+import {fromMargin,fromMarkup} from '../src/lib/margin-chart.mjs';
 import {decimal} from '../src/lib/time.mjs';
 
 const font = readFileSync('public/fonts/dm-sans.woff2').toString('base64');
@@ -92,7 +93,23 @@ function joinChart(){
     <div class="examples">${source('Orders',orders,'O')}${source('Pickups',pickups,'P')}
     <p><b>●</b> One pair &nbsp; &nbsp; <b>+</b> One unmatched row with a NULL</p></div>`+sections+foot('sql-join-visualizer');
 }
-const charts={'minutes-to-decimal-chart':timeChart(),'sql-joins-cheat-sheet':joinChart()};
+function marginChart(){
+  const column=(from,to,rows)=>`<section><div class="line top"><b>${from}</b><span>${to}</span></div>
+    ${rows.map(r=>`<div class="line${r.value===25?' q':''}"><b>${r.value}%</b><span>${r.equivalent}%</span></div>`).join('')}</section>`;
+  return `<style>
+    .pairs{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 18px}
+    .pairs .line{line-height:31px}
+    .compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:12px 18px 0;text-align:center}
+    .compare b{display:block;font-size:22px}
+    .fine{font-size:15px;text-align:center;padding-top:9px}
+    </style>
+    <header><h1>Margin <span>vs.</span> markup</h1><p>Margin is profit ÷ price. Markup is profit ÷ cost.</p></header>
+    <div class="rule"><span>Start with margin →</span><span>Start with markup →</span></div>
+    <div class="pairs">${column('Margin','Markup',fromMargin)}${column('Markup','Margin',fromMarkup)}</div>
+    <div class="compare"><div>25% margin on $100 cost<b>Charge $133.34</b></div><div>25% markup on $100 cost<b>Charge $125.00</b></div></div>
+    <p class="fine">Ratios rounded to 2 decimals. Round target prices up to the cent.</p>`+foot('markup-calculator');
+}
+const charts={'minutes-to-decimal-chart':timeChart(),'sql-joins-cheat-sheet':joinChart(),'markup-vs-margin-chart':marginChart()};
 const hash=data=>createHash('sha256').update(data).digest('hex');
 const render=process.argv.includes('--render');
 const browser=render?await createRequire(import.meta.url)('playwright-core').chromium.launch({channel:'chrome'}):null;
@@ -101,22 +118,22 @@ try {
   for(const [slug,body] of Object.entries(charts)){
     const html='<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>'+slug.replaceAll('-',' ')+'</title><style>'+styles+'</style><body>'+body+'</body></html>';
     const png='public/'+slug+'.png',pdf='public/'+slug+'.pdf';
-    const sql=slug.startsWith('sql');
-    if(render){
+    const includePDF=!slug.startsWith('minutes');
+    if(render&&(!process.argv.includes('--only')||process.argv[process.argv.indexOf('--only')+1]===slug)){
       const page=await browser.newPage({viewport:{width:540,height:940},deviceScaleFactor:3});
       await page.setContent(html);
       await page.evaluate(()=>document.fonts.ready);
       assert.equal(await page.evaluate(()=>document.body.scrollWidth),540);
       await page.locator('body').screenshot({path:png});
-      if(sql)await page.pdf({path:pdf,preferCSSPageSize:true,printBackground:true,tagged:true});
+      if(includePDF)await page.pdf({path:pdf,preferCSSPageSize:true,printBackground:true,tagged:true});
       await page.close();
     }
     const image=readFileSync(png);
     manifest[slug]={width:image.readUInt32BE(16),height:image.readUInt32BE(20),
-      source:hash(html),png:hash(image),...(sql?{pdf:hash(readFileSync(pdf))}:{})};
+      source:hash(html),png:hash(image),...(includePDF?{pdf:hash(readFileSync(pdf))}:{})};
   }
 }finally{await browser?.close()}
 const file='src/reference-charts.json';
 if(render)writeFileSync(file,JSON.stringify(manifest,null,2)+'\n');
 else assert.deepEqual(manifest,JSON.parse(readFileSync(file,'utf8')),'Refresh references with scripts/reference-charts.mjs --render');
-console.log('Reference charts match all five join models and 60 minute conversions.');
+console.log('Reference charts match all five join models and include 60 minute conversions and 34 pricing ratios.');
