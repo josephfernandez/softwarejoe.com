@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
+import WorkflowPlan from '../../components/WorkflowPlan.astro';
 import MoonModel from '../../components/MoonModel.astro';
 import SmallBusinessAI from '../../components/SmallBusinessAI.astro';
 import ChatbotCost from '../../components/ChatbotCost.astro';
@@ -53,5 +54,6 @@ const followUp=(Object.keys(tests) as Kind[]).find(k=>tests[k].slug===post.id);
   {['ventura-county-technology-report','cost-of-manual-data-entry','ai-adoption-barriers'].includes(post.id) && <FieldResearch slug={post.id} />}
   {followUp && <><Recovery kind={followUp}/><h2 id="first-test">The original test · December 12, 2026</h2><Benchmark slug={post.id} /></>}
   {post.id === 'how-does-ai-work' && <MoonModel />}
+  {post.id === 'workflow-automation' && <WorkflowPlan />}
   <Content />
 </ArticleLayout>

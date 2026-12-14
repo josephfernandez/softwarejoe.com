@@ -37,6 +37,7 @@ const pages = [
   ['/quote-automation/', 'Service', 'Automate quotes and estimates', 'quote automation services bids pricing'],
 ];
 const extras: Record<string,string> = {
+  'workflow-automation': 'workflow automation examples template map design trigger reminders personal tests',
   'how-does-ai-work': 'how ai works artificial intelligence explained generative language models llm tokens predict predictor prediction next word machine learning text playground experiment moon cheese',
   'how-much-does-custom-software-cost': 'pricing prices price budget app custom integration cost development rates software project quote comparison bids',
   'custom-software-for-startups': 'startup prototype scope python order pickup tests',

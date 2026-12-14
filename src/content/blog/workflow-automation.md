@@ -1,15 +1,12 @@
 ---
-title: "Workflow Automation From Quote to Invoice"
-description: "Try a workflow automation example for a small business. Change a quote, resend an order or book by phone to see when a job should pause and who takes over."
+title: "Workflow Automation Examples & Free Template"
+description: "Map a task with six workflow automation examples, from calendar reminders to invoices. Download a test plan and try a quote that changes after approval."
 focusKeyword: "workflow automation"
 publishDate: 2026-12-12
+updatedDate: 2026-12-13
 relatedHub: "/workflow-automation-consulting/"
 relatedHubLabel: "Explore workflow automation services"
 ---
-
-**Workflow automation** connects a business event to the next step in a job. When a customer approves an estimate, for example, a rule can create a work order, assign it to a coordinator and schedule a reminder.
-
-The interesting part is what happens five minutes later, when the customer changes the order. Should the installer still go out? Should the office send the original invoice? Here’s how I’d design that handoff for a small installation shop.
 
 ## Try a workflow automation example
 

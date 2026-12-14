@@ -46,6 +46,7 @@ const cases={
   'learn to code':'/learn/',
   'SQL LEFT JOIN':'/sql-join-visualizer/',
   'custom startup software':'/blog/custom-software-for-startups/',
+  'workflow automation template':'/blog/workflow-automation/',
   'how ai works':'/blog/how-does-ai-work/',
   'next word predictor':'/blog/how-does-ai-work/',
   'app cost':'/blog/how-much-does-custom-software-cost/',
