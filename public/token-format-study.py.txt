@@ -1,0 +1,62 @@
+"""Count identical table cells in four formats. Software Joe, December 13, 2026.
+
+Install tiktoken==0.14.0 and run with Python 3.10 or later.
+The default output is a CSV of all 120 texts, with two counts per text.
+Use --inputs to print the source cells as JSON. To run with saved copies,
+place the three original CSVs beside this script before running it.
+"""
+import csv
+import io
+import json
+from pathlib import Path
+import sys
+from urllib.request import urlopen
+import tiktoken
+
+files = ["weekday-counts", "webhook-test", "ai-email-trial"]
+
+
+def read_table(stem):
+    path = Path(__file__).with_name(stem + ".csv")
+    if path.exists():
+        raw = path.read_bytes()
+    else:
+        with urlopen("https://softwarejoe.com/" + path.name, timeout=15) as response:
+            raw = response.read()
+    rows = list(csv.reader(io.StringIO(raw.decode("utf-8-sig"))))
+    table = [row[:4] for row in rows[:11]]
+    assert len(table) == 11 and all(len(row) == 4 for row in table)
+    assert len(set(table[0])) == 4
+    return table
+
+
+def encode(rows):
+    # All cells are strings, including numeric-looking values. Header comes first.
+    buf = io.StringIO()
+    csv.writer(buf, lineterminator="\n").writerows(rows)
+    text = buf.getvalue()[:-1]
+    assert list(csv.reader(io.StringIO(text))) == rows
+    yield "csv", text
+    yield "arrays", json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
+    objects = [dict(zip(rows[0], row, strict=True)) for row in rows[1:]]
+    yield "objects", json.dumps(objects, ensure_ascii=False, separators=(",", ":"))
+    yield "indented", json.dumps(objects, ensure_ascii=False, indent=2)
+
+
+def main():
+    tables = {stem: read_table(stem) for stem in files}
+    if "--inputs" in sys.argv:
+        print(json.dumps(tables, ensure_ascii=True, indent=2))
+        return
+    encoders = [tiktoken.get_encoding(name) for name in ("o200k_base", "cl100k_base")]
+    out = csv.writer(sys.stdout, lineterminator="\n")
+    out.writerow(["source", "rows", "format", "utf8_bytes", *[e.name for e in encoders]])
+    for stem, table in tables.items():
+        for n in range(1, 11):
+            for fmt, text in encode(table[:n+1]):
+                counts = [len(e.encode_ordinary(text)) for e in encoders]
+                out.writerow([stem, n, fmt, len(text.encode("utf-8")), *counts])
+
+
+if __name__ == "__main__":
+    main()

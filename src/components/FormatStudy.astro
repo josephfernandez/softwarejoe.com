@@ -1,0 +1,149 @@
+---
+import {readFileSync} from 'node:fs';
+import inputs from '../lib/token-format-data.json';
+import {formatTable,difference} from '../lib/token-formats.mjs';
+const datasets=[['weekday-counts','Calendar years'],['webhook-test','Order updates'],['ai-email-trial','Customer emails']];
+const formats=[['csv','CSV'],['arrays','JSON rows'],['objects','JSON objects'],['indented','Indented JSON']];
+const results=readFileSync('public/token-formats.csv','utf8').trim().split(/\r?\n/).slice(1).map(line=>line.split(','));
+const counts=datasets.map(([key])=>Array.from({length:10},(_,n)=>[4,5].map(column=>
+  formats.map(([type])=>Number(results.find(row=>row[0]===key&&Number(row[1])===n+1&&row[2]===type)?.[column]))
+)));
+const start=counts[0][9][0];
+---
+<section id="format-study" aria-labelledby="format-heading" data-counts={JSON.stringify(counts)}>
+  <h2 id="format-heading">Which uses fewer tokens, CSV or JSON?</h2>
+  <p>I counted the same ten calendar rows four ways. CSV used <strong>115 tokens</strong> and compact JSON objects used <strong>263</strong> with o200k_base. I could keep JSON and write the headings just once. That brought the count down to 128.</p>
+  <div class="panel">
+    <div class="controls" hidden>
+      <label>Data<select id="format-source">{datasets.map(([key,label])=><option value={key}>{label}</option>)}</select></label>
+      <label>Rows<select id="format-size">{Array.from({length:10},(_,i)=><option selected={i===9}>{i+1}</option>)}</select></label>
+      <label>Encoding<select id="format-encoding"><option>o200k_base</option><option>cl100k_base</option></select></label>
+    </div>
+    <noscript>Calendar years · 10 rows · o200k_base</noscript>
+    <div class="plot">
+      {formats.map(([,label],i)=><div class="series">
+        <div>{label}<strong>{start[i]} tokens</strong></div>
+        <div class="track" aria-hidden="true"><i style={'width:'+100*start[i]/Math.max(...start)+'%'}></i></div>
+      </div>)}
+    </div>
+    <p role="status" id="format-result">{difference(start)}</p>
+    <button type="button" id="format-share" hidden>Copy comparison link</button>
+    <span id="format-link" role="status"></span>
+    <details>
+      <summary>Inspect the exact text</summary>
+      <div class="inspect" hidden>
+        <label>Format<select id="format-type">{formats.map(([key,label])=><option value={key}>{label}</option>)}</select></label>
+        <button type="button" id="format-copy">Copy text</button>
+      </div>
+      <pre tabindex="0" id="format-text">{formatTable(inputs['weekday-counts'],10,'csv')}</pre>
+      <span id="format-feedback" role="status"></span>
+      <p>Paste it into the <a href="#token-counter">token counter</a> to see the individual IDs.</p>
+    </details>
+  </div>
+  <p><strong>What changes with longer text?</strong> Ten customer emails and their review notes took 345 tokens in CSV and 491 in compact JSON objects with o200k_base. The savings fell from 56.3% for the calendar to 29.7% for the emails. The messages themselves take up more of the input.</p>
+  <p>I’d keep field names on each record if I needed to send records separately. If I could send a whole table at once, I’d test a single header and check whether the model still pairs the right values with the right fields. This counts input text alone. I didn’t test answer quality or the cost of a full request.</p>
+  <details class="method">
+    <summary>Method, data and Python code</summary>
+    <p>December 13, 2026 · I took the first four columns and first ten records from each of three Software Joe files. Start with the first record and add one at a time. The ten sizes overlap.</p>
+    <ul>
+      <li><a href="/weekday-counts.csv" download>Calendar years</a> from 2000 through 2009</li>
+      <li><a href="/webhook-test.csv" download>Order updates</a> from a simulated delivery test</li>
+      <li><a href="/ai-email-trial.csv" download>Customer emails</a> with fictional requests and review notes</li>
+    </ul>
+    <p>Every cell stays a string. CSV uses commas and quotes fields when needed. JSON rows are arrays with a header row. JSON objects repeat the keys. Indented JSON uses the same objects with two spaces per level. I used UTF-8, LF line breaks and no trailing newline.</p>
+    <p>I used <a href="https://github.com/openai/tiktoken">tiktoken</a> 0.14.0 with <code>encode_ordinary</code> and checked each count against the browser library. Three tables × ten sizes × four formats gave 120 inputs counted with two encodings. These examples show how the particular cells and column names affect the comparison.</p>
+    <p><a href="/token-format-study.py.txt" download="token-format-study.py">Download the Python script</a></p>
+  </details>
+  <a class="data" href="/token-formats.csv" download data-cta="token_format_csv">Download all 240 counts (CSV) ↓</a>
+</section>
+<script>
+  import inputs from '../lib/token-format-data.json';
+  import {formatTable,difference} from '../lib/token-formats.mjs';
+  const study=document.querySelector<HTMLElement>('#format-study');
+  if(study){
+    const counts=JSON.parse(study.dataset.counts!);
+    const [source,size,encoding,format]=study.querySelectorAll('select');
+    // A shared link encodes only the three public chart settings.
+    const linkFeedback=study.querySelector<HTMLElement>('#format-link')!;
+    const params=new URLSearchParams(location.search);
+    const restore=[params.get('table'),params.get('rows'),params.get('encoding')];
+    const fields=[source,size,encoding];
+    if(restore.every((v,i)=>Array.from(fields[i].options).some(o=>o.value===v))){
+      fields.forEach((field,i)=>field.value=restore[i]!);
+    }
+    const text=study.querySelector('pre')!;
+    const feedback=study.querySelector('#format-feedback')!;
+    const tracked=new Set<string>();
+    function track(action:string){
+      if(tracked.has(action))return;
+      tracked.add(action);
+      (window as any).gtag?.('event','tokens_format_'+action);
+    }
+    function show(){
+      const values=counts[source.selectedIndex][size.selectedIndex][encoding.selectedIndex];
+      study!.querySelectorAll('.series').forEach((item,i)=>{
+        item.querySelector('strong')!.textContent=values[i]+' tokens';
+        item.querySelector('i')!.style.width=(100*values[i]/Math.max(...values))+'%';
+      });
+      study!.querySelector('#format-result')!.textContent=difference(values);
+      feedback.textContent='';
+      linkFeedback.textContent='';
+      text.textContent=formatTable(inputs[source.value as keyof typeof inputs],Number(size.value),format.value);
+    }
+    for(const s of [source,size,encoding,format])s.onchange=()=>{show();track('changed')};
+    study.querySelector<HTMLButtonElement>('#format-share')!.onclick=async()=>{
+      const url=new URL('https://softwarejoe.com/blog/what-is-a-token-in-ai/');
+      url.search=new URLSearchParams({table:source.value,rows:size.value,encoding:encoding.value}).toString();
+      url.hash='format-study';
+      try{
+        await navigator.clipboard.writeText(url.href);
+        linkFeedback.textContent='Comparison link copied.';
+        track('shared');
+      }catch{linkFeedback.textContent=url.href}
+    };
+    study.querySelector<HTMLButtonElement>('#format-copy')!.onclick=async()=>{
+      const original=text.textContent!;
+      try{
+        await navigator.clipboard.writeText(original);
+        if(text.textContent===original)feedback.textContent='Text copied.';
+        track('copied');
+      }catch{
+        const range=document.createRange();
+        range.selectNodeContents(text);
+        const selection=window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        feedback.textContent='Use Copy on the selected text.';
+      }
+    };
+    study.querySelectorAll<HTMLElement>('[hidden]').forEach(el=>el.hidden=false);
+    window.addEventListener('pageshow',show);
+    show();
+  }
+</script>
+<style>
+  #format-study{scroll-margin-top:95px}
+  #format-study [hidden]{display:none!important}
+  .panel{margin:1.2rem 0 1.6rem;background:white;border:1px solid #c5dbd0;padding:clamp(14px,3vw,26px);border-radius:20px;color:#123b32}
+  .controls:not([hidden]),.inspect:not([hidden]){display:flex;align-items:end;flex-wrap:wrap;gap:12px}
+  .controls label:first-child{flex:2 1 170px}
+  .controls label:last-child{flex:1 1 145px}
+  label{font-size:.94rem;font-weight:700;min-width:0}
+  select,button{display:block;padding:8px 10px;border-radius:10px;border:1px solid #7a9786;background:white;width:100%;min-height:44px;font:650 1rem/1.3 'DM Sans',sans-serif;color:#133d33;cursor:pointer;margin-top:4px}
+  button{width:auto;background:#11523f;color:white;padding-inline:18px}
+  .plot{margin-block:20px;font-variant-numeric:tabular-nums}
+  .series{margin-block:14px;font:600 1rem/1.4 'DM Sans',sans-serif}
+  .series>div:first-child{display:flex;justify-content:space-between;gap:0 6px;flex-wrap:wrap}
+  .track{background:#edf2ee;margin-top:4px}
+  .track,i{display:block;height:12px;border-radius:20px}
+  i{background:#347e69}
+  .series:first-child i{background:#d79717}
+  #format-share{min-height:44px;padding:0;background:none;color:var(--accent);text-decoration:underline;text-underline-offset:4px;border:none;font-size:.96rem}
+  #format-link:not(:empty){display:block;overflow-wrap:anywhere;user-select:all;font-size:.96rem;margin-bottom:12px}
+  #format-result{margin-bottom:0;font-size:1.04rem;font-weight:680;line-height:1.5;color:#114c39}
+  details{border-top:1px solid #c4d6ca}
+  summary{cursor:pointer;min-height:44px;padding:12px 0;color:var(--accent);font-weight:720}
+  #format-text{display:block;max-height:16rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:#e4fff2;background:#123b32;font:500 .9rem/1.5 monospace;padding:14px;border-radius:10px;margin:14px 0;user-select:all}
+  #format-feedback,.panel details p{font-size:.97rem}
+  .data{display:inline-block;padding:8px 0;font-weight:700}
+</style>

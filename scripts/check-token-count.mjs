@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
+import {formatTable} from '../src/lib/token-formats.mjs';
 import {compare} from '../src/lib/token-count.mjs';
 import {samples,visible,count} from '../src/lib/token-labels.mjs';
 
@@ -37,4 +38,27 @@ const workers=readdirSync('dist/_astro').filter(f=>/^token-worker-.*\.js$/.test(
 assert.equal(workers.length,1);
 const eager=[...html.matchAll(/<(?:script|link)\b[^>]*(?:src|href)="([^"]+)"/gi)];
 assert(!eager.some(([,url])=>url.includes(workers[0])),'Keep the vocabulary download on demand');
+
+// Check all published measurements with the independent browser tokenizer.
+const inputs=JSON.parse(readFileSync('src/lib/token-format-data.json','utf8'));
+const measured=readFileSync('public/token-formats.csv','utf8').trim().split(/\r?\n/).slice(1);
+const names=['csv','arrays','objects','indented'];
+const seen=new Set();
+for(const line of measured){
+  const [key,n,kind,bytes,first,second]=line.split(',');
+  assert(Object.hasOwn(inputs,key)&&Number(n)>=1&&Number(n)<=10&&Number.isInteger(+n)&&names.includes(kind));
+  const id=[key,+n,kind].join('/');
+  assert(!seen.has(id));
+  seen.add(id);
+  const raw=formatTable(inputs[key],Number(n),kind);
+  assert.equal(Buffer.byteLength(raw),Number(bytes),id);
+  assert.deepEqual(compare(raw).map(r=>r.ids.length),[Number(first),Number(second)],id);
+}
+assert.equal(seen.size,120);
+assert.equal(Object.keys(inputs).length,3);
+assert(html.includes('id="format-study"')&&html.includes('/token-formats.csv'));
+assert(readFileSync('dist/research/index.html','utf8').includes(path+'#format-study'));
+assert.deepEqual(measured.filter(r=>/^(weekday-counts|ai-email-trial),10,(csv|objects|arrays),/.test(r))
+  .map(r=>Number(r.split(',')[4])),[115,128,263,345,375,491]);
+console.log('240 published counts match the browser tokenizer for three tables, ten prefix sizes and four formats.');
 console.log('AI token IDs, Unicode groups, input limits, discovery and on-demand worker passed.');

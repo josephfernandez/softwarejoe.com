@@ -32,6 +32,8 @@ A rough estimate for English prose is **750 words**. Here are three reasons to c
 - **Spaces.** Choose “Math”. With spaces, `2 + 2 = 4` takes seven tokens. Delete the spaces and it takes five.
 - **Language.** The Japanese example means “Happy birthday.” The same greeting takes eight tokens in one encoding and nine in the other.
 
+Tables behave differently from prose. I sent the same ten rows through the tokenizer in four formats. [Compare CSV and JSON token counts](#format-study) and try changing the number of rows.
+
 ## Which count should I use for a prompt?
 
 Use the encoding for the model you plan to call. For example, GPT-4o uses `o200k_base` and GPT-4 uses `cl100k_base`. Other model families can use different vocabularies.

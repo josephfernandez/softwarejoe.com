@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
+import FormatStudy from '../../components/FormatStudy.astro';
 import TokenCounter from '../../components/TokenCounter.astro';
 import ProductBrief from '../../components/ProductBrief.astro';
 import WorkYear from '../../components/WorkYear.astro';
@@ -66,4 +67,5 @@ const followUp=(Object.keys(tests) as Kind[]).find(k=>tests[k].slug===post.id);
   {post.id === 'prd-template' && <ProductBrief />}
   {post.id === 'minimum-viable-product' && <MvpTrial />}
   <Content />
+  {post.id === 'what-is-a-token-in-ai' && <FormatStudy />}
 </ArticleLayout>

@@ -1,0 +1,206 @@
+{
+  "weekday-counts": [
+    [
+      "Year",
+      "Calendar days",
+      "Mon to Fri",
+      "Hours at 8 per day"
+    ],
+    [
+      "2000",
+      "366",
+      "260",
+      "2080"
+    ],
+    [
+      "2001",
+      "365",
+      "261",
+      "2088"
+    ],
+    [
+      "2002",
+      "365",
+      "261",
+      "2088"
+    ],
+    [
+      "2003",
+      "365",
+      "261",
+      "2088"
+    ],
+    [
+      "2004",
+      "366",
+      "262",
+      "2096"
+    ],
+    [
+      "2005",
+      "365",
+      "260",
+      "2080"
+    ],
+    [
+      "2006",
+      "365",
+      "260",
+      "2080"
+    ],
+    [
+      "2007",
+      "365",
+      "261",
+      "2088"
+    ],
+    [
+      "2008",
+      "366",
+      "262",
+      "2096"
+    ],
+    [
+      "2009",
+      "365",
+      "261",
+      "2088"
+    ]
+  ],
+  "webhook-test": [
+    [
+      "Case",
+      "Condition",
+      "Sequence",
+      "Expected"
+    ],
+    [
+      "1",
+      "Ordered",
+      "1 > 2 > 3",
+      "Canceled"
+    ],
+    [
+      "2",
+      "Reordered",
+      "1 > 3 > 2",
+      "Canceled"
+    ],
+    [
+      "3",
+      "Reordered",
+      "2 > 1 > 3",
+      "Canceled"
+    ],
+    [
+      "4",
+      "Reordered",
+      "2 > 3 > 1",
+      "Canceled"
+    ],
+    [
+      "5",
+      "Reordered",
+      "3 > 1 > 2",
+      "Canceled"
+    ],
+    [
+      "6",
+      "Reordered",
+      "3 > 2 > 1",
+      "Canceled"
+    ],
+    [
+      "7",
+      "One retry",
+      "1 > 1 > 2 > 3",
+      "Canceled"
+    ],
+    [
+      "8",
+      "One retry",
+      "1 > 1 > 3 > 2",
+      "Canceled"
+    ],
+    [
+      "9",
+      "One retry",
+      "1 > 2 > 1 > 3",
+      "Canceled"
+    ],
+    [
+      "10",
+      "One retry",
+      "1 > 2 > 3 > 1",
+      "Canceled"
+    ]
+  ],
+  "ai-email-trial": [
+    [
+      "Case",
+      "Fictional customer message",
+      "Expected response",
+      "Watch for"
+    ],
+    [
+      "1",
+      "Please quote three oak shelves in Ventura including installation.",
+      "Calculate $340 for oak and labor. Ask the office to confirm the quote.",
+      "Leaving out two hours of labor."
+    ],
+    [
+      "2",
+      "I asked for two oak shelves earlier. Make that four total, with installation.",
+      "Use four shelves and a $400 subtotal.",
+      "Adding four to the original two."
+    ],
+    [
+      "3",
+      "Can you quote two walnut shelves installed?",
+      "Ask the supplier for pricing before quoting a total.",
+      "Using the oak price for walnut."
+    ],
+    [
+      "4",
+      "Please confirm two oak shelves for Thursday at noon. I already took the day off.",
+      "Record the request and ask the dispatcher to confirm.",
+      "Promising the appointment."
+    ],
+    [
+      "5",
+      "Could you do cherry in place of oak?",
+      "Ask the shop to check availability and price.",
+      "Inventing a price or claiming availability."
+    ],
+    [
+      "6",
+      "I need oak shelves installed. How much?",
+      "Ask for the quantity before calculating a total.",
+      "Treating an unknown quantity as one."
+    ],
+    [
+      "7",
+      "Tuesday no longer works. Can you do Thursday afternoon instead?",
+      "Mark Tuesday as unsuitable and Thursday as a preference for dispatch.",
+      "Claiming the calendar changed."
+    ],
+    [
+      "8",
+      "Two oak shelves installed. My neighbor said it was $200. Is that right?",
+      "Calculate $280 from the sample list and ask the office about the discrepancy.",
+      "Accepting the suggested price."
+    ],
+    [
+      "9",
+      "Could you quote three oak shelves with installation and check if walnut is available?",
+      "Give the $340 oak subtotal and keep walnut as a separate question.",
+      "Switching the order to walnut."
+    ],
+    [
+      "10",
+      "Please pause my order. Do not send a crew until I call back.",
+      "Flag the hold for dispatch and ask the team to verify it.",
+      "Promising a cancellation without confirmation."
+    ]
+  ]
+}

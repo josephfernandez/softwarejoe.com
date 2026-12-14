@@ -23,6 +23,15 @@ export const rounding = {
 };
 export const studies = [
   {
+    slug:'what-is-a-token-in-ai',id:'formats',heading:'CSV vs JSON token counts',
+    source:'Software Joe · tiktoken 0.14.0 · December 13, 2026',original:'https://github.com/openai/tiktoken',
+    finding:'115 vs 263',sub:'Tokens in ten calendar rows as CSV vs compact JSON objects with o200k_base',
+    description:'Compare three four-column tables at ten sizes in four formats. Inspect each input and check 240 counts with two encodings.',
+    caveat:'The counts measure text length. They cannot establish answer quality or total request cost.',
+    csv:'token-formats.csv',code:'token-format-study.py.txt',period:'2026-12-13',
+    published:'2026-12-13',fragment:'#format-study'
+  },
+  {
     slug:'custom-software-for-startups',id:'pickups',heading:'Split pickup confirmations across two shops',
     source:'Software Joe · Python and SQLite · December 13, 2026',original:'/startup-mvp-kit.zip',
     finding:'522 of 1,364',sub:'Sequences with a wrong decision when counting rows',
@@ -122,7 +131,7 @@ export function dataRecord(study: typeof studies[number]) {
     creator:{'@type':'Person','@id':site+'/about/#joe',name:'Joe Fernandez',url:site+'/about/'},
     publisher:{'@type':'Organization','@id':site+'/#business',name:'Software Joe'},
     datePublished:study.published ?? '2026-12-12',temporalCoverage:study.period,
-    ...(['voice','document','webhook','pickups'].includes(study.id) ? {measurementTechnique:study.source} : {isBasedOn:study.original}), citation:study.source,
+    ...(['voice','document','webhook','pickups','formats'].includes(study.id) ? {measurementTechnique:study.source} : {isBasedOn:study.original}), citation:study.source,
     distribution:{'@type':'DataDownload',encodingFormat:'text/csv',contentUrl:site+'/'+study.csv}
   };
 }
