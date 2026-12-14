@@ -1,0 +1,16 @@
+# GitHub Pages still serves the former homepage at /softwarejoe.com/.
+# Only the migration page belongs there. Vercel builds Astro independently.
+exclude:
+  - api
+  - public
+  - scripts
+  - src
+  - node_modules
+  - dist
+  - astro.config.mjs
+  - CLAUDE.md
+  - DEPLOY.md
+  - package.json
+  - package-lock.json
+  - README.md
+  - vercel.json
