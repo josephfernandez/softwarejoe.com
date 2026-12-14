@@ -1,0 +1,49 @@
+---
+import { reviews } from '../lib/fourth-tests.mjs';
+import cases from '../lib/python-quiz.json';
+import { tag } from '../lib/python-lab.mjs';
+---
+<section id="fourth-test" aria-labelledby="fourth-heading">
+  <h2 id="fourth-heading">Can you find the missing test?</h2>
+  <p>Each proposed fix passes the three examples in its quiz. Each still has a bug. Think of a fourth input that would prove it before you open the answer.</p>
+  {reviews.map((r,i)=>{
+    const c=cases[r.number-1];
+    return <details class="review" open={i===0}>
+      <summary>{i+1}. {c.title}</summary>
+      <p>{c.rule}</p>
+      <pre><code><b>def</b> check({c.name}):
+    <b>return</b> {r.candidate}</code></pre>
+      <table>
+        <caption>3 of 3 tests pass</caption>
+        <thead><tr><th scope="col">Input</th><th scope="col">Expected</th><th scope="col">Result</th></tr></thead>
+        <tbody>{c.tests.map(t=><tr><th scope="row">{t.arg}</th><td>{t.expected}</td><td>{t.expected} ✓</td></tr>)}</tbody>
+      </table>
+      <details class="clue"><summary>Give me a hint</summary><p>{r.clue}</p></details>
+      <details class="reveal">
+        <summary>Show a failing test</summary>
+        <div>
+          <h3>{r.title}</h3>
+          <p>For <code>{r.arg}</code>, the code returns <code>{r.got}</code>. The rule requires <strong><code>{r.want}</code></strong>.</p>
+          <p>{r.lesson}</p>
+          <pre><code><b>return</b> {c.after}</code></pre>
+          <p>This change passes all four tests. <a href={'#case-'+tag(r.number-1)}>Try the original challenge →</a></p>
+        </div>
+      </details>
+    </details>
+  })}
+  <h3 id="notebook">Test your own fix in Jupyter</h3>
+  <p>Edit a function and run the tests again. The notebook includes all 28 exercises, these four code reviews and an answer key. Open it in Jupyter with Python 3.9 or later. Run the helper cell first, then pick any exercise.</p>
+  <a id="get-notebook" class="pack" href="/python-debugging.ipynb" download>Download the Python notebook (.ipynb) ↓</a>
+</section>
+<style>
+  #fourth-test{margin:38px auto;max-width:705px;scroll-margin-top:90px}
+  .review{margin:10px 0;border:1px solid #d6ddd4;border-radius:16px;background:white;padding:7px 19px}
+  .review>summary{font-size:1.13rem}
+  .review>p{margin-top:3px}
+  caption{color:#09684e}
+  .clue{margin-top:7px}
+  .reveal>div{background:#fff1c8;border-radius:14px;padding:18px;margin:6px 0 10px}
+  .reveal p:last-child{margin-bottom:0}
+  #notebook{margin-top:26px;scroll-margin-top:90px}
+  @media(max-width:560px){.review{padding-inline:12px}.reveal>div{padding:12px}}
+</style>

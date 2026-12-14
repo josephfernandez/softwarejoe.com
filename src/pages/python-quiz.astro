@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import FourthTests from '../components/FourthTests.astro';
 import PracticePlan from '../components/PracticePlan.astro';
 import cases from '../lib/python-quiz.json';
 import { tag, challengeHash } from '../lib/python-lab.mjs';
@@ -17,6 +18,7 @@ const description='Which input breaks the code? Try 28 free Python debugging exe
       <a href="/learn/">← Learn with Joe</a>
       <h1>Python quiz</h1>
       <p>Three tests. One bug. Find the input that breaks the rule, then see how to fix the code.</p>
+      <div class="quiz-nav"><a href="#fourth-test">Try a harder test</a><a href="#notebook">Jupyter notebook ↓</a></div>
     </header>
     <section id="challenge" aria-labelledby="case-title">
       <div id="toolbar" hidden>
@@ -86,6 +88,7 @@ const description='Which input breaks the code? Try 28 free Python debugging exe
         </details>
       </div>
     </section>
+    <FourthTests />
     <PracticePlan />
     <noscript>
       {cases.slice(1).map((c,i)=>{

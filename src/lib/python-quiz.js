@@ -141,6 +141,10 @@ el('script-file').onclick=()=>{
 };
 el('card').onclick=()=>event('image_click');
 el('kit').onclick=()=>event('kit_click');
+el('get-notebook').onclick=()=>event('notebook_click');
+for(const reveal of el('fourth-test').querySelectorAll('.reveal')){
+  reveal.ontoggle=()=>{if(reveal.open)event('fourth_test')};
+}
 el('reset').onclick=()=>{el('confirm').hidden=false;el('cancel').focus()};
 el('cancel').onclick=()=>{el('confirm').hidden=true;el('reset').focus()};
 el('erase').onclick=()=>{data=progress(null,n);save();show(active,true)};

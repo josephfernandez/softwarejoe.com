@@ -1,5 +1,7 @@
 #py{max-width:1010px;line-height:1.5;padding-bottom:28px}
 #py [hidden]{display:none!important}
+#py .quiz-nav{display:flex;gap:0 22px;flex-wrap:wrap}
+#py .quiz-nav a{padding:8px 0;font-size:1rem}
 #py header{margin:clamp(24px,4vw,42px) 0 23px}
 #py h1,#py h2,#py h3{line-height:1.12;letter-spacing:-.045em}
 #py h1{font-size:clamp(2.25rem,5vw,3.5rem);margin:12px 0}
@@ -100,7 +102,9 @@
 @media(max-width:560px){
  #py{padding:0 12px 26px}
  #py #challenge{padding:13px}
- #py header{margin:18px 4px}
+ #py .quiz-nav{display:flex;gap:0 22px;flex-wrap:wrap}
+#py .quiz-nav a{padding:8px 0;font-size:1rem}
+#py header{margin:18px 4px}
  #py #toolbar{align-items:end;margin-bottom:16px;padding-bottom:13px}
  #py #toolbar{display:grid;grid-template-columns:1fr auto;gap:7px}
  #py #toolbar label{display:contents;font-size:.9rem}
