@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {workflows,flowchart,lines} from '../src/lib/workflow-map.mjs';
 const path='public/quote-approval-workflow.png';
-const code=readFileSync('src/lib/workflow-map.mjs');
+const code=Buffer.from(readFileSync('src/lib/workflow-map.mjs','utf8').replaceAll('\r\n','\n'));
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const manifest='src/workflow-chart.json';
 if(process.argv.includes('--render')){
