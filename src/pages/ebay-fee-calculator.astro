@@ -1,0 +1,172 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolTrail from '../components/ToolTrail.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import {categories} from '../lib/seller-fees.mjs';
+const title='eBay Fee Calculator US | Compare Offers & Profit | Software Joe';
+const description='Estimate US eBay fees, profit and break-even price for one item. Compare three offers with different shipping costs and find a price for your target margin.';
+---
+<BaseLayout title={title} description={description} image="/og/ebay-fee-calculator.png">
+  <Nav />
+  <main>
+    <ToolTrail title="eBay fee calculator" />
+    <h1>eBay fee calculator</h1>
+    <p>Compare up to three offers for one US sale after fees and postage.</p>
+    <span id="compare"></span>
+    <section id="calculator" aria-label="US seller fee estimator" hidden>
+      <div class="options">
+        <label>Seller plan<select id="plan"><option value="regular">No Store or Starter</option><option value="store">Basic or higher</option></select></label>
+        <label>Category<select id="category">{categories.map(([id,name])=><option value={id}>{name}</option>)}</select></label>
+      </div>
+      <p id="schedule"></p>
+      <div class="choices"><a href="#rates">Check category and limits</a><button id="sample">Try three offers</button></div>
+      <div class="options">
+        <label>Item cost ($)<input id="cost" inputmode="decimal" maxlength="10" value="20" /></label>
+        <label>Target margin (%)<input id="target" inputmode="decimal" maxlength="6" value="30" /></label>
+      </div>
+      <details id="extras">
+        <summary>Sales tax, promotion and other costs</summary>
+        <div class="trio">
+          <label>Sales tax (%)<input id="tax" inputmode="decimal" maxlength="6" value="8" /></label>
+          <label>Ad rate (%)<input id="ad" inputmode="decimal" maxlength="6" value="0" /></label>
+          <label>Other costs ($)<input id="other" inputmode="decimal" maxlength="10" value="0" /></label>
+        </div>
+        <p>For this estimate, tax applies to the item and shipping. Enter a general ad rate only for an attributed sale. Include packaging, listing fees and other fixed expenses in other costs.</p>
+      </details>
+      <div id="offers"></div>
+      <template id="offer">
+        <fieldset>
+          <legend></legend>
+          <div class="trio">
+            <label>Item price ($)<input inputmode="decimal" maxlength="10" autocomplete="off" /></label>
+            <label>Shipping collected ($)<input inputmode="decimal" maxlength="10" autocomplete="off" /></label>
+            <label>Postage ($)<input inputmode="decimal" maxlength="10" autocomplete="off" /></label>
+          </div>
+          <div class="subtotal"><strong></strong><button type="button">Remove</button></div>
+        </fieldset>
+      </template>
+      <div class="choices"><button id="add">+ Add offer</button><button id="reset">Reset example</button></div>
+      <p role="alert" id="error"></p>
+      <div id="answer">
+        <div id="pick" hidden>
+          <p id="best"></p>
+          <label>Show details for<select id="selected"></select></label>
+        </div>
+        <div id="totals" role="status" aria-atomic="true">
+          <div>Est. profit<b id="net"></b></div>
+          <div>eBay fees<b id="fees"></b></div>
+          <div>Margin<b id="margin"></b></div>
+        </div>
+        <p id="goal"></p>
+        <p id="even"></p>
+        <details id="math"><summary>See the fee calculation</summary><dl></dl></details>
+        <button id="save">Download comparison (CSV) ↓</button>
+      </div>
+      <p>USD estimates for one physical item. Edits stay in this tab. Independent tool by Joe Fernandez.</p>
+    </section>
+    <noscript>Enable JavaScript to calculate your own fees. The examples below work without it.</noscript>
+    <article>
+      <h2>How much does eBay take on a $50 sale?</h2>
+      <p>For a standard US listing with no Store, free shipping and $4 in sales tax, the estimated final value fee is <strong>$7.74</strong>. The buyer pays $54. The $4 tax counts toward the fee calculation, and you keep none of that tax.</p>
+      <ul>
+        <li>Percentage fee on $54 at 13.6% comes to $7.34.</li>
+        <li>The order fee adds $0.40, bringing the total to $7.74.</li>
+        <li>Subtract $20 for the item and $6 for postage from the remaining $42.26. That leaves <strong>$16.26 profit</strong>, a 32.52% margin before any other expenses.</li>
+      </ul>
+      <h2>Which eBay offer leaves the most profit?</h2>
+      <p>I’d check the shipping quote before accepting a lower offer. Here’s the same $20 item with 8% assumed tax, no ads and no other costs.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Three offers in US dollars">
+        <table>
+          <thead><tr><th>Offer</th><th>Price</th><th>Shipping collected</th><th>Postage</th><th>Profit</th></tr></thead>
+          <tbody>
+            <tr><th>A</th><td>$50</td><td>$0</td><td>$6</td><td>$16.26</td></tr>
+            <tr><th>B</th><td>$46</td><td>$5</td><td>$8</td><td>$15.11</td></tr>
+            <tr><th>C</th><td>$49</td><td>$2</td><td>$6</td><td>$17.11</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>B and C bring in $51 each before tax. The postage on C costs $2 less. C earns 85 cents more than A even though its item price is a dollar lower. <a href="#compare" id="see-comparison" hidden>Try these three offers</a> and change the postage.</p>
+      <h2>What price gives me a 30% margin?</h2>
+      <p>With offer A’s costs and free shipping, the first item price that reaches 30% is <strong>$47.73</strong>. I divide profit by the item price plus shipping collected, before sales tax. The calculator checks cents before rounding the displayed margin. You can also <a href="/markup-calculator/">compare margin with markup</a>.</p>
+      <p>A higher price can sometimes earn less. With no tax or shipping, going from $10.00 to $10.01 raises the order fee by ten cents. At 13.6%, the percentage fee stays at $1.36. You keep nine cents less.</p>
+      <h2 id="rates">Which eBay fees are included?</h2>
+      <p>Checked December 14, 2026 against eBay’s US <a href="https://www.ebay.com/help/selling/fees-credit-invoices/selling-fees?id=4822">selling fees</a>, <a href="https://www.ebay.com/help/selling/fees-credits-invoices/store-selling-fees?id=4809">Store fees</a> and <a href="https://www.ebay.com/help/selling/ebay-advertising/promoted-listings?id=5295">Promoted Listings rules</a>. Check your listing category and current terms before accepting an offer.</p>
+      <p>The standard option covers categories such as Crafts and Home &amp; Garden. For other categories, use a matching preset or check eBay’s table. Basic, Premium, Anchor and Enterprise use the second column of rates below.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Initial percentage rates by plan">
+        <table>
+          <thead><tr><th>Category</th><th>No Store or Starter</th><th>Basic or higher</th></tr></thead>
+          <tbody>{categories.map(([,label,a,b])=><tr><th>{label}</th><td>{Number(a)/100}%</td><td>{Number(b)/100}%</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p>For these categories, only the portion above $7,500 ($2,500 with Basic or higher) uses 2.35%. The order fee is $0.30 through $10 and $0.40 above it. The calculator rounds the percentage charge and any general ad fee separately to cents.</p>
+      <p>Assumes one ordinary domestic shipping option and a US seller in good standing. Special shipping rules, discounts, international sales, multi-item checkouts, refunds and other categories are outside this estimate. Add any fixed extras yourself. Actual fees and tax treatment can vary.</p>
+    </article>
+  </main>
+  <Footer />
+</BaseLayout>
+<script>
+  import '../lib/seller-editor.mjs';
+</script>
+<style>
+  main{max-width:850px;margin:auto;padding:32px 20px}
+  h1{font-size:clamp(2rem,5vw,3.25rem);line-height:1.08;letter-spacing:-.055em;margin:14px 0}
+  p,li{font-size:1.06rem;color:var(--text-muted);line-height:1.55}
+  a,button,summary{font-weight:700;color:var(--accent);text-underline-offset:4px}
+  [hidden]{display:none!important}
+  #calculator{scroll-margin-top:86px;background:white;border:1px solid var(--border);border-radius:20px;padding:clamp(14px,3vw,28px);margin:24px auto}
+  #calculator p{font-size:.96rem;margin:8px 0}
+  .options,.trio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+  .trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+  label,legend{font-weight:700;font-size:.96rem;line-height:1.3;min-width:0}
+  select,input{display:block;font:500 1rem/1.3 'DM Sans',sans-serif;color:var(--text);border:1px solid #899e93;background:#fffefa;border-radius:9px;padding:9px;margin-top:5px;width:100%;height:45px}
+  input[aria-invalid=true]{border:2px solid #9d3414}
+  button,summary,.choices a{cursor:pointer;font:700 .97rem/1.35 'DM Sans',sans-serif;min-height:44px;padding:11px 0}
+  button{border:none;background:none;text-decoration:underline}
+  :focus-visible{outline:3px solid #1253b2;outline-offset:3px}
+  .choices,.subtotal,#pick{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px;justify-content:space-between}
+  #schedule{font-variant-numeric:tabular-nums}
+  #schedule+.choices{margin:-6px 0 10px}
+  details{margin:12px 0;border-block:1px solid var(--border);padding:1px 0}
+  fieldset{border:0;min-width:0;padding:0 0 6px;margin:10px 0 0}
+  fieldset+fieldset{border-top:1px solid var(--border);padding-top:10px}
+  legend{float:left;margin-bottom:6px;color:var(--accent)}
+  legend+.trio{clear:both}
+  .subtotal{margin-top:5px}
+  #error{color:#933112;font-weight:650}
+  #pick{margin:8px 0 14px}
+  #pick label{flex:0 1 190px}
+  #calculator #best{font-weight:700;color:var(--text)}
+  #totals{background:#123d33;color:#d8eee5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:18px;border-radius:14px;gap:10px;font-weight:600;font-variant-numeric:tabular-nums}
+  #totals b{display:block;font-size:clamp(1.2rem,3vw,1.85rem);letter-spacing:-.04em;color:white;overflow-wrap:anywhere;line-height:1.3}
+  #net{color:#ffdc85!important}
+  #calculator #goal{font-size:1.07rem;color:var(--text);font-weight:700;margin-top:14px}
+  dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;margin:6px 0 16px;font-variant-numeric:tabular-nums}
+  dl :global(dd){text-align:right;font-weight:700;margin:0}
+  #save{background:var(--accent);color:white;padding:13px 18px;border-radius:24px;text-decoration:none}
+  article{max-width:68ch;margin:auto}
+  h2{font-size:1.5rem;letter-spacing:-.035em;line-height:1.2;margin:32px 0 14px;scroll-margin-top:90px}
+  article p,ul,.scroll{margin-bottom:14px}
+  ul{padding-left:20px}
+  li{margin:6px 0}
+  .scroll{overflow:auto}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th,td{padding:10px 7px;text-align:right;border-bottom:1px solid var(--border)}
+  th:first-child{text-align:left}
+  thead{background:#e5f1ea}
+  @media(max-width:570px){
+    main{padding:24px 12px}
+    #calculator{margin:16px 0}
+    #calculator>.options:first-child{grid-template-columns:1fr}
+    #totals{grid-template-columns:1fr}
+    #totals div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .trio{gap:8px}
+    .trio label{font-size:.86rem}
+    .trio input{padding:7px 5px}
+    th,td{font-size:.92rem}
+  }
+  @media(max-width:370px){
+    .trio{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .trio label:first-child{grid-column:1/-1}
+  }
+</style>

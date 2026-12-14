@@ -1,5 +1,7 @@
 // First release timestamps. Keep the permalink and date stable when editing a tool.
 const releases = [
+  ['2026-12-14T11:58:00-08:00', 'ebay-fee-calculator', 'Work', 'Compare eBay offers after fees',
+   'Estimate US selling fees, compare postage and find the first item price that meets a target margin.'],
   ['2026-12-14T11:33:00-08:00', 'project-budget-template', 'Work', 'Track a project budget in Excel',
    'See how much a project will cost to finish. Record payments against unpaid bills and save a working spreadsheet.'],
   ['2026-12-14T10:24:00-08:00', 'invoice-generator', 'Work', 'Create a free invoice',

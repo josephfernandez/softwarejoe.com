@@ -34,6 +34,7 @@ const changed = new Map([
   ['/sql-practice/', '2026-12-13'],
   ['/sql-join-visualizer/', '2026-12-13'],
   ['/markup-calculator/', '2026-12-14'],
+  ['/ebay-fee-calculator/', '2026-12-14'],
   ['/quote-automation/', '2026-12-12'],
   ['/python-quiz/', '2026-12-13'],
   ['/research/', '2026-12-14'],
