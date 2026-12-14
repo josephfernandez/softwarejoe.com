@@ -3,26 +3,26 @@ import type { APIRoute } from 'astro';
 
 // Short display names for narrow screens. Keep search vocabulary out of page metadata.
 const pages = [
-  ['/custom-software-development/', 'Service', 'Build a custom app with Joe', 'custom software development services hire developer app project scope'],
+  ['/custom-software-development/', 'Service', 'Build a custom app with Joe', 'custom software development services hire developer app project scope web application internal'],
   ['/custom-software-development/#mvp-development', 'Service', 'MVP development services', 'founders developer hire pilot dispatch'],
   ['/workflow-automation-consulting/', 'Service', 'Automate a workflow', 'workflow automation consulting consultant services'],
   ['/ai-consulting-for-small-business/', 'Service', 'AI consulting for small businesses', 'consultant consultants implementation strategy assessment services small business entrepreneurs hire hiring compare interview questions worksheet word'],
   ['/chatbot-builder/', 'Tool', 'Free chatbot builder', 'chatbot examples chat widget website download embed html scripts maker FAQ buttons build create conversation'],
   ['/automation-roi-calculator/', 'Tool', 'Calculate automation ROI', 'payback return savings calculator time saved break even'],
   ['/#book', 'Service', 'Talk to Joe about a project', 'hire developer engineer joe fernandez book call contact email meeting consultation help get quote'],
-  ['/time-card-calculator/#check-shifts', 'Tool', 'Check overlapping shifts', 'time card checker duplicate hours overnight shifts missing unpaid break paste notes'],
+  ['/time-card-calculator/#check-shifts', 'Tool', 'Check overlapping shifts', 'time card checker duplicate hours overnight shifts missing unpaid break time card calculator paste notes'],
   ['/time-card-calculator/', 'Tool', 'Add up my work hours', 'time card calculator timecard clock shift lunch break breaks overtime overnight weekly biweekly total hours worked timesheet add up paste shifts from excel google sheets print printable signature without pay'],
   ['/final-grade-calculator/', 'Tool', 'What do I need on my final?', 'grade calculator weighted grades exam score pass passing percentage class marks assignment miss questions'],
   ['/python-quiz/', 'Lesson', 'Practice Python debugging', 'quiz exercises challenges beginner programming coding tests code notebook colab jupyter problems puzzles learn'],
   ['/sql-join-visualizer/', 'Lesson', 'See how SQL joins work', 'join visualizer sql joins cheat sheet diagram pdf examples duplicates tables database left right inner outer learn practice exercises answers sum distinct double counting notebook sqlite colab'],
   ['/sql-practice/', 'Lesson', 'SQL practice problems', 'online editor playground exercises questions answers beginner beginners learn database sqlite group by window functions coding query queries challenges debugging joins'],
-  ['/time-zone-converter/#year', 'Research', '2027 office hours across 16 cities', 'annual shared working hours overlap time zone comparison weekday data csv London New York Auckland'],
+  ['/time-zone-converter/#year', 'Research', '2027 office hours across 16 cities', 'annual shared working hours overlap time zone comparison weekday data csv meetings London New York Auckland'],
   ['/time-zone-converter/#overlap', 'Tool', 'Find shared working hours', 'office work overlap cities remote teams time zones recurring weekly meeting daylight savings'],
   ['/time-zone-converter/#pacific', 'Tool', 'PST to EST and EST to PST', 'pacific eastern fixed standard time chart'],
   ['/time-zone-converter/', 'Tool', 'Time zone converter', 'time conversion chart hourly world time zones meeting planner pacific eastern pdt edt daylight saving utc london new york weekly call'],
   ['/time-duration-calculator/', 'Tool', 'Time duration calculator', 'elapsed hours minutes seconds between two times difference dates clock time zone city cities zones locations flight daylight saving dst overnight break long until'],
   ['/clock-out-calculator/', 'Tool', 'When can I clock out?', 'clockout time calculator shift end lunch break return back in out punch punches after lunch leave get off work weekly goal unpaid hours 8 40 overnight when'],
-  ['/days-from-today/', 'Tool', 'Days from today calculator', 'date calculator what is 5 7 10 15 30 60 90 calendar days from today working business days add subtract ago before after deadline skip holidays calendar file ics'],
+  ['/days-from-today/', 'Tool', 'Days from today calculator', 'date calculator what is 5 7 10 15 30 60 90 calendar days from today working business days weekdays add subtract ago before after deadline skip holidays Christmas office closures calendar file ics'],
   ['/business-days-calculator/', 'Tool', 'Count business days between dates', 'calculator deadline working days workdays calendar holidays weekdays'],
   ['/time-to-decimal/', 'Tool', 'Convert hours and minutes to decimals', 'time clock conversion chart minutes to decimal printable calculator hh mm ss decimal hours seconds spreadsheet column list batch convert excel google sheets'],
   ['/timesheet-template/', 'Tool', 'Download a blank timesheet', 'time sheet template printable weekly biweekly excel pdf attendance work hours'],
@@ -41,27 +41,28 @@ const pages = [
   ['/api-integration-services/', 'Service', 'Connect apps with an API', 'integration services sync data systems integrations'],
   ['/customer-portal-development/', 'Service', 'Build a customer portal', 'development client login approvals'],
   ['/data-entry-automation/', 'Service', 'Automate data entry', 'automation services orders imports'],
-  ['/invoice-automation/', 'Service', 'Invoice automation demo', 'automate invoices bills accounts payable duplicate processing check bill receipt'],
+  ['/invoice-automation/', 'Service', 'Invoice automation demo', 'automate automated invoices bills accounts payable duplicate processing check bill receipt'],
   ['/quote-automation/', 'Service', 'Automate quotes and estimates', 'quote automation services bids pricing'],
 ];
 const extras: Record<string,string> = {
   'data-mapping': 'field mapping example source target transformation API data map spreadsheet xlsx shipping ZIP',
-  'how-to-use-ai-in-your-business': 'chatgpt for small business AI prompts for small business customer service email templates draft reply test scorecard',
+  'how-to-use-ai-in-your-business': 'chatgpt for small business AI prompts for small business customer service ten email templates draft reply test scorecard',
   'workflow-automation': 'workflow automation examples template map design trigger reminders personal tests',
   'what-is-a-token-in-ai': 'AI tokens calculator counter tokenizer count GPT emoji words prompt length token IDs cl100k_base o200k_base text encodings csv vs json token counts tables formats tiktoken',
-  'what-are-ai-agents': 'how do ai agents work agentic artificial intelligence explained movie tickets seats simulator tools vs chatbot workflow small business examples',
+  'what-are-ai-agents': 'how do ai agents work agentic artificial intelligence explained movie tickets seats booking budget simulator tools vs chatbot workflow small business examples',
   'how-does-ai-work': 'how ai works artificial intelligence explained generative language models llm tokens predict predictor prediction next word machine learning text playground experiment moon cheese chatbot invent delivery date hallucination hallucinations generate reply attention llms large learn context',
   'how-much-does-custom-software-cost': 'pricing prices price budget custom integration cost development rates software project quote comparison bids request quotation rfq template sample example word download',
-  'ai-usage-statistics': 'how many companies use ai percentage employers business statistics adoption state industry sector company size census workers employees generative hospitality construction',
+  'ai-usage-statistics': 'how many companies use ai percentage employers business statistics adoption large compare state industry sector company size census workers employees generative hospitality construction',
   'small-business-statistics': 'how many small businesses are there in the us employer firms by state industry market size employees establishments census',
-  'how-many-hours-in-a-month': 'monthly work hours weekdays per month business days month planner schedule 160 173 174 720 744',
+  'how-many-hours-in-a-month': 'monthly work hours business days weekdays per month business days month planner schedule 160 173 174 720 744',
   'how-many-business-days-in-a-year': 'working hours in a year work hours annual days PTO planning vacation calculator 4 day week weekday 2080',
   'how-much-does-it-cost-to-make-an-app': 'mobile app development cost calculator make an app build iphone android ios web price budget store fees',
   'minimum-viable-product': 'what is an MVP examples startup minimum viable product template manual test repeat customers bakery validation prototype',
   'prd-template': 'product requirements document PRD template example markdown word software specification founder MVP',
   'given-when-then-examples': 'acceptance criteria template user story examples BDD behavior driven development Gherkin Cucumber product requirements test cases',
   'custom-software-for-startups': 'startup customize existing app customization prototype scope python order pickup tests mvp break even calculator excel build launch delay compare proposals bids worksheet',
-  'ai-chatbot-for-small-business': 'chatbots affordably affordable chatbot pricing calculator ROI cost break even excel audit monthly',
+  'ai-chatbot-for-small-business': 'chatbots affordably affordable chatbot pricing plans conversation resolution calculator ROI cost break even excel audit monthly',
+  'ai-receptionist-vs-answering-service': 'answering service pricing plans calls per minute live receptionist comparison telephone',
   'webhook-retries': 'queue retry duplicate delivery idempotency',
 };
 
@@ -73,6 +74,9 @@ export const GET: APIRoute = async () => {
     const path = '/blog/' + id + '/';
     const title = id==='custom-software-for-startups' ? 'Custom software development for startups and MVP planning' : data.title;
     const entries = [[path, 'Guide', title, [data.description, extras[id]].join(' ')]];
+    if (id==='how-many-hours-in-a-month') {
+      entries.push([path+'#how-many-business-days-are-in-a-month', 'Guide', 'Business days in a month', 'how many weekdays per month average monthly work days']);
+    }
     if (id==='how-many-business-days-in-a-year') {
       entries.push([path+'#work-by-month','Tool','Business days by month','working days hours monthly task minutes schedule federal holidays 2026 2027 2028']);
     }

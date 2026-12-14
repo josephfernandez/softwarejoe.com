@@ -30,7 +30,7 @@ const shortcuts=[
       <label id="find-label" for="find-input">Search Software Joe</label>
       <button aria-label="Close search" type="button">×</button>
     </div>
-    <input id="find-input" type="search" placeholder="Try “how AI works” or “work hours”" autofocus autocomplete="off" maxlength="100" spellcheck="false" />
+    <input id="find-input" type="search" placeholder="Try “How does AI work?”" autofocus autocomplete="off" maxlength="256" spellcheck="false" />
     <div role="status" id="find-status">Quick links</div>
     <button id="find-retry" type="button" hidden>Try search again</button>
   </div>
@@ -40,7 +40,7 @@ const shortcuts=[
   <div class="find-footer">Search stays in this tab.</div>
 </dialog>
 <script>
-  import { findPages } from '../lib/find.mjs';
+  import { findPages, searchDirectory } from '../lib/find.mjs';
   const trigger = document.querySelector<HTMLButtonElement>('.find-open')!;
   const dialog = document.querySelector<HTMLDialogElement>('#finder')!;
   const input = dialog.querySelector('input')!;
@@ -78,10 +78,10 @@ const shortcuts=[
       }
       return;
     }
-    const matches = findPages(pages, query);
+    const {pages:matches,related} = searchDirectory(pages, query);
     status.textContent = !matches.length ?
       'No matches. Try fewer words or browse below.' :
-      matches.length + (matches.length === 1 ? ' result' : ' results');
+      related ? 'Closest matches' : matches.length + (matches.length === 1 ? ' result' : ' results');
     const results = matches.length ? matches : pages.filter(([url]) =>
       ['/tools/', '/custom-software-development/', '/blog/', '/#book'].includes(url));
     list.replaceChildren();
@@ -92,7 +92,10 @@ const shortcuts=[
       const badge = document.createElement('span');
       badge.textContent = group;
       link.append(badge, document.createTextNode(title));
-      link.addEventListener('click', () => choose(group));
+      link.addEventListener('click', () => {
+        if(related)track('related');
+        choose(group);
+      });
       list.append(link);
     }
   }

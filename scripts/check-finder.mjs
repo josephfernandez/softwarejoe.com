@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { findPages } from '../src/lib/find.mjs';
+import { findPages, searchDirectory } from '../src/lib/find.mjs';
 
 const read = path => readFileSync('dist/' + path,'utf8');
 const index = JSON.parse(read('find.json'));
@@ -138,6 +138,20 @@ for(const path of sitemap){
   for(const dest of shortcuts)assert(index.some(([url])=>url===dest),dest);
 }
 assert.deepEqual(findPages(index,'missingzz'),[]);
+for(const [query,url] of [
+  ['Can I add up overnight shifts with a lunch break?', '/time-card-calculator/'],
+  ['Can I combine schedules for my London and New York offices?', '/time-zone-converter/#year'],
+  ['Work out the profit on a job after a discount', '/markup-calculator/'],
+  ['Compare adoption of AI between large and small US companies', '/blog/ai-usage-statistics/'],
+  ['Answering service pricing','/blog/ai-receptionist-vs-answering-service/'],
+  ['Business days in a month','/blog/how-many-hours-in-a-month/#how-many-business-days-are-in-a-month'],
+  ['Bespoke software cost','/blog/how-much-does-custom-software-cost/']
+])assert.equal(findPages(index,query)[0]?.[0],url,query);
+for(const q of ['When is my next dentist appointment?','How to start a business in New York','What is the best business credit card?','Can AI suggest an affordable app to design my kitchen?','What is the weather in London?']){
+  assert.deepEqual(findPages(index,q),[],q);
+}
+assert.equal(searchDirectory(index,'margin calculator').related,false);
+assert.equal(searchDirectory(index,'Work out the profit on a job after a discount').related,true);
 
 // A user can reach each standalone tool through the same topic that its
 // visible links and structured data point back to. Validate the rendered HTML.
