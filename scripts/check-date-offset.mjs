@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {compareDates,dateFile,deviceDate,spans} from '../src/lib/date-offset.mjs';
+import {dateLinks,readPlan} from '../src/lib/date-links.mjs';
 import {holidays} from '../src/lib/calendar.mjs';
 
 const shift=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+86400000*n).toISOString().slice(0,10);
@@ -43,4 +44,17 @@ for(const kind of ['calendar','business']){
 for(const path of ['tools.xml','tools/index.html','find.json','sitemap-0.xml','custom-software-development/index.html','business-days-calculator/index.html']){
   assert(readFileSync('dist/'+path,'utf8').includes('/days-from-today/'),path);
 }
+const sample=dateLinks('2026-12-14',-10,true);
+assert.equal(sample.link,'https://softwarejoe.com/days-from-today/#plan=2026-12-14,-10,1');
+assert(!sample.code.includes('2026-12-14'));
+assert(sample.code.includes(sample.preview));
+assert.deepEqual(readPlan(new URL(sample.preview).hash,'2027-02-02'),{start:'2027-02-02',days:-10,federal:true,automatic:true});
+assert.deepEqual(readPlan(new URL(sample.link).hash,'2027-02-02'),{start:'2026-12-14',days:-10,federal:true,automatic:false});
+for(const hash of ['#days=10,2','#plan=2027-02-29,10,1','#days=-1001,1','#days=0,1','#days=1,1"','#days=3e1,1'])
+  assert.equal(readPlan(hash,'2026-12-14'),null);
+assert.equal(dateLinks('2026-12-14','10" onload=',false),null);
+const frame=readFileSync('dist/embed/days-from-today/index.html','utf8');
+assert(frame.includes('noindex')&&frame.includes('no-referrer'));
+assert(!/googletagmanager|gtag\(|google-analytics/.test(frame));
+assert(!readFileSync('dist/sitemap-0.xml','utf8').includes('/embed/days-from-today/'));
 console.log(checked+' date pairs, holiday boundaries, calendar files and discovery verified.');

@@ -4,6 +4,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import ToolTrail from '../components/ToolTrail.astro';
 import ToolLoading from '../components/ToolLoading.astro';
+import {widgetOptions} from '../lib/date-links.mjs';
 import {spans} from '../lib/date-offset.mjs';
 import '../styles/hours.css';
 const heading='Days from today calculator';
@@ -62,6 +63,24 @@ const description='Find a date 30, 60 or 90 days from today. Compare calendar an
         <p>Work Saturdays or have extra days off? <a id="custom" href="/business-days-calculator/" data-cta="date_custom">Set your own workweek</a>.</p>
       </div>
     </section>
+    <details id="embed">
+      <summary>Share a date or embed this calculator</summary>
+      <p id="share-error" hidden>Choose a valid start date and day count above to share this calculation.</p>
+      <div id="sharing">
+        <div id="fixed" hidden>
+          <label>Link with your start date and settings<input id="plan-url" type="text" readonly /></label>
+          <button id="copy-plan">Copy link</button>
+        </div>
+        <p>Paste this HTML into your site. The calculator starts on each visitor’s local date. Change the day count or holiday setting above to update the code.</p>
+        <p id="embed-choice">Starts at 30 days. Business days count Monday through Friday.</p>
+        <label>Embed code<textarea id="snippet" readonly rows="4">{widgetOptions().code}</textarea></label>
+        <div class="actions">
+          <button id="copy-code" hidden>Copy embed code</button>
+          <a href="/embed/days-from-today/" id="preview" target="_blank" rel="noopener noreferrer">Preview widget ↗</a>
+        </div>
+        <p role="status" id="copy-status"></p>
+      </div>
+    </details>
     <noscript>Enable JavaScript for today’s dates. The worked examples below also show how to count by hand.</noscript>
     <section class="notes" id="examples">
       <h2>What date is 30, 60 or 90 days from today?</h2>
@@ -113,6 +132,13 @@ const description='Find a date 30, 60 or 90 days from today. Compare calendar an
   .desk p:empty{display:none}
   .desk p.fine{font-size:.93rem;margin-top:6px}
   details summary{cursor:pointer;color:var(--accent);font-weight:700;padding:12px 0}
+  #embed{scroll-margin-top:95px;margin:8px 0}
+  #embed[open]{background:white;border:1px solid var(--border);border-radius:18px;padding:6px clamp(14px,3vw,25px) 18px}
+  #embed p{font-size:1rem;margin:12px 0}
+  #embed :is(textarea,input){font-weight:450;margin-bottom:10px}
+  #embed textarea{resize:vertical;font: .9rem/1.45 monospace;overflow-wrap:anywhere}
+  #embed #copy-status:empty{display:none}
+  @media print{#embed{display:none}}
   .hours ul{padding-left:1.25rem;line-height:1.7}
   .hours h2#other-dates{margin-top:24px;font-size:1.35rem}
   table{border-collapse:collapse;font-size:1rem;width:100%;text-align:right}

@@ -1,5 +1,6 @@
 import {compareDates,deviceDate,dateFile} from './date-offset.mjs';
 
+import {dateLinks,readPlan} from './date-links.mjs';
 const byId=id=>document.getElementById(id);
 const start=byId('start'),offset=byId('offset'),federal=byId('federal');
 const presets=Array.from(document.querySelectorAll('[data-quick-days]'));
@@ -16,7 +17,16 @@ function show(){
   for(const button of presets)button.setAttribute('aria-pressed',String(result.days===Number(button.dataset.quickDays)));
   byId('error').textContent=result.error||'';
   byId('outputs').hidden=!!result.error;
+  byId('sharing').hidden=!!result.error;
+  byId('share-error').hidden=!result.error;
+  byId('copy-status').textContent='';
   if(result.error)return;
+  const links=dateLinks(start.value,result.days,federal.checked);
+  byId('plan-url').value=links.link;
+  byId('snippet').value=links.code;
+  byId('preview').href=links.preview;
+  byId('embed-choice').textContent='Starts at '+result.days+' day'+(Math.abs(result.days)===1?'':'s')+
+    (federal.checked?' with observed US holidays excluded from business days (2026–2028).':'. Business days count Monday through Friday.');
   const {date,business,days,weekends,holidays=[]}=result;
   const count=Math.abs(days),sign=Math.sign(days);
   for(const [key,value] of [['calendar',date],['business',business]]){
@@ -100,12 +110,42 @@ for(const button of document.querySelectorAll('[data-save]')){
     track('save_'+kind);
   };
 }
-start.value=deviceDate();
-if(location.hash==='#review'){
-  offset.value='10';
-  federal.checked=true;
+function loadPlan(){
+  const hash=location.hash;
+  const today=deviceDate();
+  const plan=readPlan(hash,today);
+  if(plan||hash==='#review'||!hash||hash.startsWith('#plan=')||hash.startsWith('#days=')){
+    automatic=plan?.automatic??true;
+    start.value=plan?.start??today;
+    offset.value=plan?.days??(hash==='#review'?10:30);
+    federal.checked=plan?.federal??(hash==='#review');
+  }
+  if(hash==='#embed'){
+    byId('embed').open=true;
+    byId('embed').scrollIntoView({block:'start'});
+  }
+  show();
 }
-show();
+for(const [button,field,kind] of [['copy-plan','plan-url','link'],['copy-code','snippet','widget']]){
+  byId(button).onclick=async()=>{
+    rollover();
+    const input=byId(field),value=input.value;
+    try{
+      await navigator.clipboard.writeText(value);
+      track(kind+'_copy');
+      if(value===input.value)byId('copy-status').textContent=kind==='link'?'Link copied.':'Embed code copied.';
+    }catch{
+      input.focus();
+      input.select();
+      byId('copy-status').textContent='Text selected. Use Copy on your device.';
+    }
+  };
+}
+byId('preview').onclick=()=>track('widget_preview');
+byId('fixed').hidden=byId('copy-code').hidden=false;
+start.value=deviceDate();
+loadPlan();
+window.addEventListener('hashchange',loadPlan);
 byId('review').removeAttribute('inert');
 window.addEventListener('pageshow',()=>{rollover();show()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollover()});

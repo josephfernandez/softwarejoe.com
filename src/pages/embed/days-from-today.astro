@@ -1,0 +1,68 @@
+---
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Software Joe · Date planner</title>
+<style is:global>
+*{box-sizing:border-box}
+body{margin:0;color:#153c33;background:transparent;font:16px/1.4 system-ui,sans-serif}
+main{max-width:600px;margin:auto;background:#fffcf5;padding:clamp(10px,4vw,18px);border:1px solid #d9ded5;border-radius:22px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{margin:0;font-size:1.42rem;letter-spacing:-.055em}
+header b{font-size:.95rem;letter-spacing:-.04em}
+em{color:#006d54;font:italic bold 1.21em Georgia,serif}
+.fields{display:grid;grid-template-columns:minmax(150px,1.7fr) minmax(0,1fr);gap:10px;margin:12px 0 9px}
+label{font-size:.92rem;font-weight:650;min-width:0}
+input,button,a{font:600 1rem system-ui,sans-serif;color:inherit;min-height:44px}
+input{padding:7px;border-radius:10px;background:white;display:block;width:100%;min-width:0;border:1px solid #829d91;margin-top:4px}
+.presets{display:flex;gap:7px;align-items:center}
+button{background:white;border:1px solid #15725c;flex:1;border-radius:26px;cursor:pointer;color:#075e49}
+button[aria-pressed=true]{background:#066b52;color:white}
+.check{display:flex;align-items:center;gap:10px;margin:10px 0 14px;min-height:42px;cursor:pointer}
+.check input{accent-color:#066b52;width:20px;min-height:20px;margin:0;flex:none}
+.dates{display:grid;grid-template-columns:1fr 1fr;text-align:center;padding:16px 0;background:#123b32;border-radius:17px;color:#fff}
+.dates div+div{border-left:1px solid #ffffff55}
+.dates span,small{font-size:.91rem;color:#d9f1e6;font-weight:600}
+strong{font-size:clamp(1.06rem,4.9vw,1.62rem);display:block;letter-spacing:-.035em;line-height:1.2;margin:8px 0 4px}
+#all{color:#ffda77}
+p{font-size:.93rem;margin:14px 0 4px}
+a{font-size:.93rem;color:#00664d;display:inline-flex;align-items:center;text-underline-offset:4px}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #cf560e;outline-offset:2px}
+@media(max-width:360px){
+  .fields{gap:6px}
+  .fields input{padding-inline:3px}
+  label,.dates span,p,a{font-size:.84rem}
+  h1{font-size:1.25rem}
+  header b{font-size:.86rem}
+}
+@media(max-width:270px){.fields,.dates{grid-template-columns:1fr}}
+#note{min-height:2.8em;margin:10px 0 0}
+#note.problem{color:#983410}
+input[type=date]{appearance:none;max-width:100%}
+</style></head>
+<body><main>
+<header><h1>Date planner</h1><b>Software <em>Joe</em></b></header>
+<section id="controls" hidden>
+<div class="fields">
+<label>Start date<input id="start" type="date" min="1900-01-01" max="2200-12-31"></label>
+<label>Days (±)<input id="days" type="number" step="1" min="-1000" max="1000"></label>
+</div>
+<div class="presets" role="group" aria-label="Day count">{[10,30,60,90].map(n=><button aria-label={n+' days'}>{n}</button>)}</div>
+<label class="check"><input id="us" type="checkbox">Skip observed US federal holidays for business days (2026–2028)</label>
+<div role="status" aria-atomic="true">
+<div class="dates" id="pair">
+<div><span>Calendar days</span><strong id="all"></strong><small id="dow"></small></div>
+<div><span>Business days</span><strong id="work"></strong><small id="weekday"></small></div>
+</div>
+<p id="note">Waiting for dates…</p>
+</div>
+</section>
+<a id="custom" href="/days-from-today/#examples" target="_blank" rel="noopener noreferrer nofollow">See worked examples on Software Joe ↗</a>
+</main>
+<script>
+  import '../../lib/date-widget.mjs';
+</script>
+</body></html>
