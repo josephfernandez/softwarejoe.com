@@ -4,13 +4,14 @@ function words(text) {
 }
 
 export function findPages(index, input) {
-  if (!input.trim()) {
-    const shortcuts=['/blog/how-does-ai-work/', '/time-duration-calculator/', '/custom-software-development/', '/explore/', '/#book'];
-    return shortcuts.map(url=>index.find(page=>page[0]===url)).filter(Boolean);
-  }
+  if (!input.trim()) return [];
   const all = words(input);
   const preferred = new Map([
     ['hire joe','/#book'], ['get a quote','/#book'], ['about','/about/'], ['about joe','/about/'],
+    ['custom software development','/custom-software-development/'],
+    ['ai for small business','/blog/how-to-use-ai-in-your-business/'],
+    ['ai receptionist for small business','/ai-assistant-setup/'],
+    ['time clock calculator','/time-card-calculator/'],
     ['pricing','/blog/how-much-does-custom-software-cost/'], ['ai','/blog/how-to-use-ai-in-your-business/'],
     ['calculator','/tools/'], ['calculators','/tools/'], ['excel','/tools/']
   ]).get(all.join(' '));

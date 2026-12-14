@@ -90,7 +90,7 @@ The custom option costs $8,700 in year one. The existing app costs $1,800. That 
 </section>
 <script src="/startup-example.js" defer></script>
 
-At 20 orders per week, I’d keep the existing app and try a simpler duplicate check. At 50, I’d test the proposed tool on a batch of past orders and time the review. If it saves only three minutes per order, the annual value drops to $5,200 and the build falls short again.
+At 20 orders per week, I’d keep the existing app and try a simpler duplicate check. At 50, I’d test the proposed tool on a batch of past orders and [measure the review time](/time-duration-calculator/). If a batch of ten orders takes 50 minutes by hand and 20 with the tool, that saves only three minutes per order. At 50 orders a week, the annual value drops to $5,200 and the build falls short again.
 
 Recovered hours have value if the team can use them. Payroll may stay the same. Include migration, training, maintenance and the time someone spends correcting mistakes. The [automation ROI calculator](/automation-roi-calculator/) lets you use your own costs and time estimates. For a comparison of broader trade-offs, see [build vs buy software](/blog/build-vs-buy-software/) and [what drives custom software costs](/blog/how-much-does-custom-software-cost/).
 

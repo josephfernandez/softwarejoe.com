@@ -3,7 +3,7 @@ title: "AI for Small Business — Try 4 Tools on One Order"
 description: "See how small firms use AI by team size, catch errors in a sample email and test four AI tools on one order. Includes a free worksheet and Census data."
 focusKeyword: "AI for small business"
 publishDate: 2026-06-20
-updatedDate: 2026-12-12
+updatedDate: 2026-12-13
 relatedHub: "/ai-consulting-for-small-business/"
 relatedHubLabel: "Explore AI consulting for small businesses"
 ---
@@ -107,7 +107,9 @@ The same principle applies to a phone assistant. The [five-call receptionist tes
 3. Record which examples needed a person and which mistakes would have reached a customer.
 4. Compare total minutes and the quality of the finished work.
 
-Suppose ten replies usually take 60 minutes. Drafting with a tool takes 15 minutes and review takes another 25. That saves 20 minutes per batch. At three batches a week, you recover an hour. Try your own figures in the [automation ROI calculator](/automation-roi-calculator/).
+Suppose ten replies usually take 60 minutes. Drafting with a tool takes 15 minutes and review takes another 25. That saves 20 minutes per batch. At three batches a week, you recover an hour.
+
+[Compare the two weeks on a time card](/time-card-calculator/#two-weeks). Enter three 9:00 to 10:00 sessions in week one and three 9:00 to 9:40 sessions in week two. For your own trial, use different messages of similar difficulty each week so remembering an answer doesn’t inflate the savings. Include the time to correct mistakes. Then try your figures in the [automation ROI calculator](/automation-roi-calculator/).
 
 ## Do you need a custom tool, or just a subscription?
 

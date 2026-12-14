@@ -1,8 +1,26 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { shift, clock, decimal, timesheet, parseDuration, decimalToMinutes } from '../src/lib/time.mjs';
+import { shift, clock, decimal, timesheet, compareWeeks, parseDuration, decimalToMinutes } from '../src/lib/time.mjs';
 
 const time = n => clock(n).padStart(5, '0');
+const emptyShift=()=>['','',''];
+const weeks=rows=>compareWeeks(timesheet(rows,'','40','1.5'));
+const pair=Array.from({length:14},emptyShift);
+pair[0]=['22:00','06:30','30'];
+assert.equal(weeks(pair),null);
+assert.equal(weeks(pair.slice(0,7)),null);
+pair[7]=['07:00','15:00','','12:00','12:30'];
+assert.deepEqual(weeks(pair),{change:-30,shifts:[1,1]});
+pair[8]=['09:00','09:30',''];
+assert.deepEqual(weeks(pair),{change:0,shifts:[1,2]});
+pair[9]=['09:00','',''];
+assert.equal(weeks(pair),null);
+pair[9]=emptyShift();
+for(let n=1;n<1440;n++){
+  pair[0]=['00:00',time(n),''];
+  assert.deepEqual(weeks(pair),{change:480-n,shifts:[1,2]});
+}
+console.log('Two-week comparison passed 1,439 differences, overnight, lunch, equal totals, empty and invalid weeks.');
 for(let start=0;start<1440;start+=7){
   for(let duration=1;duration<1440;duration++){
     const rest=Math.min(15,duration-1);

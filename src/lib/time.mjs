@@ -64,6 +64,16 @@ export function timesheet(rows, rate, threshold, multiplier) {
   return {days,weeks,minutes,extra,cents};
 }
 
+// Keep the comparison in whole minutes so displayed decimal rounding never changes the difference.
+export function compareWeeks(sheet) {
+  if(sheet.error||sheet.weeks?.length!==2||sheet.weeks.some(w=>!w.minutes))return null;
+  const [a,b]=sheet.weeks;
+  return {
+    change:b.minutes-a.minutes,
+    shifts:[0,7].map(start=>sheet.days.slice(start,start+7).filter(day=>!day.empty).length)
+  };
+}
+
 export function parseDuration(text) {
   const match=/^(\d{1,5}):([0-5]\d)$/.exec(text.trim());
   return match ? Number(match[1])*60 + Number(match[2]) : null;

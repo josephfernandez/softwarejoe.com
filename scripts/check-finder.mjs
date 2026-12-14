@@ -19,6 +19,16 @@ for (const [url,kind,title,tags] of index) {
   if (fragment) assert(html.includes('id="'+fragment+'"'));
 }
 const cases={
+  'time clock calculator':'/time-card-calculator/',
+  'timesheet calculator':'/time-card-calculator/',
+  'time clock conversion chart':'/time-to-decimal/',
+  'markup vs margin calculator':'/markup-calculator/',
+  'contractor markup calculator':'/markup-calculator/',
+  'ai consulting services':'/ai-consulting-for-small-business/',
+  'AI implementation services':'/ai-consulting-for-small-business/',
+  'AI receptionist for small business':'/ai-assistant-setup/',
+  'custom software development':'/custom-software-development/',
+  'ai for small business':'/blog/how-to-use-ai-in-your-business/',
   'time between two times':'/time-duration-calculator/',
   'elapsed time':'/time-duration-calculator/',
   'hours between times':'/time-duration-calculator/',
@@ -72,6 +82,13 @@ const cases={
   'guides':'/blog/'
 };
 for(const [q,url] of Object.entries(cases)) assert.equal(findPages(index,q)[0]?.[0],url,q);
-assert.deepEqual(findPages(index,' ').map(p=>p[0]),['/blog/how-does-ai-work/','/time-duration-calculator/','/custom-software-development/','/explore/','/#book']);
+assert.deepEqual(findPages(index,' '),[]);
+for(const path of sitemap){
+  const dialog=read(path.slice(1)+'index.html').split('id="finder"')[1].split('</dialog>')[0];
+  const shortcuts=[...dialog.matchAll(/<a href="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(shortcuts.length,6,path);
+  assert.equal(new Set(shortcuts).size,6,path);
+  for(const dest of shortcuts)assert(index.some(([url])=>url===dest),dest);
+}
 assert.deepEqual(findPages(index,'missingzz'),[]);
 console.log(index.length+' finder destinations match the sitemap and '+Object.keys(cases).length+' searches passed.');

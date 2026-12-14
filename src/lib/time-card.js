@@ -1,4 +1,4 @@
-import {clock, decimal, timesheet} from './time.mjs';
+import {clock, decimal, timesheet, compareWeeks} from './time.mjs';
 import {exportCard, importCard, invalidFile, maxBytes, nextPeriod, validStart} from './time-card-file.mjs';
 
 const el = id=>document.getElementById(id);
@@ -64,6 +64,22 @@ function render(){
     const w=sheet.weeks?.[i];
     week.querySelector('.sum').textContent=error||!w?'':'Week '+(i+1)+' · '+clock(w.minutes)+' · '+decimal(w.minutes)+' hours';
   });
+  const comparison=valid&&compareWeeks(sheet);
+  const summary=el('week-change');
+  summary.hidden=!comparison;
+  if(comparison){
+    const {change,shifts}=comparison;
+    const magnitude=Math.abs(change);
+    const hours=Math.floor(magnitude/60), minutes=magnitude%60;
+    const amount=[hours&&hours+' h',minutes&&minutes+' min'].filter(Boolean).join(' ');
+    el('change-by').textContent=change?'Week 2 · '+amount+(change<0?' less':' more')+' time':'Same hours in both weeks';
+    const lines=shifts.map((n,i)=>'Week '+(i+1)+' · '+clock(sheet.weeks[i].minutes)+' over '+n+(n===1?' shift':' shifts'));
+    if(shifts[0]!==shifts[1])lines.push('Check the different shift counts.');
+    el('change-basis').textContent=lines.join('\n');
+    track('time_card_compared');
+  }else{
+    el('change-by').textContent=el('change-basis').textContent='';
+  }
   el('warning').textContent=error||'';
   el('date-range').textContent=valid?iso(list[0])+' through '+iso(list.at(-1)):'';
   el('worked').textContent=error?'—':clock(sheet.minutes);

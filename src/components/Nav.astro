@@ -1,5 +1,13 @@
 ---
 const home = Astro.url.pathname === '/';
+const shortcuts=[
+  ['/time-card-calculator/', 'Tool', 'Time card calculator'],
+  ['/time-duration-calculator/', 'Tool', 'Time between two times'],
+  ['/markup-calculator/', 'Tool', 'Profit margin and markup'],
+  ['/blog/how-does-ai-work/', 'Guide', 'How does AI work?'],
+  ['/blog/how-much-does-custom-software-cost/', 'Guide', 'Estimate software costs'],
+  ['/#book', 'Service', 'Talk to Joe about a project']
+];
 ---
 <nav class="nav" aria-label="Main">
   <a href={home ? '#top' : '/'} class="brand">Software <span>Joe</span></a>
@@ -23,9 +31,12 @@ const home = Astro.url.pathname === '/';
       <button aria-label="Close search" type="button">×</button>
     </div>
     <input id="find-input" type="search" placeholder="Try “how AI works” or “work hours”" autofocus autocomplete="off" maxlength="100" spellcheck="false" />
-    <div role="status" id="find-status"></div>
+    <div role="status" id="find-status">Quick links</div>
+    <button id="find-retry" type="button" hidden>Try search again</button>
   </div>
-  <div class="find-list"></div>
+  <div class="find-list">
+    {shortcuts.map(([url,group,title])=><a href={url} data-quick={group}><span>{group}</span>{title}</a>)}
+  </div>
   <div class="find-footer">Search stays in this tab.</div>
 </dialog>
 <script>
@@ -37,10 +48,38 @@ const home = Astro.url.pathname === '/';
   const list = dialog.querySelector('.find-list')!;
   let pages: string[][] | undefined;
   const track = (event:string) => (window as any).gtag?.('event', 'finder_'+event);
+  const retry = dialog.querySelector<HTMLButtonElement>('#find-retry')!;
+  const quick = Array.from(list.querySelectorAll<HTMLAnchorElement>('a[data-quick]'));
+  let pending=false, failed=false, submitted='';
+  function choose(group:string, shortcut=false) {
+    track('select_'+group.toLowerCase());
+    if(shortcut)track('shortcut');
+    dialog.close();
+  }
+  for(const link of quick)link.addEventListener('click',()=>choose(link.dataset.quick!,true));
+  function resetList(){
+    list.replaceChildren(...quick);
+    list.scrollTop=0;
+    status.textContent='Quick links';
+    retry.hidden=true;
+  }
   function render() {
-    if (!pages) return;
-    const matches = findPages(pages, input.value);
-    status.textContent = !input.value.trim() ? 'Quick links' : !matches.length ?
+    const query=input.value.trim();
+    if(!query)return resetList();
+    if (!pages) {
+      if(failed){
+        resetList();
+        status.textContent='Search could not load. Quick links are still available.';
+        retry.hidden=false;
+      }else{
+        status.textContent='Searching…';
+        list.replaceChildren();
+        if(!pending)loadPages();
+      }
+      return;
+    }
+    const matches = findPages(pages, query);
+    status.textContent = !matches.length ?
       'No matches. Try fewer words or browse below.' :
       matches.length + (matches.length === 1 ? ' result' : ' results');
     const results = matches.length ? matches : pages.filter(([url]) =>
@@ -53,30 +92,57 @@ const home = Astro.url.pathname === '/';
       const badge = document.createElement('span');
       badge.textContent = group;
       link.append(badge, document.createTextNode(title));
-      link.addEventListener('click', () => {
-        track('select_'+group.toLowerCase());
-        dialog.close();
-      });
+      link.addEventListener('click', () => choose(group));
       list.append(link);
     }
   }
+  function openFirst(){
+    if(!pages){
+      if(failed)retry.click();
+      else submitted=input.value;
+    }else if(findPages(pages,input.value).length){
+      list.querySelector('a')?.click();
+    }else track('empty');
+  }
+  async function loadPages(){
+    pending=true;
+    const controller=new AbortController();
+    const timeout=window.setTimeout(()=>controller.abort(),8000);
+    try {
+      const response = await fetch('/find.json',{signal:controller.signal});
+      if (!response.ok) throw Error();
+      const data=await response.json();
+      if(!Array.isArray(data)||!data.length||!data.every(row=>Array.isArray(row)&&row.length===4&&
+        row.every(v=>typeof v==='string')&&/^\/(?![\/\\])/.test(row[0])))throw Error();
+      pages=data;
+    } catch {
+      failed=true;
+      track('unavailable');
+    } finally {
+      window.clearTimeout(timeout);
+      pending=false;
+    }
+    if(!dialog.open)return;
+    render();
+    // Honor Enter during a slow first request only while the same input still has focus.
+    if(pages&&submitted&&submitted===input.value&&document.activeElement===input)openFirst();
+    submitted='';
+  }
+  retry.addEventListener('click',()=>{
+    failed=false;
+    retry.hidden=true;
+    input.focus();
+    render();
+  });
   if (typeof dialog.showModal === 'function') trigger.disabled = false;
-  trigger.addEventListener('click', async () => {
+  trigger.addEventListener('click', () => {
+    failed=false;
+    submitted='';
+    input.value='';
+    resetList();
     dialog.showModal();
     input.focus();
     track('open');
-    if (!pages) {
-      status.textContent = 'Loading the directory…';
-      try {
-        const response = await fetch('/find.json');
-        if (!response.ok) throw Error();
-        pages = await response.json();
-      } catch {
-        status.textContent = 'Search is unavailable. Close and reopen to try again.';
-        return;
-      }
-    }
-    render();
   });
   dialog.querySelector('button')!.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', e => {
@@ -86,9 +152,11 @@ const home = Astro.url.pathname === '/';
   });
   dialog.addEventListener('close', () => {
     input.value = '';
-    list.replaceChildren();
+    submitted='';
+    resetList();
   });
-  input.addEventListener('input', render);
+  input.addEventListener('input',()=>{submitted='';render()});
+  input.addEventListener('blur',()=>{submitted=''});
   dialog.addEventListener('keydown', e => {
     if (e.isComposing) return;
     if (e.key === 'Escape') {
@@ -99,9 +167,9 @@ const home = Astro.url.pathname === '/';
     const links = Array.from(list.querySelectorAll('a'));
     const i = links.findIndex(link => link === e.target);
     if (e.target !== input && i < 0) return;
-    if (e.key === 'Enter' && e.target === input && input.value.trim() && pages) {
-      if (findPages(pages, input.value).length) links[0]?.click();
-      else track('empty');
+    if (e.key === 'Enter' && e.target === input && input.value.trim()) {
+      e.preventDefault();
+      openFirst();
     }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
@@ -111,6 +179,8 @@ const home = Astro.url.pathname === '/';
   });
 </script>
 <style>
+#finder #find-retry[hidden]{display:none}
+#finder #find-retry{font-weight:700;text-decoration:underline;text-underline-offset:4px;color:var(--accent)}
 .find-open,#finder button{cursor:pointer;font:inherit;color:inherit;display:flex;align-items:center;justify-content:center;border:0;background:none;min-height:42px;min-width:40px;border-radius:24px}
 .find-open{gap:7px;font-weight:650}
 .find-open:disabled{visibility:hidden}
