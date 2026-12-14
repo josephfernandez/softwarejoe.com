@@ -1,5 +1,7 @@
 // First release timestamps. Keep the permalink and date stable when editing a tool.
 const releases = [
+  ['2026-12-13T19:42:00-08:00', 'blog/prd-template', 'Work', 'Write a product requirements document',
+   'Try a pickup rule, edit the worked example or download a blank template in Word or Markdown.'],
   ['2026-12-13T19:14:30-08:00', 'blog/how-many-business-days-in-a-year', 'Work', 'Plan your working year',
    'Compare workweeks and choose time off by date. Print a one-page year or download each shift and closure.'],
   ['2026-12-13T18:52:00-08:00', 'blog/given-when-then-examples', 'Work', 'Run six acceptance tests',

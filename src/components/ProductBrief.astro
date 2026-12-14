@@ -1,0 +1,97 @@
+---
+import {sections} from '../lib/prd.mjs';
+---
+<p>A product requirements document (PRD) tells a team who needs a change, what to build and how to tell if it works. Start with a blank copy or <a href="#prd-example">read the completed example</a> for a shop that sends pickup notices too early.</p>
+<section id="product-brief" aria-label="Free PRD template">
+  <div class="downloads">
+    <a class="word" href="/prd-template.docx" download data-prd="template_word">Word template ↓</a>
+    <a href="/prd-template.md" download data-prd="template_md">Markdown ↓</a>
+    <button type="button" id="prd-start" aria-controls="prd-editor" hidden>Write yours</button>
+  </div>
+  <div id="prd-editor" hidden>
+    <div class="switch">
+      <label>Editing<select id="prd-version"><option value="blank">My PRD</option><option value="example">Copy of the shop example</option></select></label>
+      <span id="prd-count"></span>
+    </div>
+    <p class="small">Your edits stay in this tab. Switch drafts without losing work. Download before reloading or leaving. Empty fields keep their prompts.</p>
+    {sections.map((s,i)=><label class="entry" for={'prd-'+s.key}>{s.label}
+      <textarea id={'prd-'+s.key} rows={i<2?2:3} data-field={s.key} placeholder={s.prompt} autocomplete="off"></textarea>
+    </label>)}
+    <div class="exports">
+      <button type="button" id="prd-word">Save Word file</button>
+      <button type="button" id="prd-md">Save Markdown</button>
+      <button type="button" id="prd-close">Close editor</button>
+    </div>
+    <div id="prd-status" role="status"></div>
+  </div>
+  <h2 id="pickup-rule">What counts as ready?</h2>
+  <p>A customer needs two items, one from North and one from South. The first draft of the requirement says “Notify the customer after two scans.” Try scanning North twice.</p>
+  <div id="prd-demo" hidden>
+    <div class="scans"><button type="button" data-scan="North">Scan North</button><button type="button" data-scan="South">Scan South</button><button type="button" id="prd-reset">Reset</button></div>
+    <div aria-live="polite" aria-atomic="true">
+      <div id="prd-log">No scans yet</div>
+      <div class="states">
+        <div>Count scans<strong id="prd-old"></strong></div>
+        <div>Check both counters<strong id="prd-new"></strong></div>
+      </div>
+      <p id="prd-note"></p>
+    </div>
+  </div>
+  <p>After North scans twice, the customer still needs South. My revised rule is simple. <strong>Send one notice when every required counter has reported ready.</strong> If someone scans again, the order stays ready and the notice count stays at one.</p>
+  <h2 id="prd-example">Product requirements document example</h2>
+  <p>This fictional shop has one store. The pilot targets below are proposed checks. The demo above covers one order with valid scans.</p>
+  <div class="sample">
+    <dl>{sections.map(s=><div><dt>{s.label}</dt><dd>{s.sample}</dd></div>)}</dl>
+    <div class="downloads">
+      <a href="/prd-example.docx" download data-prd="example_word">Example in Word ↓</a>
+      <a href="/prd-example.md" download data-prd="example_md">Markdown ↓</a>
+      <button id="prd-edit" aria-controls="prd-editor" type="button" hidden>Edit a copy</button>
+    </div>
+  </div>
+</section>
+<script>
+  import '../lib/prd-ui.mjs';
+</script>
+<style>
+  #product-brief [hidden]{display:none!important}
+  #product-brief{font-variant-numeric:tabular-nums}
+  #product-brief :is(button,select,textarea){font:inherit;color:inherit}
+  #product-brief :is(button,select){border:1px solid #94ab9f;cursor:pointer;background:white;border-radius:24px;min-height:44px;padding:10px 16px;font-weight:700;line-height:1.3;font-size:1rem}
+  #product-brief :is(button,a):focus-visible{outline:3px solid #2466e8;outline-offset:3px}
+  .downloads,.scans,.exports,.switch{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
+  #product-brief .downloads a{display:inline-flex;align-items:center;min-height:44px;line-height:1.3;font-size:1rem;font-weight:750;text-underline-offset:4px}
+  #product-brief a.word,#product-brief #prd-word{background:#09684e;color:white;border-radius:24px;padding:12px 20px;text-decoration:none;border:0}
+  #product-brief a.word:hover,#product-brief #prd-word:hover{background:#124134}
+  #product-brief button:hover{background:#edf6eb}
+  #prd-demo{padding:clamp(16px,3vw,26px);background:#123b32;color:#ecfff3;border-radius:18px;margin-bottom:16px}
+  #prd-demo button{color:#123b32;border:none}
+  #prd-demo #prd-reset{background:none;color:white;text-decoration:underline;text-underline-offset:4px;padding-inline:6px}
+  #prd-demo #prd-reset:focus-visible{outline-color:#ffe289}
+  #prd-log{padding-block:14px;font-size:.96rem;color:#d9e8df}
+  .states{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-block:1px solid #577469;padding-block:16px;font-size:.95rem}
+  .states strong{display:block;font-size:1.18rem;line-height:1.3;color:white}
+  .states #prd-new{color:#ffe08c}
+  #prd-demo p{color:white;font-size:1rem;line-height:1.55;margin:14px 0 0}
+  #prd-editor,.sample{border:1px solid #c3d6c8;border-radius:18px;background:white;padding:clamp(15px,3vw,24px)}
+  #prd-editor{margin-top:16px}
+  #prd-editor label,dt{font-size:1rem;font-weight:750;line-height:1.4}
+  #prd-editor select,#prd-editor textarea{display:block;width:100%;border-radius:10px;margin-top:6px;min-width:0}
+  #prd-editor select{padding:10px}
+  #prd-editor textarea{border:1px solid #728d80;padding:12px;resize:vertical;font-size:1rem;font-weight:480;line-height:1.45}
+  #prd-editor textarea::placeholder{color:#54655f}
+  .switch{justify-content:space-between}
+  .switch label{max-width:100%;min-width:0}
+  #prd-count,#prd-status,#prd-editor .small{font-size:.95rem;line-height:1.45;color:var(--text-muted);margin-top:12px}
+  .entry{display:block;margin:15px 0}
+  .sample dl{margin:0}
+  .sample dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.35fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--border)}
+  .sample dl div:first-child{padding-top:0}
+  dd{font-size:1.02rem;line-height:1.55;color:#29473d}
+  .sample .downloads{margin-top:16px}
+  @media(max-width:600px){
+    .sample dl div{grid-template-columns:1fr;gap:5px}
+    .downloads,.scans,.exports{gap:8px 12px}
+    #prd-demo button{padding:8px 12px}
+    .states{grid-template-columns:1fr}
+  }
+</style>

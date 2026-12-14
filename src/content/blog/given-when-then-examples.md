@@ -64,4 +64,4 @@ Each of the six tests first checks that the original rule gets the example wrong
 
 The [Gherkin download](/shop-examples.feature) describes the same decisions in plain language. To run it with Cucumber, a developer needs to connect the steps to your application using [step definitions](https://cucumber.io/docs/cucumber/step-definitions/). The standalone JavaScript tests exercise the small rules on this page. They cannot tell you whether your own app behaves that way.
 
-When you’re ready to scope a project, write down one ordinary case, one repeated action and one case where the right answer changes by a single minute or cent. Bring those examples to a [project scoping call](#book).
+When you’re ready to scope a project, put these tests into a [product requirements document](/blog/prd-template/). Include one ordinary case, one repeated action and one case where the right answer changes by a single minute or cent. Bring those examples to a [project scoping call](#book).

@@ -102,7 +102,7 @@ If the notes still need interpretation, collect a few representative examples wi
 
 ## The startup checklist
 
-Before you ask a developer for a quote, give each candidate the same one-page brief.
+Before you ask a developer for a quote, give each candidate the same one-page brief. Use the [PRD template and filled pickup example](/blog/prd-template/) to write down the first release and the behavior you’ll test.
 
 - Who uses the tool, and what should they be able to finish?
 - How often does the problem happen, and what does each occurrence cost in active staff time?

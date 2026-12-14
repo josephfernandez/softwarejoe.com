@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "seo:check": "astro build && node scripts/check-site.mjs && node scripts/check-guide-styles.mjs && node scripts/check-build-buy.mjs && node scripts/check-pickups.mjs && node scripts/check-joins.mjs && node scripts/check-grades.mjs && node scripts/check-python-quiz.mjs && node scripts/check-subscriptions.mjs && node scripts/check-finder.mjs && node scripts/reference-charts.mjs && node scripts/check-quick-check.mjs && node scripts/notebooks.mjs && node scripts/check-time.mjs && node scripts/check-time-files.mjs && node scripts/check-clock-out.mjs && node scripts/check-chatbot.mjs && node scripts/check-duration.mjs && node scripts/check-sql-practice.mjs && node scripts/check-tiny-model.mjs && node scripts/check-acceptance.mjs && node scripts/check-planning.mjs && node scripts/check-work-year.mjs",
+    "seo:check": "astro build && node scripts/check-site.mjs && node scripts/check-guide-styles.mjs && node scripts/check-build-buy.mjs && node scripts/check-pickups.mjs && node scripts/check-joins.mjs && node scripts/check-grades.mjs && node scripts/check-python-quiz.mjs && node scripts/check-subscriptions.mjs && node scripts/check-finder.mjs && node scripts/reference-charts.mjs && node scripts/check-quick-check.mjs && node scripts/notebooks.mjs && node scripts/check-time.mjs && node scripts/check-time-files.mjs && node scripts/check-clock-out.mjs && node scripts/check-chatbot.mjs && node scripts/check-duration.mjs && node scripts/check-sql-practice.mjs && node scripts/check-tiny-model.mjs && node scripts/check-acceptance.mjs && node scripts/check-planning.mjs && node scripts/check-work-year.mjs && node scripts/check-prd.mjs",
     "notebooks": "node scripts/notebooks.mjs --write",
     "preview": "astro preview",
     "astro": "astro",
@@ -17,6 +17,7 @@
     "@astrojs/sitemap": "^3.3.0",
     "@js-temporal/polyfill": "0.5.1",
     "astro": "^5.6.0",
+    "fflate": "0.8.4",
     "postcss": "8.5.15",
     "sql.js": "1.17.0"
   }

@@ -42,6 +42,8 @@ const cases={
   'what grade do I need on my final?':'/final-grade-calculator/',
   'working hours in a year':'/blog/how-many-business-days-in-a-year/',
   'how many business days in a year':'/blog/how-many-business-days-in-a-year/',
+  'prd template':'/blog/prd-template/',
+  'product requirements document':'/blog/prd-template/',
   'workdays':'/business-days-calculator/',
   'margin':'/markup-calculator/',
   'PyThOn practice':'/python-quiz/',
