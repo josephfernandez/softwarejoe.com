@@ -12,7 +12,7 @@ const detail='/blog/webhook-retries/';
 ---
 <section id="engineering" aria-labelledby="order-title">
   <div class="why">
-    <span>Inside my engineering process</span>
+    <a href="#explore">← Back to experiments</a>
     <h2 id="order-title">Can a late update reopen a canceled order?</h2>
     <p>A customer orders two units, changes the quantity to five, then cancels. I tested what the warehouse would see if those messages took different routes.</p>
     <p>In 48 simulations, filtering duplicates left the order open <strong>32 times</strong>. Checking the version cut that to <strong>two</strong>.</p>
@@ -52,8 +52,8 @@ const detail='/blog/webhook-retries/';
   block.querySelector<HTMLElement>('.options')!.hidden=false;
 </script>
 <style>
+  section:not(:target){display:none}
   section{scroll-margin-top:90px;display:grid;grid-template-columns:4fr 5fr;gap:6%;align-items:center;padding:clamp(18px,3vw,38px);margin:0 0 48px;border-radius:25px;background:#123b32;color:#fffaf1}
-  .why span{color:#ffe095;font-weight:700;font-size:1rem}
   h2{font-size:clamp(1.55rem,2.75vw,2.2rem);letter-spacing:-.04em;line-height:1.15;margin-top:12px}
   p{font-size:1rem;line-height:1.5;margin:14px 0}
   a{font-weight:700;color:#ffe095;text-underline-offset:4px;line-height:1.35}

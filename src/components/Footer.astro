@@ -15,24 +15,12 @@ const booking = ['/explore','/blog','/python-quiz','/final-grade-calculator','/l
     </div>
     </div>
     <nav class="footer-links" aria-label="Footer">
-      <div>
-        <h2>Services</h2>
-        <a href="/custom-software-development/">Custom software</a>
-        <a href="/ai-consulting-for-small-business/">AI consulting</a>
-        <a href="/workflow-automation-consulting/">Automation</a>
-        <a href="/customer-portal-development/">Customer portals</a>
-      </div>
-      <div>
-        <h2>Explore</h2>
-        <a href="/explore/">Software &amp; AI experiments</a>
-        <a href="/about/">About Joe</a>
-        <a href="/blog/">Guides</a>
-        <a href="/research/" data-cta="footer_research">Research</a>
-        <a href="/tools/" data-cta="footer_tools">Free tools and templates</a>
-        <a href="/blog/how-much-does-custom-software-cost/" data-cta="footer_budget">Software cost guide</a>
-        <a href="/automation-roi-calculator/" data-cta="footer_calculator">ROI calculator</a>
-        <a href="/software-developer-ventura-county/">Ventura County</a>
-      </div>
+      <a href="/about/">About Joe</a>
+      <a href="/blog/">Guides</a>
+      <a href="/research/" data-cta="footer_research">Research</a>
+      <a href="/tools/" data-cta="footer_tools">Tools</a>
+      <a href="/explore/">Explore</a>
+      <a href="/software-developer-ventura-county/">Ventura County</a>
     </nav>
     <div class="contact">
       <a href="mailto:joe@softwarejoe.com" data-cta="footer_email">joe@softwarejoe.com</a>
@@ -52,9 +40,7 @@ const booking = ['/explore','/blog','/python-quiz','/final-grade-calculator','/l
   .social-icons{display:flex;gap:6px}
   .social-icons a{width:44px;justify-content:center;border:1px solid var(--rule);border-radius:50%}
   .social-icons a:hover{background:#ffffff1c}
-  .footer-links{display:grid;grid-template-columns:1.06fr 1fr;gap:14px;margin:20px 0 10px;padding:22px 0 12px;border-block:1px solid var(--rule)}
-  .footer-links div{display:flex;flex-direction:column;align-items:flex-start}
-  h2{color:#ffdf94;letter-spacing:.1em;text-transform:uppercase;font-size:.76rem;margin-bottom:6px}
+  .footer-links{display:flex;flex-wrap:wrap;gap:0 24px;align-content:center;margin:14px 0 8px;padding:12px 0;border-block:1px solid var(--rule)}
   .contact a{font-size:.91rem}
   .contact a:last-child{gap:6px;font-weight:750;color:#9fe7bf}
   @media(max-width:360px){.footer-inner{padding-inline:16px}.footer-links a{font-size:.875rem}.contact a{font-size:.84rem}}
@@ -65,7 +51,7 @@ const booking = ['/explore','/blog','/python-quiz','/final-grade-calculator','/l
   @media(min-width:720px){
     .footer-inner{display:grid;grid-template-columns:1fr 1.55fr;gap:24px;padding-top:40px}
     .identity{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:16px}
-    .footer-links{padding:0;margin:0;border:none}
+    .footer-links{padding:0;margin:0;border:none;justify-content:flex-end}
     .contact{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:12px}
   }
 </style>

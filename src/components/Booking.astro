@@ -4,18 +4,17 @@
 ---
 <section id="book" class="section">
   <div class="card featured contact-card">
-    
-    <div class="meeting">Free 30-minute call with Joe · Zoom</div>
     <h2>Let’s talk through your project.</h2>
-    <p class="agenda">Bring a question, a sketch or a task that takes too long. We’ll work out what’s worth building and what you can try first.</p>
-    <p>Prefer to call directly? <a href="tel:+16508046179" data-cta="book_phone">650-804-6179</a></p>
-
+    <p class="agenda">Meet with Joe for 30 minutes on Zoom, free of charge.</p>
     <div class="booking-options">
-      <a href="https://cal.com/softwarejoe/30min" data-cta="calendar_external" target="_blank" rel="noopener">Open calendar in a new tab ↗</a>
-      <a id="write-joe" href="#message-panel" data-cta="write_joe" hidden>Send a message ↓</a>
+      <button id="show-times" aria-controls="calendar-panel" aria-expanded="false" type="button" hidden>Choose a time</button>
+      <a id="write-joe" href="#message-panel" data-cta="write_joe" aria-controls="message-panel" aria-expanded="false" hidden>Send a message</a>
     </div>
     <div class="contact-methods">
-      <div class="cal-embed" id="cal-inline"></div>
+      <div id="calendar-panel">
+        <a href="https://cal.com/softwarejoe/30min" data-cta="calendar_external" target="_blank" rel="noopener">Open calendar in a new tab ↗</a>
+        <div class="cal-embed" id="cal-inline"></div>
+      </div>
       <div id="message-panel" hidden>
         <h3 id="message-heading">Send Joe a message</h3>
         <form class="contact-form" id="contact-form" aria-labelledby="message-heading" action="/api/contact" method="POST">
@@ -27,35 +26,38 @@
           <button type="submit" class="cta-button full">Send message</button>
           <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
         </form>
+        <a class="close-message" href="#book">Close message form</a>
       </div>
     </div>
 
-    <p class="contact-email">Prefer email? <a href="mailto:joe@softwarejoe.com" data-cta="email">joe@softwarejoe.com</a></p>
+    <p class="direct"><a href="tel:+16508046179" data-cta="book_phone">650-804-6179</a><a href="mailto:joe@softwarejoe.com" data-cta="email">joe@softwarejoe.com</a></p>
   </div>
 </section>
 <style>
   #book{padding-top:28px}
   .contact-card.featured{border:1px solid #bdd6ca;background:#ebf5ed;border-radius:22px}
-  .meeting{color:var(--accent);font-size:.96rem;font-weight:750}
-  .contact-card h2{margin-top:10px;font-size:clamp(1.6rem,3.6vw,2.2rem);font-weight:750;line-height:1.13;letter-spacing:-.04em}
-  .contact-card .agenda{max-width:535px;margin:0 auto 14px;font-size:1.04rem;line-height:1.5}
+  .contact-card h2{margin:0 auto 8px;font-size:clamp(1.45rem,3.4vw,2rem);font-weight:700;line-height:1.14;letter-spacing:-.04em}
+  .contact-card .agenda{margin:0 auto 20px;font-size:1rem;line-height:1.45}
   .contact-card .form-input{background:white;border-radius:10px}
-  .booking-options{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px}
-  .booking-options a{color:var(--accent);text-underline-offset:4px;font-weight:700;padding:10px 0}
-  .contact-methods{display:flex;flex-direction:column}
-  #message-panel:target{order:-1}
+  .booking-options,.direct{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 22px}
+  #book .direct{margin:12px auto 0;gap:0 18px}
+  #book a{color:var(--accent);text-underline-offset:4px;font-weight:650;display:inline-flex;align-items:center;min-height:44px}
+  #book .direct a{font-size:.94rem;font-weight:500}
+  #show-times{border:0;background:var(--text);color:white;border-radius:26px;min-height:46px;font:700 1rem 'DM Sans',sans-serif;padding:10px 20px;cursor:pointer}
+  #show-times:hover{background:var(--accent)}
+  #book [hidden],#message-panel:not(:target){display:none!important}
+  #calendar-panel{margin-top:8px}
   #cal-inline:empty{min-height:0;margin:0}
-  #message-panel{width:100%;scroll-margin-top:92px;margin:24px auto 0}
-  #message-heading{margin-bottom:18px;letter-spacing:-.03em}
+  #message-panel{width:100%;scroll-margin-top:92px;margin:18px auto 0}
+  #message-heading{margin-bottom:14px}
+  #message-panel .close-message{margin-top:10px}
   .contact-form label{font-weight:650;font-size:.95rem}
   .contact-form .form-input{display:block;margin-top:5px;font-family:inherit;font-size:1rem;line-height:1.4;font-weight:400}
   .contact-form .form-status{scroll-margin-bottom:110px}
   @media(max-width:480px){.contact-card.featured{padding:20px 14px}}
 </style>
 
-<!-- Cal.com inline embed loader — lazy: embed.js only downloads when the booking
-     section nears the viewport, so it stays off the critical path on page load
-     (big TBT/INP win on every page; visitors who never scroll to #book pay nothing). -->
+<!-- Keep the external booking link usable without JavaScript. -->
 <script type="text/javascript" is:inline>
   (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
 
@@ -88,24 +90,30 @@
     });
   }
 
-  // Load Cal just before the booking section scrolls into view (or on a #book
-  // hash / "Book" click). Falls back to an immediate load if unsupported.
-  (function () {
-    const el = document.getElementById("cal-inline");
-    if (!el) return;
-    if (location.hash === "#book") return initCal();
-    if (!("IntersectionObserver" in window)) return initCal();
-    const obs = new IntersectionObserver(function (entries) {
-      if (entries.some(function (e) { return e.isIntersecting; })) {
-        initCal();
-        obs.disconnect();
-      }
-    }, { rootMargin: "600px" });
-    obs.observe(el);
-    document.addEventListener("click", function (e) {
-      const t = e.target.closest && e.target.closest('a[href$="#book"]');
-      if (t) initCal();
-    }, { passive: true });
+  (function(){
+    const calendar=document.getElementById('calendar-panel');
+    const toggle=document.getElementById('show-times');
+    const message=document.getElementById('write-joe');
+    function setOpen(open){
+      calendar.hidden=!open;
+      toggle.setAttribute('aria-expanded',String(open));
+      toggle.textContent=open?'Hide calendar':'Choose a time';
+      if(open)initCal();
+    }
+    function sync(){
+      const writing=location.hash==='#message-panel';
+      message.setAttribute('aria-expanded',String(writing));
+      if(writing)setOpen(false);
+    }
+    setOpen(false);
+    toggle.hidden=false;
+    toggle.onclick=()=>{
+      if(location.hash==='#message-panel')location.hash='book';
+      sync();
+      setOpen(calendar.hidden);
+    };
+    window.addEventListener('hashchange',sync);
+    sync();
   })();
 </script>
 <script src="/form.js" is:inline defer></script>

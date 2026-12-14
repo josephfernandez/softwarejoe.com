@@ -1,22 +1,40 @@
 ---
 const discoveries=[
-  ['Language','Can a machine learn that the Moon is made of cheese?','Change the next word','/blog/how-does-ai-work/','moon'],
-  ['Time','Can an hour pass between 1:30 and 1:30?','Try the clock change','/time-duration-calculator/#changes','clock'],
-  ['Sound','Can a second voice change an appointment?','Inspect what the software heard','/blog/ai-voice-agent-testing/','sound'],
-  ['Vision','How did a scanner turn 36 into 4,136?','See the handwriting','/blog/invoice-ocr-accuracy/','vision'],
-  ['Software','Can a canceled order come back to life?','Replay the messages','#engineering','order'],
-  ['Numbers','When does rounding your hours cost you time?','Compare two time cards','/time-to-decimal/#experiment','math']
+  ['Can a machine learn that the Moon is made of cheese?','/blog/how-does-ai-work/','moon'],
+  ['Can an hour pass between 1:30 and 1:30?','/time-duration-calculator/#changes','clock'],
+  ['Can a second voice change an appointment?','/blog/ai-voice-agent-testing/','sound'],
+  ['How did a scanner turn 36 into 4,136?','/blog/invoice-ocr-accuracy/','vision'],
+  ['Can a canceled order come back to life?','#engineering','order'],
+  ['When does rounding your hours cost you time?','/time-to-decimal/#experiment','math']
 ];
+const icons:Record<string,string>={
+  clock:'M16 4a12 12 0 1 0 12 12 M16 1v6 M21 5l2 1 M26 9l1 2 M16 10v6l6 3',
+  sound:'M3 14v4 M8 9v14 M13 4v24 M18 12v8 M23 7v18 M28 14v4',
+  vision:'M2 16Q16 -4 30 16Q16 36 2 16Z M21 16a5 5 0 1 1 -10 0a5 5 0 1 1 10 0',
+  order:'M4 10l12 -6 12 6v13l-12 6-12 -6z M4 10l12 6 12 -6 M16 16v13 M10 7l12 6v5',
+  math:'M4 9h10 M9 4v10 M19 9h9 M5 20l8 8 M5 28l8 -8 M19 21h9 M19 26h9'
+};
 ---
 <section id="explore" aria-labelledby="explore-title">
   <div class="top">
-    <h1 id="explore-title">Explore software and AI</h1>
+    <h1 id="explore-title">Explore software and AI<span>.</span></h1>
     <button hidden type="button">Surprise me ↗</button>
   </div>
-  <p>Pick a question and see for yourself. No special background or account needed.</p>
   <div class="ideas">
-    {discoveries.map(([theme,title,action,href,id])=><a href={href} data-cta={'explore_'+id}>
-      <small>{theme}</small><strong>{title}</strong><span>{action} →</span>
+    {discoveries.map(([title,href,id])=><a href={href} data-cta={'explore_'+id}>
+      {id==='moon' ?
+        <svg aria-hidden="true" viewBox="0 0 156 106" width="156" height="106">
+          <g transform="rotate(-18 74 54)" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="74" cy="54" r="44" fill="#ffda7c"/>
+            <path fill="#efaa56" d="M37 31a44 44 0 0 0 76 43q-52 33-76-43"/>
+            <g fill="#eaa453"><circle cx="57" cy="27" r="6"/><circle cx="99" cy="37" r="8"/><circle cx="90" cy="24" r="3"/><circle cx="96" cy="78" r="5"/></g>
+            <path d="M57 49v5m28-5v5M61 64q10 11 20 0" stroke="#15392e" stroke-width="4" fill="none"/>
+          </g>
+          <path fill="#fff3c6" d="m18 8 3 10 9 3-9 3-3 10-3-10-9-3 9-3zM136 50l3 10 10 3-10 3-3 11-3-11-10-3 10-3zM121 11l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+        </svg> :
+        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={icons[id]}/></svg>}
+      <strong>{title}</strong>
+      <span>{id==='moon'?'Teach a tiny AI ':''}<span aria-hidden="true">→</span></span>
     </a>)}
   </div>
 </section>
@@ -37,19 +55,26 @@ const discoveries=[
   for(const item of items)item.addEventListener('click',()=>{(window as any).gtag?.('event','explore_open')},{once:true});
 </script>
 <style>
-  section{margin:48px 0 38px;scroll-margin-top:95px}
-  .top{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:18px}
-  h1{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.045em;line-height:1.1}
-  button{background:#143d32;color:white;font:700 1rem 'DM Sans',sans-serif;cursor:pointer;padding:10px 20px;border-radius:28px;min-height:44px;border:0}
-  p{font-size:1.05rem;color:var(--text-muted);margin-bottom:24px}
-  .ideas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-  a{background:#fff;border:1px solid #cdded3;border-radius:19px;padding:21px;display:flex;flex-direction:column;text-decoration:none;color:var(--text)}
-  a:first-child{background:#133c34;color:white}
-  a:first-child :is(small,span){color:#ffe394}
-  small{font:700 .87rem monospace;text-transform:uppercase;letter-spacing:.06em;color:#49615b}
-  strong{font-size:1.33rem;line-height:1.2;letter-spacing:-.035em;margin:14px 0 20px}
-  span{margin-top:auto;color:var(--accent);font-size:1rem;font-weight:700}
-  a:hover span,button:hover{text-decoration:underline;text-underline-offset:4px}
-  @media(max-width:860px){.ideas{grid-template-columns:repeat(2,1fr)}}
-  @media(max-width:590px){.ideas{grid-template-columns:1fr}a{padding:15px 18px}strong{margin:5px 0 9px;font-size:1.17rem}}
+  section{margin:clamp(35px,6vw,72px) 0 24px;scroll-margin-top:95px}
+  .top{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:26px}
+  h1{font-size:clamp(2rem,4.6vw,3.45rem);letter-spacing:-.055em;line-height:1.06}
+  h1 span{color:#da623e}
+  button{background:transparent;color:var(--accent);font:700 1rem 'DM Sans',sans-serif;cursor:pointer;padding:9px 18px;border-radius:28px;min-height:44px;border:1px solid #83a997}
+  .ideas{display:grid;grid-template-columns:4fr 5fr;column-gap:clamp(20px,4vw,48px)}
+  a{display:flex;gap:18px;align-items:center;text-decoration:none;color:var(--accent);min-height:82px;padding:14px 0;border-bottom:1px solid #cbd9cf}
+  a:first-child{grid-row:span 5;background:#133c34;color:#ffe394;border:0;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(24px,4vw,44px);border-radius:24px;font-weight:700}
+  svg{flex:none}
+  strong{color:var(--text);font-size:1.16rem;line-height:1.23;letter-spacing:-.025em}
+  a:first-child strong{color:#fffaf1;font-size:clamp(1.6rem,3vw,2.25rem);letter-spacing:-.04em;line-height:1.13}
+  a>span{margin-left:auto}
+  a:first-child>span{margin-left:0}
+  a:hover strong,button:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+  @media(max-width:740px){
+    .ideas{display:block}
+    .top{margin-bottom:18px}
+    a{gap:14px;min-height:74px}
+    strong{font-size:1.07rem}
+    a:first-child{gap:12px;padding:22px;margin-bottom:8px}
+    a:first-child svg{width:108px;height:72px}
+  }
 </style>

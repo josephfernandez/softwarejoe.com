@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Directory from '../components/Directory.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Booking from '../components/Booking.astro';
@@ -14,6 +15,11 @@ const feeds = [
 const title = 'Free Calculators, Timesheets & Excel Templates | Software Joe';
 const description = 'Download eight Excel worksheets for client intake, change orders and quotes. Estimate automation savings, total shifts, count workdays or price a project for free.';
 const groups = [...new Set(sheets.map(s=>s.group))];
+const sections=[
+  {name:'Time and dates',items:[11,9,0,1,6]},
+  {name:'Pricing and costs',items:[7,4,3,10]},
+  {name:'Automation',items:[2,5,8]}
+];
 const calculators = [
   ['/time-card-calculator/','Time card calculator','Total a week or two of shifts, breaks and overnight hours. Download your timesheet.'],
   ['/time-to-decimal/','Time to decimal','Convert durations both ways or add a list of hours and minutes. Print the minutes chart.'],
@@ -32,36 +38,49 @@ const calculators = [
 <BaseLayout title={title} description={description} image="/og/tools.png">
   <Nav />
   <main>
-    <header>
-      <div>
-        <h1>Free tools and <span>templates</span></h1>
-        <p>Check the hours between two times, plan a deadline or price a job. Use the calculators right here, without a login.</p>
-        <nav aria-label="Jump to tools"><a href="#calculators">Calculators</a><a href="#sheets">Excel worksheets</a><a href="/timesheet-template/" data-cta="tools_timesheet">Timesheets →</a><a href="#updates" data-cta="tools_updates">What’s new</a></nav>
-      </div>
-      <aside aria-label="Free tools">
-        <div class="tab">What do you need to do?</div>
-        <a href="/time-duration-calculator/" data-cta="quick_duration">How long between two times? →</a>
-        <a href="/automation-roi-calculator/" data-cta="quick_roi">What could automation save me? →</a>
-        <a href="/blog/how-much-does-custom-software-cost/#compare-quotes" data-cta="quick_quotes">Compare two software quotes →</a>
-        <a href="/contractor-estimate-template/" data-cta="quick_estimate">Price a job for a customer →</a>
-        <a href="/clock-out-calculator/" data-cta="quick_clock">When can I clock out? →</a>
-        <a href="/time-card-calculator/" data-cta="quick_hours">Add up my shifts →</a>
-        <a href="/time-to-decimal/" data-cta="quick_decimal">Turn minutes into decimal hours →</a>
-        <a href="/business-days-calculator/" data-cta="quick_dates">Count workdays between dates →</a>
-      </aside>
-    </header>
-    <section id="calculators">
-      <h2>Free online calculators</h2>
-      <div class="grid">
-        {calculators.map(([url,label,note],i)=><a href={url} data-cta={'tools_calc_'+(['timecard','decimal'][i]??(i-2))}><strong>{label} →</strong><span>{note}</span></a>)}
-      </div>
+    <Directory title="Free tools" subtitle="Calculate hours, compare prices or download a worksheet." kind="tools" />
+    <div id="calculators">
+      {sections.map(section=><section class="catalog" data-topic={section.name}>
+        <h2>{section.name}</h2>
+        <div class="grid">
+          {section.items.map(i=>{
+            const [url,label,note]=calculators[i];
+            return <a href={url} data-cta={'tools_calc_'+(['timecard','decimal'][i]??(i-2))}><strong>{label}</strong><span>{note}</span></a>
+          })}
+        </div>
+      </section>)}
+    </div>
+    <section id="sheets" data-topic="Worksheets">
+      <h2>Small business Excel templates</h2>
+      <a class="cta-button" href="/small-business-templates.xlsx" download data-cta="tools_workbook">Download all eight worksheets ↓</a>
+      <p>Use the yellow cells in Excel for your entries. The change order and manufacturing sheets calculate totals for you. The individual CSV files are plain worksheets you can open in a spreadsheet app.</p>
+      <p><a href="/blog/change-order-template/#workbench" data-cta="tools_preview">Try a sample change order online →</a></p>
+      {groups.map((g,i)=><section class="group" id={'group-'+i}>
+        <h3>{g}</h3>
+        {sheets.filter(s=>s.group===g).map(s=><div class="item">
+          <div>
+            <h4><a href={'/blog/'+s.guide+'/'} data-cta={'tools_guide_'+s.id}>{s.title} →</a></h4>
+            <p>{s.summary}</p>
+          </div>
+          <a class="file" download href={'/'+s.id+'.csv'} aria-label={'Download '+s.title+' (CSV)'} data-cta={'tools_csv_'+s.id}>CSV ↓</a>
+        </div>)}
+      </section>)}
     </section>
-    <section id="updates">
+    <section id="startup-kit" data-topic="Worksheets">
+      <h2>Planning a software project?</h2>
+      <p><a href="/blog/custom-software-for-startups/#pickup-lab" data-cta="tools_startup">Try a working startup MVP →</a> Test a duplicate pickup, save the expected results and take the one-page test plan to a developer.</p>
+    </section>
+    <section class="print" data-topic="Worksheets">
+      <h2>Prefer paper?</h2>
+      <p>Give the crew a <a href="/timesheet-template/">weekly or biweekly timesheet</a>. Both fillable PDFs print on one page. The Excel versions calculate hours and flag overlapping shifts.</p>
+      <p>Print a <a href="/contractor-estimate-template/">blank contractor estimate</a> for a job walk. For a team meeting, try the <a href="/research/#worksheet">automation test worksheet</a> with three examples and an answer key.</p>
+    </section>
+    <section id="updates" data-topic="What’s new">
       <h2>New tools</h2>
       <div class="latest">
         {tools.slice(0,3).map(item=><a href={item.path} data-cta={'latest_'+item.path.slice(1,-1)}>
           <strong>{item.title} →</strong>
-          <span>{item.description}</span>
+
         </a>)}
       </div>
       <details id="feeds">
@@ -74,35 +93,6 @@ const calculators = [
         </div>)}
         <p id="feed-message" role="status"></p>
       </details>
-    </section>
-    <section id="sheets">
-      <h2>Small business Excel templates</h2>
-      <a class="cta-button" href="/small-business-templates.xlsx" download data-cta="tools_workbook">Download all eight worksheets ↓</a>
-      <p>Use the yellow cells in Excel for your entries. The change order and manufacturing sheets calculate totals for you. The individual CSV files are plain worksheets you can open in a spreadsheet app.</p>
-      <p><a href="/blog/change-order-template/#workbench" data-cta="tools_preview">Try a sample change order online →</a></p>
-      <nav aria-label="Find a worksheet">
-        {groups.map((g,i)=><a href={'#group-'+i}>{g}</a>)}
-        <a href="#calculators">Calculators</a>
-      </nav>
-      {groups.map((g,i)=><section class="group" id={'group-'+i}>
-        <h3>{g}</h3>
-        {sheets.filter(s=>s.group===g).map(s=><div class="item">
-          <div>
-            <h4><a href={'/blog/'+s.guide+'/'} data-cta={'tools_guide_'+s.id}>{s.title} →</a></h4>
-            <p>{s.summary}</p>
-          </div>
-          <a class="file" download href={'/'+s.id+'.csv'} aria-label={'Download '+s.title+' (CSV)'} data-cta={'tools_csv_'+s.id}>CSV ↓</a>
-        </div>)}
-      </section>)}
-    </section>
-    <section id="startup-kit">
-      <h2>Planning a software project?</h2>
-      <p><a href="/blog/custom-software-for-startups/#pickup-lab" data-cta="tools_startup">Try a working startup MVP →</a> Test a duplicate pickup, save the expected results and take the one-page test plan to a developer.</p>
-    </section>
-    <section class="print">
-      <h2>Prefer paper?</h2>
-      <p>Give the crew a <a href="/timesheet-template/">weekly or biweekly timesheet</a>. Both fillable PDFs print on one page. The Excel versions calculate hours and flag overlapping shifts.</p>
-      <p>Print a <a href="/contractor-estimate-template/">blank contractor estimate</a> for a job walk. For a team meeting, try the <a href="/research/#worksheet">automation test worksheet</a> with three examples and an answer key.</p>
     </section>
     <Booking />
   </main>
@@ -124,23 +114,17 @@ const calculators = [
   }
 </script>
 <style>
-  main{max-width:1040px}
-  header{padding:clamp(28px,6vw,72px) 0;display:grid;grid-template-columns:1.36fr 1fr;align-items:center;gap:7%}
-  h1{font-size:clamp(2.4rem,5.5vw,4rem);line-height:1.04;letter-spacing:-.055em}
-  h1 span{color:var(--accent)}
-  h2{font-size:clamp(1.7rem,4vw,2.15rem);line-height:1.2;letter-spacing:-.04em;margin-bottom:12px}
-  header p{margin:18px 0 23px;font-size:1.15rem}
-  p,.grid span{color:var(--text-muted);line-height:1.52}
-  a:not(.cta-button){color:var(--accent);text-underline-offset:4px;font-weight:700}
-  aside{border:1px solid var(--border);border-radius:18px;overflow:hidden;background:white;box-shadow:0 12px 28px #2e23150c}
-  .tab{padding:16px 20px;color:white;background:#123b32;font-weight:750;letter-spacing:-.02em}
-  aside a{border-top:1px solid var(--border);display:block;padding:16px 18px}
-  #sheets,#calculators,#startup-kit,.print{padding:32px 0;border-top:1px solid var(--border);scroll-margin-top:90px}
-  #updates{padding:24px clamp(14px,3vw,28px);background:#e4f3eb;border-radius:20px;margin-bottom:32px;scroll-margin-top:90px}
-  .latest{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0 10px}
-  .latest a{background:white;text-decoration:none;padding:17px;border-radius:13px;line-height:1.35}
-  .latest strong{text-decoration:underline;text-underline-offset:3px;font-size:1.09rem}
-  .latest span{display:block;font-weight:400;color:var(--text-muted);margin-top:10px;line-height:1.45}
+  main{max-width:970px}
+  section[hidden]{display:none!important}
+  h2{font-size:1.48rem;line-height:1.23;letter-spacing:-.036em;margin-bottom:14px}
+  .catalog{margin-bottom:34px}
+  .catalog h2{margin:0;border-bottom:2px solid #23493f;padding-bottom:12px}
+  p,.grid span{color:var(--text-muted);line-height:1.5}
+  a:not(.cta-button){color:var(--accent);text-underline-offset:4px;font-weight:650}
+  #sheets,#startup-kit,.print,#updates{padding:24px 0;border-top:1px solid var(--border);scroll-margin-top:90px}
+  #calculators{scroll-margin-top:90px}
+  .latest{display:grid;gap:0}
+  .latest a{display:flex;align-items:center;min-height:44px}
   #feeds{scroll-margin-top:90px}
   #feeds summary{font-weight:700;cursor:pointer;color:var(--accent);padding:12px 0}
   #feeds p{max-width:660px;overflow-wrap:anywhere;margin-bottom:14px}
@@ -161,18 +145,19 @@ const calculators = [
   h4{font-size:1.12rem;margin-bottom:6px;line-height:1.35}
   h4 a{display:inline-block;padding:4px 0}
   .file{flex-shrink:0;padding:10px 18px;border:1px solid var(--accent);border-radius:28px;text-decoration:none;min-height:46px}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .grid a{padding:20px;background:white;border:1px solid var(--border);border-radius:14px;text-decoration:none}
-  .grid strong{text-decoration:underline;font-size:1.1rem}
-  .grid span{display:block;font-weight:400;margin-top:6px}
-  .file:hover,.grid a:hover{background:var(--accent-dim)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 34px}
+  .grid a{display:block;padding:17px 26px 17px 0;border-bottom:1px solid var(--border);text-decoration:none;position:relative}
+  .grid a::after{content:'→';position:absolute;top:15px;right:3px;font-size:1.25rem}
+  .grid strong{color:var(--text);font-size:1.13rem;letter-spacing:-.02em;line-height:1.28}
+  .grid span{display:block;font-weight:400;margin-top:4px;font-size:.98rem}
+  .grid a:hover strong{text-decoration:underline;text-underline-offset:4px;color:var(--accent)}
+  .file:hover{background:var(--accent-dim)}
   @media(max-width:770px){
-    header{display:block}header p{font-size:1.04rem}aside{margin-top:24px}
-    .item{padding:16px 4px;gap:10px;align-items:start}.file{padding:10px 12px}
-    .grid{grid-template-columns:1fr}
+    .item{padding:14px 0;gap:9px;align-items:start}.file{padding:10px 12px}
+    .grid{grid-template-columns:1fr}.grid a{padding-block:13px}
+    .grid span{font-size:.94rem}.grid strong{font-size:1.07rem}
   }
   @media(max-width:460px){
-    dt,dd{padding:12px;font-size:.96rem}dd{min-width:80px}
     .item{flex-direction:column}.file{padding:10px 18px}
     .cta-button{font-size:.95rem;white-space:normal;text-align:center;padding:12px 14px}
   }

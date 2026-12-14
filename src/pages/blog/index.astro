@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import { newestFirst } from '../../post-order';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Directory from '../../components/Directory.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 
@@ -27,50 +28,43 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month:
 >
   <Nav />
   <main id="top">
-    <header class="hero">
-      <h1>Joe’s field notes</h1>
-      <p class="subtitle">Explore how AI works, test software on messy examples or compare the cost of your next project.</p>
-      <nav aria-label="Browse by topic">
-        <a href="/tools/" data-cta="guides_tools">Free templates &amp; calculators</a>
-        {shelves.map((s,i) => <a href={'#topic'+i}>{s.name}</a>)}
-        <a href="/custom-software-development/#project-scope" data-cta="guides_scope">Plan a first version</a>
-        <a href="/research/" data-cta="guides_research">Research &amp; data</a>
-        <a href="/automation-roi-calculator/" data-cta="guides_roi">Automation ROI</a>
-        <a href="/rss.xml" data-cta="guides_rss">Article RSS feed</a>
-        <a href="/tools/#updates" data-cta="guides_updates">New tools</a>
-      </nav>
-    </header>
+    <Directory kind="guides" title="Joe’s field notes" subtitle="Guides and experiments from my work with software and AI." />
     <div class="page">
       {[...shelves,{name:'More guides',ids:posts.map(p=>p.id).filter(id=>!shelves.some(s=>s.ids.includes(id)))}].filter(group=>group.ids.length).map((group,i) => (
-        <section id={i===shelves.length?'other':'topic'+i}>
+        <section data-topic={group.name} id={i===shelves.length?'other':'topic'+i}>
         <h2>{group.name}</h2>
         {group.name==='Field worksheets' && <a class="post-card" href="/contractor-estimate-template/" data-cta="guide_estimate">
           <h3>Free contractor estimate template</h3>
-          <p>Price a sample job, download an Excel worksheet or print a blank PDF.</p>
+
         </a>}
         {posts.filter(p=>group.ids.includes(p.id)).map((post) => (
           <a class="post-card" href={`/blog/${post.id}/`}>
             <h3>{post.data.title}</h3>
-            <p>{post.data.description}</p>
-            <span class="post-date">{fmt(post.data.publishDate)}</span>
+
+            <time datetime={post.data.publishDate.toISOString()}>{fmt(post.data.publishDate)}</time>
           </a>
         ))}
         </section>
       ))}
-      <a class="post-card" href="/automation-roi-calculator/" data-cta="guides_calculator">
-        <h3>Try the free automation ROI calculator →</h3>
-      </a>
     </div>
+    <nav aria-label="More from Joe">
+      <a href="/tools/" data-cta="guides_tools">Tools and templates</a>
+      <a href="/research/" data-cta="guides_research">Research</a>
+      <a href="/rss.xml" data-cta="guides_rss">RSS</a>
+    </nav>
   </main>
   <Footer />
 </BaseLayout>
 <style>
-  nav{display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:center}
-  nav a{font-weight:650;color:var(--accent);text-underline-offset:4px}
-  .hero{padding-bottom:0}
-  section{scroll-margin-top:70px;padding:28px 0 0}
-  section h2{margin:0 0 14px;font-size:1.7rem}
-  .page .post-card h3{font-size:1.23rem;letter-spacing:-.025em;line-height:1.25;margin:0 0 7px}
-  .post-card{border-radius:18px}
-  .page{padding-bottom:8px}
+  main{max-width:970px}
+  .page{max-width:none}
+  section{scroll-margin-top:88px;margin-bottom:38px}
+  .page section h2{font-size:1.48rem;margin:0;border-bottom:2px solid #23493f;padding:0 0 12px;color:var(--text)}
+  .page a.post-card{display:flex;align-items:center;gap:20px;justify-content:space-between;padding:18px 0;background:transparent;border:0;border-bottom:1px solid var(--border);border-radius:0;margin:0;color:var(--text)}
+  .page a.post-card:hover h3{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+  .page a.post-card h3{font-size:1.13rem;letter-spacing:-.02em;line-height:1.35;margin:0;font-weight:620}
+  time{font-size:.92rem;white-space:nowrap;color:var(--text-muted)}
+  nav{display:flex;gap:12px 22px;flex-wrap:wrap;margin:20px 0 32px}
+  nav a{display:flex;min-height:44px;align-items:center;font-weight:650;color:var(--accent);text-underline-offset:4px}
+  @media(max-width:640px){.page a.post-card{display:block;padding:14px 0}.page a.post-card h3{font-size:1.05rem}time{font-size:.85rem}}
 </style>

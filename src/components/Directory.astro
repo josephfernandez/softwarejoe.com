@@ -1,0 +1,50 @@
+---
+interface Props {title:string; subtitle:string; kind:'tools'|'guides'}
+const {title,subtitle,kind}=Astro.props;
+---
+<header class="directory">
+  <div>
+    <h1>{title}<span>.</span></h1>
+    <p>{subtitle}</p>
+  </div>
+  <div class="filter" hidden>
+    <label for="topic-filter">Show</label>
+    <select id="topic-filter">
+      <option value="">All {kind}</option>
+    </select>
+  </div>
+</header>
+<script>
+  const filter=document.querySelector<HTMLSelectElement>('#topic-filter')!;
+  const groups=Array.from(document.querySelectorAll<HTMLElement>('[data-topic]'));
+  const names=[...new Set(groups.map(g=>g.dataset.topic!))];
+  for(const name of names)filter.add(new Option(name,name));
+  function apply(value:string){
+    filter.value=value;
+    for(const section of groups)section.hidden=Boolean(value&&section.dataset.topic!==value);
+  }
+  function reveal(){
+    const target=document.getElementById(location.hash.slice(1));
+    const group=target?.closest<HTMLElement>('[data-topic]');
+    if(group?.hidden){apply('');target?.scrollIntoView({block:'start'})}
+  }
+  filter.onchange=()=>{
+    if(document.getElementById(location.hash.slice(1))?.closest('[data-topic]')){
+      history.replaceState(null,'',location.pathname+location.search);
+    }
+    apply(filter.value);
+  };
+  window.addEventListener('hashchange',reveal);
+  window.addEventListener('pageshow',()=>{apply(filter.value);reveal()});
+  filter.parentElement!.hidden=false;
+</script>
+<style>
+  header{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;padding:clamp(40px,6vw,76px) 0 34px}
+  h1{font-size:clamp(2.4rem,5.5vw,3.8rem);line-height:1.04;letter-spacing:-.06em}
+  span{color:#da623e}
+  p{font-size:1.08rem;color:var(--text-muted);margin:14px 0 0;max-width:52ch;line-height:1.5}
+  .filter:not([hidden]){display:flex;gap:12px;align-items:center;max-width:100%}
+  label{font-size:.94rem;font-weight:600;color:var(--text-muted)}
+  select{border:1px solid #96aa9f;background:white;color:var(--text);font:650 1rem 'DM Sans',sans-serif;min-height:46px;border-radius:14px;padding:8px 12px;min-width:0;cursor:pointer}
+  @media(max-width:715px){p{font-size:1rem}header{padding-bottom:25px}.filter{width:100%}select{flex:1}}
+</style>
