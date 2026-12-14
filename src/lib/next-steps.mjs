@@ -4,6 +4,10 @@ const guide=(slug,label)=>({href:'/blog/'+slug+'/',label});
 const tool=(slug,label)=>({href:'/'+slug+'/',label});
 
 export const nextSteps={
+  'what-is-a-token-in-ai':[
+    guide('how-to-use-ai-in-your-business','Check a generated answer against a customer email'),
+    guide('ai-voice-agent-testing','Hear what happens when a caller changes the date')
+  ],
   'prd-template':[
     guide('webhook-retries','Compare four ways to retry a failed webhook'),
     guide('build-vs-buy-software','Compare your feature with an existing product')

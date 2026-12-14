@@ -38,6 +38,7 @@ const pages = [
 ];
 const extras: Record<string,string> = {
   'workflow-automation': 'workflow automation examples template map design trigger reminders personal tests',
+  'what-is-a-token-in-ai': 'AI tokens calculator counter tokenizer count GPT emoji words prompt length token IDs cl100k_base o200k_base text encodings',
   'how-does-ai-work': 'how ai works artificial intelligence explained generative language models llm tokens predict predictor prediction next word machine learning text playground experiment moon cheese',
   'how-much-does-custom-software-cost': 'pricing prices price budget app custom integration cost development rates software project quote comparison bids',
   'how-many-business-days-in-a-year': 'working hours in a year work hours annual days PTO planning vacation calculator 4 day week weekday 2080',

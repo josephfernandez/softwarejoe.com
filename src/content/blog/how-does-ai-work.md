@@ -31,7 +31,7 @@ The ordinary display picks the most frequent answer, breaking ties in favor of t
 
 ## How does generative AI work beyond this example?
 
-A text generator can repeat the prediction step. It picks a token, adds it to the conversation and predicts another token. A token can be a whole word, a piece of a word or punctuation. This experiment stops after one word so you can inspect the choice.
+A text generator can repeat the prediction step. It picks a token, adds it to the conversation and predicts another token. A token can be a whole word, a piece of a word or punctuation. [Count the tokens in a slice of pizza](/blog/what-is-a-token-in-ai/) to see how the split works. This experiment stops after one word so you can inspect the choice.
 
 Modern language models learn large sets of numerical parameters during training. A mechanism called **attention** lets a model weigh connections between tokens in its context. That helps it use clues much farther back than the four words in this demo. It can also produce continuations for phrases it never saw together in training.
 

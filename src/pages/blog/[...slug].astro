@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
+import TokenCounter from '../../components/TokenCounter.astro';
 import ProductBrief from '../../components/ProductBrief.astro';
 import WorkYear from '../../components/WorkYear.astro';
 import Acceptance from '../../components/Acceptance.astro';
@@ -60,6 +61,7 @@ const followUp=(Object.keys(tests) as Kind[]).find(k=>tests[k].slug===post.id);
   {post.id === 'workflow-automation' && <WorkflowPlan />}
   {post.id === 'how-many-business-days-in-a-year' && <WorkYear />}
   {post.id === 'given-when-then-examples' && <Acceptance />}
+  {post.id === 'what-is-a-token-in-ai' && <TokenCounter />}
   {post.id === 'prd-template' && <ProductBrief />}
   <Content />
 </ArticleLayout>

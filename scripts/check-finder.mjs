@@ -51,6 +51,8 @@ const cases={
   'SQL LEFT JOIN':'/sql-join-visualizer/',
   'custom startup software':'/blog/custom-software-for-startups/',
   'workflow automation template':'/blog/workflow-automation/',
+  'token counter':'/blog/what-is-a-token-in-ai/',
+  'ai tokens':'/blog/what-is-a-token-in-ai/',
   'how ai works':'/blog/how-does-ai-work/',
   'next word predictor':'/blog/how-does-ai-work/',
   'app cost':'/blog/how-much-does-custom-software-cost/',

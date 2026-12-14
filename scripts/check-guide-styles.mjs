@@ -18,7 +18,7 @@ for(const {name} of articles){
   const css=[...head.matchAll(/<style>(.*?)<\/style>|<link rel="stylesheet" href="([^"]+)"/gs)]
     .map(m=>m[1]??readFileSync('dist'+m[2],'utf8')).join('\n');
   assert(css.includes('.article-title')&&css.includes('.related-reading'),name);
-  for(const id of ['product-brief','work-year','moon-lab','casebook','chatbot-cost','pickup-lab']){
+  for(const id of ['token-counter','product-brief','work-year','moon-lab','casebook','chatbot-cost','pickup-lab']){
     assert.equal(css.includes('#'+id),html.includes('id="'+id+'"'),name+' / '+id);
   }
   if(name==='how-many-business-days-in-a-year')assert(css.includes('@page'));

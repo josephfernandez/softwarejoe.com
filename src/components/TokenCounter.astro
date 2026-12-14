@@ -1,0 +1,65 @@
+---
+import {compare} from '../lib/token-count.mjs';
+import {samples,visible,count} from '../lib/token-labels.mjs';
+const examples=samples.map(([,text])=>compare(text));
+---
+<p>An <strong>AI token</strong> is a piece of text a language model processes as one unit. It can be a whole word or just part of an emoji.</p>
+<section id="token-counter" aria-label="AI token counter" data-examples={JSON.stringify(examples)}>
+  <div class="line"><label for="token-input">Count tokens</label><button type="button" id="token-clear" hidden>Clear</button></div>
+  <textarea id="token-input" rows="2" dir="auto" readonly autocomplete="off" spellcheck="false" autocorrect="off" aria-describedby="token-note" placeholder="Type or paste text here">{samples[0][1]}</textarea>
+  <div id="token-samples" hidden>
+    {samples.map(([label],i)=><button type="button" aria-pressed={i===0?'true':'false'}>{label}</button>)}
+    <button type="button" id="token-restore" hidden>My text</button>
+  </div>
+  <div id="token-note">Your text stays in this tab. Counts cover the text alone.</div>
+  <div id="token-status" role="status"></div>
+  <div id="token-results">
+    {examples[0].map((r,i)=><div class="token-row">
+      <div class="line"><strong>{count(r.ids.length)}</strong><span>{i===0?'o200k_base':'cl100k_base'}</span></div>
+      <div class="pieces">{r.groups.map(g=><bdi title={'Token IDs · '+g.ids.join(', ')}>{visible(g.text)}{g.ids.length>1&&<b>×{g.ids.length}</b>}</bdi>)}</div>
+      <div class="limit" hidden></div>
+    </div>)}
+    <div class="legend">×2 means two tokens share one box. Spaces appear as ·, line breaks as ↵ and tabs as ⇥.</div>
+    <details>
+      <summary>See all token IDs</summary>
+      {examples[0].map((r,i)=><div class="codes"><strong>{i===0?'o200k_base':'cl100k_base'}</strong><code>{r.ids.join(', ')}</code></div>)}
+    </details>
+  </div>
+  <noscript>JavaScript is off. The comparison above shows the pizza example. Enable JavaScript to count your own text.</noscript>
+</section>
+<script>
+  import '../lib/token-ui.mjs';
+</script>
+<style>
+  #token-counter [hidden]{display:none!important}
+  #token-counter{border:1px solid #c5d8cc;background:#fffefa;padding:clamp(14px,3.5vw,26px);border-radius:22px;color:#153c32;scroll-margin-top:95px;line-height:1.45}
+  .line{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+  label,.token-row strong{font-weight:750;letter-spacing:-.03em;font-size:1.24rem}
+  #token-counter textarea{width:100%;resize:vertical;border:1px solid #729386;background:white;display:block;border-radius:12px;font:500 1.1rem/1.5 'DM Sans',sans-serif;padding:10px 13px;color:#17392f;margin:4px 0 9px;min-height:3.4em}
+  #token-counter button,summary{font:650 .97rem 'DM Sans',sans-serif;color:#08654b;cursor:pointer;min-height:44px}
+  #token-counter button{background:transparent;border:none;padding:6px 8px}
+  #token-samples{display:flex;flex-wrap:wrap;gap:6px}
+  #token-counter #token-samples button{padding:6px 14px;border-radius:26px;border:1px solid #bbcec5}
+  #token-counter #token-samples [aria-pressed=true]{color:white;background:#0d674e;border-color:#0d674e}
+  #token-counter button:hover,summary:hover{text-decoration:underline;text-underline-offset:3px}
+  #token-counter :is(textarea,button,summary):focus-visible{outline:3px solid #1973a1;outline-offset:2px}
+  #token-note,.legend,.limit,.line span{color:#496258;font-size:.94rem;margin:9px 0}
+  #token-status:not(:empty){padding:12px 0;font-weight:650}
+  #token-status.quiet{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
+  .token-row{border-top:1px solid #dae3dd;padding:6px 0 14px}
+  .line span{font-family:monospace;font-size:.93rem}
+  .pieces{display:flex;gap:4px;flex-wrap:wrap;align-items:stretch}
+  .pieces :global(bdi){display:inline-flex;align-items:center;min-width:10px;max-width:100%;padding:6px 9px;border-radius:6px;background:#cfefe1;font:600 1.1rem/1.55 'DM Sans',sans-serif;overflow-wrap:anywhere}
+  .pieces :global(bdi:nth-child(3n+2)){background:#ffe5a9}
+  .pieces :global(bdi:nth-child(3n)){background:#dbe6ff}
+  .pieces :global(b){font-size:.83rem;margin-left:5px}
+  .legend{margin:1px 0 4px}
+  summary{padding-top:12px}
+  .codes{margin-top:12px;font-size:.95rem}
+  .codes code{display:block;padding:9px 11px;background:#eff5f0;max-height:165px;overflow:auto;user-select:all;white-space:normal;overflow-wrap:anywhere}
+  @media(max-width:520px){
+    #token-counter #token-samples button{padding:4px 8px;font-size:.9rem}
+    #token-samples{gap:4px}
+    .pieces :global(bdi){font-size:1rem;padding:5px 7px}
+  }
+</style>

@@ -44,6 +44,8 @@ Start on one page, with one job. If you already pay for a support or booking too
 
 Compare **software, usage, setup and staff review time**. Here’s a fictional example in US dollars. Substitute the actual terms from the provider you’re considering.
 
+If you’re paying per token, [count the tokens in a sample message](/blog/what-is-a-token-in-ai/). Check the full conversation usage separately because a new reply may include earlier messages in its input.
+
 | Monthly item | How it’s calculated | Cost |
 | --- | --- | ---: |
 | Software | Example subscription | $40 |
