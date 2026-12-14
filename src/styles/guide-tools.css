@@ -1,5 +1,11 @@
 .article-body :is(h2,h3,[id]) {scroll-margin-top:5.5rem}
 .article-body code{overflow-wrap:anywhere}
+#budget-template{margin:0 0 1.5rem}
+#budget-template summary{cursor:pointer;color:var(--accent);font-weight:700;padding:9px 0}
+#software-estimate #budget-excel{margin-top:14px;background:var(--accent);color:white}
+#budget-excel:disabled{opacity:.55;cursor:default}
+#software-estimate [hidden],#budget-message:empty{display:none}
+#software-estimate #budget-message{font-size:1rem;margin:.6rem 0 0}
 #developer-rates .rate-chart{margin:20px 0;background:white;border:1px solid var(--border);border-radius:16px;padding:clamp(12px,3vw,24px);font-size:1rem;font-variant-numeric:tabular-nums}
 .rate-chart figcaption{font-weight:750;font-size:1.15rem;margin-bottom:14px}
 .rate-chart div{display:grid;grid-template-columns:10.5em 1fr 1.6em;align-items:center;gap:10px;margin:7px 0}

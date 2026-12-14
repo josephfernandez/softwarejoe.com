@@ -61,6 +61,7 @@
   let used = false;
   function onEdit() {
     update();
+    root.dispatchEvent(new Event('budgetchange'));
     if (!used && fields.every(field => field.validity.valid)) {
       used = true;
       window.gtag?.('event', 'software_estimate_used');

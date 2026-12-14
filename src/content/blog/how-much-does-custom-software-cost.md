@@ -1,6 +1,6 @@
 ---
 title: "How Much Does Custom Software Cost? Free Calculator"
-description: "Estimate custom software costs, test hourly rates from 222 federal listings and compare two quotes over one, three or five years, including staff time."
+description: "Estimate custom software costs, download your budget in Excel and compare two quotes. See how hourly rates from 222 federal listings change the price."
 focusKeyword: "custom software cost"
 publishDate: 2026-06-20
 updatedDate: 2026-12-14
@@ -18,7 +18,7 @@ Getting bids? [Start with my software quote request template](#how-to-request-a-
 
 ## Software development cost calculator
 
-Pick the closest example and change any value. Include planning and design in the core hours. Put recurring hosting, subscriptions and ongoing support in the monthly field.
+Choose a project and change any value. Count planning and design in core hours. Include hosting, subscriptions and support in monthly costs.
 
 <section id="software-estimate" class="guide-tool" aria-label="Project cost worksheet">
   <div class="budget-controls" hidden>
@@ -42,11 +42,19 @@ Pick the closest example and change any value. Include planning and design in th
     <span id="cost-parts">72 hours · $9,000 upfront + $1,500 recurring</span>
   </div>
   <p id="cost-detail">Integration work accounts for $1,500 of the upfront cost.</p>
-  <noscript>The interactive controls need JavaScript. Use the formula and examples below to work it out by hand.</noscript>
+  <button type="button" id="budget-excel" hidden>Download my budget (Excel)</button>
+  <p id="budget-message" role="status"></p>
+  <a id="budget-example" href="/software-budget.xlsx" download>Download the sample Excel budget</a>
 </section>
 <script src="/software-estimate.js" defer></script>
 
 **First-year total** = (core hours + integration hours + testing hours) × hourly rate + other setup costs + 12 × monthly costs. For a fixed bid, put the quoted amount under other setup costs and set the hourly rate to zero. Count each cost once.
+
+<details id="budget-template">
+  <summary>How to track invoices in the Excel budget</summary>
+  <p>Save the original estimate. In the Invoices tab, pick a category and enter each charge once. If a $1,800 bill covers $1,200 of development and $600 of testing, split it into two rows with the same reference. Enter a credit as a negative amount.</p>
+  <p>On the Budget tab, parentheses mark an overrun. In the internal tool example, a $1,750 integration bill puts that line $250 over budget. I’d ask what changed before approving more work. The unused balance on another line may already be committed.</p>
+</details>
 
 <section id="developer-rates" aria-labelledby="rates-heading">
   <h2 id="rates-heading">What hourly rate should I use for software development?</h2>

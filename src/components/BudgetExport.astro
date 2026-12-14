@@ -1,0 +1,43 @@
+<script>
+  const form=document.getElementById('software-estimate')!;
+  const button=form.querySelector<HTMLButtonElement>('#budget-excel')!;
+  const sample=form.querySelector<HTMLAnchorElement>('#budget-example')!;
+  const feedback=form.querySelector<HTMLElement>('#budget-message')!;
+  const fields=Array.from(form.querySelectorAll('input'));
+  let working=false;
+  function refresh(){
+    feedback.textContent='';
+    sample.hidden=true;
+    button.disabled=working||fields.some(field=>!field.validity.valid);
+  }
+  button.addEventListener('click',async()=>{
+    const values=fields.map(field=>field.valueAsNumber);
+    working=true;
+    refresh();
+    feedback.textContent='Preparing workbook…';
+    try{
+      const [{makeBudget},response]=await Promise.all([import('../lib/software-budget.mjs'),fetch(sample.href)]);
+      if(!response.ok)throw Error('Workbook unavailable');
+      const file=makeBudget(new Uint8Array(await response.arrayBuffer()),values);
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(new Blob([file],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+      link.download='software-budget.xlsx';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+      feedback.textContent='Workbook prepared with the values you selected.';
+      window.gtag?.('event','software_budget_excel');
+    }catch{
+      feedback.textContent='Couldn’t prepare your file. Enter your numbers in the sample instead.';
+      sample.hidden=false;
+    }finally{
+      working=false;
+      button.disabled=fields.some(field=>!field.validity.valid);
+    }
+  });
+  form.addEventListener('budgetchange',refresh);
+  window.addEventListener('pageshow',refresh);
+  refresh();
+  button.hidden=false;
+</script>

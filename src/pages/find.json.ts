@@ -68,6 +68,9 @@ export const GET: APIRoute = async () => {
     const path = '/blog/' + id + '/';
     const title = id==='custom-software-for-startups' ? 'Custom software development for startups and MVP planning' : data.title;
     const entries = [[path, 'Guide', title, [data.description, extras[id]].join(' ')]];
+    if (id==='how-much-does-custom-software-cost') {
+      entries.push([path+'#software-estimate', 'Tool', 'Software development budget in Excel', 'project cost estimation template calculator tracking invoices spreadsheet xlsx']);
+    }
     if (id==='ai-usage-statistics') {
       entries.push([path+'#usage-charts', 'Research', 'AI adoption chart by industry and company size', 'usage statistics charts printable download png pdf census']);
     }
