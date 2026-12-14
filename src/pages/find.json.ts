@@ -36,7 +36,7 @@ const pages = [
 const extras: Record<string,string> = {
   'how-much-does-custom-software-cost': 'pricing prices price budget custom integration cost development rates software project quote comparison bids',
   'custom-software-for-startups': 'startup prototype scope python order pickup tests',
-  'ai-chatbot-for-small-business': 'chatbots affordably affordable',
+  'ai-chatbot-for-small-business': 'chatbots affordably affordable chatbot pricing calculator ROI cost break even excel audit monthly',
   'webhook-retries': 'queue retry duplicate delivery idempotency',
 };
 

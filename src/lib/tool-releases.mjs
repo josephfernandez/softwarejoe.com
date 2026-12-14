@@ -1,5 +1,7 @@
 // First release timestamps. Keep the permalink and date stable when editing a tool.
 const releases = [
+  ['2026-12-13T17:06:00-08:00', 'blog/ai-chatbot-for-small-business', 'Work', 'Compare two chatbot quotes',
+   'See what happens when 30 customers call back. Try your own prices and take the 100-chat Excel worksheet.'],
   ['2026-12-13T16:57:00-08:00', 'clock-out-calculator', 'Work', 'Find your clock-out time',
    'Plan an overnight shift, finish a 40-hour week or see how leaving 15 minutes early changes your total.'],
   ['2026-12-13T15:55:17-08:00', 'python-quiz', 'Learn', 'Find the bug in a Python function',

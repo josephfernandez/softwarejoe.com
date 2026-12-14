@@ -19,6 +19,8 @@ for (const [url,kind,title,tags] of index) {
   if (fragment) assert(html.includes('id="'+fragment+'"'));
 }
 const cases={
+  'chatbot cost calculator':'/blog/ai-chatbot-for-small-business/',
+  'chatbot pricing':'/blog/ai-chatbot-for-small-business/',
   'when can I leave work':'/clock-out-calculator/',
   'clock out':'/clock-out-calculator/',
   'sql joins cheat sheet':'/sql-join-visualizer/',

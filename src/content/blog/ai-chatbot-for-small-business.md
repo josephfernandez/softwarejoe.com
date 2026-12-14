@@ -1,12 +1,25 @@
 ---
-title: "AI Chatbot for Small Business: Is It Worth the Cost?"
-description: "Compare a simple FAQ with a website chatbot. Try a worked monthly budget, a ten-question test and a handoff plan before paying for software."
+title: "Small Business AI Chatbot Cost Calculator"
+description: "Compare chatbot pricing by conversation or outcome. Include setup, review and repeat calls, then use the free Excel worksheet to audit 100 chats."
 focusKeyword: "AI chatbot for small business"
 publishDate: 2026-06-20
 updatedDate: 2026-12-13
 relatedHub: "/ai-assistant-setup/"
 relatedHubLabel: "See how I set up an AI assistant"
 ---
+
+## What counts as a billable chat?
+
+If a customer asks about delivery and the bot sends the question to dispatch, I want to know two things. Did the chat count toward the bill? Did the dispatcher spend less time on it?
+
+Those answers can differ. For example, [Tidio’s Lyro guide](https://help.tidio.com/articles/lyro-main/) describes a quota that counts conversations once the agent or team replies. [Intercom’s Fin guide](https://www.intercom.com/help/en/articles/8205718-fin-ai-agent-outcomes) includes certain configured handoffs among billable outcomes. Check the terms of your own quote. The two plans below are fictional.
+
+- **Quote A** costs $40 for 50 chats, then $0.20 per additional chat. At 100 chats, the software bill is **$50**.
+- **Quote B** has no monthly fee and charges $0.75 per billed outcome. At 80 outcomes, the software bill is **$60**. At 50 it drops to **$37.50**.
+
+**The price flips between 66 and 67 outcomes.** At 66 you pay $49.50 on B. One more billed outcome brings it to $50.25, so A costs less. This comparison holds the 100 chats, setup and staff review fixed. Use one billable outcome at most per conversation. If your quote has multiple rates, separate tiers or a hard stop, ask the vendor to price the same sample.
+
+## When a simple FAQ is enough
 
 Before you pay for a website chatbot, put your three most common answers where visitors already look. Then count the questions people still ask. If customers need help choosing the right service or leaving a useful message after hours, an assistant might earn its keep.
 
@@ -39,9 +52,15 @@ Compare **software, usage, setup and staff review time**. Here’s a fictional e
 | Staff review | 2 hours at $30 an hour | $60 |
 | **First-year monthly equivalent** | **All four items** | **$140** |
 
-In this example, a conversation that saves four staff minutes is worth $2 of time at $30 an hour. You’d need **70 conversations a month** that each save the full four minutes to cover $140. At 40 such conversations, you recover $80 of time. At 100, you recover $200, assuming the same usage bill.
+For quote A, a conversation that saves four staff minutes is worth $2 of time at $30 an hour. You’d need **70 conversations a month** that each save the full four minutes to cover $140. At 40 such conversations, you recover $80 of time. At 100, you recover $200, assuming the same usage bill.
 
 That’s an estimate of staff capacity. It doesn’t reduce payroll automatically. If people repeat the whole conversation when they reach the office, count only the minutes actually saved. Keep review time separate so it isn’t counted twice.
+
+### What if the customer calls back?
+
+Keep both bills fixed. If 70 chats save time, the work avoided is worth $140. A breaks even and B falls $10 short. If 30 of those customers call and have to start from scratch, only 40 chats still save time. A now falls **$60 short**, even though it’s the cheaper quote.
+
+To check a real month, match each chat to any follow-up before counting the minutes saved. A useful handoff might still save two minutes if it gives the dispatcher the right job number. If the handoff adds work, include those extra minutes under review. Count each minute once.
 
 Use the [automation ROI calculator](/automation-roi-calculator/) to change the assumptions. For the example above, enter $360 as setup and $110 in monthly costs, including review. Don’t enter the $30 monthly share of setup again.
 

@@ -1,0 +1,155 @@
+---
+import {fields,samples} from '../lib/chatbot-cost.mjs';
+const groups=[
+  ['This month',['chats','outcomes','helped']],
+  ['A · Pay by conversation',['baseA','includedA','unitA']],
+  ['B · Pay by outcome',['baseB','includedB','unitB']],
+  ['Staff time and setup',['rate','saved','review','setup']]
+] as const;
+---
+<p>In this example a small business pays <strong>$50 a month</strong> for a chatbot. Count setup and the time someone spends checking replies and the first-year cost rises to <strong>$140 a month</strong>. Here’s how I’d check whether it earns that back.</p>
+<section id="chatbot-cost" aria-labelledby="chat-heading">
+  <h2 id="chat-heading">Which quote costs less?</h2>
+  <p>Compare two quotes for the same month. A chat can count toward your bill even if a customer calls back and your team starts over.</p>
+  <div class="compare" hidden>
+    <div class="samples" role="group" aria-label="Load a fictional 100-chat example">
+      {samples.map(([label],i)=><button type="button" data-case={i} aria-pressed={i===0?'true':'false'}>{label}</button>)}
+    </div>
+    <div class="fields">{groups[0][1].map(key=><label>{fields[key][0]}<input data-field={key} value={fields[key][1]} type="text" inputmode="numeric" autocomplete="off" aria-describedby="chat-error" /></label>)}</div>
+    <details>
+      <summary>Change quote prices, setup and time saved</summary>
+      {groups.slice(1).map(([title,ids])=><fieldset>
+        <legend>{title}</legend>
+        <div class="fields">{ids.map(key=><label>{fields[key][0]}<input data-field={key} value={fields[key][1]} type="text" inputmode={fields[key][3]?'decimal':'numeric'} autocomplete="off" aria-describedby="chat-error" /></label>)}</div>
+      </fieldset>)}
+      <button type="button" id="chat-reset">Reset prices and time</button>
+      <p class="small">Add seat charges to each monthly fee. Both quotes assume the same setup and review work. Count the minutes saved before review.</p>
+    </details>
+    <p class="warning" id="chat-error" role="alert"></p>
+    <div role="status" aria-atomic="true" class="results">
+      <div class="totals">
+        {['A','B'].map((name,i)=><div>
+          <span>{i?'B · By outcome':'A · By chat'}</span>
+          <strong data-cost={name}></strong>
+          <span data-bill={name}></span>
+          <b data-balance={name}></b>
+          <span data-needed={name}></span>
+        </div>)}
+      </div>
+      <p id="chat-summary"></p>
+      <p id="chat-pivot"></p>
+    </div>
+    <p class="small">Monthly estimates in US dollars for year one. Amounts include setup and staff review. Break-even counts hold each bill fixed. Examples change only the three chat counts.</p>
+  </div>
+  <noscript>Use the worked example below or download the spreadsheet to try your own numbers.</noscript>
+  <a download href="/chatbot-cost-audit.xlsx" id="chat-sheet">Download the 100-chat Excel worksheet ↓</a>
+  <p class="small">Compare the sample quotes or audit up to 100 conversations offline. Use counts and minutes. Leave out customer names and messages.</p>
+</section>
+
+<script>
+  import {estimate,example,dollars,threshold,balance} from '../lib/chatbot-cost.mjs';
+  const root=document.getElementById('chatbot-cost')!;
+  const inputs=Array.from(root.querySelectorAll<HTMLInputElement>('[data-field]'));
+  const buttons=root.querySelectorAll<HTMLButtonElement>('[data-case]');
+  const seen=new Set<string>();
+  function track(name:string){
+    if(seen.has(name))return;
+    seen.add(name);
+    (window as any).gtag?.('event',name);
+  }
+  function render(){
+    const data=Object.fromEntries(inputs.map(el=>[el.dataset.field!,el.value]));
+    const result=estimate(data);
+    const results=root.querySelector<HTMLElement>('.results')!;
+    results.hidden=!!result.error;
+    for(const el of inputs)el.setAttribute('aria-invalid',String(result.key===el.dataset.field));
+    root.querySelector('#chat-error')!.textContent=result.error||'';
+    if(result.error)return false;
+    const {a,b,difference,value,chats,common}=result;
+    for(const [name,q] of [['A',a],['B',b]] as const){
+      const set=(key:string,s:string)=>{root.querySelector('[data-'+key+'="'+name+'"]')!.textContent=s;};
+      set('cost',dollars(q.cost));
+      set('bill',dollars(q.bill*6000)+' software bill');
+      set('balance',balance(q.balance));
+      set('needed',threshold(q,chats));
+    }
+    const gap=difference===0?'The quotes tie.':(difference<0?'A':'B')+' costs '+dollars(difference*6000)+' less.';
+    root.querySelector('#chat-summary')!.textContent=gap+' Each includes '+dollars(common)+' for setup and review. The time saved is worth '+dollars(value)+'.';
+    const {lastCheaper,lastEqualOrLess}=result;
+    const pivot=root.querySelector<HTMLElement>('#chat-pivot')!;
+    const ranges=[];
+    const range=(low:number,high:number)=>low===high?String(low):low+'–'+high;
+    if(lastCheaper>=0)ranges.push('B costs less at '+range(0,lastCheaper));
+    if(lastCheaper<lastEqualOrLess)ranges.push('Tie at '+range(lastCheaper+1,lastEqualOrLess));
+    if(lastEqualOrLess<chats)ranges.push('A costs less at '+range(lastEqualOrLess+1,chats));
+    pivot.hidden=chats===0;
+    pivot.textContent='Billed outcomes at this volume · '+ranges.join(' · ');
+    return true;
+  }
+  const countFields=new Set(['chats','outcomes','helped']);
+  for(const el of inputs)el.oninput=()=>{
+    if(countFields.has(el.dataset.field!))buttons.forEach(b=>b.setAttribute('aria-pressed','false'));
+    if(render())track('chatbot_cost_used');
+  };
+  for(const button of buttons)button.onclick=()=>{
+    const values=example(Number(button.dataset.case));
+    for(const input of inputs)if(countFields.has(input.dataset.field!))input.value=values[input.dataset.field!];
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(button===b)));
+    render();
+    track('chatbot_example_used');
+  };
+  root.querySelector('#chat-reset')!.addEventListener('click',()=>{
+    const values=example();
+    for(const input of inputs)if(!countFields.has(input.dataset.field!))input.value=values[input.dataset.field!];
+    render();
+  });
+  root.querySelector('#chat-sheet')!.addEventListener('click',()=>track('chatbot_sheet_click'));
+  render();
+  root.querySelector<HTMLElement>('.compare')!.hidden=false;
+</script>
+<style>
+  #chatbot-cost{--ink:#103b32;font-size:1rem;line-height:1.5;font-variant-numeric:tabular-nums}
+  #chatbot-cost h2{margin:1.3rem 0 .6rem;font-size:1.7rem}
+  .compare{border:1px solid var(--border);background:white;padding:clamp(12px,3vw,22px);border-radius:20px;margin-bottom:16px}
+  .samples,.fields,.totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  #chat-reset{padding:8px 14px}
+  .samples{margin-bottom:16px;gap:6px}
+  button,input{font:inherit;font-weight:650;color:var(--ink);border:1px solid #8da39e;background:white;border-radius:10px}
+  button{padding:8px 4px;line-height:1.25;min-height:46px;font-size:.93rem;cursor:pointer}
+  button[aria-pressed=true]{color:white;background:var(--accent);border-color:var(--accent)}
+  button:hover{box-shadow:0 0 0 2px var(--accent)}
+  .fields{align-items:end}
+  label{font-size:.94rem;font-weight:680;line-height:1.3}
+  input{display:block;min-width:0;width:100%;padding:8px 10px;font-size:1.06rem;min-height:44px;margin-top:5px}
+  input[aria-invalid=true]{border-color:#922b1f}
+  details{margin:10px 0}
+  summary{color:var(--accent);font-weight:700;cursor:pointer;padding:10px 0}
+  fieldset{margin:12px 0;padding:0 0 12px;min-width:0;border:none;border-bottom:1px solid var(--border)}
+  legend{font-weight:750;margin:0 0 8px}
+  fieldset:last-of-type .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #chatbot-cost .warning{color:#922b1f;font-weight:650}
+  .warning:empty{display:none}
+  .totals{grid-template-columns:repeat(2,minmax(0,1fr));background:var(--ink);border-radius:14px;color:#ecfff9;gap:0}
+  .totals div{padding:clamp(12px,3vw,22px);overflow-wrap:anywhere}
+  .totals div+div{border-left:1px solid #72998a}
+  .totals span{font-weight:550;display:block;font-size:.95rem}
+  .totals strong{color:#ffdc7a;font-size:clamp(1.7rem,5vw,2.4rem);font-weight:750;letter-spacing:-.04em;line-height:1.2;display:block;margin:3px 0}
+  .totals b{display:block;font-size:1.12rem;margin:12px 0 2px}
+  #chat-pivot{color:var(--ink);background:#e6f3ea;font-size:.95rem;padding:10px 12px;font-weight:650;border-radius:10px;margin:12px 0 0}
+  #chat-summary{font-weight:650;color:var(--ink);margin:14px 0 0}
+  #chatbot-cost .small{font-size:.92rem;line-height:1.46;margin:8px 0 0}
+  #chat-sheet{font-weight:750;text-underline-offset:4px}
+  @media(max-width:565px){
+    .samples,.fields{gap:7px}
+    button,label,.totals span{font-size:.84rem}
+    .totals b{font-size:1rem}
+    .totals strong{font-size:clamp(1.23rem,5.8vw,1.7rem)}
+    .totals div{padding:12px 9px}
+    .fields input{padding-inline:5px}
+    .fields label{overflow-wrap:anywhere}
+  }
+  @media(max-width:360px){
+    .samples button{font-size:.79rem}
+    fieldset .fields{grid-template-columns:1fr 1fr}
+  }
+</style>
