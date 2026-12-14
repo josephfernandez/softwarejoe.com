@@ -7,12 +7,12 @@ import sheets from '../worksheets.json';
 import { tools } from '../lib/tool-releases.mjs';
 
 const feeds = [
-  ['tools', 'Tools and lessons', '/tools.xml'],
+  ['tools', 'Business tools', '/tools.xml'],
   ['articles', 'Articles and research', '/rss.xml'],
 ];
 
 const title = 'Free Calculators, Timesheets & Excel Templates | Software Joe';
-const description = 'Download eight Excel worksheets for client intake, change orders and quotes. Calculate final grades, total shifts, count workdays or price a project for free.';
+const description = 'Download eight Excel worksheets for client intake, change orders and quotes. Estimate automation savings, total shifts, count workdays or price a project for free.';
 const groups = [...new Set(sheets.map(s=>s.group))];
 const calculators = [
   ['/time-card-calculator/','Time card calculator','Total a week or two of shifts, breaks and overnight hours. Download your timesheet.'],
@@ -24,7 +24,6 @@ const calculators = [
   ['/business-days-calculator/','Business days calculator','Count working days between dates or find a future date. Print the 2027 calendar.'],
   ['/markup-calculator/','Markup calculator','Turn job costs into a price or check the gross margin on a quote.'],
   ['/blog/build-vs-buy-software/#decision','Build vs buy calculator','Compare buying, connecting and building software. Download the Excel decision matrix.'],
-  ['/final-grade-calculator/','Final grade calculator','Find the score you need, compare unfinished assignments and check how many questions you can miss.'],
   ['/clock-out-calculator/','Clock out calculator','Find when your shift ends with lunch or see when you’ll reach your weekly hours.'],
   ['/blog/ai-chatbot-for-small-business/#chatbot-cost','Chatbot cost calculator','Compare two quotes against the same 100 conversations. Download the Excel worksheet.'],
   ['/time-duration-calculator/','Time duration calculator','Count elapsed time between two clocks or dates, even across time zones.'],
@@ -36,19 +35,19 @@ const calculators = [
     <header>
       <div>
         <h1>Free tools and <span>templates</span></h1>
-        <p>Check your hours, plan a deadline or price a project. Use the calculators right here, without a login.</p>
+        <p>Price a job, compare software quotes or check what automation could save your team. Use the calculators right here, without a login.</p>
         <nav aria-label="Jump to tools"><a href="#calculators">Calculators</a><a href="#sheets">Excel worksheets</a><a href="/timesheet-template/" data-cta="tools_timesheet">Timesheets →</a><a href="#updates" data-cta="tools_updates">What’s new</a></nav>
       </div>
-      <aside aria-label="Everyday tools">
+      <aside aria-label="Business tools">
         <div class="tab">What do you need to do?</div>
+        <a href="/automation-roi-calculator/" data-cta="quick_roi">What could automation save me? →</a>
+        <a href="/blog/how-much-does-custom-software-cost/#compare-quotes" data-cta="quick_quotes">Compare two software quotes →</a>
+        <a href="/contractor-estimate-template/" data-cta="quick_estimate">Price a job for a customer →</a>
         <a href="/time-duration-calculator/" data-cta="quick_duration">How long between two times? →</a>
         <a href="/clock-out-calculator/" data-cta="quick_clock">When can I clock out? →</a>
         <a href="/time-card-calculator/" data-cta="quick_hours">Add up my shifts →</a>
         <a href="/time-to-decimal/" data-cta="quick_decimal">Turn minutes into decimal hours →</a>
         <a href="/business-days-calculator/" data-cta="quick_dates">Count workdays between dates →</a>
-        <a href="/final-grade-calculator/" data-cta="quick_grade">Find the grade I need on my final →</a>
-        <a href="/sql-practice/" data-cta="quick_practice">Practice SQL online →</a>
-        <a href="/sql-join-visualizer/" data-cta="quick_sql">Visualize a SQL join →</a>
       </aside>
     </header>
     <section id="calculators">
@@ -58,7 +57,7 @@ const calculators = [
       </div>
     </section>
     <section id="updates">
-      <h2>New tools and lessons</h2>
+      <h2>New business tools</h2>
       <div class="latest">
         {tools.slice(0,3).map(item=><a href={item.path} data-cta={'latest_'+item.path.slice(1,-1)}>
           <strong>{item.title} →</strong>
@@ -115,7 +114,7 @@ const calculators = [
     button.hidden=false;
     button.onclick=async()=>{
       const address=button.closest('.feed')!.querySelector('code')!.textContent!.trim();
-      const name=button.dataset.copyFeed==='tools'?'Tools and lessons':'Articles and research';
+      const name=button.dataset.copyFeed==='tools'?'Business tools':'Articles and research';
       try{
         await navigator.clipboard.writeText(address);
         status.textContent=name+' feed address copied.';

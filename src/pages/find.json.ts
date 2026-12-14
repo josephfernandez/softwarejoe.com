@@ -3,11 +3,15 @@ import type { APIRoute } from 'astro';
 
 // Short display names for narrow screens. Keep search vocabulary out of page metadata.
 const pages = [
+  ['/custom-software-development/', 'Service', 'Build a custom app with Joe', 'custom software development services hire developer app project scope'],
+  ['/workflow-automation-consulting/', 'Service', 'Automate a workflow', 'workflow automation consulting consultant services'],
+  ['/ai-consulting-for-small-business/', 'Service', 'AI consulting for small businesses', 'consultant implementation strategy assessment'],
+  ['/automation-roi-calculator/', 'Tool', 'Calculate automation ROI', 'payback return savings calculator time saved break even'],
+  ['/#book', 'Service', 'Talk to Joe about a project', 'hire developer engineer joe fernandez book call contact email meeting consultation help get quote'],
   ['/time-card-calculator/', 'Tool', 'Add up my work hours', 'time card calculator timecard clock shift lunch break breaks overtime overnight weekly total hours worked timesheet add up'],
   ['/final-grade-calculator/', 'Tool', 'What do I need on my final?', 'grade calculator weighted grades exam score pass passing percentage class marks assignment miss questions'],
   ['/python-quiz/', 'Lesson', 'Practice Python debugging', 'quiz exercises challenges beginner programming coding tests code notebook colab jupyter problems puzzles learn'],
   ['/sql-join-visualizer/', 'Lesson', 'See how SQL joins work', 'join visualizer sql joins cheat sheet diagram pdf examples duplicates tables database left right inner outer learn practice exercises answers sum distinct double counting notebook sqlite colab'],
-  ['/#book', 'Service', 'Talk to Joe about a project', 'hire developer engineer joe fernandez book call contact email meeting consultation help get quote'],
   ['/sql-practice/', 'Lesson', 'SQL practice problems', 'online editor playground exercises questions answers beginner beginners learn database sqlite group by window functions coding query queries challenges debugging joins'],
   ['/time-duration-calculator/', 'Tool', 'Time duration calculator', 'elapsed hours minutes seconds between two times difference dates clock time zone city cities zones locations flight daylight saving dst overnight break long until'],
   ['/clock-out-calculator/', 'Tool', 'When can I clock out?', 'clockout time calculator shift end lunch break leave get off work weekly goal unpaid hours 8 40 overnight'],
@@ -16,7 +20,6 @@ const pages = [
   ['/timesheet-template/', 'Tool', 'Download a blank timesheet', 'time sheet template printable weekly biweekly excel pdf attendance work hours'],
   ['/contractor-estimate-template/', 'Tool', 'Make a contractor estimate', 'estimate template quote construction excel pdf printable'],
   ['/markup-calculator/', 'Tool', 'Convert markup to gross margin', 'profit percentage pricing selling price calculator mark up'],
-  ['/automation-roi-calculator/', 'Tool', 'Calculate automation ROI', 'payback return savings calculator time saved break even'],
   ['/automation-quiz/', 'Lesson', 'Test five AI and automation examples', 'quiz practice failures workshop slides'],
   ['/learn/', 'Lesson', 'Learn software engineering', 'practice code programming interactive examples quiz student beginners lessons'],
   ['/tools/', 'Tool', 'Browse all tools and templates', 'calculator calculators excel spreadsheets worksheets downloads free'],
@@ -24,10 +27,7 @@ const pages = [
   ['/blog/', 'Guide', 'Browse all guides', 'blog articles writing newsletter rss'],
   ['/about/', 'About', 'Meet Joe Fernandez', 'who biography experience meta resume background portfolio about'],
   ['/', 'About', 'Software Joe home', 'homepage'],
-  ['/custom-software-development/', 'Service', 'Build a custom app with Joe', 'custom software development services hire developer app project scope'],
   ['/software-developer-ventura-county/', 'Service', 'Hire a developer in Ventura County', 'local oxnard california software engineer near me'],
-  ['/workflow-automation-consulting/', 'Service', 'Automate a workflow', 'workflow automation consulting consultant services'],
-  ['/ai-consulting-for-small-business/', 'Service', 'AI consulting for small businesses', 'consultant implementation strategy assessment'],
   ['/ai-assistant-setup/', 'Service', 'Set up an AI receptionist', 'assistant phone chatbot booking calls'],
   ['/api-integration-services/', 'Service', 'Connect apps with an API', 'integration services sync data systems integrations'],
   ['/customer-portal-development/', 'Service', 'Build a customer portal', 'development client login approvals'],
@@ -36,7 +36,7 @@ const pages = [
   ['/quote-automation/', 'Service', 'Automate quotes and estimates', 'quote automation services bids pricing'],
 ];
 const extras: Record<string,string> = {
-  'how-much-does-custom-software-cost': 'pricing prices price budget custom integration cost development rates software project quote comparison bids',
+  'how-much-does-custom-software-cost': 'pricing prices price budget app custom integration cost development rates software project quote comparison bids',
   'custom-software-for-startups': 'startup prototype scope python order pickup tests',
   'ai-chatbot-for-small-business': 'chatbots affordably affordable chatbot pricing calculator ROI cost break even excel audit monthly',
   'webhook-retries': 'queue retry duplicate delivery idempotency',

@@ -26,4 +26,4 @@ export const questions = [
   }
 ];
 export const invitation = 'A time app recorded 7 h 30 min as 7.30 decimal hours. How many minutes disappeared? Try three software puzzles with Joe.';
-export const inviteUrl = 'https://softwarejoe.com/?utm_source=bug_hunt&utm_medium=referral&utm_campaign=three_checks#bug-hunt';
+export const inviteUrl = 'https://softwarejoe.com/learn/?utm_source=bug_hunt&utm_medium=referral&utm_campaign=three_checks#bug-hunt';

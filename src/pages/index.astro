@@ -5,7 +5,7 @@ import Footer from '../components/Footer.astro';
 import Booking from '../components/Booking.astro';
 import ResearchPreview from '../components/ResearchPreview.astro';
 import OrderTest from '../components/OrderTest.astro';
-import QuickCheck from '../components/QuickCheck.astro';
+import BusinessDemo from '../components/BusinessDemo.astro';
 
 import OfferList from '../components/OfferList.astro';
 import { menu } from '../categories';
@@ -63,8 +63,8 @@ const description =
         <h2>I build custom apps and connect the tools you already use.</h2>
       </div>
       <div class="bio">
-        <p>I’m <a href="/about/" data-cta="hero_about">Joe Fernandez</a>, a senior software engineer. I’ve written code for autonomous rovers and worked on payments and AI training data at Meta.</p>
-        <QuickCheck />
+        <p>I’m <a href="/about/" data-cta="hero_about">Joe Fernandez</a>, a senior software engineer. I bring my experience with payments and AI training data at Meta to startups and small businesses.</p>
+        <BusinessDemo />
         <div class="actions">
           <a class="cta-button" href="#book" data-cta="hero_book">Book a free 30-min call <span aria-hidden="true">→</span></a>
           <a class="story" href="#engineering" data-cta="hero_engineering">See how I test my work ↓</a>
@@ -81,15 +81,15 @@ const description =
       </figure>
     </header>
     <nav class="paths" aria-label="Start here">
-      <a href="#build" data-cta="home_hire"><strong>Work with me <span>→</span></strong>Build an app or automate a task.</a>
-      <a href="/tools/" data-cta="home_use"><strong>Use a free tool <span>→</span></strong>Check hours, prices or project costs.</a>
-      <a href="/learn/" data-cta="home_learn"><strong>Learn by doing <span>→</span></strong>Try Python and SQL puzzles.</a>
+      <a href="#build" data-cta="home_hire" data-path="services"><strong>Work with me <span>→</span></strong>Build an app or automate a task.</a>
+      <a href="/tools/" data-cta="home_use" data-path="tools"><strong>Use a free tool <span>→</span></strong>Check hours, prices or project costs.</a>
+      <a href="/blog/how-much-does-custom-software-cost/#software-estimate" data-cta="home_budget" data-path="budget"><strong>Price a project <span>→</span></strong>Estimate setup and running costs.</a>
     </nav>
     <script>
-      const routes=['tools','learn','services'];
-      document.querySelectorAll('.paths a').forEach((link,i)=>{
+      if(location.hash==='#bug-hunt')location.replace('/learn/'+location.search+'#bug-hunt');
+      document.querySelectorAll<HTMLAnchorElement>('.paths a[data-path]').forEach(link=>{
         link.addEventListener('click',()=>{
-          (window as any).gtag?.('event','home_path_'+routes[i]);
+          (window as any).gtag?.('event','home_path_'+link.dataset.path);
         },{once:true});
       });
     </script>
@@ -116,7 +116,7 @@ const description =
       </aside>
     </section>
     <section class="quick-tools" aria-labelledby="tools-title">
-      <h2 id="tools-title">Free tools and coding exercises</h2>
+      <h2 id="tools-title">Free tools for your business</h2>
       <div class="tool-groups">
         <div>
           <h3>Time and shifts</h3>
@@ -126,11 +126,11 @@ const description =
           <a href="/time-to-decimal/" data-cta="home_decimal">Time to decimal →</a>
         </div>
         <div>
-          <h3>Practice with code</h3>
-          <a href="/final-grade-calculator/" data-cta="home_grade">Final grade calculator →</a>
-          <a href="/python-quiz/" data-cta="home_python">Daily Python challenge →</a>
-          <a href="/sql-join-visualizer/" data-cta="home_sql">SQL join visualizer →</a>
-          <a href="/sql-practice/" data-cta="home_practice">Write and check SQL →</a>
+          <h3>Plan an automation</h3>
+          <a href="/automation-roi-calculator/" data-cta="home_roi">Automation ROI calculator →</a>
+          <a href="/blog/ai-receptionist-vs-answering-service/#answering-cost" data-cta="home_call_cost">Compare call services →</a>
+          <a href="/blog/cost-of-manual-data-entry/#study" data-cta="home_entry_cost">Price manual data entry →</a>
+          <a href="/blog/build-vs-buy-software/#decision" data-cta="home_buy">Build or buy software? →</a>
         </div>
         <div>
           <h3>Plan a project</h3>
@@ -204,8 +204,8 @@ const description =
     .bio{grid-column:1/-1}.bio p{font-size:1rem}.actions{margin-top:6px}
     .actions .cta-button{display:none}.story{font-size:.98rem}
     #build h2{margin-bottom:14px;font-size:1.54rem}
-    .paths{grid-template-columns:1fr;gap:7px;margin-bottom:22px}
-    .paths a{padding:10px 15px;font-size:.94rem}
+    .paths{grid-template-columns:1fr;gap:5px;margin-bottom:22px}
+    .paths a{padding:7px 15px;font-size:.94rem}
     .paths strong{font-size:1.1rem;margin-bottom:2px}
     .more{text-align:left;margin-top:16px}
     .next{display:block;margin-top:32px;padding-top:32px}.next aside{margin-top:28px;padding:24px}

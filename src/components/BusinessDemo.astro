@@ -1,0 +1,52 @@
+---
+const examples=[
+  {id:'calls',name:'Missed calls',question:'Can an after-hours caller request a time without getting a false booking?',action:'Try the AI receptionist',href:'/ai-assistant-setup/#call-demo'},
+  {id:'invoices',name:'Invoice errors',question:'You ordered 14 bins. Only 12 arrived. Would your system flag the extra $36 before you paid the bill?',action:'Check the sample invoice',href:'/invoice-automation/#office-demo'},
+  {id:'startup',name:'New app',question:'A customer checks in twice at one pickup point. Should both locations show as ready?',action:'Test the startup prototype',href:'/blog/custom-software-for-startups/?pickups=AA#pickup-lab'}
+];
+---
+<section id="business-demo" aria-labelledby="business-title">
+  <h3 id="business-title">What’s on your plate?</h3>
+  <div role="group" aria-labelledby="business-title" hidden>
+    {examples.map((e,i)=><button type="button" aria-pressed={i===0?'true':'false'} aria-controls={'demo-'+e.id} data-case={e.id}>{e.name}</button>)}
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    {examples.map((e,i)=><div id={'demo-'+e.id} hidden={i!==0}>
+      <p>{e.question}</p>
+      <a href={e.href} data-cta={'demo_'+e.id}>{e.action} →</a>
+    </div>)}
+  </div>
+  <noscript>{examples.slice(1).map(e=><a href={e.href}>{e.action} →</a>)}</noscript>
+</section>
+<script>
+  const demo=document.querySelector<HTMLElement>('#business-demo')!;
+  const buttons=demo.querySelectorAll('button');
+  buttons.forEach(btn=>btn.onclick=()=>{
+    for(const b of buttons){
+      const active=btn===b;
+      b.setAttribute('aria-pressed',String(active));
+      document.getElementById(b.getAttribute('aria-controls')!)!.hidden=!active;
+    }
+  });
+  for(const a of demo.querySelectorAll<HTMLAnchorElement>('a[data-cta]')){
+    a.addEventListener('click',()=>{(window as any).gtag?.('event','home_'+a.dataset.cta)},{once:true});
+  }
+  demo.querySelector<HTMLElement>('[role=group]')!.hidden=false;
+</script>
+<style>
+  section{margin-top:16px;border-radius:18px;padding:16px 19px 9px;background:#fff;border:1px solid #b0cabc;max-width:548px}
+  h3{font-size:1.1rem;line-height:1.15;letter-spacing:-.03em}
+  [role=group]:not([hidden]){display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
+  button{flex:auto;min-height:44px;padding:6px 9px;border-radius:12px;border:1px solid #91b2a5;color:#174938;background:white;cursor:pointer;font:700 .96rem/1.15 'DM Sans',sans-serif}
+  button[aria-pressed=true]{background:#123b32;color:#fff;border-color:#123b32}
+  button:hover{text-decoration:underline}
+  p{font-size:1rem;line-height:1.4}
+  a{display:flex;align-items:center;color:var(--accent);font-weight:750;min-height:44px;font-size:1rem;text-underline-offset:4px}
+  @media(max-width:810px){
+    section{margin-top:9px;padding:11px 12px 3px}h3{font-size:1rem}
+    [role=group]:not([hidden]){gap:4px;margin:7px 0}
+    button{font-size:.87rem;padding-inline:7px}
+    p,a{font-size:.94rem}
+  }
+  @media(max-width:365px){button{font-size:.81rem;padding-inline:4px}}
+</style>

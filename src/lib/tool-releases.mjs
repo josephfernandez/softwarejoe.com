@@ -35,6 +35,7 @@ const releases = [
   ['2026-12-12T09:18:41-08:00', 'automation-roi-calculator', 'Work', 'Estimate the return on automation',
    'Compare the time your team could recover with the cost of building and running a new workflow.']
 ];
-export const tools = releases.map(([published,slug,topic,title,description])=>
+// Keep historical URLs available. The public tools feed is for business owners.
+export const tools = releases.filter(r=>r[2]==='Work').map(([published,slug,topic,title,description])=>
   ({ published, path: '/'+slug+'/', topic, title, description }));
-export const feedTitle = 'Software Joe’s tools and lessons';
+export const feedTitle = 'Software Joe’s business tools';

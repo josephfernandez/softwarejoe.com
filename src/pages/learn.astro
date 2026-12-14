@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import QuickCheck from '../components/QuickCheck.astro';
 const lessons=[
   {tag:'SQL',name:'Spot a bad join',question:'If two shops use order 42, which pickup belongs to which customer?',href:'/sql-join-visualizer/',action:'Trace the rows',check:'How many pairs does the INNER JOIN produce on job 42 alone?',choices:['Two','Three','Six'],correct:2,why:'Two orders match three pickups each. Add the shop to the match and six pairs become three.'},
   {tag:'Python',name:'Catch a duplicate',question:'North checks in twice, then South checks in. When is the order ready?',href:'/blog/custom-software-for-startups/?pickups=AAB#pickup-lab',action:'Run the pickup test',check:'What proves both locations are ready?',choices:['Two reports','Both distinct locations','One order number'],correct:1,why:'Two updates from the same location look like two pickups to a row counter. Keep a set of the locations that reported in for that order.'},
@@ -41,6 +42,7 @@ const lessons=[
         <noscript><details><summary>Show answer</summary><p>{s.why}</p></details></noscript>
       </div>
     </section>)}
+    <QuickCheck />
     <aside>
       <h2>Take it further</h2>
       <p>Change one input and write down what should happen before you run the code. If your prediction fails, you’ve found something worth investigating.</p>
@@ -50,7 +52,7 @@ const lessons=[
       <a href="/time-duration-calculator/#changes" data-cta="learn_time">When does 1:30 AM to 1:30 AM take an hour? Check 1,248 times in Python →</a>
       <a href="/final-grade-calculator/" data-cta="learn_grades">Plan your final exam score and try a weighted average →</a>
       <a href="/grade-practice.pdf" data-cta="learn_grade_sheet">Practice weighted grades on paper (PDF with answer key) →</a>
-      <a href="/tools/#updates" data-cta="learn_updates">Follow new tools and lessons by RSS →</a>
+      <a href="/tools/#updates" data-cta="learn_updates">Follow new business tools by RSS →</a>
       <a href="/research/" data-cta="learn_data">Download data and Python examples →</a>
       <a href="/automation-quiz/" data-cta="learn_quiz">Take the five-question automation quiz →</a>
     </aside>

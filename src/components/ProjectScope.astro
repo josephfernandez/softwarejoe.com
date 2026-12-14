@@ -42,6 +42,7 @@ const calculator = '/blog/how-much-does-custom-software-cost/';
     <article data-project={p.id} hidden={i !== 0}>
       <h3>{p.name}</h3>
       <p>{p.first}</p>
+      <details><summary>What I’d test before launch</summary><p>{p.test}</p></details>
       <label class="connect" hidden><input type="checkbox" checked />{p.sync}</label>
       <div aria-live="polite" aria-atomic="true">
         {[true,false].map(sync => {
@@ -129,6 +130,7 @@ const calculator = '/blog/how-much-does-custom-software-cost/';
   .pick,h3{margin:18px 0 10px}
   label{font-weight:700;font-size:.95rem}
   select{display:block;width:100%;margin-top:5px;color:var(--text);background:var(--bg);border:1px solid #98a59d;border-radius:10px;font:inherit;font-weight:650;padding:10px}
+  summary{font-weight:700;color:var(--accent);cursor:pointer;padding:9px 0;font-size:.96rem}
   .connect:not([hidden]){display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;cursor:pointer}
   input{accent-color:var(--accent);width:20px;height:20px;flex-shrink:0}
   :is(input,select):focus-visible{outline:3px solid #1253b2;outline-offset:3px}

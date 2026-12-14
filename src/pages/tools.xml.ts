@@ -24,7 +24,7 @@ export const GET: APIRoute = ({site}) => {
     <title>${xml(feedTitle)}</title>
     <link>${new URL('/tools/', site).href}</link>
     <atom:link href="${new URL('/tools.xml',site).href}" rel="self" type="application/rss+xml"/>
-    <description>New calculators, practice exercises and downloadable worksheets by Joe Fernandez.</description>
+    <description>Business calculators, software comparisons and downloadable worksheets by Joe Fernandez.</description>
     <language>en-US</language>
 ${entries.join('\n')}
   </channel>

@@ -46,6 +46,7 @@ const cases={
   'learn to code':'/learn/',
   'SQL LEFT JOIN':'/sql-join-visualizer/',
   'custom startup software':'/blog/custom-software-for-startups/',
+  'app cost':'/blog/how-much-does-custom-software-cost/',
   'invoice automation':'/invoice-automation/',
   'duplicate invoice':'/invoice-automation/',
   'workflow automation services':'/workflow-automation-consulting/',
@@ -62,6 +63,6 @@ const cases={
   'guides':'/blog/'
 };
 for(const [q,url] of Object.entries(cases)) assert.equal(findPages(index,q)[0]?.[0],url,q);
-assert.equal(findPages(index,' ').length,5);
+assert.deepEqual(findPages(index,' ').map(p=>p[0]),['/custom-software-development/','/workflow-automation-consulting/','/ai-consulting-for-small-business/','/automation-roi-calculator/','/#book']);
 assert.deepEqual(findPages(index,'missingzz'),[]);
 console.log(index.length+' finder destinations match the sitemap and '+Object.keys(cases).length+' searches passed.');

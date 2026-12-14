@@ -7,7 +7,7 @@ export function findPages(index, input) {
   if (!input.trim()) return index.slice(0, 5);
   const all = words(input);
   const preferred = new Map([
-    ['get a quote','/#book'], ['about','/about/'], ['about joe','/about/'],
+    ['hire joe','/#book'], ['get a quote','/#book'], ['about','/about/'], ['about joe','/about/'],
     ['pricing','/blog/how-much-does-custom-software-cost/'], ['ai','/blog/how-to-use-ai-in-your-business/'],
     ['calculator','/tools/'], ['calculators','/tools/'], ['excel','/tools/']
   ]).get(all.join(' '));

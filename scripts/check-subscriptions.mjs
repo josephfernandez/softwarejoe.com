@@ -37,6 +37,7 @@ assert.throws(()=>ical([]),RangeError);
 
 const feed=readFileSync('dist/tools.xml','utf8');
 const inventory=readFileSync('dist/sitemap-0.xml','utf8');
+assert(tools.every(t=>t.topic==='Work'));
 assert.equal(new Set(tools.map(t=>t.path)).size,tools.length);
 assert.equal((feed.match(/<item>/g)||[]).length,tools.length);
 for(const [i,t] of tools.entries()){
