@@ -38,6 +38,8 @@ I added the under-500 counts for the 50 states and DC and compared them with the
 
 A company with offices in three states can appear in all three state rows. That creates two extra counts for one firm. So the gap of 86,320 cannot tell us how many companies cross state lines. Use the national row for a national question. The same caution applies when combining industries.
 
+The [2026 map of business AI use by state](/blog/ai-usage-statistics/#state-map) handles this differently. That survey groups employers operating in multiple states separately. Multiplying a state’s 2022 firm count here by its 2026 AI use estimate would mix different years and groups of businesses.
+
 ## How I checked the numbers
 
 I used the [Census file with detailed enterprise sizes](https://www2.census.gov/programs-surveys/susb/tables/2022/us_state_naics_detailedsizes_2022.txt). The [Census glossary](https://www.census.gov/programs-surveys/susb/about/glossary.html) explains how firms and establishments are counted. The industry comes from the establishment. The employee range applies to the enterprise, so a small branch of a large chain can fall outside the under-500 group.

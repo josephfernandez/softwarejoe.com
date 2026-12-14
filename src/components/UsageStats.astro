@@ -3,19 +3,15 @@ import {readFileSync} from 'node:fs';
 import UsageCharts from './UsageCharts.astro';
 import names from '../lib/employer-counts.json';
 const sizes=['1 to 4','5 to 9','10 to 19','20 to 49','50 to 99','100 to 249','250 or more'];
-const states='AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
+import StateMap from './StateMap.astro';
+import {places,rows} from '../lib/usage-data';
 const categories=[
   {label:'National',options:[['national-US','All US employers in scope']]},
   {label:'Employees',options:sizes.map((s,i)=>['size-'+'ABCDEFG'[i],s+' employees'])},
-  {label:'State or territory',options:[...names.areas.slice(1).map(([,label],i)=>['state-'+states[i],label]),['state-PR','Puerto Rico'],['state-XX','Multiple states']]},
+  {label:'State or territory',options:[...places.map(([code,label])=>['state-'+code,label]),['state-XX','Multiple states']]},
   {label:'Industry',options:[...names.sectors.slice(1).filter(([code])=>Number(code.slice(0,2))<90).map(([code,label])=>['sector-'+code.slice(0,2),label]),['sector-XX','Multiple sectors']]}
 ];
 const periods=[['202624','Nov 2–15, 2026'],['202623','Oct 19 – Nov 1, 2026'],['202622','Oct 5–18, 2026']];
-const rows:Record<string,string[]>= {};
-for(const line of readFileSync('public/ai-usage-2026.csv','utf8').trim().split(/\r?\n/).slice(1)){
-  const [scope,code,period,,,,id,...values]=line.split(',');
-  rows[[scope,code,period,id].join('-')]=values;
-}
 const joint:Record<string,string[]>= {};
 for(const line of readFileSync('public/ai-industry-size.csv','utf8').trim().split(/\r?\n/).slice(1)){
   const [sector,,size,,period,,,,first,se1,second,se2]=line.split(',');
@@ -70,6 +66,9 @@ const initial=pair.map((_,i)=>rows['national-US-202624-'+(i+7)]);
 </section>
 <p class="example">Choose an industry to narrow it by team size. Try <a href="?group=sector-23&size=A&period=202624#usage">construction firms with 1 to 4 employees</a>.</p>
 <UsageCharts industries={categories[3].options} {rows} />
+<StateMap />
+<p class="example">In <strong>40 of 46 states</strong> with both figures, the estimate for staff using generative AI was higher. I counted each state once and left out DC, Puerto Rico and businesses operating across states. Census withheld one or both estimates in North Dakota, Rhode Island, South Dakota and Wyoming.</p>
+<p class="example">Take Maine and Florida. Business AI use was estimated at 33.3% in Maine and 30.6% in Florida. Maine’s standard error alone was 9.61 percentage points, much larger than the 2.7-point gap. I wouldn’t use those figures to rank the two states.</p>
 <noscript>Use the data file for all groups and dates. The table below shows the November figures by size.</noscript>
 <script>
   import '../lib/usage-stats.mjs';

@@ -22,7 +22,31 @@ for(const row of csv){
 }
 assert.deepEqual(pairs['national-US-202624-7'],['24.6','0.32','61.5','0.48','14.0','0.38']);
 assert.deepEqual(pairs['national-US-202624-8'],['27.9','0.35','57.7','0.35','14.4','0.29']);
-const figures=html.split('<tbody>')[1].split('</tbody>')[0].match(/[0-9.]+%/g);
+const mapData=Object.entries(pairs).filter(([k])=>/^state-(?!XX)[A-Z]{2}-202624-7$/.test(k));
+assert.equal(mapData.length,52);
+const states=mapData.filter(([k])=>!/^state-(DC|PR)-/.test(k))
+  .map(([k,row])=>[Number(row[0]),Number(pairs[k.slice(0,-1)+'8'][0])]).filter(p=>p.every(Number.isFinite));
+assert.equal(states.length,46);
+assert.equal(states.filter(([a,b])=>b>a).length,40);
+assert(html.includes('40 of 46 states'));
+const embed=read('embed/ai-use-by-state/index.html');
+assert(embed.includes('content="noindex"')&&!/tracking\.js|gtag\(|googletagmanager|data-cta/.test(embed));
+assert(!read('sitemap-0.xml').includes('/embed/ai-use-by-state/'));
+for(const doc of [html,embed]){
+  const cells=[...doc.matchAll(/style="grid-area:([^"]+)"[^>]*?data-code="([A-Z]{2})"/g)];
+  assert.equal(cells.length,52);
+  assert.equal(new Set(cells.map(m=>m[1])).size,52);
+  assert.equal(new Set(cells.map(m=>m[2])).size,52);
+  for(const [key,first] of mapData){
+    const code=key.split('-')[1];
+    const attr=doc.split('data-code="'+code+'"')[1].split('>')[0];
+    const pair=JSON.parse(attr.split('data-pair="')[1].split('"')[0].replace(/&(?:#34|quot);/g,'"'));
+    assert.deepEqual(pair,[first.slice(0,2),pairs[key.slice(0,-1)+'8'].slice(0,2)]);
+  }
+}
+assert.equal(html.split(/<tbody\b[^>]*>/)[1].split('</tbody>')[0].match(/<tr[ >]/g).length,52);
+for(const f of ['research/index.html','blog/small-business-statistics/index.html'])assert(read(f).includes('/'+page+'#state-map'));
+const figures=html.split('id="ai-adoption-by-company-size"')[1].split('<tbody>')[1].split('</tbody>')[0].match(/[0-9.]+%/g);
 let i=0;
 for (const code of 'ABCDEFG'){
   for(const period of ['202624','202623','202622']){

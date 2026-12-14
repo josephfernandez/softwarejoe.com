@@ -109,6 +109,7 @@ const description = 'Compare software developer rates, order processing, invoice
           <a href={s.original}>{s.id==='months'?'Leap year rules':s.id==='formats'?'Tokenizer source':s.id==='pickups'?'MVP test kit (ZIP)':experiments[s.id] ? 'Software reference' : 'Original source'}</a>
           {s.id==='document' && <a href="/document-fixtures.zip" download data-cta="document_examples">48 forms (ZIP)</a>}
           {s.id==='firms' && <a href="/blog/small-business-statistics/?region=00&sector=44-45&band=0#business-chart" data-cta="library_firm_chart">Compare firms and locations (chart)</a>}
+          {s.id==='usage' && <a href="/blog/ai-usage-statistics/#state-map" data-cta="library_usage_map">AI adoption by state</a>}
           {s.id==='usage' && <a href="/blog/ai-usage-statistics/#usage-history" data-cta="library_usage_slide">Make a three-period chart</a>}
           {s.id==='usage' && <a href="/ai-industry-size.csv" download data-cta="library_usage_industry_size">Industry by size (CSV)</a>}
           {s.id==='usage' && <a href="/blog/ai-usage-statistics/#usage-charts" data-cta="library_usage_charts">Charts (PNG and PDF)</a>}

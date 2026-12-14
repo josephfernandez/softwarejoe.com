@@ -1,0 +1,112 @@
+---
+import {places,rows} from '../lib/usage-data';
+const {embedded=false}=Astro.props;
+const layout=[
+  'AK .. .. .. .. .. .. .. .. .. ME',
+  '.. .. .. .. .. .. .. .. VT NH ..',
+  'WA ID MT ND MN WI MI .. NY MA RI',
+  'OR NV WY SD IA IL IN OH PA NJ CT',
+  'CA UT CO NE MO KY WV VA MD DE ..',
+  '.. AZ NM KS AR TN NC SC DC .. ..',
+  'HI .. .. OK LA MS AL GA .. .. ..',
+  '.. .. .. TX .. .. .. FL .. .. PR'
+].join(' ').split(' ');
+const data=places.map(([code,name])=>{
+  const index=layout.indexOf(code);
+  if(index<0)throw Error('Missing map tile for '+name);
+  const pair=[7,8].map(q=>rows['state-'+code+'-202624-'+q].slice(0,2));
+  return {code,name,pair,position:'grid-area:'+(1+Math.floor(index/11))+' / '+(1+index%11)};
+});
+const Heading=embedded?'h1':'h2';
+const legend=['Below 20%','20–24.9%','25–29.9%','30% or more','Withheld'];
+---
+<section id="state-map" aria-labelledby="state-heading" data-mode={embedded?'embed':'article'}>
+  <Heading id="state-heading">AI adoption by state</Heading>
+  <p class="intro">November 2–15, 2026 · Share of employers answering yes to each question.</p>
+  <div id="map-controls" hidden>
+    <div class="questions">
+      <button type="button" aria-pressed="true">Business used AI</button>
+      <button type="button" aria-pressed="false">Staff used generative AI</button>
+    </div>
+    <p class="instruction">Choose a state to see the estimate and its standard error.</p>
+    <div class="tiles">
+      {data.map(({code,position,pair})=>
+        <button type="button" tabindex="-1" style={position} data-code={code} data-pair={JSON.stringify(pair)}>{code}</button>
+      )}
+    </div>
+    <ul aria-label="Map colors">{legend.map((label,i)=><li><i data-band={i}></i>{label}</li>)}</ul>
+    <div class="selected">
+      <select id="map-place" aria-label="State, district or territory">
+        {data.map(({code,name})=><option value={code} selected={code==='CA'}>{name}</option>)}
+      </select>
+      <strong role="status" aria-atomic="true"></strong>
+    </div>
+    <a class="history" id="state-series" target={embedded?'_blank':undefined} rel={embedded?'noopener nofollow':undefined}>Compare three periods →</a>
+  </div>
+  <small>US Census Bureau · <a href="https://www.census.gov/hfp/btos/data_downloads" target="_blank" rel="noopener">Business Trends and Outlook Survey</a>. Standard errors (SE) are in percentage points. Differences can reflect sampling variation.</small>
+  {!embedded&&<>
+    <details>
+      <summary>All state estimates and standard errors</summary>
+      <table>
+        <caption>Share of employers · Nov 2–15, 2026</caption>
+        <thead><tr><th scope="col">Area</th><th scope="col">Business used AI</th><th scope="col">Staff used generative AI</th></tr></thead>
+        <tbody>{data.map(({code,name,pair})=>
+          <tr><th scope="row"><a href={'?group=state-'+code+'&period=202624#usage-history'}>{name}</a></th>
+            {pair.map(([value,se])=><td>{value==='S'?'Withheld':<>{value}%<small>SE {se}</small></>}</td>)}
+          </tr>)}</tbody>
+      </table>
+    </details>
+    <details id="share-state" hidden>
+      <summary>Share or embed this map</summary>
+      <p>Use the link in a newsletter or paste the HTML into a website. The map opens with your selection and the same survey dates.</p>
+      <label>Link<input readonly id="map-link" /></label>
+      <label>HTML<textarea readonly rows="4" id="map-html"></textarea></label>
+      <button type="button" id="copy-map">Copy embed code</button>
+      <span role="status" id="map-status"></span>
+    </details>
+  </>}
+  {embedded&&<noscript><a href="/blog/ai-usage-statistics/#state-map" target="_blank" rel="noopener nofollow">Read the estimates in the state table</a></noscript>}
+</section>
+<script>
+  import '../lib/state-map.mjs';
+</script>
+<style>
+  #state-map{scroll-margin-top:84px;container-type:inline-size;color:#143b31;font-size:1rem;line-height:1.4;max-width:680px;margin:2rem auto 0}
+  #state-map[data-mode=embed]{margin:0 auto}
+  #state-map [hidden]{display:none}
+  #state-heading{font-size:1.5rem;line-height:1.2;letter-spacing:-.04em;margin:0}
+  #state-map p{margin:6px 0 14px;line-height:1.4;font-size:.98rem}
+  #state-map :is(button,select,input,textarea){font:inherit;color:inherit;cursor:pointer;min-width:0;box-sizing:border-box}
+  #state-map .questions{display:flex;background:#e5efe6;border-radius:14px;padding:4px}
+  #state-map .questions button{flex:1;padding:6px;min-height:44px;font-size:.93rem;font-weight:700;line-height:1.2;border-radius:11px;background:none;border:0}
+  #state-map .questions [aria-pressed=true],#state-map #copy-map{background:#103d33;color:white}
+  .tiles{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:clamp(2px,.6cqw,4px);margin:14px 2px}
+  #state-map .tiles button{height:clamp(26px,7.7cqw,41px);border-radius:clamp(4px,1cqw,8px);padding:0;font-size:clamp(.72rem,3.7cqw,1rem);font-weight:750;border:0}
+  #state-map [data-band="0"]{background:#e9f1db}
+  #state-map [data-band="1"]{background:#afe1bd}
+  #state-map [data-band="2"]{background:#23775f;color:white}
+  #state-map [data-band="3"]{background:#0b392f;color:white}
+  #state-map [data-band="4"]{background:repeating-linear-gradient(-45deg,#f9f6f0,#f9f6f0 3px,#e1dfdb 3px,#e1dfdb 5px)}
+  #state-map .tiles button:is(:hover,[aria-pressed=true]){outline:3px solid #b34609;outline-offset:1px;z-index:1}
+  #state-map .instruction{font-size:.9rem;margin:12px 0 0;color:#415d55}
+  #state-map ul{list-style:none;padding:0;margin:0 0 14px;display:flex;gap:5px 14px;flex-wrap:wrap;font-size:.84rem}
+  #state-map li{display:flex;align-items:center;gap:5px;margin:0;padding:0}
+  li i{display:inline-block;width:15px;height:15px;border-radius:4px;border:1px solid #15342624}
+  .selected{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+  #state-map :is(input,textarea,select){width:100%;border:1px solid #7e9a8c;background:white;border-radius:9px;padding:9px;min-height:44px}
+  #state-map strong{font-size:1.24rem;font-variant-numeric:tabular-nums}
+  #state-map strong span{font-size:.94rem;font-weight:500}
+  #state-map a,#state-map summary{color:#10614e;text-underline-offset:3px;font-weight:650}
+  #state-map .history{display:inline-flex;align-items:center;min-height:44px;font-size:.94rem}
+  #state-map small{display:block;font-size:.87rem;color:#415d55;line-height:1.4}
+  #state-map details{margin:12px 0 0;border-top:1px solid #c6d8ce}
+  #state-map summary{cursor:pointer;padding:12px 0 2px}
+  #state-map table{table-layout:fixed;width:100%;font-size:.94rem;font-variant-numeric:tabular-nums;border-collapse:collapse}
+  #state-map :is(th,td,caption){padding:9px 3px;overflow-wrap:anywhere;text-align:right;border-bottom:1px solid #c6d8ce}
+  #state-map :is(th:first-child,caption){text-align:left}
+  #state-map label{display:block;margin:12px auto;font-weight:700}
+  #state-map :is(input,textarea){display:block;font-size:.92rem;font-weight:400;cursor:text;margin-top:6px}
+  #state-map #copy-map{font-weight:650;padding:10px 16px;border:0;border-radius:24px;min-height:44px}
+  #state-map :focus-visible{outline:3px solid #1765af;outline-offset:2px}
+  @container (max-width:430px){.selected{grid-template-columns:1fr}#state-map table{font-size:.86rem}}
+</style>
