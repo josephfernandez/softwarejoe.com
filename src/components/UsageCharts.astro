@@ -1,0 +1,101 @@
+---
+interface Props { industries:string[][]; rows:Record<string,string[]> }
+const {industries,rows}=Astro.props;
+const charts=[
+  {
+    file:'/ai-use-by-company-size.png',name:'Company size',
+    alt:'Among employers with 250 or more employees, 38.7% reported business AI use and 53.3% reported staff using generative AI.',
+    caption:'The estimate for employees using generative AI at work exceeded the business AI use estimate in all seven employer size groups. The difference ranged from 2.4 to 14.6 percentage points.'
+  },
+  {
+    file:'/ai-use-by-industry.png',name:'Industry',
+    alt:'The estimate for staff using generative AI was higher in 16 of the 17 industries with both figures available. Accommodation and food services was the exception.',
+    caption:'The estimate for staff using generative AI at work exceeded the business AI use estimate in 16 of 17 sectors with both figures available. Accommodation and food services was the exception.'
+  }
+];
+const source='US Census Bureau, Business Trends and Outlook Survey, November 2–15, 2026. Both estimates are shares of employers. Differences may reflect sampling variation.';
+const ref='Chart by Joe Fernandez, Software Joe. https://softwarejoe.com/blog/ai-usage-statistics/#usage-charts';
+const list=industries.filter(([id])=>id!=='sector-XX').map(([id,label])=>({
+  id,label,a:rows[id+'-202624-7'][0],b:rows[id+'-202624-8'][0]
+})).filter(({a,b})=>a!=='S'&&b!=='S').sort((x,y)=>Number(y.b)-Number(x.b));
+---
+<details id="usage-charts">
+  <summary>AI use by industry and company size · PNG and PDF</summary>
+  <a class="brief" href="/ai-use-brief.pdf" data-usage-asset="pdf">Print both charts (2-page PDF)</a>
+  <div class="charts">
+    {charts.map(({file,name,alt,caption})=>
+      <figure>
+        <a href={file} class="preview" data-usage-asset="open" aria-label={`Open full-size ${name.toLowerCase()} chart. ${alt}`}>
+          <img src={file} {alt} width="1800" height="2328" loading="lazy" decoding="async" />
+        </a>
+        <figcaption>
+          <b>{name} · November 2026</b>
+          <div>
+            <a href={file} data-usage-asset="open" aria-label={'Open full-size '+name.toLowerCase()+' chart'}>Full size</a>
+            <a href={file} download data-usage-asset="png" aria-label={'Save '+name.toLowerCase()+' chart as PNG'}>Save PNG</a>
+            <button type="button" hidden data-caption={caption+' '+source+' '+ref} aria-label={'Copy '+name.toLowerCase()+' chart caption and source'}>Copy caption</button>
+          </div>
+          <span role="status"></span>
+        </figcaption>
+      </figure>)}
+  </div>
+  <details class="text-version">
+    <summary>Read the industry figures as text</summary>
+    <p>Select an industry for the standard errors. For November 2–15, Census withheld estimates for agriculture and company management. The multi-sector group is separate.</p>
+    <dl>
+      {list.map(({id,label,a,b})=><div>
+        <dt><a href={'?group='+id+'&period=202624#usage'}>{label}</a></dt>
+        <dd>Business AI use {a}% · Staff generative AI use {b}%</dd>
+      </div>)}
+    </dl>
+  </details>
+</details>
+<script type="application/ld+json" is:inline set:html={JSON.stringify(charts.map(({file,name,alt})=>({
+  '@context':'https://schema.org','@type':'ImageObject',contentUrl:new URL(file,Astro.site).href,
+  creator:{'@type':'Person','@id':'https://softwarejoe.com/about/#joe',name:'Joe Fernandez'},
+  width:1800,height:2328,name:'US business AI use by '+name.toLowerCase(),caption:alt+' '+source
+})))} />
+<script>
+  const panel=document.querySelector<HTMLDetailsElement>('#usage-charts')!;
+  function openCharts(){
+    if(location.hash==='#usage-charts')panel.open=true;
+  }
+  openCharts();
+  window.addEventListener('hashchange',openCharts);
+  const track=(action:string)=>(window as any).gtag?.('event','usage_chart_'+action);
+  for(const link of panel.querySelectorAll<HTMLAnchorElement>('[data-usage-asset]')){
+    link.onclick=()=>track(link.dataset.usageAsset!);
+  }
+  for(const button of panel.querySelectorAll<HTMLButtonElement>('[data-caption]')){
+    button.hidden=false;
+    button.onclick=async()=>{
+      const text=button.dataset.caption!;
+      const status=button.closest('figcaption')!.querySelector('span')!;
+      try{
+        await navigator.clipboard.writeText(text);
+        status.textContent='Caption and source copied.';
+        track('caption');
+      }catch{
+        status.textContent=text;
+      }
+    };
+  }
+</script>
+<style>
+  #usage-charts{scroll-margin-top:94px;margin:16px 0 24px;border-block:1px solid var(--border);font-size:1rem}
+  summary{font-weight:750;cursor:pointer;padding:15px 0;color:var(--accent);line-height:1.4}
+  .brief{margin-bottom:10px}
+  .charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+  .charts figure{margin:0;min-width:0}
+  .charts img{width:100%;height:auto;display:block;border-radius:12px;margin:0;border:1px solid #acc9b9}
+  .preview{display:block;cursor:zoom-in}
+  figcaption{overflow-wrap:anywhere;padding-top:10px;line-height:1.4;text-align:left}
+  figcaption div{display:flex;gap:4px 14px;align-items:center;flex-wrap:wrap}
+  button{background:transparent;border:0;font:inherit;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+  button,figcaption a,.brief{display:inline-flex;min-height:44px;align-items:center;font-weight:700;color:var(--accent)}
+  button[hidden]{display:none}
+  .text-version p{font-size:1rem}
+  dl>div{border-top:1px solid var(--border);padding-block:12px}
+  dd{margin:4px 0 0}
+  @media(max-width:580px){.charts{grid-template-columns:1fr;gap:14px}}
+</style>

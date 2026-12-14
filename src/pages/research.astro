@@ -93,6 +93,7 @@ const description = 'Compare software developer rates, order processing, invoice
           <a href={'/'+s.code} download data-cta={'code_'+s.id}>Python code</a>
           <a href={s.original}>{s.id==='months'?'Leap year rules':s.id==='formats'?'Tokenizer source':s.id==='pickups'?'MVP test kit (ZIP)':experiments[s.id] ? 'Software reference' : 'Original source'}</a>
           {s.id==='document' && <a href="/document-fixtures.zip" download data-cta="document_examples">48 forms (ZIP)</a>}
+          {s.id==='usage' && <a href="/blog/ai-usage-statistics/#usage-charts" data-cta="library_usage_charts">Charts (PNG and PDF)</a>}
           {s.id==='industry' && <a href="/ai-adoption-brief.pdf" data-cta="library_brief">Brief (PDF)</a>}
           {s.id==='ventura' && <a href="/ventura-county-technology-report.pdf" data-cta="local_report_pdf">County brief (PDF)</a>}
           <button type="button" hidden data-cite={'Joe Fernandez. '+s.heading+'. Software Joe, '+publication(s.published)+'. https://softwarejoe.com/blog/'+s.slug+'/'+(s.fragment ?? '')}>Copy citation</button>

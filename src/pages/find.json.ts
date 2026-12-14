@@ -47,7 +47,7 @@ const extras: Record<string,string> = {
   'what-are-ai-agents': 'how do ai agents work agentic artificial intelligence explained movie tickets seats simulator tools vs chatbot workflow small business examples',
   'how-does-ai-work': 'how ai works artificial intelligence explained generative language models llm tokens predict predictor prediction next word machine learning text playground experiment moon cheese chatbot invent delivery date hallucination hallucinations generate reply attention llms large learn context',
   'how-much-does-custom-software-cost': 'pricing prices price budget custom integration cost development rates software project quote comparison bids request quotation rfq template sample example word download',
-  'ai-usage-statistics': 'how many companies use ai percentage employers business statistics adoption state industry sector size census workers employees generative',
+  'ai-usage-statistics': 'how many companies use ai percentage employers business statistics adoption state industry sector company size census workers employees generative',
   'small-business-statistics': 'how many small businesses are there in the us employer firms by state industry market size employees establishments census',
   'how-many-hours-in-a-month': 'monthly work hours weekdays per month business days month planner schedule 160 173 174 720 744',
   'how-many-business-days-in-a-year': 'working hours in a year work hours annual days PTO planning vacation calculator 4 day week weekday 2080',
@@ -64,6 +64,14 @@ export const GET: APIRoute = async () => {
   // Preserve tie order across clean and incremental builds.
   const posts = (await getCollection('blog')).filter(p => !p.data.draft)
     .sort((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
-  return Response.json([...pages, ...posts.map(({id, data}) =>
-    ['/blog/' + id + '/', 'Guide', id==='custom-software-for-startups' ? 'Custom software development for startups and MVP planning' : data.title, [data.description, extras[id]].join(' ')])]);
+  const articles = posts.flatMap(({id, data}) => {
+    const path = '/blog/' + id + '/';
+    const title = id==='custom-software-for-startups' ? 'Custom software development for startups and MVP planning' : data.title;
+    const entries = [[path, 'Guide', title, [data.description, extras[id]].join(' ')]];
+    if (id==='ai-usage-statistics') {
+      entries.push([path+'#usage-charts', 'Research', 'AI adoption chart by industry and company size', 'usage statistics charts printable download png pdf census']);
+    }
+    return entries;
+  });
+  return Response.json([...pages, ...articles]);
 };

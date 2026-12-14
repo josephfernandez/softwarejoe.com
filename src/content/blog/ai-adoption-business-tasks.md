@@ -24,7 +24,7 @@ For a separate question about how many firms operate in a market, [look up emplo
 
 ## Read the denominator first
 
-For a more recent two-week measure, [compare November 2026 AI usage statistics](/blog/ai-usage-statistics/). A question about any business use and one about employees using generative tools can produce different estimates.
+For a more recent two-week measure, [view the November 2026 charts by industry and company size](/blog/ai-usage-statistics/#usage-charts). A question about any business use and one about employees using generative tools can produce different estimates.
 
 To understand what holds teams back, [compare the reasons businesses gave for having no plans to use AI](/blog/ai-adoption-barriers/). That question covers a narrower group of employers.
 

@@ -1,5 +1,6 @@
 ---
 import {readFileSync} from 'node:fs';
+import UsageCharts from './UsageCharts.astro';
 import names from '../lib/employer-counts.json';
 const sizes=['1 to 4','5 to 9','10 to 19','20 to 49','50 to 99','100 to 249','250 or more'];
 const states='AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
@@ -44,6 +45,7 @@ const initial=pair.map((_,i)=>rows['national-US-202624-'+(i+7)]);
   <small>US Census Bureau · Business Trends and Outlook Survey · Share of employers answering yes. Each bar runs from 0 to 100%.</small>
   <script is:inline id="usage-data" type="application/json" set:html={JSON.stringify(rows)}></script>
 </section>
+<UsageCharts industries={categories[3].options} {rows} />
 <noscript>Use the data file for all groups and dates. The table below shows the November figures by size.</noscript>
 <script>
   import '../lib/usage-stats.mjs';
