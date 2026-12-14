@@ -123,6 +123,7 @@ const cases={
   'software cost':'/blog/how-much-does-custom-software-cost/',
   'estimate maker':'/contractor-estimate-template/',
   'free estimate generator':'/contractor-estimate-template/',
+  'project budget template':'/project-budget-template/',
   'invoice maker':'/invoice-generator/',
   'contractor invoice template':'/invoice-generator/',
   'invoice automation':'/invoice-automation/',
@@ -189,7 +190,7 @@ assert.equal(searchDirectory(index,'Work out the profit on a job after a discoun
 // visible links and structured data point back to. Validate the rendered HTML.
 const topics={
   'time-and-dates':['days-from-today','time-zone-converter','time-card-calculator','time-duration-calculator','time-to-decimal','timesheet-template','business-days-calculator','clock-out-calculator'],
-  'pricing-and-costs':['markup-calculator','invoice-generator','contractor-estimate-template'],
+  'pricing-and-costs':['markup-calculator','project-budget-template','invoice-generator','contractor-estimate-template'],
   'automation':['automation-roi-calculator','chatbot-builder']
 };
 const directory=read('tools/index.html');

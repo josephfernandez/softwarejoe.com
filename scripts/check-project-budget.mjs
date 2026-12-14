@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {unzipSync,strFromU8} from 'fflate';
+import {cents,plan,record,example,blank,limit} from '../src/lib/project-budget.mjs';
+import {workbook} from '../src/lib/project-sheet.mjs';
+
+assert.equal(cents('$9,999,999.99'),999999999);
+assert.equal(cents('.01'),1);
+for(const input of ['1.004','1e4','-1','NaN','10,00','10000000'])assert.equal(cents(input),null);
+assert.throws(()=>plan([]));
+assert.throws(()=>plan(Array.from({length:limit+1},blank)));
+assert.throws(()=>plan([['Oops','-2','','','']]));
+assert.deepEqual(plan(example).totals,[600000,210000,320000,90000,620000,-20000]);
+const paid=record(example[0],'300.01');
+assert.deepEqual(paid,['Design','1600','1100.01','499.99','0']);
+assert.deepEqual(plan([paid,...example.slice(1)]).totals,[600000,240001,289999,90000,620000,-20000]);
+for(const n of ['500','0','1,2','-1'])assert.throws(()=>record(paid,n));
+assert.equal(record(paid,'499.99')[3],'0.00');
+
+const master=readFileSync('public/project-budget.xlsx');
+const sample=workbook(master,example,'Website launch');
+const path='public/project-budget-example.xlsx';
+if(process.argv.includes('--write'))writeFileSync(path,sample);
+assert.deepEqual(unzipSync(new Uint8Array(readFileSync(path))),unzipSync(sample));
+const sheet=file=>strFromU8(unzipSync(file)['xl/worksheets/sheet1.xml']);
+const xml=sheet(sample);
+assert(xml.includes('<f>ROUND(SUM(F6:F25),2)</f><v>6200</v>'));
+assert(xml.includes('<f>ROUND(SUM(G6:G25),2)</f><v>-200</v>'));
+assert(xml.includes('<f>ROUND(B7-F7,2)</f><v>-600</v>'));
+const rows=Array.from({length:limit},blank);
+rows[19]=['=2+2','1.23','.20','.01','1.02'];
+const custom=sheet(workbook(master,rows,'<A> & B'));
+assert(custom.includes('>&lt;A&gt; &amp; B</t>'));
+assert(custom.includes('>=2+2</t>'));
+assert(custom.includes('<f>ROUND(SUM(C25:E25),2)</f><v>1.23</v>'));
+assert.equal(custom.match(/<f>/g).length,46);
+console.log('Project budget payments, Excel formulas, cached totals and text fields passed.');

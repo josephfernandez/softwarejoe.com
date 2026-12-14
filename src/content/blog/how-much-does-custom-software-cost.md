@@ -50,6 +50,8 @@ Choose a project and change any value. Count planning and design in core hours. 
 
 **First-year total** = (core hours + integration hours + testing hours) × hourly rate + other setup costs + 12 × monthly costs. For a fixed bid, put the quoted amount under other setup costs and set the hourly rate to zero. Count each cost once.
 
+Already paid a deposit? Use my [project budget template for Excel](/project-budget-template/) to track unpaid balances and work you still expect to order. Recording a $300 payment reduces the outstanding bill by $300, so your forecast stays the same.
+
 <details id="budget-template">
   <summary>How to track invoices in the Excel budget</summary>
   <p>Save the original estimate. In the Invoices tab, pick a category and enter each charge once. If a $1,800 bill covers $1,200 of development and $600 of testing, split it into two rows with the same reference. Enter a credit as a negative amount.</p>

@@ -14,6 +14,7 @@ export const toolGroups = [
   ]},
   {id: 'pricing-and-costs', name: 'Pricing and costs', items: [
     ["/markup-calculator/", "Profit margin and markup calculator", "Price a job and see when a 10% discount cuts gross profit in half.", "tools_calc_5"],
+    ["/project-budget-template/", "Project budget template for Excel", "Track payments, unpaid bills and future work against a budget.", "tools_budget"],
     ["/invoice-generator/", "Free invoice generator", "Bill for approved work, subtract deposits and save a PDF without signing up.", "tools_invoice"],
     ["/contractor-estimate-template/", "Contractor estimate template", "Make an estimate, print it or start an invoice from it. Get Excel and PDF templates.", "tools_estimate"],
     ["/blog/how-much-does-it-cost-to-make-an-app/", "App development cost calculator", "Price the same booking app for the web, iPhone or Android. Download a three-year budget.", "tools_app_cost"],

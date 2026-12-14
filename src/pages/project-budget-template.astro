@@ -1,0 +1,161 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import ToolTrail from '../components/ToolTrail.astro';
+import { example } from '../lib/project-budget.mjs';
+const labels=['Cost item','Budget','Paid','Still owed','Future work'];
+const title='Free Project Budget Template for Excel | Software Joe';
+const description='Download a blank project budget template or edit a $6,000 example. Track payments, unpaid commitments and future costs in Excel. No sign-up.';
+---
+<BaseLayout title={title} description={description} image="/og/project-budget-template.png">
+  <Nav />
+  <main>
+    <ToolTrail title="Project budget template" />
+    <h1>Project budget template</h1>
+    <p>Check what you’ve paid and what it will cost to finish. Edit the example here or in Excel.</p>
+    <div class="files">
+      <a href="/project-budget.xlsx" download data-cta="plan_blank">Blank template (.xlsx) ↓</a>
+      <a href="/project-budget-example.xlsx" download data-cta="plan_sample">Worked example (.xlsx) ↓</a>
+    </div>
+    <section id="planner" aria-label="Project budget calculator">
+      <div class="totals" role="status" aria-atomic="true">
+        <div>Budget<strong>$6,000</strong></div>
+        <div>Forecast<strong>$6,200</strong></div>
+        <div><span>Over budget</span><strong>$200</strong></div>
+      </div>
+      <div class="editor" hidden>
+        <div class="project">
+          <label>Project name<input id="project" maxlength="72" value="Website launch" autocomplete="off" /></label>
+          <button id="reset-plan">Start blank</button>
+        </div>
+        <p class="note">Use US dollars. Put agreed costs you haven’t paid under <b>Still owed</b>. Put work you expect to need but haven’t ordered under <b>Future work</b>.</p>
+        <div class="line headings" aria-hidden="true">{labels.map(label=><b>{label}</b>)}<b>Forecast</b></div>
+        <div id="items"></div>
+        <template id="entry">
+          <div class="line item">
+            {labels.map((label,i)=><label><span>{label}</span><input type="text" inputmode={i?'decimal':'text'} placeholder={i?'0':'Item name'} maxlength={i?16:60} autocomplete="off" /></label>)}
+            <div class="subtotal"><span>Forecast</span><b></b></div>
+            <button class="remove" type="button">×</button>
+          </div>
+        </template>
+        <div id="problem" role="alert"></div>
+        <div class="actions"><button id="add">+ Add item</button><button id="example">Restore example</button></div>
+        <details id="payment">
+          <summary>Record a payment against a balance</summary>
+          <p>Move part of a bill from Still owed to Paid. The forecast stays the same. This only updates your worksheet.</p>
+          <div class="move">
+            <label>Cost item<select id="item-choice"></select></label>
+            <label>Payment ($)<input id="amount" inputmode="decimal" placeholder="0" maxlength="16" autocomplete="off" /></label>
+            <button id="transfer">Record payment</button>
+          </div>
+          <p id="receipt" role="status"></p>
+        </details>
+        <div class="save">
+          <button class="cta-button" type="button" id="export">Download my Excel budget ↓</button>
+          <small>Your edits stay in this tab. Download a copy before leaving.</small>
+        </div>
+        <p id="feedback" role="status"></p>
+      </div>
+      <noscript><p>Download either workbook above to edit it in Excel. The example below is ready to use without JavaScript.</p></noscript>
+    </section>
+    <article>
+      <h2>Project budget example for a website launch</h2>
+      <p>You’ve paid $2,100 of a $6,000 budget. Can you spend another $3,900? First check what you’ve already promised.</p>
+      <details><summary>See the four example costs</summary>
+      <div class="scroll" tabindex="0" role="region" aria-label="Website launch figures in US dollars">
+        <table>
+          <thead><tr>{labels.map(label=><th scope="col">{label}</th>)}</tr></thead>
+          <tbody>{example.map(([name,...amounts])=><tr><th scope="row">{name}</th>{amounts.map(n=><td>${Number(n).toLocaleString('en-US')}</td>)}</tr>)}</tbody>
+          <tfoot><tr><th scope="row">Total</th><td>$6,000</td><td>$2,100</td><td>$3,200</td><td>$900</td></tr></tfoot>
+        </table>
+      </div>
+      </details>
+      <p><strong>$2,100 paid + $3,200 still owed + $900 in future work = $6,200.</strong> That puts the project $200 over budget. I’d ask which part of the $600 in extra development could wait until after launch.</p>
+      <h2>How to track a project budget in Excel</h2>
+      <p>Enter the approved amount for each item in the gold cells. Keep that starting budget in place as costs change. The last two columns calculate your forecast and how much room you have left. Parentheses mean you’re over budget.</p>
+      <p>Suppose you pay the designer another $300. Increase Paid from $800 to $1,100 and reduce Still owed from $800 to $500. The design forecast stays at $1,600.<span id="try" hidden> Try it in <a href="#payment">Record a payment</a> above.</span></p>
+      <p>When a supplier confirms a price, move that work out of Future work and enter the agreed amount under Still owed. If you’re still collecting prices, make a <a href="/contractor-estimate-template/">line-by-line estimate</a> or <a href="/blog/how-much-does-custom-software-cost/#compare-quotes">compare two software quotes</a>.</p>
+      <details><summary>What if I haven’t worked out a budget yet?</summary>
+        <p>Start with what has to be ready on launch day. Ask who will do each task, how many hours they need and what you’ll pay per hour. Include one-time charges and ongoing fees for the period you’re planning. For an app, try my <a href="/blog/how-much-does-custom-software-cost/#software-estimate">software development cost calculator</a>.</p>
+      </details>
+    </article>
+  </main>
+  <Footer />
+</BaseLayout>
+<script>
+  import '../lib/project-editor.mjs';
+</script>
+<style>
+  main{max-width:1060px;margin:auto;padding:36px 22px}
+  h1{font-size:clamp(2.1rem,6vw,3.7rem);letter-spacing:-.055em;line-height:1.06;margin:18px 0 12px}
+  p{max-width:68ch;color:var(--text-muted);font-size:1.08rem}
+  a,button,summary{color:var(--accent);font-weight:700;text-underline-offset:4px}
+  .files,.project,.actions,.save,.move{display:flex;align-items:center;flex-wrap:wrap;gap:6px 22px}
+  .files{margin:10px 0 20px}
+  .files a{display:inline-flex;align-items:center;min-height:44px}
+  #planner{padding:clamp(12px,2.8vw,28px);border-radius:22px;background:white;border:1px solid var(--border);scroll-margin-top:92px}
+  [hidden]{display:none!important}
+  .totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:16px;background:#123e34;color:#e6f4ee;padding:20px;gap:12px;font-weight:600}
+  .totals strong{display:block;font-size:clamp(1.3rem,3vw,2.15rem);line-height:1.2;letter-spacing:-.035em;overflow-wrap:anywhere;color:white;margin-top:4px}
+  .totals div:last-child strong{color:#ffdb85}
+  .project,.actions{justify-content:space-between}
+  .project{margin:20px auto 10px;align-items:end}
+  .project label{width:min(380px,100%)}
+  .note,#payment p,.save small,#feedback{font-size:.96rem;max-width:80ch;color:var(--text-muted)}
+  label,button,select,input,.headings{font:650 .98rem/1.3 'DM Sans',Arial,sans-serif}
+  input,select{border:1px solid #8ea199;background:white;color:var(--text);width:100%;border-radius:9px;min-height:44px;font-size:1rem;padding:9px;display:block;font-weight:500;margin-top:5px}
+  input[aria-invalid=true]{border:2px solid #a3361d}
+  button,summary{cursor:pointer;min-height:44px}
+  button{border:none;background:transparent;text-decoration:underline}
+  button:disabled{color:#596961;cursor:default;background:#eee}
+  #export{padding:14px 20px;text-decoration:none;color:white;background:var(--accent)}
+  #export:disabled{background:#677975}
+  .save{margin:18px 0 0}
+  .save small{max-width:36ch;line-height:1.4}
+  .line{display:grid;grid-template-columns:1.48fr repeat(4,minmax(0,1fr)) 1fr 40px;gap:9px;align-items:center;font-variant-numeric:tabular-nums}
+  .item{margin-top:7px}
+  .item input{margin:0}
+  .headings{margin:22px 0 10px;font-size:.9rem}
+  .item label,.subtotal{min-width:0}
+  .item span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .subtotal{overflow-wrap:anywhere;text-align:right}
+  .headings b:last-child{text-align:right}
+  .remove{font-size:1.4rem;text-decoration:none}
+  .remove:hover{background:#fff0d3}
+  summary{padding:11px 0}
+  #payment{border-block:1px solid var(--border);margin-top:10px;scroll-margin-top:86px}
+  .move{margin-block:10px 16px;align-items:end;gap:14px}
+  .move label:first-child{flex:2;min-width:min(250px,100%)}
+  .move label:nth-child(2){flex:1;min-width:145px}
+  #problem,#receipt:not(:empty),#feedback:not(:empty){margin-top:10px}
+  #problem{color:#8c331e}
+  #receipt:not(:empty){margin-bottom:14px}
+  article{max-width:70ch;margin:36px auto}
+  h2{font-size:1.5rem;line-height:1.2;letter-spacing:-.035em;margin:28px 0 12px}
+  article p{margin-bottom:14px}
+  .scroll{overflow:auto;margin-bottom:18px}
+  table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+  th,td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--border);font-size:.96rem}
+  th:first-child{text-align:left}
+  tfoot{background:var(--accent-dim);font-weight:700}
+  @media(max-width:850px){
+    .headings{display:none}
+    .item{grid-template-columns:1fr 1fr;gap:10px 14px;border-top:1px solid var(--border);padding-top:15px;margin-top:16px}
+    .item label:first-child{grid-column:1/-1;padding-right:45px;grid-row:1}
+    .item span{position:static;width:auto;height:auto;clip-path:none;font-size:.9rem}
+    .item input{margin-top:4px}
+    .remove{grid-row:1;grid-column:2;justify-self:end;width:40px;align-self:end}
+    .subtotal{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+    .project label{flex:1;min-width:150px}
+  }
+  @media(max-width:560px){
+    main{padding:26px 12px}
+    .totals{grid-template-columns:1fr;gap:9px;padding:16px}
+    .totals div{display:flex;gap:8px;align-items:center;justify-content:space-between}
+    .totals strong{font-size:1.16rem;text-align:right;margin:0}
+    .totals div:last-child{padding-top:8px;border-top:1px solid #45796c}
+    .save button{width:100%}
+    .files{gap:0 18px}
+  }
+</style>

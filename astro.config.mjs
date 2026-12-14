@@ -23,6 +23,7 @@ const changed = new Map([
   ['/days-from-today/', '2026-12-14'],
   ['/chatbot-builder/', '2026-12-14'],
   ['/invoice-generator/', '2026-12-14'],
+  ['/project-budget-template/', '2026-12-14'],
   ['/contractor-estimate-template/', '2026-12-14'],
   ['/custom-software-development/', '2026-12-14'],
   ['/customer-portal-development/', '2026-12-12'],
