@@ -112,6 +112,7 @@ const cases={
   'learn to code':'/learn/',
   'SQL LEFT JOIN':'/sql-join-visualizer/',
   'custom startup software':'/blog/custom-software-for-startups/',
+  'ebay profit spreadsheet':'/ebay-fee-calculator/',
   'workflow diagram':'/blog/workflow-automation/',
   'flowchart':'/blog/workflow-automation/',
   'workflow automation template':'/blog/workflow-automation/',

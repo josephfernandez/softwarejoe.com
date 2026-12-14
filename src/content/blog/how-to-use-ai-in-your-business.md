@@ -84,7 +84,9 @@ Pick the step that costs your team the most time. Try that one first with the fi
 
 **Check** the calculation by hand. Three oak shelves cost $180. Two hours of installation cost $160. The subtotal should be $340. Clear the unit price to represent walnut. A result of $160 would leave the entire material cost out.
 
-Once you have a formula you trust, reuse it. You can run an ordinary calculation without asking an assistant each time. If several people keep overwriting it, try the [spreadsheet decision tool](/blog/when-to-replace-excel-with-a-web-app/).
+**Try it with an online sale.** Open the [eBay profit spreadsheet](/ebay-fee-calculator/#spreadsheet-example) and ask an assistant to find the most you can spend on postage for offer B while keeping a 30% margin. Check its answer by changing D10. At $7.81 you hit the target. At $7.82 you miss it. Clear the cell and make sure the formula flags the missing cost.
+
+Reuse a formula once you trust it. If several people keep overwriting it, try the [spreadsheet decision tool](/blog/when-to-replace-excel-with-a-web-app/).
 
 ### 4. ChatGPT Projects for repeatable customer replies
 

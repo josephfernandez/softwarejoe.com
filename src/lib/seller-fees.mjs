@@ -52,7 +52,9 @@ export function minimum(shipping,postage,rules,target){
 export function compare(offers,rules,target){
   return offers.map(([price,shipping,postage])=>{
     const result=sale(price,shipping,postage,rules);
-    return {...result,even:minimum(shipping,postage,rules,0),
+    // Postage changes profit cent for cent without changing the buyer's total.
+    const postageLimit=result.profit+postage-Math.ceil(result.sales*target/10000);
+    return {...result,postageLimit,even:minimum(shipping,postage,rules,0),
       goal:minimum(shipping,postage,rules,target),met:result.profit*10000>=target*result.sales};
   });
 }

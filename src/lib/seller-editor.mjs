@@ -6,7 +6,7 @@ const money=cents=>(cents/100).toLocaleString('en-US',{style:'currency',currency
 const margin=r=>(100*r.profit/r.sales).toFixed(2)+'%';
 const price=n=>n===null?'unavailable through $99,999.99':money(n);
 const seen=new Set();
-let dirty=false,exportText='';
+let dirty=false,exportText='',sheetData=null;
 function track(label){
   if(seen.has(label))return;
   seen.add(label);
@@ -59,8 +59,12 @@ function refresh(){
   get('answer').hidden=!!error;
   get('error').textContent=error;
   exportText='';
+  sheetData=null;
+  get('file-status').textContent='';
   if(error)return;
   const results=compare(amounts,rules,target);
+  const label=['plan','category'].map(id=>get(id).selectedOptions[0].textContent).join(' · ');
+  sheetData={results,rules,target,label};
   const high=Math.max(...results.map(r=>r.profit));
   const winners=names.filter((name,i)=>results[i]?.profit===high);
   get('best').textContent=(winners.length>1?'Tied at ':'Best result · '+winners[0]+' at ')+money(high);
@@ -76,6 +80,12 @@ function refresh(){
   get('margin').textContent=margin(r);
   get('goal').textContent='First item price for '+target/100+'% margin is '+price(r.goal)+'.';
   get('even').textContent='Break-even price is '+price(r.even)+'. '+(r.met?'This offer meets your target.':'This offer falls short of your target.');
+  get('postage-limit').textContent=r.postageLimit<0
+    ?'Even with free postage, profit falls '+money(-r.postageLimit)+' short of your target.'
+    :'Postage limit for a '+target/100+'% target is '+money(r.postageLimit)+'. '+
+      (r.postage===r.postageLimit?'One more cent puts you below target.':
+        r.met?'You have '+money(r.postageLimit-r.postage)+' to spare.':
+        'Cut postage by '+money(r.postage-r.postageLimit)+' to reach it.');
   const math=get('math').querySelector('dl');
   math.replaceChildren();
   for(const [key,n] of [['Item + shipping collected',r.sales],['Assumed sales tax',r.salesTax],['Buyer total',r.total],['Percentage fee',r.variable],['Order fee',r.order],['Final value fee',r.fee],['General ad fee',r.promotion],['Total eBay fees',r.fees],['Item + postage + other costs',rules.cost+r.postage+rules.other],['Estimated profit',r.profit]]){
@@ -142,6 +152,32 @@ get('save').onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(link.href),30000);
   track('csv');
 };
+get('spreadsheet').onclick=async()=>{
+  refresh();
+  if(!sheetData)return;
+  const before=sheetData,button=get('spreadsheet'),message=get('file-status');
+  button.disabled=true;
+  message.textContent='Preparing workbook…';
+  try{
+    const [{workbook},response]=await Promise.all([import('./seller-sheet.mjs'),fetch('/ebay-profit-calculator.xlsx')]);
+    if(!response.ok)throw Error('Workbook unavailable');
+    const bytes=workbook(new Uint8Array(await response.arrayBuffer()),before);
+    if(before!==sheetData){
+      message.textContent='Your offers changed. Choose Save in Excel again.';
+      return;
+    }
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    link.download='ebay-offers-us.xlsx';
+    document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+    track('xlsx');
+    message.textContent='Workbook prepared. Each offer has its own row.';
+  }catch{
+    message.textContent='Couldn’t prepare Excel. Try the CSV or download the example below.';
+  }finally{button.disabled=false}
+};
+get('sheet-example').onclick=()=>track('sheet_example');
 reset(location.hash==='#compare');
 calc.hidden=false;
 get('see-comparison').hidden=false;

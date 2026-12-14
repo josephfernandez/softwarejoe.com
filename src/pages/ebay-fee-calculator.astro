@@ -5,7 +5,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import {categories} from '../lib/seller-fees.mjs';
 const title='eBay Fee Calculator US | Compare Offers & Profit | Software Joe';
-const description='Estimate US eBay fees, profit and break-even price for one item. Compare three offers with different shipping costs and find a price for your target margin.';
+const description='Estimate US eBay fees, profit and break-even price. Compare three offers, find your postage limit and save an editable Excel spreadsheet for up to 100 listings.';
 ---
 <BaseLayout title={title} description={description} image="/og/ebay-fee-calculator.png">
   <Nav />
@@ -60,8 +60,13 @@ const description='Estimate US eBay fees, profit and break-even price for one it
         </div>
         <p id="goal"></p>
         <p id="even"></p>
+        <p id="postage-limit"></p>
         <details id="math"><summary>See the fee calculation</summary><dl></dl></details>
-        <button id="save">Download comparison (CSV) ↓</button>
+        <div class="exports">
+          <button id="spreadsheet">Save in Excel ↓</button>
+          <button id="save">Download CSV ↓</button>
+        </div>
+        <p role="status" id="file-status"></p>
       </div>
       <p>USD estimates for one physical item. Edits stay in this tab. Independent tool by Joe Fernandez.</p>
     </section>
@@ -87,6 +92,10 @@ const description='Estimate US eBay fees, profit and break-even price for one it
         </table>
       </div>
       <p>B and C bring in $51 each before tax. The postage on C costs $2 less. C earns 85 cents more than A even though its item price is a dollar lower. <a href="#compare" id="see-comparison" hidden>Try these three offers</a> and change the postage.</p>
+      <h2 id="spreadsheet-example">Free eBay profit spreadsheet for Excel</h2>
+      <p><a id="sheet-example" href="/ebay-profit-calculator.xlsx" download>Download the three offers in Excel (.xlsx)</a> or choose <strong>Save in Excel</strong> above to start with your own numbers. The sheet has room for 100 listings under one plan and category. Edit the gold cells and use a separate row for each sale or offer.</p>
+      <p>Try offer B. It brings in $51 before tax. A 30% margin requires $15.30 in profit. Subtract that, the $20 item cost and $7.89 in fees from $51. The most you can pay for postage is <strong>$7.81</strong>. At $7.82 you miss the target by a penny.</p>
+      <p>In the sample sheet, replace the $8 in D10 with $7.81. Profit rises from $15.11 to $15.30. Clear D10 and the sheet flags the missing amount. Enter 0 only if postage really costs you nothing.</p>
       <h2>What price gives me a 30% margin?</h2>
       <p>With offer A’s costs and free shipping, the first item price that reaches 30% is <strong>$47.73</strong>. I divide profit by the item price plus shipping collected, before sales tax. The calculator checks cents before rounding the displayed margin. You can also <a href="/markup-calculator/">compare margin with markup</a>.</p>
       <p>A higher price can sometimes earn less. With no tax or shipping, going from $10.00 to $10.01 raises the order fee by ten cents. At 13.6%, the percentage fee stays at $1.36. You keep nine cents less.</p>
@@ -143,7 +152,10 @@ const description='Estimate US eBay fees, profit and break-even price for one it
   #calculator #goal{font-size:1.07rem;color:var(--text);font-weight:700;margin-top:14px}
   dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;margin:6px 0 16px;font-variant-numeric:tabular-nums}
   dl :global(dd){text-align:right;font-weight:700;margin:0}
-  #save{background:var(--accent);color:white;padding:13px 18px;border-radius:24px;text-decoration:none}
+  .exports{display:flex;gap:6px 18px;align-items:center;flex-wrap:wrap}
+  #file-status:empty{display:none}
+  #spreadsheet:disabled{opacity:.6;cursor:progress}
+  #spreadsheet{background:var(--accent);color:white;padding:13px 18px;border-radius:24px;text-decoration:none}
   article{max-width:68ch;margin:auto}
   h2{font-size:1.5rem;letter-spacing:-.035em;line-height:1.2;margin:32px 0 14px;scroll-margin-top:90px}
   article p,ul,.scroll{margin-bottom:14px}
