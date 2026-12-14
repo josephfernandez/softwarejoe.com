@@ -9,28 +9,73 @@
     const format = cents => (cents / 100).toLocaleString('en-US', {
         style: 'currency', currency: 'USD', minimumFractionDigits: cents % 100 ? 2 : 0
     });
-    const build = 7500, annualFeeSaving = 12 * (150 - 100), year = 52;
+    const year = 52;
+    const inputs = [
+        ['build', 'Build cost', 9999999],
+        ['rate', 'Staff rate', 9999],
+        ['current', 'Current app cost', 999999],
+        ['new', 'New tool cost', 999999],
+        ['saved', 'Minutes saved', 1440]
+    ].map(([id, label, max]) => ({field: get('startup-' + id), label, max}));
+    const summary = example.querySelector('.startup-summary');
+    const threshold = get('order-threshold');
     function update() {
         const count = orders.valueAsNumber;
         const weeks = year - delay.valueAsNumber;
-        // Compare exact amounts in 52nds of a dollar before rounding for display.
-        const extra = build * year - annualFeeSaving * weeks;
-        const value = count * weeks * 4;
-        const gap = value * year - extra;
-        const hours = count * weeks / 10;
         get('order-count').value = count;
         get('delay-count').value = delay.value;
+        let error = '';
+        const values = inputs.map(({field, label, max}) => {
+            const raw = field.value.trim();
+            const valid = /^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(raw);
+            const value = Number(raw.replaceAll(',', ''));
+            const invalid = !valid || value > max;
+            field.setAttribute('aria-invalid', String(invalid));
+            if (invalid && !error) error = label + ' must be a whole number from 0 to ' + max.toLocaleString('en-US') + '.';
+            return value;
+        });
+        get('startup-error').textContent = error;
+        summary.hidden = threshold.hidden = !!error;
+        if (error) return;
+        const [build, rate, current, newFee, minutes] = values;
+        // Work in 1/(52 * 60) dollars so fee and minute prorations stay exact.
+        const unit = year * 60;
+        const money = amount => format(Math.round(Math.abs(amount) * 100 / unit));
+        const feeSaving = (current - newFee) * 12 * 60;
+        const perOrder = rate * minutes * year;
+        const extra = build * unit - feeSaving * weeks;
+        const value = count * weeks * perOrder;
+        const gap = value - extra;
+        const totalMinutes = count * weeks * minutes;
+        const saved = [Math.floor(totalMinutes / 60).toLocaleString('en-US') + 'h', totalMinutes % 60 + 'm'].join(' ');
         get('startup-balance').textContent = !gap ? 'Break-even' :
-            format(Math.round(Math.abs(gap) * 100 / year)) + (gap > 0 ? ' above break-even' : ' short of break-even');
+            money(gap) + (gap > 0 ? ' above break-even' : ' short of break-even');
         get('startup-time').textContent = weeks ?
-            'In ' + weeks + (weeks === 1 ? ' week, ' : ' weeks, ') +
-            hours.toLocaleString('en-US') + (hours === 1 ? ' staff hour saved is worth ' : ' staff hours saved are worth ') +
-            format(value * 100) + '. The extra cost is ' + format(Math.round(extra * 100 / year)) + '.' :
-            'There are no weeks left to save time in year one. You still pay the full build fee.';
-        get('order-threshold').textContent = weeks ?
-            'At this launch date, it takes at least ' + Math.ceil(extra / (weeks * 4 * year)).toLocaleString('en-US') +
-            ' orders a week to cover the extra cost in year one.' :
-            'No order volume can recover the build cost by the end of this year.';
+            'Time saved over ' + weeks + (weeks === 1 ? ' week' : ' weeks') + ' is ' + saved + ', worth ' + money(value) + '. ' +
+            (extra < 0 ? 'The new tool also saves ' + money(extra) + ' in costs.' : 'The extra cost is ' + money(extra) + '.') :
+            'There are no weeks left to save time in year one. The build fee is ' + money(build * unit) + '.';
+        if (extra <= 0) {
+            threshold.textContent = 'The build and new fees fit within the current app budget even without staff time savings.';
+        } else if (!weeks || !perOrder) {
+            threshold.textContent = 'No order volume can recover the extra cost with these settings.';
+        } else {
+            const minimum = Math.ceil(extra / (weeks * perOrder));
+            threshold.textContent = 'At this launch date, it takes at least ' + minimum.toLocaleString('en-US') +
+                (minimum === 1 ? ' order' : ' orders') + ' a week to cover the extra cost in year one.';
+        }
+        const weekly = count * perOrder + feeSaving;
+        const latest = get('startup-latest');
+        const volume = count + (count === 1 ? ' order' : ' orders') + ' a week';
+        if (weekly < 0 && !build) {
+            latest.textContent = 'Only a full year of waiting avoids a loss at ' + volume + '.';
+        } else if (!build) {
+            latest.textContent = 'Every launch week breaks even or better at ' + volume + '.';
+        } else if (weekly * year < build * unit) {
+            latest.textContent = 'At ' + volume + ', even an immediate launch falls short.';
+        } else {
+            const wait = year - Math.ceil(build * unit / weekly);
+            latest.textContent = 'At ' + volume + ', ' + (wait ? 'launch within ' + wait + (wait === 1 ? ' week.' : ' weeks.') : 'only an immediate launch covers costs.');
+        }
     }
     const once = new Set();
     function track(name) {
@@ -44,13 +89,22 @@
             if (input === delay) track('startup_delay_used');
         });
     }
+    for (const {field} of inputs) {
+        field.addEventListener('input', update);
+        field.addEventListener('change', () => { if (!summary.hidden) track('startup_costs_used'); });
+    }
+    function resetPrices() {
+        for (const {field} of inputs) field.value = field.defaultValue;
+    }
     get('launch-eight').onclick = () => {
+        resetPrices();
         orders.value = '40';
         delay.value = '8';
         update();
         track('startup_delay_sample');
     };
     get('launch-reset').onclick = () => {
+        resetPrices();
         orders.value = orders.defaultValue;
         delay.value = delay.defaultValue;
         update();

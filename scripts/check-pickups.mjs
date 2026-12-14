@@ -47,6 +47,7 @@ const {runInNewContext}=await import('node:vm');
 const elements=new Map();
 function control(selector){
   if(!elements.has(selector))elements.set(selector,{
+    setAttribute(name,value){this[name]=value},
     addEventListener(type,fn){this[type]=fn},
     get valueAsNumber(){return Number(this.value)}
   });
@@ -55,6 +56,10 @@ function control(selector){
 const orders=control('#weekly-orders'),delay=control('#launch-weeks');
 orders.value=orders.defaultValue='20';
 delay.value=delay.defaultValue='0';
+for(const [key,n] of Object.entries({build:7500,rate:40,current:150,new:100,saved:6})){
+  const el=control('#startup-'+key);
+  el.value=el.defaultValue=String(n);
+}
 const sent=[];
 runInNewContext(readFileSync('public/startup-example.js','utf8'),{
   document:{getElementById:()=>({querySelector:control}),querySelector:control},
@@ -88,6 +93,43 @@ for(let wait=0;wait<=52;wait++){
     }
   }
 }
+// Cross-check the latest launch against a direct scan of the 53 possible delays.
+let comparisons=0;
+for(const price of [0,4,520,7500,9999999])
+for(const [prior,next] of [[100,0],[150,100],[500,500],[0,500]])
+for(const [rate,minutes] of [[0,6],[4,0],[40,6],[60,1],[89,17],[9999,1440]])
+for(const volume of [0,1,20,40,100]){
+  for(const [key,n] of Object.entries({build:price,current:prior,new:next,rate,saved:minutes})){
+    control('#startup-'+key).value=String(n);
+  }
+  orders.value=String(volume);
+  const days=[];
+  for(let w=0;w<=52;w++){
+    const total=volume*(52-w)*minutes*rate/60+12*(prior-next)*(52-w)/52-price;
+    if(total>=-1e-8)days.push(w);
+    if(![0,8,9,52].includes(w))continue;
+    delay.value=String(w);
+    delay.input();
+    const label=control('#startup-balance').textContent;
+    const amount=Number(label.replace(/[^0-9.]/g,''))*(label.includes('short')?-1:1);
+    assert(Math.abs(total-amount)<.00501,label+' '+total);
+    comparisons++;
+  }
+  const latest=control('#startup-latest').textContent;
+  if(!days.length)assert.match(latest,/falls short/);
+  else if(days.length===53)assert.match(latest,/Every launch/);
+  else if(days[0]===52)assert.match(latest,/full year/);
+  else if(days.at(-1)===0)assert.match(latest,/only an immediate/);
+  else assert(latest.includes('within '+days.at(-1)+' week'),latest);
+}
+for(const invalid of ['-4','', '0.01','1e2','0,45','1,000,000,000']){
+  control('#startup-rate').value=invalid;
+  orders.input();
+  assert(control('.startup-summary').hidden && control('#order-threshold').hidden);
+}
+control('#launch-reset').onclick();
+assert(!control('.startup-summary').hidden);
+console.log(comparisons+' custom quote balances and latest launch dates passed.');
 const html=readFileSync('dist/blog/custom-software-for-startups/index.html','utf8');
 assert(html.includes('id="launch-weeks"')&&html.includes('href="/startup-break-even.xlsx"'));
 assert.equal(readFileSync('dist/startup-break-even.xlsx').subarray(0,2).toString(),'PK');
