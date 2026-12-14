@@ -25,7 +25,12 @@ const { source = 'home' } = Astro.props;
           <li>
             <h4><a href={c.hub+'#'+job.id} data-cta={`${source}_scope_${job.id}`}>{job.name} →</a></h4>
             <p>{job.outcome}</p>
-            {job.example && <a href={job.example[0]} data-cta={`${source}_example_${job.id}`}>{job.example[1]}</a>}
+            {job.example && (job.id === 'quotes' ?
+              <div class="quote-steps">
+                <a href={job.example[0]} data-cta={`${source}_example_quotes`}>Draft a quote</a>
+                <a href="/blog/workflow-automation/" data-cta={`${source}_workflow_demo`}>Test the workflow</a>
+              </div> :
+              <a href={job.example[0]} data-cta={`${source}_example_${job.id}`}>{job.example[1]}</a> )}
           </li>
         ))}
       </ul>
@@ -51,6 +56,8 @@ const { source = 'home' } = Astro.props;
   .options li{border-top:1px solid var(--border);padding-top:16px}
   .options p{color:var(--text-muted);margin:6px 0;line-height:1.45}
   .options a:not(.cta-button){color:var(--accent);text-underline-offset:4px;font-weight:650}
+  .quote-steps{display:flex;flex-wrap:wrap;gap:0 20px}
+  .quote-steps a{display:inline-flex;align-items:center;min-height:44px}
   .options h4 a{color:var(--text);font-size:1.16rem;text-decoration:none}
   .options h4 a:hover{text-decoration:underline}
   .close{float:right;display:grid;place-items:center;background:var(--tint);border-radius:50%;width:44px;height:44px;font-size:1.5rem;text-decoration:none}

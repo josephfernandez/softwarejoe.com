@@ -1,6 +1,6 @@
 ---
-title: "Workflow Automation Examples & Free Template"
-description: "Map a task with six workflow automation examples, from calendar reminders to invoices. Download a test plan and try a quote that changes after approval."
+title: "What Is Workflow Automation? Examples & Free Template"
+description: "Try workflow automation from quote to invoice. Test a duplicate approval or an extra hour of work, then map a task with six editable examples."
 focusKeyword: "workflow automation"
 publishDate: 2026-12-12
 updatedDate: 2026-12-13
@@ -20,12 +20,22 @@ A customer approves quote **Q-104** for two oak shelves at $60 each and three ho
     <label id="job-approval" hidden><input type="checkbox" id="job-approve">The customer approves the new $500 quote</label>
     <label><input type="checkbox" id="job-copy">The same approval arrives twice</label>
     <label><input type="checkbox" id="job-call">The customer books by phone</label>
+    <div id="job-report" hidden>
+      <label for="job-work">Installer’s report</label>
+      <select id="job-work">
+        <option value="waiting">Work still in progress</option>
+        <option value="match">Finished as quoted</option>
+        <option value="extra">Finished · 1 extra hour</option>
+      </select>
+    </div>
   </fieldset>
   <div class="job-result" aria-live="polite" aria-atomic="true">
     <div class="job-total"><strong id="job-price">$360</strong><span id="job-stage">Approved · v1</span></div>
+    <div id="job-math">2 shelves × $60 + 3 hours × $80</div>
     <dl>
       <dt>Work order</dt><dd id="job-order">One job ready to schedule.</dd>
       <dt>Follow-up</dt><dd id="job-follow">Remind the coordinator to book the visit.</dd>
+      <dt>Installation</dt><dd id="job-install">Waiting for a visit.</dd>
       <dt>Invoice</dt><dd id="job-invoice">Wait for installation and a check against the $360 quote.</dd>
     </dl>
     <div id="job-next">Next up · The coordinator calls to arrange a visit.</div>
@@ -66,7 +76,9 @@ The [follow-up worksheet](/blog/how-to-automate-lead-follow-up/) covers other re
 
 ## 4. Match the finished work to the approved price
 
-After installation, compare the job record with the latest signed quote. If the team installed three shelves in four hours under the approved $500 revision, the system can prepare a $500 draft for the office to review. If the installer reports five hours, flag the difference. The coordinator needs to check the agreement before anyone adds another $80.
+[Book the visit in the example](#job-example) and select “Finished · 1 extra hour.” On the original quote, the installer’s time and materials now total $440. The customer agreed to $360.
+
+On the revised job, three shelves and five hours total $580 against a $500 approval. Either way, the office has an $80 difference to investigate. I’d have the coordinator check whether the customer requested extra work or the shop simply took longer than expected. An extra hour on a time card doesn’t authorize a higher bill.
 
 ## How to build your first automated workflow
 

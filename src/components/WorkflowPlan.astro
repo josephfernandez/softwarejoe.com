@@ -9,7 +9,7 @@ const workflows=[
   ['Startup onboarding','A team accepts a trial invitation.','Team and invitation ID','Create one shared workspace.','The invite expired or refers to a different team.','The account owner confirms membership.']
 ];
 ---
-<p><strong>Workflow automation</strong> connects an event to the next step in a task. A confirmed visit can put a reminder on your calendar. A signed estimate can open a job. The harder question is what happens if that message arrives twice or the details change.</p>
+<p><strong>Workflow automation</strong> uses software to carry out a task when something happens and a rule is met. For example, a customer signs a quote. If the price is current and the job doesn’t already exist, the software creates one work order.</p>
 <details id="workflow-plan">
   <summary>Map your own workflow · 6 editable examples</summary>
   <div class="plan">
@@ -31,7 +31,7 @@ const workflows=[
   </div>
   <script type="application/json" id="workflow-data" is:inline set:html={JSON.stringify({fields,workflows})}></script>
 </details>
-<p>Below, try all three complications on one installation job. Change the price, resend the approval or book by phone.</p>
+<p>Try booking the visit below, then report an extra hour of work. Should the software add $80 to the bill?</p>
 <script>
   const root=document.querySelector<HTMLDetailsElement>('#workflow-plan')!;
   const select=root.querySelector('select')!;

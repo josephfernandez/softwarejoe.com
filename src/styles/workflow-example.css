@@ -1,6 +1,7 @@
 #job-example ~ table :is(td,th):last-child{white-space:normal;text-align:left}
 #job-example ~ table :is(td,th){vertical-align:top}
 #job-example {
+  scroll-margin-top:90px;
   background:white;
   padding:clamp(16px,4vw,28px);
   border:1px solid var(--border);
@@ -13,7 +14,13 @@
 .job-heading{color:var(--accent);text-transform:uppercase;font-size:.8rem;letter-spacing:.1em;font-weight:800}
 #job-example fieldset{border:none;margin:18px 0 12px;padding:0;min-width:0}
 #job-example legend{font-size:1.32rem;letter-spacing:-.035em;font-weight:750;margin-bottom:12px}
-#job-example label:not([hidden]){display:flex;align-items:center;gap:12px;font-weight:550;padding:11px 14px;border:1px solid var(--border);border-radius:12px;margin-bottom:8px;cursor:pointer}
+#job-example label:not([hidden],[for]){display:flex;align-items:center;gap:12px;font-weight:550;padding:11px 14px;border:1px solid var(--border);border-radius:12px;margin-bottom:8px;cursor:pointer}
+#job-report{padding:8px 0 0}
+#job-report label{display:block;font-weight:700;margin:0 0 6px}
+#job-work{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--text-muted);padding:8px;font:inherit;font-size:1rem;color:var(--text);background:white}
+#job-math{text-wrap:balance;font-size:.95rem;color:#d6e8de;margin-top:7px}
+.job-result dd{margin:0}
+.review #job-invoice{font-weight:700;color:#ffdc8c}
 #job-example label:has(:checked){background:#e2f5ec;border-color:var(--accent)}
 #job-example #job-approval{margin-left:20px;border-left:4px solid var(--accent)}
 #job-example input{width:20px;height:20px;flex-shrink:0;accent-color:var(--accent)}
@@ -29,6 +36,6 @@
 @media(max-width:540px){
   .job-result dl{grid-template-columns:1fr;gap:2px}
   .job-result dt:not(:first-child){margin-top:10px}
-  #job-example label:not([hidden]){padding:10px;font-size:1rem}
+  #job-example label:not([hidden],[for]){padding:10px;font-size:1rem}
   #job-example #job-approval{margin-left:10px}
 }
