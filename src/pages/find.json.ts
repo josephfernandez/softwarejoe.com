@@ -40,7 +40,9 @@ const extras: Record<string,string> = {
 };
 
 export const GET: APIRoute = async () => {
-  const posts = (await getCollection('blog')).filter(p => !p.data.draft);
+  // Preserve tie order across clean and incremental builds.
+  const posts = (await getCollection('blog')).filter(p => !p.data.draft)
+    .sort((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   return Response.json([...pages, ...posts.map(({id, data}) =>
     ['/blog/' + id + '/', 'Guide', data.title, [data.description, extras[id]].join(' ')])]);
 };

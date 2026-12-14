@@ -4,6 +4,8 @@ import { findPages } from '../src/lib/find.mjs';
 
 const read = path => readFileSync('dist/' + path,'utf8');
 const index = JSON.parse(read('find.json'));
+const articles = index.map(([url])=>url).filter(url=>url.startsWith('/blog/') && url!=='/blog/');
+assert.deepEqual(articles,[...articles].sort());
 const sitemap = [...read('sitemap-0.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
 assert.equal(new Set(index.map(([url])=>url)).size,index.length);
 assert.deepEqual(new Set(index.map(([url])=>url.split('#')[0])),new Set(sitemap));
