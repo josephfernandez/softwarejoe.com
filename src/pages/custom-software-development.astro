@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import { newestFirst } from '../post-order';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PortalComparison from '../components/PortalComparison.astro';
 import ProjectScope from '../components/ProjectScope.astro';
 import ServiceIntro from '../components/ServiceIntro.astro';
 import ServiceScopes from '../components/ServiceScopes.astro';
@@ -72,26 +73,31 @@ const faqs = [
 
     <section id="process" class="section">
       <div class="page">
+        <h2 id="what-is-custom-software">What is custom software?</h2>
+        <p>Custom software is a program built for a particular person or organization. A shop might buy a quoting app and hire me to build one small part, a customer portal that shows exactly what changed since the last signature.</p>
+        <p>Here’s how I’d decide how much to build. Imagine a customer opens an old estimate after the shop has changed the price.</p>
+        <dl class="choices">
+          <div><dt>Configure</dt><dd>Can the quoting app block approval of an old price? Turn that setting on and try the old link again.</dd></div>
+          <div><dt>Connect</dt><dd>Does the portal just need the latest price? Try a <a href="/workflow-automation-consulting/">connection between the apps</a>. Test what happens if an <a href="/api-integration-services/" data-cta="customsw_sync">update goes missing</a>.</dd></div>
+          <div><dt>Build</dt><dd>Does the customer need to approve the repair but decline a new finish? If the app only accepts a yes or no for the whole job, I’d prototype that one decision.</dd></div>
+        </dl>
+        <p>A custom portal gives you control over those choices. You’ll also need someone to maintain it when the quoting app changes. <a href="/blog/build-vs-buy-software/">Compare the three options over three years</a>.</p>
+        <PortalComparison />
         <h2>How I scope a custom web application</h2>
-        <p>Suppose customers keep calling to ask which estimate they signed. I’d start with a portal where a customer can see the current estimate, review what changed and approve one version. Payments and scheduling can stay in your existing apps.</p>
-        <h3>How I’d test it with your team</h3>
         <p>Imagine opening the <a href="/customer-portal-development/#portal-demo" data-cta="customsw_test_portal">sample customer portal</a> from an old email. The estimate was $3,200. The office just added a $240 finish. Can you see what changed before approving the new price? If you ask to remove the finish, does the crew know to wait?</p>
         <p>Try one more step in the <a href="/contractor-estimate-template/#sheet" data-cta="customsw_estimate">free estimate maker</a>. Open the example and preview it, then start an invoice. Add the $240 finish as pending. The customer’s bill should stay at $3,200 until the finish is approved.</p>
         <p>That’s user acceptance testing. I’d ask a customer and someone in the office to try both choices with a fictional job, then compare their accounts of what happened. If one person thinks the job is approved and the other is still waiting for a reply, we have work to do.</p>
-        <p>Suppose your team needs ten business days to test a draft. <a href="/days-from-today/#review" data-cta="customsw_review_date">Check the review date if we start today</a>. The example skips weekends and observed US federal holidays. For part-time reviewers, <a href="/business-days-calculator/#planner" data-cta="customsw_review_week">choose the days they actually work</a>.</p>
         <details id="launch-checklist">
-          <summary>Get the Excel launch checklist</summary>
+          <summary>Plan a test and get the Excel launch checklist</summary>
+          <p>Suppose your team needs ten business days to test a draft. <a href="/days-from-today/#review" data-cta="customsw_review_date">Check the review date if we start today</a>. The example skips weekends and observed US federal holidays. For part-time reviewers, <a href="/business-days-calculator/#planner" data-cta="customsw_review_week">choose the days they actually work</a>.</p>
           <p>Choose a project in the <a href="#project-scope">sample budget</a> and select whether to connect your apps. The checklist includes seven tests for that setup and seven handoff checks covering access, recovery, support and costs.</p>
           <p>For this example, <a href="/launch-portal.xlsx" download data-cta="customsw_portal_sheet">download the portal checklist with a quoting app</a>. Give each check an owner. Mark it open, passed, blocked or in need of a fix. Record what happened and who will test it again.</p>
         </details>
-        <h2>What changes the budget?</h2>
-        <p>In the portal example, switching to <a href="?project=portal-manual#project-scope">manual uploads</a> removes 60 integration hours. At the example rate that cuts $7,500 from the build. The office still has to upload every revision, so I’d ask how often the price changes and who checks for outdated files.</p>
+        <h3>How to compare developer quotes</h3>
         <p>Enter your hours and rate in the <a href="/blog/how-much-does-custom-software-cost/#software-estimate">custom software cost calculator</a>. Download the Excel budget to track invoices against the estimate. If you’re still gathering prices, see how <a href="/blog/how-much-does-custom-software-cost/#developer-rates">three hourly rates from federal contracts</a> change the same project budget.</p>
         <p>Use my <a href="/blog/how-much-does-custom-software-cost/#how-to-request-a-custom-software-quote">software quote request template</a> to ask for the same work from two developers. Then <a href="/blog/how-much-does-custom-software-cost/#compare-quotes" data-cta="custom_compare_bids">compare both quotes over three years</a>.</p>
         <ServiceScopes category="software" />
-        <h2>When to build, buy or connect your apps</h2>
-        <p>If your current app already handles that approval test, try its built-in portal first. If your staff just retype the accepted price, a <a href="/workflow-automation-consulting/">connection between your existing apps</a> may cover the job. A custom build becomes useful when the team needs a review step the existing tools cannot support.</p>
-        <p>Have two apps that almost work together? Try the <a href="/api-integration-services/" data-cta="customsw_sync">API integration demo</a> to see how to handle a missing confirmation.</p>
+
         <h2 id="mvp-development">MVP development services for startups</h2>
         <p>I work directly with founders to turn one customer request into a working first release. For a dispatch app, I’d start with a request form and a job list. Reassign a visit and check that only the new worker sees it. You can keep billing in your current system.</p>
         <p>For that first milestone, I’d agree on a <a href="/blog/prd-template/">one-page brief</a>, build the flow and walk you through the test. Before launch, we’d check access to the code, accounts and setup instructions. Try the <a href="?project=mvp#project-scope">dispatch budget</a> with and without a calendar connection.</p>
@@ -127,6 +133,12 @@ const faqs = [
   <Footer />
 </BaseLayout>
 <style>
+  .choices{margin:20px 0}
+  .choices div{display:grid;grid-template-columns:106px 1fr;gap:10px;border-top:1px solid var(--border);padding:14px 0}
+  .choices dt{font-weight:750}
+  .choices dd{margin:0;color:var(--text-muted)}
+  #what-is-custom-software{scroll-margin-top:96px}
+  @media(max-width:560px){.choices div{grid-template-columns:1fr;gap:4px}}
   #launch-checklist{margin:18px 0;scroll-margin-top:96px}
   #launch-checklist summary{color:var(--accent);font-weight:700;cursor:pointer;padding:11px 0}
 </style>

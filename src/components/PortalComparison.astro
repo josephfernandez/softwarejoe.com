@@ -1,0 +1,77 @@
+---
+import { portalFee } from '../lib/project-costs.mjs';
+---
+<section id="portal-comparison" aria-labelledby="portal-title">
+  <h3 id="portal-title">Is the connection worth ${portalFee.toLocaleString('en-US')}?</h3>
+  <p>In my <a href="?project=portal#project-scope">sample portal budget</a>, pulling revisions from the quoting app adds 60 hours at $125. The <a href="?project=portal-manual#project-scope">manual version</a> costs $7,500 less. Your staff upload each revision themselves.</p>
+  <div class="control" hidden>
+    <label for="revisions">Revisions per week <output for="revisions">20</output></label>
+    <input type="range" id="revisions" min="0" max="100" value="20" />
+    <details>
+      <summary>Change time and hourly cost</summary>
+      <div class="fields">
+        <label>Minutes saved per revision<input id="minutes" type="number" min="0" max="60" value="5" required /></label>
+        <label>Staff cost per hour ($)<input id="hourly" type="number" min="0" max="999" value="36" required /></label>
+      </div>
+    </details>
+  </div>
+  <div class="answer" aria-live="polite" aria-atomic="true">
+    <strong>Still $4,500 short in year one</strong>
+    <span>20 revisions a week × 50 weeks × 5 minutes at $36/hour frees up $3,000 of staff time.</span>
+    <span>It takes at least 50 revisions a week to cover the extra $7,500.</span>
+  </div>
+  <p class="fine">This example assumes 50 working weeks after launch and equal upkeep. Count only time you could use elsewhere. Payroll could stay the same.</p>
+</section>
+<script>
+  import { portalComparison, portalFee } from '../lib/project-costs.mjs';
+  const box = document.querySelector<HTMLElement>('#portal-comparison')!;
+  const weekly = box.querySelector<HTMLInputElement>('#revisions')!;
+  const minutes = box.querySelector<HTMLInputElement>('#minutes')!;
+  const hourly = box.querySelector<HTMLInputElement>('#hourly')!;
+  const heading = box.querySelector('strong')!;
+  const [math, minimum] = box.querySelectorAll<HTMLElement>('.answer span');
+  const currency = new Intl.NumberFormat('en-US',{style:'currency', currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2});
+  const money = (value:number) => currency.format(value);
+  const revisions = (n:number) => n.toLocaleString('en-US') + (n === 1 ? ' revision' : ' revisions');
+  function show(){
+    const n = weekly.valueAsNumber, m = minutes.valueAsNumber, h = hourly.valueAsNumber;
+    box.querySelector('output')!.value = String(n);
+    const result = portalComparison(n,m,h);
+    if (!result) {
+      heading.textContent = 'Check the time and hourly cost';
+      math.textContent = 'Use whole numbers from 0 to 60 minutes and $0 to $999 an hour.';
+      minimum.textContent = '';
+      return;
+    }
+    const delta = result.difference;
+    heading.textContent = delta === 0 ? 'Break-even in year one' : delta < 0
+      ? 'Still ' + money(-delta) + ' short in year one'
+      : 'Time saved exceeds the cost by ' + money(delta) + ' in year one';
+    math.textContent = revisions(n) + ' a week × 50 weeks × ' + m + (m===1?' minute':' minutes') +
+      ' at ' + money(h) + '/hour frees up ' + money(result.value) + ' of staff time.';
+    minimum.textContent = result.minimum === null ? 'At this rate, time alone can’t cover the cost.' :
+      'It takes at least ' + revisions(result.minimum) + ' a week to cover the extra ' + money(portalFee) + '.';
+  }
+  box.addEventListener('input',show);
+  box.addEventListener('change',()=>{
+    (window as Window & {gtag?: (...args:string[])=>void}).gtag?.('event','portal_compared');
+  },{once:true});
+  window.addEventListener('pageshow',show);
+  show();
+  box.querySelector<HTMLElement>('.control')!.hidden = false;
+</script>
+<style>
+  #portal-comparison{padding:clamp(16px,4vw,28px);border-radius:20px;background:white;border:1px solid var(--border);margin:22px 0;scroll-margin-top:96px}
+  #portal-comparison h3{margin:0 0 10px;font-size:1.3rem;letter-spacing:-.03em;line-height:1.25}
+  label,summary{font-weight:650}
+  label{display:block}
+  output{float:right;font-variant-numeric:tabular-nums}
+  input{width:100%;display:block;min-width:0;min-height:44px;accent-color:var(--accent)}
+  summary{cursor:pointer;color:var(--accent);padding:10px 0}
+  .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:15px;margin:5px 0 16px}
+  input[type=number]{margin-top:5px;font:inherit;background:var(--bg);color:var(--text);border:1px solid #7f9389;border-radius:9px;padding:8px}
+  :is(input,summary):focus-visible{outline:3px solid #1763a9;outline-offset:3px}
+  .answer{display:grid;gap:5px;border-radius:14px;background:#163e36;color:white;padding:16px;line-height:1.45;margin-top:8px}
+  .answer strong{color:#ffdbca;font-size:1.22rem;letter-spacing:-.025em}
+  #portal-comparison .fine{margin:12px 0 0;font-size:.9rem}
+</style>

@@ -19,6 +19,7 @@ for (const [url,kind,title,tags] of index) {
   if (fragment) assert(html.includes('id="'+fragment+'"'));
 }
 const cases={
+  'what is custom software':'/custom-software-development/#what-is-custom-software',
   'software development budget excel':'/blog/how-much-does-custom-software-cost/#software-estimate',
   'ai usage chart':'/blog/ai-usage-statistics/#usage-charts',
   'ai adoption by industry chart':'/blog/ai-usage-statistics/#usage-charts',
