@@ -44,6 +44,7 @@ const cases={
   'flight duration':'/time-duration-calculator/',
   'chatbot cost calculator':'/blog/ai-chatbot-for-small-business/',
   'chatbot pricing':'/blog/ai-chatbot-for-small-business/',
+  'clock out after lunch':'/clock-out-calculator/',
   'when can I leave work':'/clock-out-calculator/',
   'clock out':'/clock-out-calculator/',
   'sql joins cheat sheet':'/sql-join-visualizer/',

@@ -7,7 +7,7 @@ import {displayTime, plan, timeValue} from '../lib/clock-out.mjs';
 import '../styles/hours.css';
 
 const title='Clock Out Calculator With Lunch & Weekly Hours | Software Joe';
-const description='Find when to clock out for an 8-hour shift or a 40-hour week. Include unpaid breaks, handle overnight shifts and see what leaving 15 minutes early would change.';
+const description='Enter a clock-in time and lunch punches or break minutes. Find when to leave for an 8-hour shift or a 40-hour week and check an earlier departure.';
 const rows=[6,7,8,9,10,14,22].map(h=>[displayTime(h*60), ...[0,30,60].map(rest=>{
   const {end}=plan({start:timeValue(h*60),goal:'8',rest:String(rest)});
   return displayTime(end)+(end>=1440?'*':'');
@@ -19,7 +19,7 @@ const rows=[6,7,8,9,10,14,22].map(h=>[displayTime(h*60), ...[0,30,60].map(rest=>
     <header>
       <ToolTrail title="Clock out calculator" />
       <h1>Clock out calculator</h1>
-      <p>When can you leave? Set your hours for one shift or finish a weekly goal. Include only unpaid breaks.</p>
+      <p>Find when to leave for one shift or a weekly goal. Count only unpaid breaks.</p>
     </header>
     <div class="desk" id="planner" hidden>
       <div class="inputs">
@@ -43,8 +43,17 @@ const rows=[6,7,8,9,10,14,22].map(h=>[displayTime(h*60), ...[0,30,60].map(rest=>
           <p role="status" id="notice"></p>
         </div>
         <p id="format">Use 7:30 or 7.5 for seven and a half hours.</p>
-        <label>Unpaid break (minutes)<input id="rest" type="text" inputmode="numeric" value="30" /></label>
-        <div class="presets" role="group" aria-label="Set break minutes">
+        <div class="break-mode">
+          <label for="rest" id="unpaid-label">Break (min)</label>
+          <span id="punch-label" hidden>Unpaid lunch</span>
+          <button type="button" id="change-break" aria-expanded="false" aria-controls="lunch-times">Use lunch times</button>
+        </div>
+        <div class="pair" id="lunch-times" hidden>
+          <label>Lunch out<input id="lunch-out" type="time" /></label>
+          <label>Back in<input id="lunch-in" type="time" /></label>
+        </div>
+        <input id="rest" type="text" inputmode="numeric" value="30" />
+        <div id="break-presets" class="presets" role="group" aria-label="Set break minutes">
           {[0,30,45,60].map(n=><button data-break={n}>{n || 'None'}</button>)}
         </div>
       </div>
@@ -82,6 +91,10 @@ const rows=[6,7,8,9,10,14,22].map(h=>[displayTime(h*60), ...[0,30,60].map(rest=>
         <tbody>{rows.map(([start,...ends])=><tr><th scope="row">{start}</th>{ends.map(end=><td>{end}</td>)}</tr>)}</tbody>
       </table>
       <p>* The shift ends the next day. Times follow the clock. If the clocks change, <a href="/time-duration-calculator/">check elapsed time with dates and zones</a>. Each shift must be shorter than 24 hours. A departure earlier than clock-in counts as the next day.</p>
+      <h2>What time do I clock out after lunch?</h2>
+      <p>Start at 8 AM, take lunch at 12:10 PM and return at 12:52 PM. You’ve worked 4 hours 10 minutes. Add the remaining 3 hours 50 minutes to your return time and you’ll finish eight hours at <strong>4:42 PM</strong>. Leaving at 4:30 PM gives you 7 hours 48 minutes, or 7.8 hours.</p>
+      <p>Choose <strong>Use lunch times</strong> for one unpaid break. On a night shift starting at 10 PM, lunch from 11:50 PM to 12:20 AM puts your eight-hour finish at <strong>6:30 AM</strong> the next day. Times earlier than clock-in count as the next day.</p>
+      <p>Comparing an earlier departure? The calculator deducts only the lunch minutes before you leave. If you enter a single break total instead, it deducts that whole amount. For completed shifts, <a href="/time-card-calculator/#lunch">add up your week with lunch punches</a>.</p>
       <h2>How do I finish a 40-hour week?</h2>
       <p>Subtract completed hours from your goal. If you have 34 hours and 45 minutes, you need <strong>5 hours and 15 minutes</strong>. Start at 9 AM and take a 30-minute unpaid lunch to finish at <strong>2:45 PM</strong>. Leave at 2:30 PM instead and your week totals 39 hours and 45 minutes.</p>
       <p>Use a single week’s hours. If a shift crosses your weekly cutoff, split the time at that cutoff before planning the next week.</p>
@@ -102,6 +115,9 @@ const rows=[6,7,8,9,10,14,22].map(h=>[displayTime(h*60), ...[0,30,60].map(rest=>
   .modes button{padding:8px 2px;background:transparent;border:0}
   .hours button[aria-pressed=true]{background:var(--accent);color:white}
   .hours .inputs p,.hours .memory p{font-size:.94rem;line-height:1.4}
+  .break-mode{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;font-size:.94rem;font-weight:680;margin:-8px 0 -12px}
+  .hours #change-break{background:transparent;border:0;border-radius:6px;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:4px;font-size:.94rem}
+  #rest{margin-top:0}
   #format,.presets{margin-top:-6px}
   .presets{display:flex;gap:6px}
   .presets button{flex:1;padding:8px 2px;font-size:.94rem;min-height:42px}
@@ -134,7 +150,7 @@ const rows=[6,7,8,9,10,14,22].map(h=>[displayTime(h*60), ...[0,30,60].map(rest=>
     th,td{font-size:clamp(.78rem,3.5vw,1rem);padding:12px 3px}
   }
   @media print{
-    .memory,.presets,details,.modes,#format{display:none}
+    .memory,.presets,details,.modes,#change-break,#format{display:none}
     .hours .answer,.hours .answer strong,.hours .answer p{background:white;color:black}
     .hours .notes{display:block}
     table{break-inside:avoid}
