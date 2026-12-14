@@ -95,6 +95,8 @@ Pick the closest example and change any value. Include planning and design in th
 
 ## Three sample software budgets
 
+For an iPhone or Android launch, [compare mobile app costs with a website](/blog/how-much-does-it-cost-to-make-an-app/). The example separates shared development from each store’s release work and fees.
+
 [Build a sample project brief](/custom-software-development/#project-scope) to compare these budgets with and without the integration. You can download the scope and acceptance test to share with a developer.
 
 - **Internal tool.** A shop needs one screen to review incoming orders. Allow 48 hours for the core tool, 12 to read orders from an existing system and 12 to test and train. At the example rate, that’s $9,000 upfront. With $125 a month, year one comes to **$10,500**.

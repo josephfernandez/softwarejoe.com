@@ -1,0 +1,140 @@
+---
+import {defaults,budget,usd} from '../lib/app-cost.mjs';
+const base=budget(defaults);
+const amounts=[['rate','Hourly rate ($)'],['monthly','Upkeep per month ($)']];
+const work=[['core','Shared hours'],['web','Web hours'],['ios','iPhone hours'],['android','Android hours'],['apple','Apple per year ($)'],['play','Google Play once ($)']];
+---
+<p>For a bike shop booking app, my example comes to <strong>$8,500 for the web</strong> or <strong>$12,224 for iPhone and Android</strong> in year one. Both let a customer reserve a repair slot. The extra $3,724 pays for more development and two store accounts.</p>
+<p>These are fictional US budgets at $100 an hour. I’d start with a mobile website if a customer just needs to open a link and book a repair.</p>
+<section id="app-cost" aria-labelledby="app-title">
+  <h2 id="app-title">App development cost calculator</h2>
+  <form hidden novalidate>
+    <div class="pair">
+      {amounts.map(([key,label])=><label>{label}<input type="text" inputmode="decimal" name={key} value={defaults[key]} autocomplete="off" /></label>)}
+    </div>
+    <label class="photo"><input type="checkbox" name="photos" autocomplete="off" /> Let customers attach a photo</label>
+    <p class="hint">A photo adds 12 shared hours and 4 hours per platform in this example.</p>
+    <details>
+      <summary>Edit hours and store fees</summary>
+      <div class="pair">
+        {work.map(([key,label],i)=><label>{label}<input type="text" inputmode={i<4?'numeric':'decimal'} name={key} value={defaults[key]} autocomplete="off" /></label>)}
+      </div>
+      <p class="hint">Shared work covers the design and booking system. Each platform adds its own screen and testing work. Enter zero for any fee you already cover elsewhere.</p>
+    </details>
+  </form>
+  <p id="app-error" role="alert"></p>
+  <div id="app-result">
+    <table aria-label="Alternative launch budgets in US dollars">
+      <thead><tr><th scope="col">Launch</th><th scope="col">Build</th><th scope="col">Year one</th></tr></thead>
+      <tbody>{base.rows.map(r=><tr><th scope="row">{r.name}</th><td>{usd(r.build)}</td><td>{usd(r.year)}</td></tr>)}</tbody>
+    </table>
+    <p id="app-delta" role="status" aria-atomic="true">Adding Android to an iPhone launch costs another {usd(base.delta)} in year one.</p>
+    <details>
+      <summary>Compare three-year totals</summary>
+      <table aria-label="Total build hours and three-year cost">
+        <thead><tr><th scope="col">Launch</th><th scope="col">Hours</th><th scope="col">3 years</th></tr></thead>
+        <tbody>{base.rows.map(r=><tr><th scope="row">{r.name}</th><td>{r.hours}</td><td>{usd(r.three)}</td></tr>)}</tbody>
+      </table>
+      <p class="hint">Each total includes one build, 36 months of upkeep and the applicable store fees. Rates stay flat.</p>
+    </details>
+  </div>
+  <div class="buttons" hidden>
+    <button type="button" id="app-save">Download budget (CSV)</button>
+    <button type="button" id="app-reset">Reset example</button>
+  </div>
+  <noscript>Enable JavaScript to edit or download the example. The tables show the starting budget.</noscript>
+</section>
+<script>
+  import {budget,usd,exportBudget} from '../lib/app-cost.mjs';
+  const root=document.querySelector<HTMLElement>('#app-cost');
+  if(root){
+    const form=root.querySelector('form')!;
+    const inputs=Array.from(form.querySelectorAll('input'));
+    const error=root.querySelector<HTMLElement>('#app-error')!;
+    const results=root.querySelector<HTMLElement>('#app-result')!;
+    const save=root.querySelector<HTMLButtonElement>('#app-save')!;
+    const [first,third]=results.querySelectorAll('tbody');
+    const sent=new Set<string>();
+    function track(event:string){
+      if(!sent.has(event)){
+        sent.add(event);
+        (window as any).gtag?.('event','app_cost_'+event);
+      }
+    }
+    function render(){
+      const data=Object.fromEntries(inputs.map(i=>[i.name,i.type==='checkbox'?i.checked:i.value]));
+      const state=budget(data);
+      for(const input of inputs)input.setAttribute('aria-invalid',String(input.name===state.field));
+      results.hidden=save.disabled=!!state.error;
+      if(state.error){
+        const label=inputs.find(i=>i.name===state.field)!.labels![0].textContent;
+        error.textContent=label+' · '+state.error;
+        return;
+      }
+      error.textContent='';
+      state.rows.forEach((r,i)=>{
+        first.rows[i].cells[1].textContent=usd(r.build);
+        first.rows[i].cells[2].textContent=usd(r.year);
+        third.rows[i].cells[1].textContent=String(r.hours);
+        third.rows[i].cells[2].textContent=usd(r.three);
+      });
+      results.querySelector('#app-delta')!.textContent=state.delta?
+        'Adding Android to an iPhone launch costs another '+usd(state.delta)+' in year one.':
+        'Adding Android costs nothing extra with these settings.';
+      return state;
+    }
+    form.onsubmit=e=>e.preventDefault();
+    form.oninput=e=>{
+      if(!render())return;
+      track('changed');
+      if((e.target as HTMLInputElement).checked)track('photos');
+    };
+    root.querySelector<HTMLButtonElement>('#app-reset')!.onclick=()=>{form.reset();render()};
+    save.onclick=()=>{
+      const state=render();
+      if(!state)return;
+      const url=URL.createObjectURL(new Blob([exportBudget(state)],{type:'text/csv;charset=utf-8'}));
+      const a=document.createElement('a');
+      a.href=url;
+      a.download='app-development-budget.csv';
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),10000);
+      track('csv');
+    };
+    form.hidden=root.querySelector<HTMLElement>('.buttons')!.hidden=false;
+    render();
+    window.addEventListener('pageshow',()=>render());
+  }
+</script>
+<style>
+  #app-cost{margin:22px 0;background:#fffefa;border:1px solid #becfc6;border-radius:20px;padding:clamp(14px,3vw,26px);font-variant-numeric:tabular-nums}
+  #app-cost [hidden]{display:none!important}
+  #app-cost h2{margin:0 0 16px;line-height:1.2;font-size:clamp(1.4rem,3vw,1.72rem)}
+  .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;align-items:end}
+  label{font:700 .96rem/1.4 'DM Sans',sans-serif}
+  .pair input{display:block;width:100%;min-width:0;min-height:46px;padding:8px 10px;font:600 1rem 'DM Sans',sans-serif;border-radius:10px;background:white;color:#123b32;border:1px solid #7c988d;margin-top:4px}
+  .pair input[aria-invalid=true]{border-color:#a52c19}
+  .photo{display:flex;align-items:center;gap:10px;margin-top:12px;min-height:44px;cursor:pointer}
+  .photo input{height:20px;width:20px;flex-shrink:0;accent-color:#12634e}
+  #app-cost .hint{font-size:.96rem;margin:0 0 4px;line-height:1.45}
+  #app-cost .pair+.hint{margin-top:10px}
+  summary{cursor:pointer;font-weight:720;color:var(--accent);padding-block:10px;min-height:44px}
+  #app-cost table{table-layout:fixed;margin:8px 0}
+  #app-cost :is(td,th){padding:10px 8px;text-align:right;white-space:normal;overflow-wrap:anywhere;vertical-align:middle}
+  #app-cost th:first-child{width:34%;text-align:left}
+  #app-cost thead{background:#123b32;color:white}
+  #app-cost thead th{color:white}
+  #app-cost td:last-child{font-weight:750}
+  #app-cost #app-delta{font-size:1rem;line-height:1.5;font-weight:650;color:#124332;padding:12px;background:#e0f1e5;border-radius:10px;margin:12px 0 0}
+  #app-error{color:#9a2d1e;font-weight:650}
+  #app-error:empty{display:none}
+  .buttons{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:12px}
+  button{font:700 1rem 'DM Sans',sans-serif;min-height:44px;background:none;border:0;color:var(--accent);cursor:pointer;padding:8px 0}
+  #app-save{padding:10px 16px;background:var(--accent);color:white;border-radius:24px}
+  button:disabled{opacity:.55}
+  @media(max-width:500px){
+    .pair{gap:10px 8px}
+    #app-cost :is(td,th){font-size:.91rem;padding:10px 3px}
+    #app-cost th:first-child{width:30%}
+  }
+</style>

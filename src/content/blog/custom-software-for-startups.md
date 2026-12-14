@@ -68,6 +68,8 @@ I’ve worked on privacy, security and payments at Meta. Two questions I bring t
 
 ## Custom software for startups: where the money goes
 
+Deciding whether to start on the web or launch in both app stores? Use the [app development cost calculator](/blog/how-much-does-it-cost-to-make-an-app/) to see which work carries over to a second platform.
+
 Suppose the delivery team gets two quotes. These are invented figures for the example. Replace them with actual quotes before making a decision.
 
 - **Existing app** — $150 a month, no setup fee and 10 minutes of staff work per order.

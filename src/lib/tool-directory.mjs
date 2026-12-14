@@ -12,6 +12,7 @@ export const toolGroups = [
   {id: 'pricing-and-costs', name: 'Pricing and costs', items: [
     ["/markup-calculator/", "Profit margin and markup calculator", "Price a job or see how a discount changes your gross profit.", "tools_calc_5"],
     ["/contractor-estimate-template/", "Contractor estimate template", "Build a quote with labor and materials, or print a blank estimate for a job walk.", "tools_estimate"],
+    ["/blog/how-much-does-it-cost-to-make-an-app/", "App development cost calculator", "Price the same booking app for the web, iPhone or Android. Download a three-year budget.", "tools_app_cost"],
     ["/blog/how-much-does-custom-software-cost/#compare-quotes", "Software quote comparison", "See which bid costs less after setup, monthly fees and staff time.", "tools_calc_2"],
     ["/blog/ai-receptionist-vs-answering-service/#answering-cost", "Answering service costs", "Price the same calls by minute, per call or by distinct caller.", "tools_calc_1"],
     ["/blog/ai-chatbot-for-small-business/#chatbot-cost", "Chatbot cost calculator", "Compare two quotes against the same 100 conversations. Download the Excel worksheet.", "tools_calc_8"],

@@ -4,6 +4,10 @@ const guide=(slug,label)=>({href:'/blog/'+slug+'/',label});
 const tool=(slug,label)=>({href:'/'+slug+'/',label});
 
 export const nextSteps={
+  'how-much-does-it-cost-to-make-an-app':[
+    guide('minimum-viable-product','Test whether customers come back before paying for a build'),
+    guide('given-when-then-examples','Write a test for an exception in your booking rules')
+  ],
   'minimum-viable-product':[
     guide('prd-template','Write a one-page brief for your first feature'),
     guide('build-vs-buy-software','Compare a custom build with an existing tool')
