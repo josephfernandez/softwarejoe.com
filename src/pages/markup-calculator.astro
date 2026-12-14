@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ReferenceChart from '../components/ReferenceChart.astro';
 import {fromMargin,fromMarkup} from '../lib/margin-chart.mjs';
+import ToolLoading from '../components/ToolLoading.astro';
 import ToolTrail from '../components/ToolTrail.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -24,7 +25,8 @@ const modes=[['sale','Selling price','Selling price ($)','100'],['margin','Targe
       <p id="batch">Sample machine shop order · Each part costs $36 and sells for $45. A 10% discount cuts gross profit per piece from $9 to $4.50.</p>
       <p id="budget">Sample contractor estimate · At a $3,200 selling price, a 25% gross margin allows $2,400 in costs. A 25% markup allows $2,560.</p>
       <p id="supplier">Sample order · Three walnut shelves for $340 installed. A 25% margin leaves $175 after $80 of labor, or up to $58.33 per shelf.</p>
-      <div id="controls" hidden>
+      <ToolLoading href="#instructions">See the margin formula</ToolLoading>
+      <div id="controls" inert>
         <div class="inputs" id="entry">
           <label>Start with<select id="mode">{modes.map(([k,label])=><option value={k}>{label}</option>)}<option value="budget">Fixed price + target</option></select></label>
           <label id="direct">Cost ($)<input id="cost" type="text" inputmode="decimal" value="80"/></label>
@@ -94,7 +96,7 @@ const modes=[['sale','Selling price','Selling price ($)','100'],['margin','Targe
       </div>
       <noscript>Enable JavaScript to enter your own figures.</noscript>
     </section>
-    <section class="notes">
+    <section class="notes" id="instructions">
       <a href="#chart">Jump to the printable conversion chart ↓</a>
       <h2>How to calculate gross profit margin</h2>
       <p>Subtract the cost of the goods sold from sales, divide the difference by sales and multiply by 100. Use the same quantity for both amounts. For ten parts that cost $360 and sell for $450, the gross margin is ($450 − $360) ÷ $450 × 100 = <strong>20%</strong>.</p>
@@ -168,7 +170,7 @@ const modes=[['sale','Selling price','Selling price ($)','100'],['margin','Targe
   #visit-copy{scroll-margin-top:96px;padding-bottom:14px}
   #shelves,#batch,#budget,#supplier{display:none;scroll-margin-top:96px}
   :is(#shelves,#batch,#budget,#supplier):target:not([hidden]){display:block;padding-bottom:14px}
-  :is(#shelves,#batch,#budget,#supplier):target ~ #controls[hidden] ~ #answer{display:none}
+  :is(#shelves,#batch,#budget,#supplier):target ~ #controls[inert] ~ #answer{display:none}
   @media print{:is(#shelves,#batch,#budget,#supplier):target:not([hidden]){display:none}}
   .inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin-bottom:14px}
   #entry:has(#direct:not([hidden])),#entry:has(#goal-field:not([hidden])){grid-template-columns:1.2fr 1fr 1fr}

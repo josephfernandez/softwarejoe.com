@@ -517,6 +517,6 @@ window.addEventListener('storage',event=>{
 });
 window.addEventListener('pageshow',()=>{loadDraft();render()});
 loadDraft();
-card.hidden=false;
+card.removeAttribute('inert');
 render();
 pasteLink();

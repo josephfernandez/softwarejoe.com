@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolLoading from '../components/ToolLoading.astro';
 import ToolTrail from '../components/ToolTrail.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -21,7 +22,8 @@ const baseline=annual(2027);
       <p>There are <strong>261 weekdays in 2027</strong>. Offices that close on all 12 observed US federal holidays that fall in the calendar year have <strong>249 working days</strong>. Adjust the schedule for your team.</p>
     </header>
     <section class="desk" id="planner" aria-label="Business days and hours">
-      <div id="controls" hidden>
+      <ToolLoading href="#monthly">See workdays by month</ToolLoading>
+      <div id="controls" inert>
         <div class="actions" role="group" aria-label="Calculation">
           <button type="button" aria-pressed="true" id="range">Between dates</button>
           <button type="button" aria-pressed="false" id="offset">Add or subtract</button>
@@ -121,7 +123,7 @@ const baseline=annual(2027);
   summary{font-weight:700;cursor:pointer;min-height:44px;padding:10px 0;color:var(--accent)}
   fieldset{display:flex;gap:0 18px;flex-wrap:wrap;border:0;margin:8px 0 14px}
   legend{font-weight:700}
-  #monthly{margin:28px 0 12px;font-size:1.35rem}
+  #monthly{scroll-margin-top:94px;margin:28px 0 12px;font-size:1.35rem}
   table{border-spacing:0;width:100%;font-size:1rem;background:white;margin:12px 0}
   table :global(:is(th,td)){text-align:right;padding:8px 10px;border-bottom:1px solid var(--border)}
   table :global(th:first-child){text-align:left}

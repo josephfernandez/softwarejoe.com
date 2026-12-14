@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolLoading from '../components/ToolLoading.astro';
 import ToolTrail from '../components/ToolTrail.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -22,7 +23,8 @@ const groups=[0,15,30,45];
       <p>90 minutes is <strong>1.50 hours</strong>. Enter minutes alone, add hours and seconds or <a href="#chart">use the minutes chart</a>.</p>
     </header>
     <div id="column"><noscript>Enable JavaScript to convert a column, or use the minutes table below.</noscript></div>
-    <div class="desk" id="convert" hidden>
+    <ToolLoading href="#chart">Use the minutes chart</ToolLoading>
+    <div class="desk" id="convert" inert>
       <div class="switch" aria-label="Conversion direction" role="group">
         <button type="button" aria-pressed="true" aria-label="Time in hours, minutes and seconds">Time</button>
         <button type="button" aria-pressed="false" aria-label="Decimal hours">Decimal</button>
@@ -57,9 +59,9 @@ const groups=[0,15,30,45];
           <p id="usage"></p>
         </div>
         <div class="result" role="status" aria-atomic="true">
-          <div id="label"></div>
-          <strong id="amount"></strong>
-          <div id="detail"></div>
+          <div id="label">Decimal hours</div>
+          <strong id="amount">—</strong>
+          <div id="detail">Enter a time to see the calculation.</div>
         </div>
       </div>
       <div class="actions">
@@ -340,7 +342,7 @@ const groups=[0,15,30,45];
     desk.scrollIntoView({block:'start'});
   });
   if(new URLSearchParams(location.search).get('example')==='review')loadReview();
-  desk.hidden=false;
+  desk.removeAttribute('inert');
   openColumn();
   render();
   window.addEventListener('pageshow',render);

@@ -1,0 +1,38 @@
+---
+interface Props {
+  href: string;
+}
+const { href } = Astro.props;
+---
+<div class="tool-loading">
+  <div>
+    <strong>Loading calculator…</strong>
+    <a href={href}><slot /></a>
+  </div>
+</div>
+<style>
+  .tool-loading{display:none}
+  /* Keep the real form in the layout until its module enables it. */
+  @media screen and (scripting:enabled){
+    .tool-loading:has(+ [inert]){
+      display:block;position:relative;z-index:1;height:0;order:-3;
+    }
+    .tool-loading>div{
+      position:absolute;top:1rem;left:50%;transform:translateX(-50%);
+      width:max-content;max-width:100%;padding:10px 22px 0;text-align:center;
+      background:white;border:1px solid var(--border);border-radius:16px;
+      box-shadow:0 4px 18px #123b3212;
+    }
+    .tool-loading a{display:grid;align-items:center;min-height:44px}
+    .tool-loading + :global([inert] > *){visibility:hidden}
+    .tool-loading + :global([inert] :is(label,button,.totals,.result,.answer,.pair)){position:relative}
+    .tool-loading + :global([inert] :is(label,button,.totals,.result,.answer,.pair))::after{
+      content:"";position:absolute;inset:3px 0;visibility:visible;
+      border-radius:12px;background:#edf4ef;
+    }
+  }
+  /* Without scripts, go straight to the existing instructions and tables. */
+  @media not screen and (scripting:enabled){
+    .tool-loading + :global([inert]){display:none!important}
+  }
+</style>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolLoading from '../components/ToolLoading.astro';
 import ToolTrail from '../components/ToolTrail.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -21,7 +22,8 @@ const rows=[6,7,8,9,10,14,22].map(h=>[displayTime(h*60), ...[0,30,60].map(rest=>
       <h1>Clock out calculator</h1>
       <p>Find when to leave for one shift or a weekly goal. Count only unpaid breaks.</p>
     </header>
-    <div class="desk" id="planner" hidden>
+    <ToolLoading href="#instructions">See the eight-hour chart</ToolLoading>
+    <div class="desk" id="planner" inert>
       <div class="inputs">
         <div class="modes" role="group" aria-label="Hours to reach">
           <button aria-pressed="true" id="single">One shift</button>
@@ -82,7 +84,7 @@ const rows=[6,7,8,9,10,14,22].map(h=>[displayTime(h*60), ...[0,30,60].map(rest=>
       </div>
     </div>
     <noscript>Enable JavaScript to customize your shift or use the eight-hour chart below.</noscript>
-    <section class="notes">
+    <section class="notes" id="instructions">
       <h2>When does an 8-hour shift end?</h2>
       <p>Clock in at <strong>8 AM</strong> and work eight hours. You finish at <strong>4 PM</strong> with no unpaid break, <strong>4:30 PM</strong> with a 30-minute unpaid lunch or <strong>5 PM</strong> with an hour off the clock. Add multiple unpaid breaks together.</p>
       <table>
@@ -121,6 +123,7 @@ const rows=[6,7,8,9,10,14,22].map(h=>[displayTime(h*60), ...[0,30,60].map(rest=>
   #format,.presets{margin-top:-6px}
   .presets{display:flex;gap:6px}
   .presets button{flex:1;padding:8px 2px;font-size:.94rem;min-height:42px}
+  #planner[inert] .answer{min-height:11rem}
   .hours .answer{background:#123b32;color:#d6eddf;padding:20px 24px;border-radius:16px;font-weight:650}
   .answer strong{display:block;font-size:clamp(2.2rem,5vw,3.35rem);color:#ffdc7a;letter-spacing:-.045em;line-height:1.18;margin:4px 0}
   .hours .answer p{color:#fff;margin-top:10px;line-height:1.45;font-size:1rem;font-weight:500}

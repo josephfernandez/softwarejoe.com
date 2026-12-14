@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolLoading from '../components/ToolLoading.astro';
 import ToolTrail from '../components/ToolTrail.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -17,7 +18,8 @@ const description='Find elapsed hours, minutes and seconds between two times. Se
       <h1>Time duration calculator</h1>
       <p>How much time passed? Enter two times, or add dates for a trip, a longer span or a clock change.</p>
     </header>
-    <section class="desk" id="duration" aria-label="Calculate elapsed time" hidden>
+    <ToolLoading href="#instructions">See a worked example</ToolLoading>
+    <section class="desk" id="duration" aria-label="Calculate elapsed time" inert>
       <div class="modes" role="group" aria-label="Calculation">
         <button id="simple" aria-pressed="true">Two times</button>
         <button id="dated" aria-pressed="false">Dates &amp; zones</button>
@@ -59,7 +61,7 @@ const description='Find elapsed hours, minutes and seconds between two times. Se
       <textarea id="manual" aria-label="Copy result manually" readonly hidden></textarea>
     </section>
     <noscript>The interactive version uses JavaScript. The examples below show how to calculate the difference by hand.</noscript>
-    <section class="notes">
+    <section class="notes" id="instructions">
       <div id="examples" hidden>
         <h2>Try a worked example</h2>
         <div class="actions" role="group" aria-label="Example times">
@@ -107,6 +109,7 @@ const description='Find elapsed hours, minutes and seconds between two times. Se
   .hours .check{display:flex;align-items:center;min-height:46px;gap:8px;cursor:pointer}
   .hours .check input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--accent)}
   .hours .help{font-size:.95rem;margin:9px 0 0}
+  #duration[inert] #answer{min-height:20rem}
   .result{background:#123b32;color:#def5eb;display:grid;align-items:center;grid-template-columns:1fr 1.4fr;gap:14px;padding:22px 24px;margin:18px 0;border-radius:16px;font-weight:600;line-height:1.32;overflow-wrap:anywhere}
   .result strong{color:#ffdc7a;display:block;font-size:clamp(1.85rem,4vw,2.6rem);margin:4px 0;line-height:1.15;letter-spacing:-.045em}
   .numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}

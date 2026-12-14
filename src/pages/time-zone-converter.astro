@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolLoading from '../components/ToolLoading.astro';
 import ToolTrail from '../components/ToolTrail.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -25,7 +26,8 @@ const examples = [
       <h1>Time zone converter</h1>
       <p>Compare two cities and find a meeting time that works for both.</p>
     </header>
-    <section id="converter" class="desk" aria-label="Convert a local time" hidden>
+    <ToolLoading href="#instructions">See a meeting example</ToolLoading>
+    <section id="converter" class="desk" aria-label="Convert a local time" inert>
       <div class="places">
         <label>From<select id="origin"></select></label>
         <button id="swap" aria-label="Swap cities" title="Swap cities">⇄</button>
@@ -100,7 +102,7 @@ const examples = [
       </div>
     </section>
     <noscript>Enable JavaScript to compare your own cities. The March schedule below works without it.</noscript>
-    <section class="notes">
+    <section class="notes" id="instructions">
       <h2>Why did my 2 PM meeting move to 1 PM?</h2>
       <p>Suppose you’re in London and a client in New York books Mondays at 9 AM their time. In March 2027, two of your calls land an hour early. The client’s calendar still says 9 AM.</p>
       <table>
@@ -146,6 +148,8 @@ const examples = [
   .format{display:flex;align-items:center;gap:8px;height:46px;padding-inline:6px}
   .format input{margin:0;min-height:0;width:19px;height:19px;accent-color:var(--accent)}
   #ambiguity,.actions{margin-top:16px}
+  #converter[inert] .pair{min-height:11rem}
+  #converter[inert] #weekly{min-height:5rem}
   .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#123b32;border-radius:16px;text-align:center;padding:22px 12px 14px;color:#e0f2e9;margin:20px 0}
   .pair div{overflow-wrap:anywhere}
   .pair div:nth-child(2){border-left:1px solid #ffffff42}

@@ -297,7 +297,7 @@ function openMeeting(){
     el('converter').scrollIntoView({behavior:'instant'});
   }
 }
-el('converter').hidden=false;
+el('converter').removeAttribute('inert');
 el('example').hidden=false;
 el('directions').hidden=false;
 el('coast-example').hidden=false;

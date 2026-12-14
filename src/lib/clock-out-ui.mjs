@@ -191,4 +191,4 @@ try{
   }
 }catch{ /* The calculator also works with storage disabled. */ }
 mode(false,false);
-el('planner').hidden=false;
+el('planner').removeAttribute('inert');

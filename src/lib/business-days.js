@@ -84,6 +84,6 @@ el('export').onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(url),10000);
   window.gtag?.('event','business_days_csv');
 };
-el('controls').hidden=false;
+el('controls').removeAttribute('inert');
 render();
 window.addEventListener('pageshow',render);

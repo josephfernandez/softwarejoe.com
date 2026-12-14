@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import TimeCardPrint from '../components/TimeCardPrint.astro';
 import Visit from '../components/Visit.astro';
 import FormPreview from '../components/FormPreview.astro';
+import ToolLoading from '../components/ToolLoading.astro';
 import ToolTrail from '../components/ToolTrail.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -20,7 +21,8 @@ const description='Calculate weekly or biweekly hours with lunch breaks and over
       <p>Total hours after breaks. Print with or without pay.</p>
     </header>
     <noscript>Enable JavaScript to total your time card or use the <a href="/time-to-decimal/#chart">minutes chart</a> by hand.</noscript>
-    <div class="desk" id="card" hidden>
+    <ToolLoading href="#instructions">See a sample shift</ToolLoading>
+    <div class="desk" id="card" inert>
       <div class="layouts" aria-hidden="true">
         <span id="week"></span><span id="lunch"></span>
         <span id="two-weeks"></span><span id="two-weeks-lunch"></span>
@@ -124,7 +126,7 @@ const description='Calculate weekly or biweekly hours with lunch breaks and over
       <p class="privacy">A draft saves only shifts in this browser. A downloaded CSV includes your pay settings. <a href="#reuse-help">Reopen a card or share a blank layout</a>.</p>
     </div>
     <TimeCardPrint />
-    <section class="notes">
+    <section class="notes" id="instructions">
       <p class="templates">Still on the clock? <a href="/clock-out-calculator/" data-cta="timecard_finish">Find when to clock out.</a> Prefer a blank form? <a href="/timesheet-template/" data-cta="timecard_forms">Get weekly and biweekly timesheets in Excel or PDF.</a></p>
       <h2>How to calculate time worked with a lunch break</h2>
       <p>Clock in at 8:15 AM and out at 4:45 PM. Lunch from noon to 12:45 PM leaves <strong>7 hours and 45 minutes, or 7.75 hours</strong>. Enter 45 break minutes or turn on Lunch times and enter when you left and returned. With punches on, an extra 15 unpaid minutes brings the total to 7.5 hours.</p>
@@ -211,6 +213,7 @@ const description='Calculate weekly or biweekly hours with lunch breaks and over
   .paste-actions{justify-content:start;align-items:center;margin-top:12px;gap:8px 20px}
   @media print{#card #paste-box{display:none}}
   #card .totals{margin-top:2px}
+  #card[inert] :is(.totals strong,.day):empty::before{content:"\00a0"}
   #card:not(.punches) .lunch{display:none}
   .punches :is(.grid-head,.row){grid-template-columns:1fr repeat(4,1.25fr) .92fr .82fr;gap:0 8px}
   .punches .row input{padding-inline:5px}

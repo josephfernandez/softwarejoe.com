@@ -197,6 +197,7 @@ el('copy').onclick=async()=>{
   }
 };
 el('zone-source').onclick=()=>track('source');
-el('duration').hidden=el('examples').hidden=el('try-fall').hidden=false;
+el('duration').removeAttribute('inert');
+el('examples').hidden=el('try-fall').hidden=false;
 configure(false);
 update();
