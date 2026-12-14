@@ -7,10 +7,10 @@ import { studies, rounding, weekdays } from '../studies';
 import { tests, followUpRecord, type Kind } from '../recovery';
 const updates=(Object.keys(tests) as Kind[]).map(followUpRecord);
 const experiments: Record<string,string> = {voice:'Voice testing',document:'Invoice OCR',webhook:'Webhook retries'};
-const topics: Record<string,string> = {...experiments,firms:'Business counts',months:'Monthly hours',formats:'AI tokens',pickups:'Startup MVP',rates:'Developer rates',ventura:'Ventura County',barriers:'AI barriers',admin:'Office costs',industry:'AI by industry',trades:'Trade jobs',tasks:'AI tasks'};
+const topics: Record<string,string> = {...experiments,usage:'AI usage',firms:'Business counts',months:'Monthly hours',formats:'AI tokens',pickups:'Startup MVP',rates:'Developer rates',ventura:'Ventura County',barriers:'AI barriers',admin:'Office costs',industry:'AI by industry',trades:'Trade jobs',tasks:'AI tasks'};
 const publication=(date='2026-12-12')=>new Date(date).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
 const title = 'Small Business Software Research & Tests | Software Joe';
-const description = 'Compare software developer rates, order processing, invoice scans and voice assistants. Explore 19 datasets with downloadable results and Python code.';
+const description = 'Compare software developer rates, order processing, invoice scans and voice assistants. Explore 20 datasets with downloadable results and Python code.';
 ---
 <BaseLayout title={title} description={description} image="/og/research.png">
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify({

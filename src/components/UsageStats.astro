@@ -1,0 +1,74 @@
+---
+import {readFileSync} from 'node:fs';
+import names from '../lib/employer-counts.json';
+const sizes=['1 to 4','5 to 9','10 to 19','20 to 49','50 to 99','100 to 249','250 or more'];
+const states='AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
+const categories=[
+  {label:'National',options:[['national-US','All US employers in scope']]},
+  {label:'Employees',options:sizes.map((s,i)=>['size-'+'ABCDEFG'[i],s+' employees'])},
+  {label:'State or territory',options:[...names.areas.slice(1).map(([,label],i)=>['state-'+states[i],label]),['state-PR','Puerto Rico'],['state-XX','Multiple states']]},
+  {label:'Industry',options:[...names.sectors.slice(1).filter(([code])=>Number(code.slice(0,2))<90).map(([code,label])=>['sector-'+code.slice(0,2),label]),['sector-XX','Multiple sectors']]}
+];
+const periods=[['202624','Nov 2–15, 2026'],['202623','Oct 19 – Nov 1, 2026'],['202622','Oct 5–18, 2026']];
+const rows:Record<string,string[]>= {};
+for(const line of readFileSync('public/ai-usage-2026.csv','utf8').trim().split(/\r?\n/).slice(1)){
+  const [scope,code,period,,,,id,...values]=line.split(',');
+  rows[[scope,code,period,id].join('-')]=values;
+}
+const pair=['Business used AI','Employees used generative AI'];
+const initial=pair.map((_,i)=>rows['national-US-202624-'+(i+7)]);
+---
+<p>How many businesses use AI? An estimated <strong>24.6%</strong> of US employers in the Census survey used AI in a business function during November 2–15, 2026. Ask about employees using generative AI for work and the estimate rises to <strong>27.9%</strong>. Both percentages count businesses.</p>
+<section id="usage" aria-label="Compare two Census measures of AI use">
+  <div class="pick" hidden>
+    <label>Compare a group<select id="usage-group">
+      {categories.map(({label,options})=><optgroup label={label}>{options.map(([id,name])=><option value={id}>{name}</option>)}</optgroup>)}
+    </select></label>
+    <label>Reference period<select id="usage-period">{periods.map(([id,label])=><option value={id}>{label}</option>)}</select></label>
+  </div>
+  <div role="status" aria-atomic="true" class="bars">
+    <b id="usage-caption">All US employers in scope · Nov 2–15, 2026</b>
+    {pair.map((name,i)=><div class="reading">
+      <div><span>{name}</span><strong>{initial[i][0]}%</strong></div>
+      <div class="rail" aria-hidden="true"><i style={'width:'+initial[i][0]+'%'}></i></div>
+      <small>Standard error · {initial[i][1]} percentage points</small>
+    </div>)}
+    <p id="usage-diff">The employee question came in 3.3 percentage points higher.</p>
+  </div>
+  <div class="actions">
+    <button id="usage-copy" hidden>Copy figures and source</button>
+    <a href="/ai-usage-2026.csv" download data-cta="usage_csv">Download data (CSV)</a>
+  </div>
+  <p id="usage-feedback" role="status"></p>
+  <textarea id="usage-manual" aria-label="Figures to copy" rows="6" readonly hidden></textarea>
+  <small>US Census Bureau · Business Trends and Outlook Survey · Share of employers answering yes. Each bar runs from 0 to 100%.</small>
+  <script is:inline id="usage-data" type="application/json" set:html={JSON.stringify(rows)}></script>
+</section>
+<noscript>Use the data file for all groups and dates. The table below shows the November figures by size.</noscript>
+<script>
+  import '../lib/usage-stats.mjs';
+</script>
+<style>
+  #usage{padding:clamp(12px,3vw,24px);border:1px solid var(--border);background:white;border-radius:20px;margin:1.35rem 0;line-height:1.4;font-size:1rem}
+  #usage [hidden]{display:none}
+  .pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.74fr);gap:12px;margin-bottom:16px}
+  label{display:block;min-width:0;font-weight:700}
+  select,button,textarea{display:block;width:100%;font:600 1rem/1.3 'DM Sans',sans-serif;border:1px solid #80998d;border-radius:10px;padding:10px;min-height:46px;background:white;color:var(--text)}
+  select{margin-top:5px}
+  button{width:auto;background:var(--accent);color:white;border-color:transparent;cursor:pointer;border-radius:24px;padding-inline:18px}
+  button:hover{background:var(--accent-hover)}
+  .bars{padding:clamp(14px,3vw,24px);border-radius:15px;background:#103d33;color:white;font-variant-numeric:tabular-nums}
+  .bars b{color:#cbecde;overflow-wrap:anywhere}
+  .reading{margin-top:18px}
+  .reading>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
+  .reading strong{font-size:clamp(1.24rem,4vw,1.75rem);letter-spacing:-.035em;color:white}
+  .rail{margin:5px 0;background:#41665b;height:13px;border-radius:6px;overflow:hidden}
+  .rail i{display:block;height:100%;background:#87ebbe}
+  .reading+.reading .rail i{background:#ffdb85}
+  #usage .bars p{color:white;font-size:1rem;border-top:1px solid #57766c;padding-top:12px;margin:15px 0 0}
+  small{font-size:.9rem}
+  .bars small{color:#d1e7e1}
+  .actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:16px 0}
+  #usage-feedback:empty{display:none}
+  @media(max-width:570px){.pick{grid-template-columns:1fr}.reading>div:first-child{flex-wrap:wrap;gap:2px 8px}}
+</style>

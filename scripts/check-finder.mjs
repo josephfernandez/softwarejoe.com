@@ -19,6 +19,8 @@ for (const [url,kind,title,tags] of index) {
   if (fragment) assert(html.includes('id="'+fragment+'"'));
 }
 const cases={
+  'ai usage statistics':'/blog/ai-usage-statistics/',
+  'how many companies use ai':'/blog/ai-usage-statistics/',
   'how many small businesses in the us':'/blog/small-business-statistics/',
   'small business statistics':'/blog/small-business-statistics/',
   'minimum viable product':'/blog/minimum-viable-product/',

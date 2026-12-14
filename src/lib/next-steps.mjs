@@ -28,6 +28,10 @@ export const nextSteps={
     guide('how-to-use-ai-in-your-business','Check an AI draft against the original customer email'),
     guide('how-does-ai-work','See how training examples change an AI prediction')
   ],
+  'ai-usage-statistics':[
+    guide('ai-adoption-barriers','See why employers said they had no plans to use AI'),
+    guide('small-business-statistics','Compare employer counts across states and industries')
+  ],
   'ai-adoption-business-tasks':[
     guide('ai-readiness-assessment','Check whether a task is ready for an AI trial'),
     guide('ai-voice-agent-testing','Test how a voice agent handles a correction')

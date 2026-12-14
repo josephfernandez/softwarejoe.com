@@ -23,6 +23,15 @@ export const rounding = {
 };
 export const studies = [
   {
+    slug:'ai-usage-statistics',id:'usage',heading:'AI usage statistics for US businesses in 2026',
+    source:'Census Bureau · Business Trends and Outlook Survey · December 3, 2026',
+    original:'https://www.census.gov/hfp/btos/data_downloads',
+    finding:'21 of 21',sub:'Size and period comparisons with a higher estimate for employee use',
+    description:'Compare business use of AI with employee use of generative AI across three survey periods by size, state and sector.',
+    caveat:'Both estimates count employers. The difference cannot tell you how many people used an unapproved tool.',
+    csv:'ai-usage-2026.csv',code:'ai-usage-2026.py.txt',period:'2026-10-05/2026-11-15',published:'2026-12-14'
+  },
+  {
     slug:'small-business-statistics',id:'firms',heading:'US small business statistics by state and industry',
     source:'Census Bureau · 2022 Statistics of U.S. Businesses',
     original:'https://www.census.gov/data/datasets/2022/econ/susb/2022-susb.html',

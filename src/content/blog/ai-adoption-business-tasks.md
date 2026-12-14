@@ -24,6 +24,8 @@ For a separate question about how many firms operate in a market, [look up emplo
 
 ## Read the denominator first
 
+For a more recent two-week measure, [compare November 2026 AI usage statistics](/blog/ai-usage-statistics/). A question about any business use and one about employees using generative tools can produce different estimates.
+
 To understand what holds teams back, [compare the reasons businesses gave for having no plans to use AI](/blog/ai-adoption-barriers/). That question covers a narrower group of employers.
 
 The national gap of **6.7 percentage points** comes from subtracting 7.6 from 14.3. Some firms may have used AI in both departments. We can’t tell from these totals how many used it only for marketing. We also can’t tell whether a person reviewed each reply or an assistant spoke directly to customers.

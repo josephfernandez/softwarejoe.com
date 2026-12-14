@@ -13,6 +13,7 @@ import MoonModel from '../../components/MoonModel.astro';
 import SmallBusinessAI from '../../components/SmallBusinessAI.astro';
 import ChatbotCost from '../../components/ChatbotCost.astro';
 import BuildBuy from '../../components/BuildBuy.astro';
+import UsageStats from '../../components/UsageStats.astro';
 import Pickups from '../../components/Pickups.astro';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
 import IndustryWorksheet from '../../components/IndustryWorksheet.astro';
@@ -55,6 +56,7 @@ const followUp=(Object.keys(tests) as Kind[]).find(k=>tests[k].slug===post.id);
   {post.id === 'how-to-use-ai-in-your-business' && <SmallBusinessAI />}
   {post.id === 'ai-chatbot-for-small-business' && <ChatbotCost />}
   {post.id === 'build-vs-buy-software' && <BuildBuy />}
+  {post.id === 'ai-usage-statistics' && <UsageStats />}
   {post.id === 'custom-software-for-startups' && <Pickups />}
   {post.id === 'automate-order-entry' && <OfficeDemo mode="order" />}
   {worksheet && <IndustryWorksheet kind={worksheet} />}

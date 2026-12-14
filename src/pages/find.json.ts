@@ -47,6 +47,7 @@ const extras: Record<string,string> = {
   'what-are-ai-agents': 'how do ai agents work agentic artificial intelligence explained movie tickets seats simulator tools vs chatbot workflow small business examples',
   'how-does-ai-work': 'how ai works artificial intelligence explained generative language models llm tokens predict predictor prediction next word machine learning text playground experiment moon cheese chatbot invent delivery date hallucination hallucinations generate reply attention llms large learn context',
   'how-much-does-custom-software-cost': 'pricing prices price budget custom integration cost development rates software project quote comparison bids request quotation rfq template sample example word download',
+  'ai-usage-statistics': 'how many companies use ai percentage employers business statistics adoption state industry sector size census workers employees generative',
   'small-business-statistics': 'how many small businesses are there in the us employer firms by state industry market size employees establishments census',
   'how-many-hours-in-a-month': 'monthly work hours weekdays per month business days month planner schedule 160 173 174 720 744',
   'how-many-business-days-in-a-year': 'working hours in a year work hours annual days PTO planning vacation calculator 4 day week weekday 2080',

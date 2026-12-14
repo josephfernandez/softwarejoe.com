@@ -1,0 +1,68 @@
+"""Recreate the Nov 2026 comparison from four Census BTOS files.
+Requires Python 3.10+ and openpyxl 3.1.5. Download National.xlsx,
+Employment Size Class.xlsx, State.xlsx and Sector.xlsx into one directory
+from https://www.census.gov/hfp/btos/data_downloads and run
+    python ai_usage.py /path/to/directory > ai-usage-2026.csv
+No network access needed. Newer Census files may contain revisions.
+https://softwarejoe.com/blog/ai-usage-statistics/
+"""
+import csv
+from pathlib import Path
+import sys
+import openpyxl
+
+PERIODS = ('202624', '202623', '202622')
+BOOKS = {'national': 'National', 'size': 'Employment Size Class',
+         'state': 'State', 'sector': 'Sector'}
+ANSWERS = ('Yes', 'No', 'Do not know')
+
+def values(book, tab, national):
+    rows = book[tab].values
+    headers = next(rows)
+    i = headers.index('Question ID')
+    columns = [headers.index(period) for period in PERIODS]
+    data = {}
+    for row in rows:
+        if row[i] not in (7, 8):
+            continue
+        if ('business functions' if row[i]==7 else 'work-related tasks') not in row[i+1]:
+            raise ValueError('Survey wording changed')
+        answer = row[i+3]
+        if answer not in ANSWERS:
+            raise ValueError(answer)
+        group = 'US' if national else str(row[0])
+        for period, col in zip(PERIODS, columns):
+            key = (group, period, row[i], answer)
+            if key in data:
+                raise ValueError(key)
+            value = row[col]
+            if value != 'S':
+                if not value.endswith('%') or not 0 <= float(value[:-1]) <= 100:
+                    raise ValueError(value)
+                value = value[:-1]
+            data[key] = value
+    return data
+
+def extract(folder):
+    for scope, title in BOOKS.items():
+        book = openpyxl.load_workbook(folder/(title+'.xlsx'), read_only=True, data_only=True)
+        dates = {str(r[3]): [v.date().isoformat() for v in r[6:9]]
+                 for r in book['Collection and Reference Dates'].values if str(r[3]) in PERIODS}
+        estimates = values(book, 'Response Estimates', scope=='national')
+        errors = values(book, 'Response Standard Errors', scope=='national')
+        book.close()
+        if estimates.keys() != errors.keys():
+            raise ValueError('Mismatched estimate and error rows')
+        for group in sorted({k[0] for k in estimates}):
+            for period in PERIODS:
+                for question in (7, 8):
+                    result = [scope,group,period,*dates[period],question]
+                    for answer in ANSWERS:
+                        key = (group,period,question,answer)
+                        result.extend((estimates[key],errors[key]))
+                    yield result
+
+if __name__ == '__main__':
+    out = csv.writer(sys.stdout,lineterminator='\n')
+    out.writerow('scope code period start end published question yes_pct yes_se_pp no_pct no_se_pp unknown_pct unknown_se_pp'.split())
+    out.writerows(extract(Path(sys.argv[1])))
