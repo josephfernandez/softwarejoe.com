@@ -48,7 +48,7 @@ If the software itself is the product, the first test might be a working prototy
 
 ## Start with an MVP you can test on real orders
 
-For the delivery startup above, I’d limit the minimum viable product (MVP) to one decision a dispatcher makes every day.
+For the delivery startup above, I’d limit the minimum viable product (MVP) to one decision a dispatcher makes every day. If you’re still testing demand, try the [bakery MVP example](/blog/minimum-viable-product/) first. You can measure repeat orders before paying for a build.
 
 - **Keep** the order form, spreadsheet and messaging provider.
 - **Build** a small review screen that groups pickups by shop and order number. Show the dispatcher which locations are ready and whether a confirmation is waiting to go out.

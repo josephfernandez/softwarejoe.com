@@ -8,6 +8,8 @@ export function findPages(index, input) {
   const all = words(input);
   const preferred = new Map([
     ['hire joe','/#book'], ['get a quote','/#book'], ['about','/about/'], ['about joe','/about/'],
+    ['mvp','/blog/minimum-viable-product/'], ['what is an mvp','/blog/minimum-viable-product/'],
+    ['mvp examples','/blog/minimum-viable-product/'],
     ['custom software development','/custom-software-development/'],
     ['ai for small business','/blog/how-to-use-ai-in-your-business/'],
     ['ai receptionist for small business','/ai-assistant-setup/'],

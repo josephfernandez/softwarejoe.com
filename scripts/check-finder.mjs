@@ -19,6 +19,11 @@ for (const [url,kind,title,tags] of index) {
   if (fragment) assert(html.includes('id="'+fragment+'"'));
 }
 const cases={
+  'minimum viable product':'/blog/minimum-viable-product/',
+  'what is an mvp':'/blog/minimum-viable-product/',
+  'mvp':'/blog/minimum-viable-product/',
+  'startup mvp':'/blog/custom-software-for-startups/',
+  'mvp examples':'/blog/minimum-viable-product/',
   'time clock calculator':'/time-card-calculator/',
   'timesheet calculator':'/time-card-calculator/',
   'time clock conversion chart':'/time-to-decimal/',

@@ -9,6 +9,8 @@ relatedHubLabel: "Compare project scopes with Joe"
 
 ## How to write a PRD for a first release
 
+Still deciding whether anyone will use the product? [Run a minimum viable product test](/blog/minimum-viable-product/) before you write the requirements.
+
 When I read a first draft, I look for a moment where two reasonable developers could build different things. “Two scans” sounds precise. One developer might count events. Another might count counters. The two versions agree on the happy path, so a typical demo won’t settle it.
 
 1. **Describe one incident.** What did the customer see? What did they expect? In the example, someone made an unnecessary trip.

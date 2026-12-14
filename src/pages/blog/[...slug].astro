@@ -15,6 +15,7 @@ import IndustryWorksheet from '../../components/IndustryWorksheet.astro';
 import OfficeDemo from '../../components/OfficeDemo.astro';
 import Readiness from '../../components/Readiness.astro';
 import TradeEmployment from '../../components/TradeEmployment.astro';
+import MvpTrial from '../../components/MvpTrial.astro';
 import AdoptionStudy from '../../components/AdoptionStudy.astro';
 import FieldResearch from '../../components/FieldResearch.astro';
 import Benchmark from '../../components/Benchmark.astro';
@@ -63,5 +64,6 @@ const followUp=(Object.keys(tests) as Kind[]).find(k=>tests[k].slug===post.id);
   {post.id === 'given-when-then-examples' && <Acceptance />}
   {post.id === 'what-is-a-token-in-ai' && <TokenCounter />}
   {post.id === 'prd-template' && <ProductBrief />}
+  {post.id === 'minimum-viable-product' && <MvpTrial />}
   <Content />
 </ArticleLayout>
