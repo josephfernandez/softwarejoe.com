@@ -19,7 +19,9 @@ export function findPair(map,limit){
   return pairs.sort((a,b)=>a.total-b.total || a.offset-b.offset)[0] ?? null;
 }
 
-export function start({limit=30,race=true,lost=true}={}){
+export const outcomes=['confirmed','failed','pending'];
+export function start({limit=30,race=true,lost=true,desk='confirmed'}={}){
+  if(!outcomes.includes(desk))throw new RangeError('Unknown ticket desk outcome');
   if(![20,24,30].includes(limit))throw new RangeError('Choose a listed limit');
   let map=rows.map(r=>({...r,free:[...r.free]}));
   let receipt=null;
@@ -32,6 +34,7 @@ export function start({limit=30,race=true,lost=true}={}){
       map=map.map(r=>({...r,free:r.free.filter(n=>r.id+n!==pair.seats[0])}));
       return 'taken';
     }
+    if(lost && desk!=='confirmed')return 'timeout';
     receipt={...pair,reference};
     map=map.map(r=>({...r,free:r.free.filter(n=>!pair.seats.includes(r.id+n))}));
     return lost?'timeout':'booked';
@@ -58,7 +61,11 @@ export function start({limit=30,race=true,lost=true}={}){
     return {...current,log:[...log]};
   }
   function step(action){
-    if(action==='approve' && current.stage==='approve'){
+    if(action==='decline' && current.stage==='approve'){
+      log.push('Declined · No booking request for '+current.pair.seats.join(' + ')+'.');
+      current={stage:'declined',map,pair:null,title:'You said no',
+        detail:'The agent stops. No tickets were booked. It cannot pick other seats without asking.'};
+    }else if(action==='approve' && current.stage==='approve'){
       const pair=current.pair;
       const response=reserve(pair);
       if(response==='taken'){
@@ -72,7 +79,15 @@ export function start({limit=30,race=true,lost=true}={}){
       }else current=confirmed(pair);
     }else if(action==='check' && current.stage==='check'){
       log.push('Look up · Check the ticket desk for '+reference+'.');
-      current=confirmed(receipt);
+      if(desk==='pending'){
+        log.push('Pending · The desk is still processing '+reference+'. Hand it to a person.');
+        current={...current,stage:'pending',title:'Still waiting on '+reference,
+          detail:'The desk is still processing this request. Ask a person to check the same reference. A second order could book twice.'};
+      }else if(desk==='failed'){
+        log.push('Failed · The desk confirmed that '+reference+' failed. No tickets. Stop.');
+        current={stage:'failed',map,pair:null,title:'No tickets booked',
+          detail:'The desk says '+reference+' failed. Check availability again and ask before making another attempt.'};
+      }else current=confirmed(receipt);
     }
     return view();
   }

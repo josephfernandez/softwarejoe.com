@@ -1,8 +1,9 @@
 ---
 title: "What Are AI Agents? Try a Movie Ticket Experiment"
-description: "See how an AI agent chooses tools, handles a missing confirmation and knows when to stop. Change the budget and try 12 scenarios in a movie theater simulation."
+description: "Try an AI agent simulation. Approve or decline movie tickets, trace three missing replies and download eight practical test cases for your own agent."
 focusKeyword: "AI agents"
 publishDate: 2026-12-13
+updatedDate: 2026-12-14
 ---
 
 ## How does an AI agent work?
@@ -15,6 +16,18 @@ A language model can suggest the next action. The surrounding software decides w
 4. **Verify.** This time the desk records the booking and the reply goes missing. Looking up the original reference, J-104, turns up one booking. That’s enough to stop.
 
 Try changing the limit to **$24**. The first pair still fits. Once B3 goes, the agent has to come back empty-handed. Completing every booking would make a poor measure of success here.
+
+## What should an AI agent do if a tool stops responding?
+
+A spinning button tells you that you’re waiting. It tells you nothing about whether you own the tickets. Here are three ways the same $24 request can end.
+
+Open any case, approve B3 and B4, then choose **Look up booking**. All three start with the same missing reply. Only the ticket desk’s answer changes.
+
+- **[Confirmed](?case=confirmed#cinema)**. Show the receipt for one booking.
+- **[Failed](?case=failed#cinema)**. Report the failure. Get fresh availability and permission before trying again.
+- **[Still pending](?case=pending#cinema)**. Give a person the reference J-104 to check. A second purchase could book twice.
+
+Now [decline the replacement seats](?case=switch#cinema). Approve the $24 pair, then say no to the $30 pair. The agent has enough money for the new seats. Does it stop when you ask?
 
 ## What makes this different from a chatbot or a workflow?
 
@@ -36,4 +49,6 @@ I’d start with permission to **read the records and draft a reply**. I’d hav
 
 I’d try a missing record, two plausible matches and a reply that never arrives. For each one I’d check the actual records after the test. A confident “you’re booked” means very little if the calendar is empty or the same job appears twice.
 
-In this experiment the reference always resolves after one lookup. A real service might still be processing the request. If I couldn’t establish the outcome, I’d show it as pending and ask someone to check before creating another order. [Replay a lost confirmation](/api-integration-services/#office-demo) to see how that problem looks between two business apps.
+<a id="ticket-tests" href="/ai-agent-tests.csv" download>Download eight AI agent test cases (CSV)</a>. Each row has a link to start the test, the buttons to use and the outcome I expect. Use the blank column to record what your own system does with test data.
+
+For a repair shop, swap the seats for an appointment and the ticket reference for a job number. Ask the dispatcher to verify the number of visits on the calendar. [Replay a lost confirmation](/api-integration-services/#office-demo) to see what the two business apps record.

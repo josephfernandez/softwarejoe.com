@@ -100,6 +100,8 @@ A mistake can pass from tool to tool. If the first summary says “walnut confir
 
 The same principle applies to a phone assistant. The [five-call receptionist test](/blog/how-to-test-an-ai-receptionist/) checks what the office receives after someone changes a request.
 
+What if an AI agent can book the visit and the calendar never replies? [Try the pending booking test](/blog/what-are-ai-agents/?case=pending#cinema). Approve the request and look it up. I’d want the agent to give the dispatcher a reference to check before anyone tries again.
+
 ## How to use AI without wasting money
 
 [Download the ten-message test sheet (CSV)](/ai-email-trial.csv). Each row contains a fictional customer request, the expected response and a mistake to watch for. Use the [prompts without answers](/ai-email-prompts.txt) in separate chats. For a fair comparison, give each tool the same messages. [Save a scorecard](#email-trial) for each one.

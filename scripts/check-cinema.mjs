@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {rows,findPair,start} from '../src/lib/cinema.mjs';
+import {cases as examples,settingsFor} from '../src/lib/ticket-cases.mjs';
 import {findPages} from '../src/lib/find.mjs';
 
 const slug='what-are-ai-agents';
@@ -83,10 +84,46 @@ for(const limit of [20,24,30])for(const race of [false,true])for(const lost of [
 assert.equal(cases,12);
 assert.throws(()=>start({limit:31}),RangeError);
 const read=name=>readFileSync('dist/'+name,'utf8');
+assert.throws(()=>start({desk:'maybe'}),RangeError);
+const snapshot=[];
+for(const outcome of ['confirmed','failed','pending']){
+  const demo=start(settingsFor(outcome));
+  snapshot.push(demo.step('approve'));
+  assert.equal(demo.view().stage,'check');
+  assert.deepEqual(demo.step('decline'),snapshot.at(-1));
+}
+assert.deepEqual(snapshot[0],snapshot[1]);
+assert.deepEqual(snapshot[1],snapshot[2]);
+assert.deepEqual(settingsFor('invalid'),settingsFor(''));
+const sheet=read('ai-agent-tests.csv').trim().split('\r\n');
+assert.equal(sheet.length,9);
+assert.equal(new Set(examples.map(x=>x.id)).size,8);
+for(const [i,c] of examples.entries()){
+  const columns=sheet[i+1].slice(1,-1).split('","');
+  assert.equal(columns.length,8);
+  assert.equal(columns[5],c.check);
+  const url=new URL(columns[7]);
+  assert.equal(url.origin+url.pathname,'https://softwarejoe.com'+path);
+  assert.equal(url.hash,'#cinema');
+  assert.equal(url.searchParams.get('case'),c.id);
+  const run=start(settingsFor(c.id));
+  for(const action of c.actions){
+    assert.equal(run.view().stage,action==='check'?'check':'approve');
+    run.step(action);
+  }
+  const state=run.view();
+  assert.equal(state.stage,c.expected);
+  assert.equal(state.log.filter(x=>x.startsWith('Receipt')).length,c.expected==='done'?1:0);
+  for(const action of ['approve','decline','check'])assert.deepEqual(run.step(action),state);
+}
+for(const [f,key] of [['ai-consulting-for-small-business/','switch'],['blog/how-to-use-ai-in-your-business/','pending']]){
+  assert(read(f+'index.html').includes(path+'?case='+key+'#cinema'));
+}
+assert(read('blog/'+slug+'/index.html').includes('href="/ai-agent-tests.csv"'));
 for(const f of ['blog/index.html','explore/index.html','blog/how-does-ai-work/index.html','blog/ai-chatbot-for-small-business/index.html','sitemap-0.xml','rss.xml']){
   assert(read(f).includes(path),f);
 }
 for(const q of ['what are ai agents','how do ai agents work','ai agent simulator','agent vs chatbot']){
   assert.equal(findPages(JSON.parse(read('find.json')),q)[0]?.[0],path,q);
 }
-console.log('Verified all 12 booking scenarios, 192 availability checks, search and discovery.');
+console.log('Verified 8 worksheet replays, 3 identical pending views, 12 original booking scenarios, 192 availability checks, search and discovery.');
