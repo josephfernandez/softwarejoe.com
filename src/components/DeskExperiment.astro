@@ -1,0 +1,116 @@
+<section id="desk" aria-labelledby="desk-title">
+  <div class="intro">
+    <div class="kicker">Joe &amp; Bill · Image comparison</div>
+    <h2 id="desk-title">What changed on Joe’s desk?</h2>
+    <p>Bill took something while I was away. Look at the first picture, then switch to the second. Can you spot what’s missing?</p>
+  </div>
+  <div class="picture">
+    <img src="/desk/first.png" width="640" height="640" alt="Joe’s desk with a keyboard, mug, phone, donut, plant, headphones, notebook and pencil." />
+    <canvas width="640" height="640" hidden role="img" aria-label="Color differences between the two desk images"></canvas>
+  </div>
+  <div class="actions">
+    <div class="switch" hidden role="group" aria-label="Compare images">
+      <button type="button" data-show="0" aria-pressed="true">Before</button>
+      <button type="button" data-show="1" aria-pressed="false">After</button>
+      <button type="button" data-show="2" aria-pressed="false">Difference</button>
+    </div>
+    <p id="desk-report" role="status"></p>
+    <label hidden>Choose a challenge
+      <select>
+        <option>1 · What disappeared?</option>
+        <option>2 · Which way did it move?</option>
+        <option>3 · What if the camera slips?</option>
+      </select>
+    </label>
+    <details>
+      <summary>How does the code find the answer?</summary>
+      <p>For every pixel I subtract the two red values and keep the absolute difference. I repeat that for green and blue. Identical pixels turn black. A change from 240 to 80 leaves 160 in the red channel.</p>
+      <pre><code>red = Math.abs(red1 - red2)</code></pre>
+      <p>In round two you’ll see two outlines. You still need the original images to tell which came first. In round three I shift the camera by six pixels. Even the keyboard lights up.</p>
+    </details>
+    <a class="plain" href="/desk/second.png">Open the second image</a>
+    <a class="plain" href="/desk/third.png">Open the third image</a>
+  </div>
+</section>
+<script>
+  const root=document.querySelector<HTMLElement>('#desk')!;
+  const screen=root.querySelector('canvas')!;
+  const image=root.querySelector('img')!;
+  const select=root.querySelector('select')!;
+  const report=root.querySelector<HTMLElement>('#desk-report')!;
+  const buttons=Array.from(root.querySelectorAll<HTMLButtonElement>('[data-show]'));
+  const files=['first','second','third'].map(name=>{
+    const picture=new Image();
+    picture.src='/desk/'+name+'.png';
+    return picture;
+  });
+  const labels=[
+    'A donut sits on the plate and the pencil lies on the left page.',
+    'The plate is empty and the pencil lies on the left page.',
+    'The plate is empty and the pencil lies on the right page.'
+  ];
+  const answers=[
+    'Bill took the donut. Only the pixels on the plate changed.',
+    'The pencil moved right. Both its old and new positions light up.',
+    'The camera slipped six pixels to the right. Almost every edge lights up.'
+  ];
+  const ctx=screen.getContext('2d',{willReadFrequently:true});
+  const used=new Set<number>();
+  function draw(show:number){
+    if(!ctx)return;
+    const n=select.selectedIndex, first=n===1?1:0, second=n===2?0:first+1;
+    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(show===i)));
+    function paint(after:boolean){
+      ctx!.drawImage(files[first],0,0);
+      if(after)ctx!.drawImage(files[second],n===2?6:0,0);
+      return ctx!.getImageData(0,0,640,640);
+    }
+    if(show===2){
+      const before=paint(false), after=paint(true);
+      let changed=0;
+      for(let i=0;i<before.data.length;i+=4){
+        for(let k=i;k<i+3;k++)before.data[k]=Math.abs(before.data[k]-after.data[k]);
+        if(before.data[i]||before.data[i+1]||before.data[i+2])changed++;
+      }
+      ctx.putImageData(before,0,0);
+      report.textContent=answers[n]+' '+changed.toLocaleString('en-US')+' of 409,600 pixels changed.';
+      screen.setAttribute('aria-label',answers[n]);
+      if(!used.has(n)){
+        used.add(n);
+        (window as any).gtag?.('event','desk_difference',{round:n+1});
+      }
+    }else{
+      paint(show===1);
+      const desc=labels[show===1?second:first]+(n===2&&show===1?' The view shifted right.':'');
+      screen.setAttribute('aria-label',desc);
+      report.textContent=show?'Switch back to check your guess or reveal the difference.':['What did Bill take?','Which way did the pencil move?','Can you spot a change in the camera position?'][n];
+    }
+  }
+  if(ctx)Promise.all(files.map(f=>f.decode())).then(()=>{
+    draw(0);
+    image.hidden=true;
+    root.querySelectorAll<HTMLElement>('.plain').forEach(a=>a.hidden=true);
+    root.querySelectorAll<HTMLElement>('.switch, label, canvas').forEach(a=>a.hidden=false);
+    buttons.forEach((b,i)=>b.onclick=()=>draw(i));
+    select.onchange=()=>draw(0);
+  }).catch(()=>{report.textContent='Open the images separately to compare them.'});
+</script>
+<style>
+  section{scroll-margin-top:84px;margin:48px 0 36px;padding:clamp(15px,4vw,36px);background:#fffdf9;border:1px solid #d3e1d9;border-radius:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 4%;align-items:start;grid-template-rows:auto 1fr}
+  section [hidden]{display:none}
+  h2{margin:9px 0;font-size:clamp(1.6rem,3vw,2.4rem);letter-spacing:-.055em;line-height:1.08}
+  .kicker,summary,label{color:var(--accent);font-weight:700}
+  .picture{grid-column:1;grid-row:1/3;align-self:center}
+  canvas,img{width:100%;height:auto;border-radius:16px;display:block}
+  p{margin:.5em 0;font-size:1rem;line-height:1.48}
+  .switch{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:4px;background:#e7f2eb;border-radius:14px;padding:4px}
+  select,button{font:700 1rem 'DM Sans',sans-serif;min-width:0;color:var(--accent);min-height:44px;padding:6px;border-radius:11px;background:none;border:0;cursor:pointer}
+  button[aria-pressed=true]{background:#133c34;color:white}
+  select{display:block;width:100%;margin-top:6px;border:1px solid #92b3a7;background:white}
+  label{display:block;font-size:.94rem;margin-top:16px}
+  details{margin:16px 0 0;border-top:1px solid #c0d1c9}
+  summary,.plain{display:list-item;cursor:pointer;padding:13px 0;color:var(--accent);font-size:1rem}
+  .plain{display:block}
+  pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1rem}
+  @media(max-width:740px){section{display:flex;flex-direction:column;gap:9px}.picture,.actions{width:100%}.picture{max-width:390px}button{font-size:.9rem;padding:4px}h2{font-size:1.62rem}.intro p{margin:0}}
+</style>
