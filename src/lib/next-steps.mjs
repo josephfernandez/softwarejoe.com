@@ -76,6 +76,10 @@ export const nextSteps={
     guide('webhook-retries','Run the same delivery failure against four designs'),
     guide('workflow-automation','Test an approval after the customer changes a quote')
   ],
+  'what-are-ai-agents':[
+    guide('how-does-ai-work','Teach a tiny language model to predict the next word'),
+    guide('ai-voice-agent-testing','See how a second voice changes an appointment')
+  ],
   'how-does-ai-work':[
     guide('how-to-use-ai-in-your-business','Spot unsupported claims in an AI reply'),
     tool('automation-quiz','Predict the outcome of five software experiments')

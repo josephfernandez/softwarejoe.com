@@ -85,4 +85,6 @@ This is an unsmoothed **n-gram language model**. It lowercases the text and coun
 
 ## What else can go wrong?
 
+A model can also suggest an action. [Try an AI agent simulation](/blog/what-are-ai-agents/) to see why a missing reply from a movie theater can change which tool to use next.
+
 [A scanner read 36 as 4,136](/blog/invoice-ocr-accuracy/). [A voice assistant heard the wrong day](/blog/ai-voice-agent-testing/). Explore those experiments or [pick another question](/explore/).

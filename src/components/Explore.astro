@@ -1,6 +1,7 @@
 ---
 const discoveries=[
   ['Can a machine learn that the Moon is made of cheese?','/blog/how-does-ai-work/','moon'],
+  ['Can an AI agent get two seats together?','/blog/what-are-ai-agents/','cinema'],
   ['How many AI tokens are in a slice of pizza?','/blog/what-is-a-token-in-ai/','pizza'],
   ['Can an hour pass between 1:30 and 1:30?','/time-duration-calculator/#changes','clock'],
   ['Can a second voice change an appointment?','/blog/ai-voice-agent-testing/','sound'],
@@ -9,6 +10,7 @@ const discoveries=[
   ['When does rounding your hours cost you time?','/time-to-decimal/#experiment','math']
 ];
 const icons:Record<string,string>={
+  cinema:'M4 6h24v6a4 4 0 0 0 0 8v6H4v-6a4 4 0 0 0 0-8z M19 6v3 M19 15v2 M19 23v3 M10 13h4 M10 18h3',
   pizza:'M3 7Q16 -1 29 7L16 29Z M5 11Q16 4 27 11 M14 13a2 2 0 1 1 -4 0a2 2 0 1 1 4 0 M20 17a2 2 0 1 1 -4 0a2 2 0 1 1 4 0',
   clock:'M16 4a12 12 0 1 0 12 12 M16 1v6 M21 5l2 1 M26 9l1 2 M16 10v6l6 3',
   sound:'M3 14v4 M8 9v14 M13 4v24 M18 12v8 M23 7v18 M28 14v4',
@@ -64,7 +66,7 @@ const icons:Record<string,string>={
   button{background:transparent;color:var(--accent);font:700 1rem 'DM Sans',sans-serif;cursor:pointer;padding:9px 18px;border-radius:28px;min-height:44px;border:1px solid #83a997}
   .ideas{display:grid;grid-template-columns:4fr 5fr;column-gap:clamp(20px,4vw,48px)}
   a{display:flex;gap:18px;align-items:center;text-decoration:none;color:var(--accent);min-height:82px;padding:14px 0;border-bottom:1px solid #cbd9cf}
-  a:first-child{grid-row:span 6;background:#133c34;color:#ffe394;border:0;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(24px,4vw,44px);border-radius:24px;font-weight:700}
+  a:first-child{grid-row:span 7;background:#133c34;color:#ffe394;border:0;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(24px,4vw,44px);border-radius:24px;font-weight:700}
   svg{flex:none}
   strong{color:var(--text);font-size:1.16rem;line-height:1.23;letter-spacing:-.025em}
   a:first-child strong{color:#fffaf1;font-size:clamp(1.6rem,3vw,2.25rem);letter-spacing:-.04em;line-height:1.13}

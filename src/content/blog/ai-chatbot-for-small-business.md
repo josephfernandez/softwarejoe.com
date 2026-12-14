@@ -36,6 +36,8 @@ Imagine a cabinet shop in Oxnard. Its inbox fills up with three types of message
 - **“Do I need to empty the cabinets before a visit?”** If the answer depends on the type of visit, a chatbot can ask which service the customer booked, then use the shop’s instructions.
 - **“Will my cabinets arrive by Friday?”** [Watch a chatbot invent a delivery date](/blog/how-does-ai-work/#how-can-a-chatbot-invent-a-delivery-date) from seven old messages. If the assistant can’t verify the customer’s order, collect a callback request and route it to the office.
 
+If your chatbot can place orders, try [the AI agent booking experiment](/blog/what-are-ai-agents/). Watch what happens when a reservation succeeds but the reply goes missing.
+
 Start on one page, with one job. If you already pay for a support or booking tool, check what it can do before adding another subscription. Keep a visible way to contact a person.
 
 <span id="what-a-chatbot-for-small-business-costs"></span>

@@ -1,0 +1,175 @@
+---
+import {rows, start} from '../lib/cinema.mjs';
+const initial=start().view();
+const columns=[1,2,3,4,5,6];
+---
+<p><strong>AI agents are programs that use a model to choose what to do next.</strong> You give one a goal and access to tools. It can check a result, try a different approach or ask you for help.</p>
+<section id="cinema" aria-labelledby="cinema-title">
+  <div class="lead"><span>Movie night</span><span>Simulation</span></div>
+  <h2 id="cinema-title">Find two seats together for <span id="cap">$30</span> or less.</h2>
+  <div class="stage" aria-hidden="true">
+    <div class="screen">Screen</div>
+    <div class="rows">
+      {rows.map(row=><div class="seat-line">
+        <b>{row.id}</b>
+        {columns.map(n=><span data-seat={row.id+n} class={initial.pair?.seats.includes(row.id+n)?'pair':row.free.includes(n)?'free':'taken'}>{row.free.includes(n)?n:'×'}</span>)}
+        <b>${row.price}</b>
+      </div>)}
+    </div>
+    <div class="key"><span>× Taken</span><span>Open</span><span id="pair-key">Proposed</span><span>Price per seat</span></div>
+  </div>
+  <div class="decision" role="status" aria-atomic="true">
+    <strong>{initial.title}</strong><span>{initial.detail}</span>
+  </div>
+  <div class="actions" hidden>
+    <button id="advance" type="button">Approve $24 in demo</button>
+    <button id="restart" type="button">Reset</button>
+  </div>
+  <details class="log">
+    <summary>How the agent got here</summary>
+    <ol>{initial.log.map(item=><li>{item}</li>)}</ol>
+    <p class="map-text">{rows.map(r=>`Row ${r.id} at $${r.price} each has seats ${r.free.join(', ')} open.`).join(' ')}</p>
+  </details>
+  <details class="options" hidden>
+    <summary>Change the scenario</summary>
+    <div class="setup">
+      <label>Total limit
+        <select id="budget">{[20,24,30].map(n=><option value={n} selected={n===30}>${n}</option>)}</select>
+      </label>
+      <label><input type="checkbox" id="race" checked />Someone takes the first seat</label>
+      <label><input type="checkbox" id="lost" checked />The booking reply goes missing</label>
+      <button id="apply" type="button">Start this scenario</button>
+    </div>
+  </details>
+  <noscript>In this example B3 gets taken, so the agent proposes C2 and C3 for $30. Read the full sequence below.</noscript>
+</section>
+<p class="sim-note">I scripted the decisions so you can repeat the same test. This runs in your browser with fictional seats. There’s no live AI, ticket order or payment.</p>
+<script>
+  import {start} from '../lib/cinema.mjs';
+  const area=document.querySelector<HTMLElement>('#cinema')!;
+  const forward=area.querySelector<HTMLButtonElement>('#advance')!;
+  const setup=area.querySelector<HTMLDetailsElement>('.options')!;
+  const select=area.querySelector<HTMLSelectElement>('#budget')!;
+  const race=area.querySelector<HTMLInputElement>('#race')!;
+  const lost=area.querySelector<HTMLInputElement>('#lost')!;
+  let settings={limit:30,race:true,lost:true};
+  let run=start(settings);
+  const seen=new Set<string>();
+  function record(event:string){
+    if(seen.has(event))return;
+    seen.add(event);
+    (window as Window & {gtag?:(...args:string[])=>void}).gtag?.('event','agent_'+event);
+  }
+  function render(){
+    const {stage,map,pair,title,detail,log}=run.view();
+    area.querySelector('#cap')!.textContent='$'+settings.limit;
+    area.querySelector('.decision strong')!.textContent=title;
+    area.querySelector('.decision span')!.textContent=detail;
+    const labels={approve:'Proposed',check:'Pending',done:'Booked',stop:''};
+    const key=area.querySelector<HTMLElement>('#pair-key')!;
+    key.textContent=labels[stage as keyof typeof labels];
+    key.hidden=!pair;
+    for(const seat of area.querySelectorAll<HTMLElement>('[data-seat]')){
+      const id=seat.dataset.seat!;
+      const row=map.find(r=>r.id===id[0])!;
+      const chosen=pair?.seats.includes(id);
+      const open=row.free.includes(Number(id[1]));
+      seat.className=chosen?'pair':open?'free':'taken';
+      seat.textContent=chosen||open?id[1]:'×';
+    }
+    area.querySelector('.map-text')!.textContent=map.map(r=>'Row '+r.id+' at $'+r.price+' each has seats '+r.free.join(', ')+' open.').join(' ');
+    area.querySelector('ol')!.replaceChildren(...log.map(line=>{
+      const entry=document.createElement('li');
+      entry.textContent=line;
+      return entry;
+    }));
+    forward.textContent=stage==='approve'?'Approve $'+pair!.total+' in demo':stage==='check'?'Look up booking':stage==='stop'?'Change the limit':'Try another scenario';
+    area.dataset.stage=stage;
+  }
+  function restart(){
+    run=start(settings);
+    select.value=String(settings.limit);
+    race.checked=settings.race;
+    lost.checked=settings.lost;
+    setup.open=false;
+    render();
+    forward.focus({preventScroll:true});
+  }
+  forward.addEventListener('click',event=>{
+    if(event.detail>1)return;
+    const {stage}=run.view();
+    if(stage==='stop'||stage==='done'){
+      setup.open=true;
+      select.focus();
+      return;
+    }
+    const result=run.step(stage);
+    render();
+    record('tried');
+    if(stage==='check')record('receipt');
+    if(result.stage==='done')record('finished');
+    if(result.stage==='stop')record('stopped');
+  });
+  area.querySelector('#restart')!.addEventListener('click',restart);
+  area.querySelector('#apply')!.addEventListener('click',()=>{
+    settings={limit:Number(select.value),race:race.checked,lost:lost.checked};
+    restart();
+    record('changed');
+    if(run.view().stage==='stop')record('stopped');
+    area.scrollIntoView({block:'start',behavior:'instant'});
+  });
+  area.querySelector<HTMLElement>('.actions')!.hidden=false;
+  setup.hidden=false;
+  select.value=String(settings.limit);
+  race.checked=settings.race;
+  lost.checked=settings.lost;
+  render();
+</script>
+<style>
+  #cinema{scroll-margin-top:90px;background:#113a32;color:#fffaf1;border-radius:22px;padding:clamp(16px,4vw,32px);margin:20px 0 12px;line-height:1.35;--gold:#ffdc87;--mint:#99e7c5}
+  .lead,.key,.actions:not([hidden]),summary{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .lead{font-size:.82rem;color:var(--mint);letter-spacing:.045em;font-weight:700;text-transform:uppercase}
+  .lead span:last-child{font-size:.8rem;text-transform:none;letter-spacing:0;color:#dcebe7}
+  #cinema h2{margin:8px 0 18px;font-size:clamp(1.28rem,4vw,1.75rem);color:inherit;text-wrap:balance;letter-spacing:-.035em;line-height:1.2}
+  #cap{color:var(--gold)}
+  .stage{max-width:480px;margin:auto;line-height:1.1}
+  .screen{margin:0 12% 12px;padding:6px;color:#c7dfd7;text-align:center;text-transform:uppercase;font-size:.68rem;letter-spacing:.22em;border-top:2px solid #c7dfd7;border-radius:50%;background:linear-gradient(#99e7c520,transparent)}
+  .rows{display:grid;gap:8px}
+  .seat-line{display:grid;grid-template-columns:1.1em repeat(6,minmax(0,1fr)) 2em;align-items:center;justify-items:center;gap:clamp(4px,1.4vw,12px);font-size:clamp(.82rem,3vw,1rem);font-variant-numeric:tabular-nums}
+  .seat-line b{color:#fffaf1;font-weight:650}
+  .seat-line span{width:100%;max-width:44px;aspect-ratio:1.15;display:grid;place-items:center;border-radius:26% 26% 14% 14%;box-shadow:inset 0 -3px 0 #062c2490;font-weight:750}
+  .taken{background:#2a5049;color:#aec7bf}
+  .free{border:1px solid var(--mint);color:#dcfff0}
+  .pair{background:var(--gold);color:#12382e}
+  .key{margin:14px 0 20px;font-size:.83rem;color:#dfefe9}
+  .key span:nth-child(2)::before,#pair-key::before{display:inline-block;content:'';width:10px;height:10px;border-radius:3px;margin-right:5px;border:1px solid var(--mint)}
+  #pair-key::before{background:var(--gold);border-color:var(--gold)}
+  .decision{border-top:1px solid #ffffff40;padding-top:16px;display:grid;gap:4px}
+  .decision strong{color:var(--gold);font-size:1.32rem;letter-spacing:-.025em}
+  .decision span{font-size:1rem}
+  .actions{margin:18px 0}
+  button,select{min-height:46px;font:inherit;font-size:1rem;cursor:pointer;border-radius:12px;color:#10392f;border:0;padding:9px 16px;background:var(--gold);font-weight:750}
+  #restart{color:white;background:transparent;text-decoration:underline;text-underline-offset:4px;padding-inline:6px}
+  #cinema :focus-visible{outline:3px solid white;outline-offset:3px}
+  button:hover{text-decoration:underline;text-underline-offset:4px}
+  details{border-top:1px solid #ffffff36}
+  summary{display:flex;list-style:none;cursor:pointer;padding:12px 0;min-height:46px;font-size:1rem;color:var(--mint);font-weight:650}
+  summary::-webkit-details-marker{display:none}
+  summary:after{content:'+';font-size:1.2rem}
+  details[open] summary:after{content:'−'}
+  #cinema ol{font-size:.96rem;line-height:1.45;margin:0 0 12px;padding-left:23px}
+  #cinema ol :global(li){color:#fffaf1;margin:0 0 7px}
+  #cinema .map-text{color:#d2e6df;font-size:.9rem;line-height:1.45}
+  .setup{display:grid;justify-items:start;font-size:1rem;gap:6px}
+  label{display:flex;align-items:center;min-height:44px;gap:10px;cursor:pointer}
+  select{background:#fffaf1}
+  input{width:20px;height:20px;accent-color:var(--gold);flex:none}
+  .sim-note{font-size:.95rem;color:var(--text-muted)}
+  @media(max-width:480px){
+    .key{font-size:.78rem;justify-content:center;gap:9px 13px}
+    .key span:last-child{width:100%;text-align:center}
+    .actions:not([hidden]){gap:6px;justify-content:center}
+    #advance{flex:auto;padding-inline:10px}
+    #cinema summary{font-size:.94rem}
+  }
+</style>
