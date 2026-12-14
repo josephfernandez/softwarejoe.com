@@ -41,6 +41,7 @@ const money=(c:number)=>(c/100).toLocaleString('en-US',{style:'currency',currenc
 </section>
 <p><a href="/build-vs-buy.xlsx" download data-cta="buy_excel">Get the Excel calculator and decision checklist ↓</a> The workbook starts with this example. Enter your own figures in the yellow cells. Use the checklist to record which options meet your requirements.</p>
 <script>
+  import {formatCostTables} from '../lib/cost-tables';
   import { compare, examples } from '../lib/build-buy.mjs';
   const root=document.getElementById('decision')!;
   const el=(id:string)=>document.getElementById(id)!;
@@ -70,6 +71,7 @@ const money=(c:number)=>(c/100).toLocaleString('en-US',{style:'currency',currenc
       monthly.textContent=money(result.rows[i].monthly);
       total.textContent=money(result.totals[i]);
     });
+    formatCostTables(el('comparison'));
     el('windows').replaceChildren();
     el('strip').replaceChildren();
     for(const s of result.spans){
@@ -111,8 +113,8 @@ const money=(c:number)=>(c/100).toLocaleString('en-US',{style:'currency',currenc
   legend{font-weight:750;color:var(--accent);padding:0 12px 6px 0}
   .controls{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
   #problem:not(:empty){color:#962919;font-weight:bold}
-  #decision table{table-layout:fixed}
-  #decision table :is(td,th){white-space:normal;overflow-wrap:anywhere;text-align:right}
+  #decision table{table-layout:auto}
+  #decision table :is(td,th){white-space:normal;overflow-wrap:normal;text-align:right}
   #decision table th:first-child{text-align:left;width:26%}
   #decision table td:last-child{font-weight:bold}
   #strip{display:flex;height:15px;border-radius:20px;overflow:hidden;margin:14px 0}

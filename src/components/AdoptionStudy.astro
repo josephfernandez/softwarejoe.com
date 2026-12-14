@@ -45,8 +45,8 @@ const national = rows[0];
     <details>
       <summary>{kind==='Sector'?'All 19 industries':'All seven team sizes'}</summary>
       <table>
-        <caption>Share reporting AI use in the previous six months. Gaps are in percentage points. An asterisk marks overlapping uncertainty ranges.</caption>
-        <thead><tr><th scope="col">{kind==='Sector'?'Sector':'Team'}</th><th scope="col">Sales &amp; marketing</th><th scope="col">Customer service</th><th scope="col">Gap</th></tr></thead>
+        <caption>Share using AI for sales and marketing or customer service in the previous six months. Gaps are in percentage points. An asterisk marks overlapping uncertainty ranges.</caption>
+        <thead><tr><th scope="col">{kind==='Sector'?'Sector':'Team'}</th><th scope="col" aria-label="Sales and marketing"><span>Sales</span><span class="long"> &amp; marketing</span></th><th scope="col" aria-label="Customer service"><span class="long">Customer </span>Service</th><th scope="col">Gap</th></tr></thead>
         <tbody>{rows.filter(r=>r.kind===kind).map(r=><tr>
           <th scope="row">{r.label.replace('Accommodation','Accom\u00admodation').replace('Transportation','Trans\u00adportation').replace('Administrative','Admin\u00adistrative').replace('Manufacturing','Manu\u00adfacturing').replace('Professional','Profes\u00adsional')}</th><td>{r.sales}%</td><td>{r.service}%</td><td>{r.gap}{r.overlap==='Yes'?'*':''}</td>
         </tr>)}</tbody>
@@ -166,10 +166,18 @@ const national = rows[0];
   .files a{display:flex;align-items:center;min-height:44px}
   details{border-top:1px solid var(--border)}
   summary{cursor:pointer;font-weight:700;color:var(--accent);padding:14px 0}
-  #compare-ai table{display:table;width:100%;table-layout:fixed;border-collapse:collapse;line-height:1.35;font-size:clamp(.81rem,2.3vw,1rem);margin-bottom:16px}
+  #compare-ai table{display:table;width:100%;table-layout:auto;border-collapse:collapse;line-height:1.35;font-size:clamp(.81rem,2.3vw,1rem);margin-bottom:16px}
   caption{text-align:left;margin-bottom:12px;color:var(--text-muted)}
-  #compare-ai :is(td,th){padding:9px 3px;text-align:right;vertical-align:top;overflow-wrap:anywhere;border:0;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
+  #compare-ai :is(td,th){padding:9px 3px;text-align:right;vertical-align:top;overflow-wrap:normal;border:0;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
   #compare-ai th:first-child{text-align:left;width:39%}
   #compare-ai th:last-child{width:15%}
-  @media(max-width:450px){#compare-ai table{font-size:.79rem}#compare-ai th:first-child{width:34%}#compare-ai th:last-child{width:15%}#compare-ai th{hyphens:auto}}
+  @media(max-width:520px){
+    #compare-ai .long{display:none}
+    #compare-ai th:first-child{width:46%}
+    #compare-ai table{font-size:.84rem}
+  }
+  @media(max-width:365px){
+    #compare-ai table{width:calc(100% + 16px);margin-inline:-8px}
+    #compare-ai :is(th,td){padding-inline:2px}
+  }
 </style>

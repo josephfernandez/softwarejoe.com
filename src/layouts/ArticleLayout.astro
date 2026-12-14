@@ -3,6 +3,7 @@ import { guideContents } from '../lib/guide-contents.mjs';
 import { nextSteps } from '../lib/next-steps.mjs';
 import { studies, dataRecord } from '../studies';
 import { tests, followUpRecord, type Kind } from '../recovery';
+import costCSS from '../styles/cost-tables.css?inline';
 import yearCSS from '../styles/work-year.css?inline';
 import '../styles/guide-tools.css';
 import '../styles/workflow-example.css';
@@ -34,6 +35,7 @@ const fmt = (d: Date) =>
 ---
 
 <BaseLayout title={`${title} | Software Joe`} description={description} image={`/og/${slug}.png`} article={{ published: publishDate, modified: updatedDate ?? publishDate }}>
+  {['build-vs-buy-software','how-much-does-it-cost-to-make-an-app'].includes(slug) && <style slot="head" is:inline set:html={costCSS} />}
   {slug === 'how-many-business-days-in-a-year' && <style slot="head" is:inline set:html={yearCSS} />}
   {study && <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify(dataRecord(study))} />}
   {study && study.id in tests && <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify(followUpRecord(study.id as Kind))} />}

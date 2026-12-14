@@ -1,0 +1,43 @@
+#app-result, #comparison { container: costs / inline-size; }
+
+/* Keep column labels in the accessibility tree when amounts need a full row. */
+@container costs (max-width: 500px) {
+  :is(#app-result,#comparison) table[data-wide] {
+    display: block;
+    width: 100%;
+    position: relative;
+    font-variant-numeric: tabular-nums;
+  }
+  table[data-wide] thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  table[data-wide] :is(tbody,tr) { display: block; }
+  .article-body :is(#app-result,#comparison) table[data-wide] tbody tr th[scope=row]:first-child {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 8px;
+    background: #d4eee6;
+    color: #10392f;
+  }
+  .article-body :is(#app-result,#comparison) table[data-wide] tbody tr td[data-label] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: 8px;
+    white-space: nowrap;
+    padding: 7px 8px;
+  }
+  table[data-wide] td::before {
+    content: attr(data-label);
+    content: attr(data-label) / "";
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+}

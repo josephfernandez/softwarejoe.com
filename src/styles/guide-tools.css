@@ -76,7 +76,10 @@
 .article-body table{width:100%;border-collapse:collapse;font-size:1rem;line-height:1.4;margin:1rem 0 1.3rem}
 .article-body thead{background:#d4eee6}
 .article-body :is(td,th){padding:12px;text-align:left;border-bottom:1px solid #cdd7ce}
-.article-body :is(td,th):last-child{text-align:right;white-space:nowrap}
+.article-body :is(td,th):last-child{text-align:right}
+.article-body td:last-child{white-space:nowrap}
+/* Keep words, dates and amounts intact when the table sizes its columns. */
+.article-body > table :is(th,td){overflow-wrap:normal}
 .article-body blockquote{padding:16px 20px;border-left:4px solid var(--accent);background:white;margin:16px 0}
 .article-body blockquote p:last-child{margin-bottom:0}
 .guide-tool{padding:clamp(16px,3vw,28px);border-radius:22px;background:#e1f2e9;border:1px solid #bfdccd;margin:20px 0}
@@ -98,6 +101,6 @@
   .guide-tool .budget-fields label{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 40%;gap:6px}
   .guide-tool button{font-size:.94rem;padding-inline:11px}
   #call-choices label{grid-template-columns:minmax(0,1fr);gap:5px}
-  .article-body table{font-size:.89rem;overflow-wrap:anywhere}
+  .article-body table{font-size:.89rem}
   .article-body :is(td,th){padding:8px 5px}
 }

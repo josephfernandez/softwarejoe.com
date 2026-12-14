@@ -45,6 +45,7 @@ const work=[['core','Shared hours'],['web','Web hours'],['ios','iPhone hours'],[
   <noscript>Enable JavaScript to edit or download the example. The tables show the starting budget.</noscript>
 </section>
 <script>
+  import {formatCostTables} from '../lib/cost-tables';
   import {budget,usd,exportBudget} from '../lib/app-cost.mjs';
   const root=document.querySelector<HTMLElement>('#app-cost');
   if(root){
@@ -78,6 +79,7 @@ const work=[['core','Shared hours'],['web','Web hours'],['ios','iPhone hours'],[
         third.rows[i].cells[1].textContent=String(r.hours);
         third.rows[i].cells[2].textContent=usd(r.three);
       });
+      formatCostTables(results);
       results.querySelector('#app-delta')!.textContent=state.delta?
         'Adding Android to an iPhone launch costs another '+usd(state.delta)+' in year one.':
         'Adding Android costs nothing extra with these settings.';
@@ -119,8 +121,8 @@ const work=[['core','Shared hours'],['web','Web hours'],['ios','iPhone hours'],[
   #app-cost .hint{font-size:.96rem;margin:0 0 4px;line-height:1.45}
   #app-cost .pair+.hint{margin-top:10px}
   summary{cursor:pointer;font-weight:720;color:var(--accent);padding-block:10px;min-height:44px}
-  #app-cost table{table-layout:fixed;margin:8px 0}
-  #app-cost :is(td,th){padding:10px 8px;text-align:right;white-space:normal;overflow-wrap:anywhere;vertical-align:middle}
+  #app-cost table{table-layout:auto;margin:8px 0}
+  #app-cost :is(td,th){padding:10px 8px;text-align:right;white-space:normal;overflow-wrap:normal;vertical-align:middle}
   #app-cost th:first-child{width:34%;text-align:left}
   #app-cost thead{background:#123b32;color:white}
   #app-cost thead th{color:white}

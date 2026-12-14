@@ -21,6 +21,7 @@ for(const {name} of articles){
   for(const id of ['app-cost','bread-test','email-trial','token-counter','product-brief','work-year','cinema','moon-lab','casebook','chatbot-cost','pickup-lab']){
     assert.equal(css.includes('#'+id),html.includes('id="'+id+'"'),name+' / '+id);
   }
+  assert.equal(css.includes('table[data-wide]'),['build-vs-buy-software','how-much-does-it-cost-to-make-an-app'].includes(name),name+' / cost tables');
   if(name==='how-many-business-days-in-a-year')assert(css.includes('@page'));
   for(const attr of new Set(html.split('<body')[1].match(/data-astro-cid-[a-z0-9]+/g)??[])){
     assert(css.includes(attr)||html.includes('<style data-astro-cid-'),name+' / '+attr);
