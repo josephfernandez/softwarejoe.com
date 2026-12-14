@@ -6,7 +6,7 @@ import Footer from '../components/Footer.astro';
 import '../styles/hours.css';
 
 const title = 'Time Zone Converter & Meeting Planner | Software Joe';
-const description = 'Convert a time between cities, print an hourly time zone chart and check the next 12 weekly meetings for daylight saving changes. No sign-up.';
+const description = 'Convert times between cities, find shared working hours across 12 weeks and print a time zone chart. Compare PST to EST or check daylight saving changes.';
 const pairs=[0,6,9,12,14,17,21,23].map(hour=>{
   const label=(h:number)=>(h%12||12)+(h%24<12?' AM':' PM');
   return [label(hour),label(hour+3)+(hour>=21?' next day':'')];
@@ -23,7 +23,7 @@ const examples = [
     <header>
       <ToolTrail title="Time zone converter" />
       <h1>Time zone converter</h1>
-      <p>Compare two cities and see when a weekly call will change time.</p>
+      <p>Compare two cities and find a meeting time that works for both.</p>
     </header>
     <section id="converter" class="desk" aria-label="Convert a local time" hidden>
       <div class="places">
@@ -62,6 +62,32 @@ const examples = [
           <span id="message" role="status"></span>
         </div>
         <textarea id="manual" readonly hidden rows="5" aria-label="Copy times manually"></textarea>
+        <details id="overlap">
+          <summary id="pacific-call">Find shared working hours</summary>
+          <p>Set each team’s local hours. I’ll check the full day every 15 minutes, keeping the first city’s time fixed.</p>
+          <div class="team">
+            {['home','away'].map(key=><fieldset>
+              <legend id={key+'-label'}></legend>
+              <div class="bounds">
+                <label>Start<select id={key+'-start'}></select></label>
+                <label>End<select id={key+'-end'}></select></label>
+              </div>
+            </fieldset>)}
+          </div>
+          <div class="bounds preferences">
+            <label><span id="date-label">First date</span><input id="plan-date" type="date" min="1970-01-01" max="2099-12-31" required /></label>
+            <label>Meeting length<select id="length">{[15,30,45,60,90].map(n=><option value={n} selected={n===30}>{n} minutes</option>)}</select></label>
+            <label>Check<select id="count"><option value="12">12 weekly calls</option><option value="1">One date</option></select></label>
+          </div>
+          <div class="matches">
+            <p role="status" id="fits"></p>
+            <div id="pick-slot">
+              <label><span id="slot-date"></span><select id="slots"></select></label>
+              <button id="use-slot" class="primary">Use time</button>
+            </div>
+          </div>
+          <small>Hours apply every day, including weekends. I skip calls that cross a clock change or touch a repeated hour. Check holidays and both calendars before booking.</small>
+        </details>
         <details id="hours">
           <summary>Hourly time zone conversion chart</summary>
           <table>
@@ -97,7 +123,9 @@ const examples = [
       </table>
       <p>For a call between Los Angeles and New York, choose the cities. They switch to PDT and EDT in summer. If an invitation specifies a fixed offset, choose that instead. For example, 9 AM at UTC−8 is 10 AM in Los Angeles in July.</p>
       <p id="repeat">On November 1, 2026, Los Angeles had two 1:30 AM readings. The first was 3:30 AM in New York and the second was 4:30 AM. The cities <a href="https://www.nist.gov/pml/time-and-frequency-division/local-time-faqs">change clocks at 2 AM local time</a>, three hours apart.</p>
-      <h2>How the meeting planner works</h2>
+      <h2>How to find a meeting time across time zones</h2>
+      <p id="coasts">For a half-hour call between two 9-to-5 offices, the last start is <strong>1:30 PM Pacific or 4:30 PM Eastern</strong>. <a href="#coasts" id="coast-example" hidden>Try the two offices</a></p>
+      <p>Open <strong>Find shared working hours</strong> to check a different schedule. Choose a start and select <strong>Use time</strong> to see all 12 dates grouped by local time. Shared links include the start and zones. Your office hours stay in this tab.</p>
       <p>Enter the date and time in the first city. The converter finds that instant in UTC and displays it on both clocks. Swap cities to keep the same instant and plan from the other side.</p>
       <p>Use <strong>Copy link</strong> to share the selected time and both zones. Anyone with the link can open it and see the same instant on their own clock.</p>
       <p>For weekly calls, I check that same local time on 12 dates, starting with the one you picked. If a clock skips an hour or repeats it, check the invitation before you schedule that week. The hourly chart shows both readings of a repeated hour with their UTC offsets.</p>
@@ -149,6 +177,22 @@ const examples = [
     .actions button{font-size:.94rem;padding-inline:10px}
     #output .actions button{flex:1 0 auto}
   }
+  #overlap{scroll-margin-top:95px}
+  #overlap p{margin:10px 0;font-size:1rem}
+  .team,.bounds,#pick-slot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .bounds{gap:8px}
+  fieldset{border:none;min-width:0;padding:0}
+  legend{font-weight:750;margin-bottom:6px;overflow-wrap:anywhere}
+  #overlap select{padding-inline:7px}
+  .preferences{margin-top:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #plan-date{box-sizing:border-box;padding-inline:6px}
+  .matches{background:var(--accent-dim);border-radius:14px;margin:16px 0 10px;padding:14px}
+  #overlap #fits{font-weight:700;color:var(--text);margin:0}
+  #pick-slot{grid-template-columns:minmax(0,1fr) auto;align-items:end;margin-top:10px}
+  #overlap small{display:block;color:var(--text-muted);line-height:1.5}
+  @media(max-width:720px){.team,#pick-slot{grid-template-columns:1fr}}
+  @media(max-width:720px){.preferences{grid-template-columns:repeat(2,minmax(0,1fr))}.preferences label:first-child{grid-column:1/-1}}
+  @media(max-width:450px){.preferences{grid-template-columns:1fr}}
   #fixed{font-size:.98rem;margin-top:8px}
   #cities{border:none;text-decoration:underline;text-underline-offset:4px;padding:0 2px}
   #device{font-weight:650;color:var(--accent);margin-top:14px}
@@ -156,7 +200,7 @@ const examples = [
   .credit{display:none}
   @media print{
     .credit{display:block;font-size:9pt;margin-top:12pt}
-    #fixed,#device,.places,.when,#ambiguity,.pair,#weekly,#schedule,summary,.tool-trail,#manual{display:none!important}
+    #overlap,#fixed,#device,.places,.when,#ambiguity,.pair,#weekly,#schedule,summary,.tool-trail,#manual{display:none!important}
     details{margin:0;border:0}
     table{font-size:10pt}
     td,th{padding:3pt}

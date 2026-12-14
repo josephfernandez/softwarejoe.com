@@ -1,4 +1,5 @@
 import {convert,weekly,chart,clock,inZone} from './zone-converter.mjs';
+import {overlaps} from './zone-overlap.mjs';
 import {span} from './duration.mjs';
 import {meetingHash,readMeeting} from './zone-link.mjs';
 
@@ -41,6 +42,68 @@ function track(action){
   events.add(action);
   window.gtag?.('event','zone_'+action);
 }
+
+const panel=el('overlap'),slots=el('slots'),planDate=el('plan-date');
+const boundaries=['home-start','home-end','away-start','away-end'];
+const minutesLabel=m=>m===1440?'Midnight':reading({hour:Math.floor(m/60),minute:Math.floor(m%60),second:Math.round(m*60)%60});
+let lastFormat;
+function showOverlap(){
+  if(!panel.open||!result||result.error)return;
+  const {source}=result;
+  if(lastFormat!==el('format').checked){
+    lastFormat=el('format').checked;
+    for(const id of boundaries){
+      const end=id.endsWith('end');
+      const select=el(id),selected=Number(select.value|| (end?1020:540));
+      select.replaceChildren();
+      for(let n=end?30:0;n<=(end?1440:1410);n+=30)select.add(new Option(minutesLabel(n),String(n),false,n===selected));
+    }
+  }
+  const a=city(from.value),b=city(to.value);
+  text('home-label',a);
+  text('away-label',b);
+  const range=prefix=>['start','end'].map(s=>Number(el(prefix+'-'+s).value));
+  const weeks=Number(el('count').value);
+  text('date-label',(weeks===1?'Date':'First date')+' in '+a);
+  slots.replaceChildren();
+  el('pick-slot').hidden=true;
+  if(!planDate.validity.valid){
+    text('fits','Choose a date from 1970 through 2099.');
+    return;
+  }
+  const choices=overlaps(planDate.value,from.value,to.value,range('home'),range('away'),Number(el('length').value),weeks);
+  if(choices.error){text('fits',choices.error);return;}
+  const options=choices.slots;
+  if(!options.length){
+    text('fits',weeks>1?'No start fits every week. Try one date, a shorter call or wider hours.':'No shared start on this date. Try a shorter call or wider hours.');
+    return;
+  }
+  const first=options[0].minute,last=options.at(-1).minute;
+  const starts=minutesLabel(first)+(options.length>1?' to '+minutesLabel(last):'');
+  text('fits',options.length+' start'+(options.length===1?' fits':'s fit')+(weeks===1?' on this date':' all 12 weeks')+' · '+starts+' in '+a);
+  const label=new Date(planDate.value+'T00:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'});
+  text('slot-date',label+' · '+a+' → '+b);
+  for(const {minute,targets} of options){
+    const t=targets[0];
+    const suffix=t.day?' ('+(t.day>0?'+':'')+t.day+' day'+(Math.abs(t.day)>1?'s':'')+')':'';
+    slots.add(new Option(minutesLabel(minute)+' → '+minutesLabel(t.minute)+suffix,String(minute),false,source.hour*60+source.minute===minute));
+  }
+  el('pick-slot').hidden=false;
+}
+panel.ontoggle=()=>{if(panel.open){showOverlap();track('planner');}};
+planDate.oninput=showOverlap;
+for(const id of [...boundaries,'length','count'])el(id).onchange=showOverlap;
+el('use-slot').onclick=()=>{
+  if(!slots.value)return;
+  const m=Number(slots.value);
+  date.value=planDate.value;
+  time.value=[Math.floor(m/60),m%60].map(n=>String(n).padStart(2,'0')).join(':');
+  choice.value='';
+  render(true);
+  track('slot');
+  time.focus({preventScroll:true});
+  el('converter').scrollIntoView({block:'start'});
+};
 
 function drawChart(){
   const rows=el('rows');
@@ -101,6 +164,8 @@ function render(interacted=false){
     el('schedule').append(li);
     output.push(li.textContent);
   }
+  planDate.value=date.value;
+  showOverlap();
   copyText=output.join('\n');
   if(el('hours').open)drawChart();
   if(interacted)track('converted');
@@ -123,6 +188,10 @@ function now(){setTime(inZone(Math.floor(Date.now()/60000)*60,from.value));}
 el('now').onclick=()=>{now();track('converted');};
 el('swap').onclick=()=>{
   [from.value,to.value]=[to.value,from.value];
+  for(const bound of ['start','end']){
+    const left=el('home-'+bound),right=el('away-'+bound);
+    [left.value,right.value]=[right.value,left.value];
+  }
   setTime(result.target);
   track('converted');
 };
@@ -187,6 +256,21 @@ el('print').onclick=()=>{track('print');window.print();};
 // Reject unsupported zones instead of silently changing a shared appointment.
 const supported=new Set(Array.from(from.options,o=>o.value));
 function openMeeting(){
+  if(['#overlap','#coasts','#pacific-call'].includes(location.hash)){
+    if(location.hash!=='#overlap'){
+      from.value=location.hash==='#coasts'?west:local;
+      to.value=location.hash==='#coasts'?east:west;
+      lastFormat=undefined;
+      for(const id of boundaries)el(id).replaceChildren();
+      el('count').value=location.hash==='#coasts'?'12':'1';
+      el('length').value='30';
+      now();
+    }else if(!result)now();
+    panel.open=true;
+    showOverlap();
+    panel.scrollIntoView({behavior:'instant'});
+    return;
+  }
   const repeated=location.hash==='#repeat';
   const request=repeated?{from:west,to:east,seconds:Date.UTC(2026,10,1,8,30)/1000}:readMeeting(location.hash);
   if(!request){
@@ -216,5 +300,9 @@ function openMeeting(){
 el('converter').hidden=false;
 el('example').hidden=false;
 el('directions').hidden=false;
+el('coast-example').hidden=false;
+el('coast-example').onclick=e=>{
+  if(location.hash==='#coasts'){e.preventDefault();openMeeting();}
+};
 openMeeting();
 window.addEventListener('hashchange',openMeeting);

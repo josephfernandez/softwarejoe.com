@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {convert,weekly,chart,clock} from '../src/lib/zone-converter.mjs';
 
+import {overlaps} from '../src/lib/zone-overlap.mjs';
 import {meetingHash,readMeeting} from '../src/lib/zone-link.mjs';
 
 const east='America/New_York',west='America/Los_Angeles',london='Europe/London';
@@ -50,4 +51,23 @@ for(let month=1;month<=12;month++){
 assert.equal(clock(convert('2027-07-12','09:00','-08:00',west).target),'10:00 AM');
 assert.equal(clock(convert('2026-11-01','01:30',west,east,'0').target),'3:30 AM');
 assert.equal(clock(convert('2026-11-01','01:30',west,east,'1').target),'4:30 AM');
+const office=[540,1020];
+const find=(a,b,minutes=30)=>overlaps('2027-03-08',a,b,office,office,minutes,12).slots;
+const coasts=find(west,east);
+assert.equal(coasts.length,19);
+assert.equal(coasts.at(-1).minute,810);
+assert.equal(find('-05:00','-08:00')[0].minute,720);
+assert.equal(find(east,west,60).at(-1).minute,960);
+const londonCalls=find(east,london);
+assert.deepEqual(londonCalls[0].targets.slice(0,4).map(x=>x.minute),[840,780,780,840]);
+assert.equal(londonCalls.length,11);
+assert.equal(overlaps('2027-03-15',east,london,[720,1020],office,30,1).slots.length,3);
+assert.equal(overlaps('2027-03-15',east,london,[720,1020],office,30,12).slots.length,0);
+assert.equal(overlaps('2027-03-15','Asia/Tokyo',west,office,[540,1140],30,1).slots[0].targets[0].day,-1);
+assert.equal(overlaps('2026-11-01',west,east,[60,120],[0,1440],15,1).slots.length,0);
+assert.equal(overlaps('2026-03-08',west,east,[120,180],[0,1440],15,1).slots.length,0);
+assert.equal(overlaps('2011-12-23','Pacific/Apia',east,office,[0,1440],15,12).slots.length,0);
+assert(overlaps('2099-12-31',east,west,office,office,30,12).error);
+assert(overlaps('2027-03-01',east,west,[540,510],office,30,12).error);
+console.log('Meeting windows, duration limits, date line and daylight saving checks passed.');
 console.log('Time converter, weekly changes, skipped and repeated local hours and fractional offsets passed.');
