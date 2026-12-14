@@ -14,6 +14,4 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .cta-button,.btn-outline{border-radius:28px;font-family:inherit}
 .article-body h2,.page h2{letter-spacing:-.03em;line-height:1.22}
 #build,#book{scroll-margin-top:85px}
-.callbar{background:var(--bg)}
-.callbar a{border-radius:28px;font-family:inherit;min-width:0;text-align:center;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}

@@ -41,6 +41,8 @@ const booking = ['/explore','/blog','/python-quiz','/final-grade-calculator','/l
   .social-icons a{width:44px;justify-content:center;border:1px solid var(--rule);border-radius:50%}
   .social-icons a:hover{background:#ffffff1c}
   .footer-links{display:flex;flex-wrap:wrap;gap:0 24px;align-content:center;margin:14px 0 8px;padding:12px 0;border-block:1px solid var(--rule)}
+  /* Widen the shortest link within the existing 24px gap. */
+  .footer-links a[data-cta="footer_tools"]{padding-inline:6px;margin-inline:-6px}
   .contact a{font-size:.91rem}
   .contact a:last-child{gap:6px;font-weight:750;color:#9fe7bf}
   @media(max-width:360px){.footer-inner{padding-inline:16px}.footer-links a{font-size:.875rem}.contact a{font-size:.84rem}}
