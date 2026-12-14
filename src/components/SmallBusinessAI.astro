@@ -1,14 +1,16 @@
 ---
+import BusinessPrompts from './BusinessPrompts.astro';
 import EmailTrial from './EmailTrial.astro';
 import groups from '../ai-tasks.json';
 ---
-<p class="opening">I’d start with a draft you can check. Ask AI to answer a customer email, then verify every price and promise before you send it.</p>
-<EmailTrial />
+<p class="opening">Ask AI to draft a promotion or plan a supply order. Then change one fact and check the answer. Try these fictional examples in your AI tool.</p>
+<BusinessPrompts />
 <nav class="jump" aria-label="In this guide">
   <a href="#draft-review">Review a sample reply ↓</a>
   <a href="#ai-examples">Compare four AI tools ↓</a>
 </nav>
 
+<EmailTrial />
 <section id="ai-by-size" aria-labelledby="usage-title">
   <div class="source">U.S. Census Bureau · 2026 AI supplement</div>
   <h2 id="usage-title">How small businesses use generative AI</h2>

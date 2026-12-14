@@ -51,6 +51,7 @@ const cases={
   'AI implementation services':'/ai-consulting-for-small-business/',
   'AI receptionist for small business':'/ai-assistant-setup/',
   'custom software development':'/custom-software-development/',
+  'ai marketing prompts':'/blog/how-to-use-ai-in-your-business/',
   'ai email prompts':'/blog/how-to-use-ai-in-your-business/',
   'ai prompts for small business':'/blog/how-to-use-ai-in-your-business/',
   'ai for small business':'/blog/how-to-use-ai-in-your-business/',

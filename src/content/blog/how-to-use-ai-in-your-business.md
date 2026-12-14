@@ -1,6 +1,6 @@
 ---
 title: "How to Use AI for Small Business"
-description: "Learn how to use AI for business with 10 customer email prompts. Check replies against an answer key, compare four AI tools and save a free worksheet."
+description: "Try 5 ways to use AI for business, from marketing to inventory. Copy prompts, change one fact and check both replies. Get a free team worksheet and email test."
 focusKeyword: "AI for small business"
 publishDate: 2026-06-20
 updatedDate: 2026-12-14

@@ -29,6 +29,7 @@ export const toolGroups = [
     ["/blog/cost-of-manual-data-entry/#study", "Manual data entry costs", "Compare the cost of typing records with the cost of reviewing them.", "tools_calc_3"],
     ["/blog/build-vs-buy-software/#decision", "Build vs buy calculator", "Compare buying, connecting and building software. Download the Excel decision matrix.", "tools_calc_6"],
     ["/blog/what-is-a-token-in-ai/", "AI token counter", "Count tokens in a prompt and compare how two encodings split the same text.", "tools_calc_11"],
+    ["/blog/how-to-use-ai-in-your-business/#business-prompts", "AI prompts for small business", "Try five everyday tasks, change one detail and check the result with your team.", "tools_business_ai"],
     ["/blog/how-to-use-ai-in-your-business/#email-trial", "AI email test", "Copy ten customer prompts, check the replies and save your scorecard.", "tools_calc_12"],
   ]},
 ];
