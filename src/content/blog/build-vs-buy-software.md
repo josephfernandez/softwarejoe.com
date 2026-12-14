@@ -3,7 +3,7 @@ title: "Build vs Buy Software Calculator & Excel Decision Matrix"
 description: "Compare buying software, connecting existing apps and building a custom tool. Find when the lowest-cost option changes and download the free Excel checklist."
 focusKeyword: "build vs buy software"
 publishDate: 2026-06-20
-updatedDate: 2026-12-13
+updatedDate: 2026-12-14
 relatedHub: "/custom-software-development/"
 relatedHubLabel: "Explore custom software development"
 ---
@@ -45,6 +45,8 @@ If those hours can’t be put to another use, run the comparison again with the 
 5. The next hire pushes the whole team onto a higher subscription tier.
 
 Take the most expensive problem to your current supplier first. Ask them to demonstrate the fix on your plan and quote any extra charges. That gives you a realistic price to beat.
+
+For a startup, I’d check that the problem repeats before comparing three years of costs. [Choose a test for your startup](/blog/custom-software-for-startups/#when-startups-actually-need-custom-software) based on whether you’re still looking for repeat orders, missing an approval step or copying data between apps.
 
 <span id="build-vs-buy-software-a-60-second-checklist"></span>
 

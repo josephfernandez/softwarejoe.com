@@ -62,7 +62,7 @@ export const nextSteps={
   ],
   'build-vs-buy-software':[
     guide('when-to-replace-excel-with-a-web-app','Decide whether to keep the spreadsheet'),
-    guide('custom-software-for-startups','Compare a manual first version with a working app')
+    guide('given-when-then-examples','Write a test for the feature you need')
   ],
   'change-order-template':[
     tool('markup-calculator','Check the margin on extra labor and materials'),

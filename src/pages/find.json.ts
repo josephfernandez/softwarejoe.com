@@ -56,7 +56,7 @@ const extras: Record<string,string> = {
   'minimum-viable-product': 'what is an MVP examples startup minimum viable product template manual test repeat customers bakery validation prototype',
   'prd-template': 'product requirements document PRD template example markdown word software specification founder MVP',
   'given-when-then-examples': 'acceptance criteria template user story examples BDD behavior driven development Gherkin Cucumber product requirements test cases',
-  'custom-software-for-startups': 'startup prototype scope python order pickup tests mvp break even calculator excel build launch delay compare proposals bids worksheet',
+  'custom-software-for-startups': 'startup customize existing app customization prototype scope python order pickup tests mvp break even calculator excel build launch delay compare proposals bids worksheet',
   'ai-chatbot-for-small-business': 'chatbots affordably affordable chatbot pricing calculator ROI cost break even excel audit monthly',
   'webhook-retries': 'queue retry duplicate delivery idempotency',
 };

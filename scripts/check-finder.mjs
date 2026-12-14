@@ -33,6 +33,7 @@ const cases={
   'mvp development services':'/custom-software-development/#mvp-development',
   'compare mvp proposals':'/blog/custom-software-for-startups/',
   'custom software development for startups':'/blog/custom-software-for-startups/',
+  'customize startup software':'/blog/custom-software-for-startups/',
   'startup break even calculator':'/blog/custom-software-for-startups/',
   'startup mvp':'/blog/custom-software-for-startups/',
   'mvp examples':'/blog/minimum-viable-product/',

@@ -4,12 +4,27 @@ const start=analyze('AAB');
 ---
 <p>I help founders build and test a first release. Show me one job your current tools can’t handle on a <a href="#book" data-cta="startup_scope_intro">free 30-minute call</a>.</p>
 <section class="choices" aria-labelledby="when-startups-actually-need-custom-software">
-  <h2 id="when-startups-actually-need-custom-software">What should you try first?</h2>
-  <dl>
-    <div><dt>Test demand</dt><dd>Still looking for repeat buyers? Run a <a href="/blog/minimum-viable-product/">manual MVP</a> and see who pays twice.</dd></div>
-    <div><dt>Connect tools</dt><dd>Retyping approved quotes into a calendar? Try a <a href="/workflow-automation-consulting/">simple integration</a>.</dd></div>
-    <div><dt>Build a feature</dt><dd><a href="#pickup-lab">Test the pickup prototype</a> and <a href="#how-to-compare-mvp-development-proposals">compare two MVP proposals</a> for the same job.</dd></div>
-  </dl>
+  <h2 id="when-startups-actually-need-custom-software">When is a custom build worth it?</h2>
+  <p>I’d build when the tools you have keep failing a rule your customers rely on.</p>
+  <details name="startup-choice" data-route="demand">
+    <summary>We’re still looking for repeat buyers</summary>
+    <p><strong>Test demand.</strong> Take the next order by hand. Track who comes back without a discount. A <a href="/blog/minimum-viable-product/">manual MVP</a> can show whether a second sale is likely before you pay for a checkout flow.</p>
+  </details>
+  <details name="startup-choice" data-route="configure">
+    <summary>Our app is missing one step</summary>
+    <p><strong>Customize the app first.</strong> Suppose a customer can approve an old price. Ask the vendor to make the latest revision the only one open for approval on your current plan.</p>
+    <p>Open the old link yourself. Can you see what changed? Can you still approve the old amount? <a href="/customer-portal-development/#portal-demo">Try the approval test.</a> If the setting works, check the renewal price and who can change it later.</p>
+  </details>
+  <details name="startup-choice" data-route="connect">
+    <summary>We retype orders between apps</summary>
+    <p><strong>Try a connector.</strong> Send a fictional order twice. Check that the second copy leaves one job on the schedule. Then edit the address. Can the dispatcher see the update without retyping it?</p>
+    <p><a href="/api-integration-services/#office-demo">Replay a missing confirmation</a> and <a href="/blog/build-vs-buy-software/">compare the cost of connecting your apps</a> with a build.</p>
+  </details>
+  <details name="startup-choice" data-route="build">
+    <summary>The software gets our rule wrong</summary>
+    <p><strong>Prototype just that rule.</strong> A pickup can span two counters. A second scan at the first counter must never stand in for the other one. Run the <a href="#pickup-lab">pickup test</a> in your current tool. If it fails, ask a developer to show the correct decision alongside the old one before switching on customer alerts.</p>
+  </details>
+  <p class="proposals"><a href="#how-to-compare-mvp-development-proposals">Compare two MVP proposals →</a></p>
 </section>
 <p><a href="#startup-example">Check your break-even point</a>. My $7,500 example needs <strong>40 orders a week</strong> to cover costs in year one after an eight-week build.</p>
 <p>A customer has to collect items at two counters. If one counter scans twice, the customer gets a pickup alert while half the order is missing. Try the test or <a href="/startup-mvp-kit.zip" download data-cta="pickup_kit">download the MVP test kit</a>.</p>
@@ -56,6 +71,15 @@ const start=analyze('AAB');
 </section>
 <p><a href="/startup-mvp-kit.zip" download data-cta="pickup_kit_bottom"><strong>Download the startup MVP test kit (ZIP)</strong></a> with a printable brief, a worksheet, Python code and all 1,364 test sequences. <a href="#pickup-results">See the results and method</a>.</p>
 <script>
+  const opened=new Set<string>();
+  for(const item of document.querySelectorAll<HTMLDetailsElement>('.choices [data-route]')){
+    item.addEventListener('toggle',()=>{
+      const route=item.dataset.route!;
+      if(!item.open||opened.has(route))return;
+      opened.add(route);
+      window.gtag?.('event','startup_choice_'+route);
+    });
+  }
   import {analyze,brief,examples,url,valid} from '../lib/pickups.mjs';
   const root=document.querySelector<HTMLElement>('#pickup-lab')!;
   const get=(id:string)=>document.getElementById(id)!;
@@ -138,13 +162,16 @@ const start=analyze('AAB');
   window.addEventListener('pageshow',()=>render(code,false));
 </script>
 <style>
-  .choices h2{font-size:1.35rem;margin:1.35rem 0 .65rem}
-  .choices dl{margin:0 0 1rem}
-  .choices dl div{display:grid;grid-template-columns:8.5rem 1fr;gap:1rem;padding:.8rem 0;border-top:1px solid var(--border)}
-  .choices dl div:last-child{border-bottom:1px solid var(--border)}
-  .choices dt{font-weight:700;color:var(--text)}
-  .choices dd{margin:0;line-height:1.5;color:var(--text-muted)}
-  @media(max-width:580px){.choices dl div{grid-template-columns:1fr;gap:.15rem}}
+  .choices h2{font-size:1.36rem;margin:1.2rem 0 .5rem}
+  .choices p{font-size:1.04rem;line-height:1.5;margin:0 0 1rem}
+  .choices details{border-top:1px solid var(--border)}
+  .choices summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;color:var(--text);font-size:1.04rem;font-weight:700;line-height:1.35;list-style:none}
+  .choices summary::-webkit-details-marker{display:none}
+  .choices summary::after{content:'+';color:var(--accent);font-size:1.32rem;line-height:1}
+  .choices details[open] summary::after{content:'−'}
+  .choices details[open] summary,.choices summary:hover{color:var(--accent)}
+  .choices details p{margin:.1rem 0 .85rem;color:var(--text-muted)}
+  .choices .proposals{border-top:1px solid var(--border);padding-top:.9rem}
   #pickup-lab ~ :global(#startup-example summary){font-weight:700;color:var(--accent);cursor:pointer;min-height:44px;padding:8px 0}
   #pickup-lab ~ :global(#startup-example .startup-fields){display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
   #pickup-lab ~ :global(#startup-example .startup-fields label){display:flex;flex-direction:column;align-items:stretch;justify-content:end;min-width:0;font-size:.95rem;line-height:1.3}
