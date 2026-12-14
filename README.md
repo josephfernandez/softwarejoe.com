@@ -47,6 +47,8 @@ From the repository root, run `python public/webhook-test.py.txt` with Python 3.
 
 Install dependencies with `npm ci` and start the development server with `npm run dev`. Use `npm run seo:check` to build and check internal links, metadata and sitemap coverage. The static build is in `dist/`.
 
+When adding, renaming or removing a sitemap page, run `npm run redirects:sync` before `npm run seo:check`. Commit the updated `vercel.json` with the page. The generated rules send directory aliases like `/tools` and `/tools/index.html` to `/tools/`. Keep API endpoints, downloads and special routes outside the generated block.
+
 If you edit a lesson, run `npm run notebooks` to regenerate the two downloadable notebooks. The build checks the published files against the generators. The SQL checks compare the visualizer and report totals with SQLite.
 
 [All guides](https://softwarejoe.com/blog/) · [RSS feed](https://softwarejoe.com/rss.xml) · [Automation ROI calculator](https://softwarejoe.com/automation-roi-calculator/)
