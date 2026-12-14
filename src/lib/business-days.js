@@ -52,14 +52,17 @@ function update(){
   const result=render();
   if(result&&!tracked){tracked=true;window.gtag?.('event','business_days_used')}
 }
-for(const id of ['range','offset']){
-  el(id).onclick=()=>{
-    between=id==='range';
+function setMode(range){
+    between=range;
     el('end-field').hidden=el('boundary').hidden=el('presets').hidden=!between;
     el('offset-field').hidden=between;
     el('range').setAttribute('aria-pressed',String(between));
     el('offset').setAttribute('aria-pressed',String(!between));
     el('bounds').textContent=between?'The end date counts if it’s a workday.':'Counting starts the day after or before your start date.';
+}
+for(const id of ['range','offset']){
+  el(id).onclick=()=>{
+    setMode(id==='range');
     update();
   };
 }
@@ -84,6 +87,18 @@ el('export').onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(url),10000);
   window.gtag?.('event','business_days_csv');
 };
+function openCount(){
+  const match=/^#count=(\d{4}-\d\d-\d\d),(-?[1-9]\d{0,3}),([01])$/.exec(location.hash);
+  if(!match||calendar({start:match[1],offset:match[2]}).error)return;
+  el('start').value=match[1];
+  el('days').value=match[2];
+  el('federal').checked=match[3]==='1';
+  setMode(false);
+  render();
+  planner.scrollIntoView({block:'start'});
+}
 el('controls').removeAttribute('inert');
+if(location.hash.startsWith('#count='))openCount();
+window.addEventListener('hashchange',openCount);
 render();
 window.addEventListener('pageshow',render);

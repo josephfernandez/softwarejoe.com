@@ -1,5 +1,7 @@
 // First release timestamps. Keep the permalink and date stable when editing a tool.
 const releases = [
+  ['2026-12-14T08:36:00-08:00', 'days-from-today', 'Work', 'Find a date 30, 60 or 90 days from today',
+   'Count forward or back. Compare calendar days with business days and save a date to your calendar.'],
   ['2026-12-14T08:25:00-08:00', 'blog/data-mapping', 'Work', 'Map fields between two apps',
    'Catch a shipping mistake in three orders. Download a field map and a test sheet in Excel.'],
   ['2026-12-14T02:13:00-08:00', 'time-zone-converter', 'Work', 'Compare meeting times across cities',

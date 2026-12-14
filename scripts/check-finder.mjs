@@ -88,6 +88,10 @@ const cases={
   'how many business days in a year':'/blog/how-many-business-days-in-a-year/',
   'prd template':'/blog/prd-template/',
   'product requirements document':'/blog/prd-template/',
+  '10 business days from today':'/days-from-today/',
+  '30 days from today':'/days-from-today/',
+  '90 days from today':'/days-from-today/',
+  'date calculator':'/days-from-today/',
   'workdays':'/business-days-calculator/',
   'margin':'/markup-calculator/',
   'PyThOn practice':'/python-quiz/',
@@ -138,7 +142,7 @@ assert.deepEqual(findPages(index,'missingzz'),[]);
 // A user can reach each standalone tool through the same topic that its
 // visible links and structured data point back to. Validate the rendered HTML.
 const topics={
-  'time-and-dates':['time-zone-converter','time-card-calculator','time-duration-calculator','time-to-decimal','timesheet-template','business-days-calculator','clock-out-calculator'],
+  'time-and-dates':['days-from-today','time-zone-converter','time-card-calculator','time-duration-calculator','time-to-decimal','timesheet-template','business-days-calculator','clock-out-calculator'],
   'pricing-and-costs':['markup-calculator','contractor-estimate-template'],
   'automation':['automation-roi-calculator','chatbot-builder']
 };

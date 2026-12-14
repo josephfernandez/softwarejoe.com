@@ -1,0 +1,147 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import ToolTrail from '../components/ToolTrail.astro';
+import ToolLoading from '../components/ToolLoading.astro';
+import {spans} from '../lib/date-offset.mjs';
+import '../styles/hours.css';
+const heading='Days from today calculator';
+const title='30, 60 and 90 Days From Today | Date Calculator | Software Joe';
+const description='Find a date 30, 60 or 90 days from today. Compare calendar and business days, skip US holidays, count backward and save either date to your calendar.';
+---
+<BaseLayout title={title} description={description} image="/og/days-from-today.png">
+  <Nav />
+  <main class="hours">
+    <header>
+      <ToolTrail title={heading} />
+      <h1>{heading}</h1>
+      <p>Count forward or back from your local date.</p>
+    </header>
+    <ToolLoading href="#examples">See the date examples</ToolLoading>
+    <section class="desk" id="review" inert aria-label="Date calculator">
+      <div class="inputs">
+        <label>Start date<input id="start" type="date" min="1900-01-01" max="2200-12-31" placeholder="YYYY-MM-DD" /></label>
+        <label>Days (+ or −)<input id="offset" type="number" step="1" min="-1000" max="1000" value="30" /></label>
+      </div>
+      <div class="shortcuts">
+        <button id="today">Use today</button>
+        <div role="group" aria-label="Number of days">
+          {[10,30,60,90].map(n=><button data-quick-days={n} aria-label={n+' days'}>{n}</button>)}
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="federal" />Skip observed US federal holidays for business days (2026–2028)</label>
+      <p id="error" class="warning" role="alert"></p>
+      <div id="outputs">
+        <div class="dates">
+          <div role="status" aria-atomic="true" id="answers">
+            {['calendar','business'].map(kind=><div>
+              <span id={kind+'-label'}>{kind==='calendar'?'Calendar days':'Business days'}</span>
+              <strong id={kind+'-date'}></strong>
+              <span id={kind+'-day'}></span>
+            </div>)}
+          </div>
+          <div class="save">
+            <button data-save="calendar" aria-label="Save the calendar day result as an all-day event">Save date ↓</button>
+            <button data-save="business" aria-label="Save the business day result as an all-day event">Save date ↓</button>
+          </div>
+        </div>
+        <p id="notice" class="warning"></p>
+        <p id="count"></p>
+        <details id="holidays" hidden><summary>Which holidays did I skip?</summary><ul></ul></details>
+        <p class="fine">Save date downloads one all-day calendar event (.ics).</p>
+        <h2 id="other-dates">More dates from today</h2>
+        <table aria-labelledby="other-dates">
+          <thead><tr><th scope="col">Days</th><th scope="col">Calendar</th><th scope="col">Business</th></tr></thead>
+          <tbody>{spans.map(n=><tr>
+            <th scope="row"><button data-span={n} aria-pressed={n===30?'true':'false'}>{n}</button></th>
+            <td></td><td></td>
+          </tr>)}</tbody>
+        </table>
+        <p id="table-note" class="fine" hidden>Some business dates are outside the available schedule. Select the number of days to check.</p>
+        <p>Work Saturdays or have extra days off? <a id="custom" href="/business-days-calculator/" data-cta="date_custom">Set your own workweek</a>.</p>
+      </div>
+    </section>
+    <noscript>Enable JavaScript for today’s dates. The worked examples below also show how to count by hand.</noscript>
+    <section class="notes" id="examples">
+      <h2>What date is 30, 60 or 90 days from today?</h2>
+      <p>Use today as day zero and tomorrow as day one. The calendar column counts every date, even if it’s a Sunday. The business column counts Monday through Friday. Switch on the holiday option if it fits your schedule.</p>
+      <p>For example, start on <strong>Monday, January 4, 2027</strong>. There are 27 days left in January after the 4th. Count three more days into February to reach 30.</p>
+      <ul>
+        <li><strong>30 days later</strong> · Wednesday, February 3</li>
+        <li><strong>60 days later</strong> · Friday, March 5</li>
+        <li><strong>90 days later</strong> · Sunday, April 4</li>
+      </ul>
+      <p>For a countdown, enter a negative number. Starting on April 4 and entering −90 brings you back to January 4. To count days <em>between</em> two dates, use the <a href="/business-days-calculator/#planner">business days calculator</a>.</p>
+      <h2>What is 10 business days from today?</h2>
+      <p>Pick 10 in the table. If a team gets a draft on <strong>Monday, December 14, 2026</strong>, the first review day is Tuesday the 15th. The tenth calendar day is Thursday the 24th. The tenth weekday is Monday the 28th. If the office closes for Christmas, the tenth business day moves to <strong>Tuesday the 29th</strong>.</p>
+      <p>The optional holiday calendar uses <a href="https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/">US federal observed dates</a>. A workplace can follow different rules. Check which days count before relying on a due date.</p>
+      <h2>How do I count days from today in Excel?</h2>
+      <p>Put <a href="https://support.microsoft.com/en-us/excel/functions/today-function"><code>=TODAY()</code></a> in A1. Use <code>=A1+30</code> for 30 calendar days or <a href="https://support.microsoft.com/en-us/excel/functions/workday-function"><code>=WORKDAY(A1,10)</code></a> for ten weekdays. If your office closure dates are in D2 through D8, use <code>=WORKDAY(A1,10,D2:D8)</code>. Format the result as a date.</p>
+      <p>For a fixed project schedule, type the actual start date in A1. Otherwise the result can change when the workbook recalculates.</p>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+<script>
+  import '../lib/date-offset-ui.mjs';
+</script>
+<style>
+  .hours{max-width:810px}
+  .hours header{padding-bottom:18px}
+  .hours h1{font-size:clamp(2rem,5vw,3.3rem)}
+  .inputs{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:end;gap:10px}
+  .inputs input{padding-inline:8px}
+  .shortcuts{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:4px;flex-wrap:wrap}
+  .shortcuts div{display:flex;gap:5px}
+  .shortcuts button{min-width:44px;padding:5px 10px;min-height:44px}
+  .shortcuts #today{padding:0 3px;border:none;text-decoration:underline;text-underline-offset:4px}
+  .shortcuts button[aria-pressed=true],th button[aria-pressed=true]{background:var(--accent);color:white}
+  #review[inert] #count{display:block;min-height:2.6em}
+  #review[inert] #answers span:empty{min-height:1.4em}
+  .check{display:flex;gap:9px;align-items:center;min-height:44px;cursor:pointer;margin:10px 0}
+  .check input{margin:0;width:20px;height:20px;min-height:0;flex:none;accent-color:var(--accent)}
+  .dates{background:#123b32;color:white;font-weight:650;border-radius:16px;padding:20px 8px 9px;text-align:center}
+  #answers,.save{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #answers>div+div{border-left:1px solid #ffffff42}
+  #answers span{display:block;color:#deeee6;font-size:.96rem}
+  #answers strong{display:block;font-size:clamp(1.25rem,4vw,2.15rem);letter-spacing:-.045em;line-height:1.15;margin:7px 3px;min-height:1.15em}
+  #calendar-date{color:#ffdc7a}
+  .save button{color:#fff;background:transparent;border:none;text-decoration:underline;text-underline-offset:4px;padding:3px;font-size:.96rem}
+  .save button:hover:not(:disabled){background:#ffffff14}
+  .desk p{font-size:1rem;margin-top:14px}
+  .desk p:empty{display:none}
+  .desk p.fine{font-size:.93rem;margin-top:6px}
+  details summary{cursor:pointer;color:var(--accent);font-weight:700;padding:12px 0}
+  .hours ul{padding-left:1.25rem;line-height:1.7}
+  .hours h2#other-dates{margin-top:24px;font-size:1.35rem}
+  table{border-collapse:collapse;font-size:1rem;width:100%;text-align:right}
+  th,td{padding:5px 4px;border-bottom:1px solid var(--border)}
+  th:first-child{text-align:left}
+  th button{min-height:44px;min-width:60px;padding:6px 14px}
+  .notes code{overflow-wrap:anywhere}
+  @media(max-width:550px){
+    .hours header{padding-top:14px}
+    .inputs{grid-template-columns:minmax(0,1fr) minmax(0,.7fr);gap:7px 10px}
+    .shortcuts button{font-size:.92rem}
+    .dates{padding:16px 3px 6px}
+    #answers span,.save button{font-size:.88rem}
+    table{font-size:.92rem}
+  }
+  @media(max-width:370px){
+    .inputs{grid-template-columns:minmax(0,1.47fr) minmax(0,1fr)}
+    .inputs label{font-size:.88rem}
+    .inputs input{padding-inline:3px}
+    .shortcuts div{gap:2px}
+    .shortcuts button{font-size:.85rem}
+    .shortcuts #today{padding:0}
+    #answers strong{font-size:1.1rem}
+    table{font-size:.86rem}
+    th button{padding-inline:4px;min-width:44px}
+  }
+  @media print{
+    .save,#today,.desk .fine,.desk p:last-child{display:none}
+    #answers strong,#answers span{color:black}
+    .dates{padding:12px 0}
+  }
+</style>
