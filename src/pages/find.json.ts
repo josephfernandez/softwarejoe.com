@@ -40,6 +40,7 @@ const extras: Record<string,string> = {
   'workflow-automation': 'workflow automation examples template map design trigger reminders personal tests',
   'how-does-ai-work': 'how ai works artificial intelligence explained generative language models llm tokens predict predictor prediction next word machine learning text playground experiment moon cheese',
   'how-much-does-custom-software-cost': 'pricing prices price budget app custom integration cost development rates software project quote comparison bids',
+  'how-many-business-days-in-a-year': 'working hours in a year work hours annual days PTO planning vacation calculator 4 day week weekday 2080',
   'given-when-then-examples': 'acceptance criteria template user story examples BDD behavior driven development Gherkin Cucumber product requirements test cases',
   'custom-software-for-startups': 'startup prototype scope python order pickup tests',
   'ai-chatbot-for-small-business': 'chatbots affordably affordable chatbot pricing calculator ROI cost break even excel audit monthly',

@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
+import WorkYear from '../../components/WorkYear.astro';
 import Acceptance from '../../components/Acceptance.astro';
 import WorkflowPlan from '../../components/WorkflowPlan.astro';
 import MoonModel from '../../components/MoonModel.astro';
@@ -56,6 +57,7 @@ const followUp=(Object.keys(tests) as Kind[]).find(k=>tests[k].slug===post.id);
   {followUp && <><Recovery kind={followUp}/><h2 id="first-test">The original test · December 12, 2026</h2><Benchmark slug={post.id} /></>}
   {post.id === 'how-does-ai-work' && <MoonModel />}
   {post.id === 'workflow-automation' && <WorkflowPlan />}
+  {post.id === 'how-many-business-days-in-a-year' && <WorkYear />}
   {post.id === 'given-when-then-examples' && <Acceptance />}
   <Content />
 </ArticleLayout>

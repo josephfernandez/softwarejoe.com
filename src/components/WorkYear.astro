@@ -1,0 +1,70 @@
+---
+import '../styles/work-year.css';
+import {years,months,names,schedules,workYear} from '../lib/work-year.mjs';
+---
+<p>A year has <strong>260 to 262 weekdays</strong> before holidays. In 2027 there are 261. If your office closes on all 12 observed US federal holidays in that calendar year, you have <strong>249 business days</strong> or <strong>1,992 hours</strong> at eight hours a day.</p>
+<section id="work-year" hidden aria-label="Annual work calendar">
+  <div class="settings">
+    <label>Year<select id="wy-year">{years.map(y=><option selected={y===2027}>{y}</option>)}</select></label>
+    <label>Workweek<select id="wy-pattern">{schedules.map((s,i)=><option value={i}>{s.name}</option>)}<option value="custom">Custom week</option></select></label>
+  </div>
+  <div id="wy-custom" hidden>
+    <fieldset>
+      <legend>Working days</legend>
+      {names.map((n,i)=><label><input type="checkbox" checked={i<5} value={(i+1)%7}/>{n}</label>)}
+    </fieldset>
+    <label>Hours per shift<input id="wy-hours" inputmode="decimal" type="text" value="8" maxlength="5"/></label>
+  </div>
+  <div id="wy-error" role="alert"></div>
+  <div id="wy-plan">
+    <div class="summary" aria-live="polite" aria-atomic="true">
+      <strong id="wy-total"></strong>
+      <span id="wy-breakdown"></span>
+      <span id="wy-overlap" hidden></span>
+    </div>
+    <details id="wy-policy">
+      <summary>Choose US holidays to exclude</summary>
+      <div class="all"><button type="button" id="wy-all">Close on all</button><button type="button" id="wy-none">Stay open on all</button></div>
+      <div id="wy-list"></div>
+      <p>These dates follow the federal Monday–Friday calendar. For other schedules, check which days your workplace observes.</p>
+    </details>
+    <div class="plan">
+      <div class="notes">
+        <h2>Plan your time off</h2>
+        <p>Select a workday to take time off. Select it again to undo.</p>
+        <label>Time off per selection<select id="wy-portion"><option value="1">Full day</option><option value="0.5">Half day</option></select></label>
+        <div class="legend"><span>Holiday</span><span>Time off</span></div>
+        <div id="wy-selected"></div>
+      </div>
+      <div class="month">
+        <div class="step">
+          <button id="wy-prev" type="button" aria-label="Previous month">←</button>
+          <select aria-label="Month" id="wy-month">{months.map((m,i)=><option value={i} selected={i===11}>{m}</option>)}</select>
+          <button id="wy-next" type="button" aria-label="Next month">→</button>
+        </div>
+        <div class="week" aria-hidden="true">{names.map(n=><span>{n.slice(0,2)}</span>)}</div>
+        <div class="week" id="wy-grid" role="group" aria-label="Select time off"></div>
+        <p role="status" id="wy-monthly"></p>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="wy-print" type="button">Print year</button>
+      <button id="wy-download" type="button">Download CSV ↓</button>
+    </div>
+    <p class="privacy">Your selections stay in this tab. Print or download them before reloading.</p>
+    <div id="wy-paper"></div>
+  </div>
+</section>
+<noscript>Use the table below or <a href="/working-days-2027.pdf">print the 2027 monthly calendar</a>. Enable JavaScript to personalize the year.</noscript>
+<h2 id="by-year">Business days by year, 2026 to 2028</h2>
+<p>For a Monday through Friday office, subtract each observed holiday that falls in the calendar year once. This table uses eight-hour shifts and the <a href="https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/">US Office of Personnel Management’s published holiday dates</a>.</p>
+<table class="yr-table" aria-label="Annual business days and hours after US holidays">
+  <thead><tr><th scope="col">Year</th><th scope="col">Weekdays</th><th scope="col">Closed</th><th scope="col">Workdays</th><th scope="col">Hours</th></tr></thead>
+  <tbody>{years.map(year=>{
+    const p=workYear({year});
+    return <tr><th scope="row">{year}</th><td>{p.scheduled}</td><td>{p.holidayCount}</td><td>{p.working}</td><td>{p.hours.toLocaleString('en-US')}</td></tr>
+  })}</tbody>
+</table>
+<script>
+  import '../lib/work-year-ui.mjs';
+</script>

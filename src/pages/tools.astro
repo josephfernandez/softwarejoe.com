@@ -16,7 +16,7 @@ const title = 'Free Calculators, Timesheets & Excel Templates | Software Joe';
 const description = 'Download eight Excel worksheets for client intake, change orders and quotes. Estimate automation savings, total shifts, count workdays or price a project for free.';
 const groups = [...new Set(sheets.map(s=>s.group))];
 const sections=[
-  {name:'Time and dates',items:[11,9,0,1,6]},
+  {name:'Time and dates',items:[11,9,0,1,6,12]},
   {name:'Pricing and costs',items:[7,4,3,10]},
   {name:'Automation',items:[2,5,8]}
 ];
@@ -33,6 +33,7 @@ const calculators = [
   ['/clock-out-calculator/','Clock out calculator','Find when your shift ends with lunch or see when you’ll reach your weekly hours.'],
   ['/blog/ai-chatbot-for-small-business/#chatbot-cost','Chatbot cost calculator','Compare two quotes against the same 100 conversations. Download the Excel worksheet.'],
   ['/time-duration-calculator/','Time duration calculator','Count elapsed time between two clocks or dates, even across time zones.'],
+  ['/blog/how-many-business-days-in-a-year/','Annual work calendar','Count working days and hours after holidays and vacation. Print the year or download each day.'],
 ];
 ---
 <BaseLayout title={title} description={description} image="/og/tools.png">

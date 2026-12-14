@@ -1,0 +1,68 @@
+#work-year{background:white;border:1px solid var(--border);border-radius:20px;padding:clamp(14px,3vw,26px);font-variant-numeric:tabular-nums;margin-block:20px 30px}
+#work-year [hidden],#wy-paper{display:none!important}
+#work-year :is(input,button,select){font:inherit;line-height:1.25;color:var(--text);accent-color:var(--accent)}
+#work-year :is(button,select,input[type=text]){min-height:44px;border:1px solid #718a80;background:white;border-radius:10px;padding:9px;cursor:pointer;font-size:1rem;font-weight:650;min-width:0}
+#work-year button:enabled:hover{background:#dbf2e8;color:#123b32}
+#work-year :is(button,input,select,summary):focus-visible{outline:3px solid #076445;outline-offset:2px}
+#work-year select,#wy-hours{display:block;width:100%;margin-top:4px}
+#work-year label,#work-year legend{display:block;font-weight:680;font-size:.94rem;min-width:0}
+#work-year .settings{display:grid;grid-template-columns:1fr 2fr;gap:12px}
+#work-year fieldset,#work-year .all,#work-year .actions,#wy-selected{display:flex;gap:6px 12px;flex-wrap:wrap;border:0;margin:10px 0}
+#work-year :is(fieldset,#wy-list) label{min-height:40px;display:flex;align-items:center;cursor:pointer;gap:8px;font-weight:550}
+#work-year input[type=checkbox]{height:19px;width:19px;flex-shrink:0}
+#wy-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:0 12px}
+#wy-error:not(:empty){margin-top:16px;color:#953617}
+#work-year .summary{border-radius:14px;background:#123b32;color:#f2fff7;line-height:1.45;padding:16px 18px;margin-top:16px}
+#wy-total{display:block;color:#ffe194;font-size:clamp(1.2rem,4vw,1.7rem);letter-spacing:-.04em;font-weight:720}
+#work-year .summary span{display:block;margin-top:3px;font-size:.95rem}
+#work-year details{border-bottom:1px solid var(--border)}
+#work-year summary{cursor:pointer;min-height:44px;padding:12px 0;font-weight:700;color:var(--accent)}
+#work-year .plan{display:grid;grid-template-columns:minmax(0,.85fr) minmax(310px,1.15fr);gap:26px;align-items:start;margin-top:20px}
+#work-year h2{font-size:1.32rem;margin:0 0 8px}
+#work-year p{font-size:.97rem;line-height:1.5;margin:6px 0 12px}
+#work-year .step{display:grid;grid-template-columns:44px 1fr 44px;gap:8px}
+#work-year .step button{font-size:1.18rem;padding:4px}
+#wy-month{margin:0!important}
+#work-year .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+#work-year .week span{font-size:.86rem;color:var(--text-muted);margin-block:10px 3px}
+#work-year #wy-grid button{min-height:42px;font-size:clamp(.79rem,3.6vw,.95rem);padding:2px 0;border:0;background:#e9f4ed;border-radius:7px}
+#work-year #wy-grid button:disabled,#work-year .step button:disabled{cursor:default;color:#59665e;background:#fafafa}
+#work-year #wy-grid button.holiday,#work-year .legend span:first-child:before{background:#ffe29b;color:#623d0e}
+#work-year #wy-grid button[aria-pressed=true],#work-year .legend span:last-child:before{background:#09684e;color:white}
+#work-year .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.9rem;margin-top:16px}
+#work-year .legend span:before{content:'';display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+#wy-selected{max-height:164px;overflow:auto;margin-inline:-4px;padding:4px;gap:6px}
+#work-year #wy-selected button{font-size:.88rem;padding:5px 9px;border-radius:22px;min-height:36px}
+#work-year #wy-monthly{text-align:center;font-weight:650;margin:10px 0}
+#work-year .actions{border-top:1px solid var(--border);padding-top:16px}
+#work-year .actions button{border-radius:28px;padding-inline:18px}
+#work-year #wy-print{background:#123b32;color:white}
+#work-year .privacy{font-size:.9rem;margin-bottom:0}
+@media(max-width:750px){
+ #work-year .plan{grid-template-columns:minmax(0,1fr);gap:8px}
+ #work-year .settings{gap:8px;grid-template-columns:minmax(85px,1fr) minmax(0,2.1fr)}
+ #work-year .month{max-width:410px;width:100%;margin:auto}
+ #work-year .legend{margin-top:8px}
+ #work-year .actions button{padding-inline:12px;font-size:.94rem}
+ #wy-selected:empty{display:none}
+ #work-year .summary{padding:14px}
+}
+@media(max-width:415px){
+ #work-year{margin-inline:-8px;padding:12px}
+ #work-year .settings select{padding-inline:5px}
+ #work-year .week{gap:3px}
+ #work-year #wy-grid button[aria-pressed=true]{font-size:.78rem;letter-spacing:-.04em}
+ .article-body .yr-table :is(th,td){font-size:.8rem;padding:7px 3px}
+}
+@media(max-width:365px){#work-year .settings{grid-template-columns:1fr}}
+@media print{
+ @page{margin:10mm;size:portrait}
+ body:has(#work-year:not([hidden]) #wy-plan:not([hidden])) :is(.nav,.site-footer,.callbar,main> :not(article),article>.page> :not(.article-body),.article-body> :not(#work-year),#work-year> :not(#wy-plan),#wy-plan> :not(#wy-paper,.summary)){display:none!important}
+ body:has(#work-year) :is(main,article,.page,.article-body,#work-year,#wy-plan,#wy-plan .summary){display:block;max-width:none;margin:0;padding:0;border:0;background:white;color:black}
+ #work-year #wy-paper{display:block!important;margin-top:10pt}
+ #work-year :is(#wy-total,.summary span,#wy-paper p){font-size:10pt;color:black;line-height:1.35;margin:0}
+ #wy-paper .print-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10pt 12pt;margin-top:14pt}
+ #wy-paper .print-month{border-top:1pt solid #777;font-size:9pt;padding-top:4pt}
+ #work-year #wy-paper .week{gap:0;margin-top:4pt}
+ #work-year #wy-paper .week :is(b,span){font-size:9pt;color:black;line-height:1.85;margin:0}
+}

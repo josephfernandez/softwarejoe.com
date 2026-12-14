@@ -1,0 +1,159 @@
+import {holidays} from './calendar.mjs';
+import {workYear,yearCSV,names,schedules} from './work-year.mjs';
+
+const el=id=>document.getElementById('wy-'+id);
+const root=document.getElementById('work-year');
+const workdays=[...root.querySelectorAll('fieldset input')];
+const closed=new Set(Object.keys(holidays)), leave=new Map(), tracked=new Set();
+const num=n=>n.toLocaleString('en-US');
+const short=date=>new Date(date+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+const year=()=>Number(el('year').value);
+const monthIndex=()=>Number(el('month').value);
+function track(event){
+  if(tracked.has(event))return;
+  tracked.add(event);
+  window.gtag?.('event','work_year_'+event);
+}
+function node(tag,text,cls){
+  const item=document.createElement(tag);
+  item.textContent=text;
+  if(cls)item.className=cls;
+  return item;
+}
+function button(text,action){
+  const b=node('button',text);
+  b.type='button';
+  b.onclick=action;
+  return b;
+}
+function policies(){
+  const list=el('list');
+  list.replaceChildren();
+  for(const [date,name] of Object.entries(holidays)){
+    if(!date.startsWith(String(year())))continue;
+    const label=node('label',short(date)+' · '+name);
+    const check=document.createElement('input');
+    check.type='checkbox';
+    check.checked=closed.has(date);
+    check.value=date;
+    check.onchange=()=>{
+      if(check.checked)closed.add(date);
+      else closed.delete(date);
+      render(true);
+    };
+    label.prepend(check);
+    list.append(label);
+  }
+}
+function calendarGrid(month){
+  const grid=el('grid');
+  const focused=grid.contains(document.activeElement)?document.activeElement.dataset.date:null;
+  grid.replaceChildren();
+  for(const row of month.rows){
+    const {date,status,name,weekday,shift,work,pto}=row;
+    const label=names[weekday]+' '+short(date)+' '+year()+', '+status+(name?', '+name:'')+', '+work+' work hours';
+    const day=button(Number(date.slice(-2))+(status==='Half day off'?'½':''),()=>{
+      if(leave.has(date))leave.delete(date);
+      else leave.set(date,Number(el('portion').value));
+      render(true);
+      track('leave');
+    });
+    day.dataset.date=date;
+    day.disabled=!shift||status==='Holiday';
+    day.title=label;
+    day.setAttribute('aria-label',label);
+    if(!day.disabled)day.setAttribute('aria-pressed',String(pto>0));
+    if(status==='Holiday')day.className='holiday';
+    if(date.endsWith('-01'))day.style.gridColumnStart=String(weekday+1);
+    grid.append(day);
+    if(focused===date)day.focus({preventScroll:true});
+  }
+  el('prev').disabled=monthIndex()===0;
+  el('next').disabled=monthIndex()===11;
+  el('monthly').textContent=month.name+' · '+month.days+(month.days===1?' workday · ':' workdays · ')+num(month.hours)+' h';
+}
+function printCalendar(plan){
+  const paper=el('paper');
+  const grid=node('div','','print-grid');
+  paper.replaceChildren(node('h2',plan.year+' work calendar · Software Joe'),
+    node('p','H = holiday     •     V = day off     •     ½ = half day off     •     – = off schedule'),grid);
+  const mark={'Holiday':'H','Day off':'V','Half day off':'½','Off schedule':'–','Work':''};
+  for(const month of plan.months){
+    const box=node('div','','print-month');
+    const cells=node('div','','week');
+    box.append(node('b',month.name+' · '+month.days+' days · '+num(month.hours)+' h'),cells);
+    for(const day of names)cells.append(node('b',day.slice(0,2)));
+    for(const r of month.rows){
+      const cell=node('span',Number(r.date.slice(-2))+mark[r.status]);
+      if(r.date.endsWith('-01'))cell.style.gridColumnStart=String(r.weekday+1);
+      cells.append(cell);
+    }
+    grid.append(box);
+  }
+}
+function render(used=false){
+  const custom=el('pattern').value==='custom';
+  el('custom').hidden=!custom;
+  const schedule=custom?{days:workdays.filter(n=>n.checked).map(n=>Number(n.value)),hours:el('hours').value.trim()}:schedules[Number(el('pattern').value)];
+  const plan=workYear({year:year(),...schedule,closed,leave});
+  el('plan').hidden=!!plan.error;
+  el('error').textContent=plan.error||'';
+  if(plan.error)return;
+  el('total').textContent=num(plan.working)+(plan.working===1?' workday · ':' workdays · ')+num(plan.hours)+(plan.hours===1?' hour':' hours');
+  el('breakdown').textContent=plan.year+' · '+plan.scheduled+' scheduled days × '+num(Number(schedule.hours))+' h − '+
+    num(plan.holidayCount*Number(schedule.hours))+' h holidays − '+num(plan.leaveHours)+' h time off';
+  el('overlap').hidden=!plan.overlaps;
+  el('overlap').textContent=plan.overlaps+' time-off selection'+(plan.overlaps===1?' falls':'s fall')+' on a day already off. No extra hours deducted.';
+  const selected=el('selected');
+  selected.replaceChildren();
+  for(const date of [...leave.keys()].sort()){
+    if(!date.startsWith(String(plan.year)))continue;
+    const label=short(date)+(leave.get(date)===.5?' ½':'');
+    const chip=button(label+' ×',()=>{
+      leave.delete(date);
+      render(true);
+      (selected.querySelector('button')||el('portion')).focus({preventScroll:true});
+    });
+    chip.setAttribute('aria-label','Remove time off for '+label);
+    selected.append(chip);
+  }
+  calendarGrid(plan.months[monthIndex()]);
+  printCalendar(plan);
+  if(used===true)track('used');
+  return plan;
+}
+el('year').onchange=()=>{policies();render(true)};
+el('pattern').onchange=()=>render(true);
+el('custom').oninput=()=>render(true);
+el('month').onchange=()=>render();
+for(const [key,direction] of [['prev',-1],['next',1]]){
+  el(key).onclick=()=>{
+    el('month').value=String(monthIndex()+direction);
+    render();
+    if(el(key).disabled)el('month').focus({preventScroll:true});
+  };
+}
+for(const key of ['all','none']){
+  el(key).onclick=()=>{
+    for(const box of el('list').querySelectorAll('input')){
+      if(key==='all')closed.add(box.value);
+      else closed.delete(box.value);
+    }
+    policies();
+    render(true);
+  };
+}
+el('print').onclick=()=>{track('print');window.print()};
+el('download').onclick=()=>{
+  const plan=render();
+  if(!plan)return;
+  const a=document.createElement('a');
+  a.download='work-calendar-'+plan.year+'.csv';
+  a.href=URL.createObjectURL(new Blob([yearCSV(plan)],{type:'text/csv;charset=utf-8'}));
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+  track('csv');
+};
+function init(){policies();render();root.hidden=false}
+init();
+window.addEventListener('pageshow',init);

@@ -40,6 +40,8 @@ const cases={
   'blank time sheet':'/timesheet-template/',
   'how many questions can I miss':'/final-grade-calculator/',
   'what grade do I need on my final?':'/final-grade-calculator/',
+  'working hours in a year':'/blog/how-many-business-days-in-a-year/',
+  'how many business days in a year':'/blog/how-many-business-days-in-a-year/',
   'workdays':'/business-days-calculator/',
   'margin':'/markup-calculator/',
   'PyThOn practice':'/python-quiz/',
