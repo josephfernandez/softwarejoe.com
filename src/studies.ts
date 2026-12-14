@@ -1,4 +1,15 @@
 const census = 'https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx';
+export const officeStudy = {
+  '@context':'https://schema.org','@type':'Dataset','@id':'https://softwarejoe.com/time-zone-converter/#dataset',
+  url:'https://softwarejoe.com/time-zone-converter/#year',
+  name:'2027 working hours overlap across 16 cities',
+  description:'Total shared minutes, weekday counts and half-hour meeting starts across 240 ordered city pairs. Both offices work 09:00 to 17:00 Monday through Friday including holidays.',
+  measurementTechnique:'Intersection of local office intervals in UTC for each of 261 source weekdays using IANA 2026f.',
+  creator:{'@type':'Person','@id':'https://softwarejoe.com/about/#joe',name:'Joe Fernandez'},
+  publisher:{'@type':'Organization','@id':'https://softwarejoe.com/#business',name:'Software Joe'},
+  datePublished:'2026-12-14',temporalCoverage:'2027-01-01/2027-12-31',
+  distribution:{'@type':'DataDownload',encodingFormat:'text/csv',contentUrl:'https://softwarejoe.com/office-overlap-2027.csv'}
+};
 export const weekdays = {
   '@context':'https://schema.org','@type':'Dataset','@id':'https://softwarejoe.com/business-days-calculator/#dataset',
   url:'https://softwarejoe.com/business-days-calculator/#study',

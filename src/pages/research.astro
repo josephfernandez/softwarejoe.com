@@ -3,19 +3,19 @@ import { getPortrait } from '../portrait';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
-import { studies, rounding, weekdays } from '../studies';
+import { studies, rounding, weekdays, officeStudy } from '../studies';
 import { tests, followUpRecord, type Kind } from '../recovery';
 const updates=(Object.keys(tests) as Kind[]).map(followUpRecord);
 const experiments: Record<string,string> = {voice:'Voice testing',document:'Invoice OCR',webhook:'Webhook retries'};
 const topics: Record<string,string> = {...experiments,usage:'AI usage',firms:'Business counts',months:'Monthly hours',formats:'AI tokens',pickups:'Startup MVP',rates:'Developer rates',ventura:'Ventura County',barriers:'AI barriers',admin:'Office costs',industry:'AI by industry',trades:'Trade jobs',tasks:'AI tasks'};
 const publication=(date='2026-12-12')=>new Date(date).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
 const title = 'Small Business Software Research & Tests | Software Joe';
-const description = 'Compare software developer rates, order processing, invoice scans and voice assistants. Explore 20 datasets with downloadable results and Python code.';
+const description = 'Compare software developer rates, order processing, invoice scans and voice assistants. Explore 21 datasets with downloadable results and Python code.';
 ---
 <BaseLayout title={title} description={description} image="/og/research.png">
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify({
     '@context':'https://schema.org','@type':'DataCatalog',url:'https://softwarejoe.com/research/',
-    name:title,description,dataset:[...[weekdays,rounding,...updates].map(r=>({'@id':r['@id'],'@type':'Dataset',name:r.name,url:r.url})),...studies.map(s=>({'@id':'https://softwarejoe.com/blog/'+s.slug+'/#dataset','@type':'Dataset',name:s.heading,url:'https://softwarejoe.com/blog/'+s.slug+'/'}))]
+    name:title,description,dataset:[...[weekdays,rounding,officeStudy,...updates].map(r=>({'@id':r['@id'],'@type':'Dataset',name:r.name,url:r.url})),...studies.map(s=>({'@id':'https://softwarejoe.com/blog/'+s.slug+'/#dataset','@type':'Dataset',name:s.heading,url:'https://softwarejoe.com/blog/'+s.slug+'/'}))]
   })} />
   <Nav />
   <main>
@@ -25,6 +25,7 @@ const description = 'Compare software developer rates, order processing, invoice
       <p>What happens when a caller interrupts, someone corrects an invoice or an order arrives twice? Explore the tests, inspect individual mistakes and take the examples back to your team.</p>
       <nav aria-label="Research topics">
         <a href="#weekdays">Working days</a>
+        <a href="#offices">Office hours</a>
         <a href="#rounding">Time cards</a>
         {studies.map(s=><a href={'#'+s.id}>{topics[s.id]}</a>)}
       </nav>
@@ -50,6 +51,20 @@ const description = 'Compare software developer rates, order processing, invoice
         <a href="/weekday-counts.csv" download data-cta="data_weekdays">Data (CSV)</a>
         <a href="/weekday-counts.py.txt" download data-cta="code_weekdays">Python code</a>
         <button type="button" hidden data-cite={'Joe Fernandez. '+weekdays.name+'. Software Joe, December 13, 2026. '+weekdays.url}>Copy citation</button>
+      </div>
+      <div role="status"></div>
+    </section>
+    <section id="offices">
+      <div class="source">Software Joe · December 14, 2026</div>
+      <h2><a href="/time-zone-converter/#year" data-cta="study_offices">{officeStudy.name} →</a></h2>
+      <div class="summary">
+        <div class="stat"><strong>15 weekdays</strong>New York and London share an extra hour</div>
+        <p>New York and London share 798 working hours in 2027 if both offices work 9 AM to 5 PM. Compare other locations, find a meeting time that works every weekday and download the daily results. This model includes holidays as ordinary weekdays.</p>
+      </div>
+      <div class="links">
+        <a href="/office-overlap-2027.csv" download data-cta="data_offices">Data (CSV)</a>
+        <a href="/office-overlap-2027.py.txt" download data-cta="code_offices">Python code</a>
+        <button type="button" hidden data-cite={'Joe Fernandez. '+officeStudy.name+'. Software Joe, December 14, 2026. '+officeStudy.url}>Copy citation</button>
       </div>
       <div role="status"></div>
     </section>

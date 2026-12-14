@@ -5,7 +5,7 @@ const releases = [
   ['2026-12-14T08:25:00-08:00', 'blog/data-mapping', 'Work', 'Map fields between two apps',
    'Catch a shipping mistake in three orders. Download a field map and a test sheet in Excel.'],
   ['2026-12-14T02:13:00-08:00', 'time-zone-converter', 'Work', 'Compare meeting times across cities',
-   'Check 12 weekly calls for clock changes. Copy both local times and print the hour-by-hour chart.'],
+   'Check 12 weekly calls for clock changes, compare 2027 office hours across 16 cities and print an hourly chart.'],
   ['2026-12-14T01:21:00-08:00', 'chatbot-builder', 'Work', 'Build a website chatbot',
    'Try three scripted conversations and edit the replies. Save the HTML or copy a widget for your website.'],
   ['2026-12-14T00:35:32-08:00', 'blog/how-many-hours-in-a-month', 'Work', 'Count hours in a month',

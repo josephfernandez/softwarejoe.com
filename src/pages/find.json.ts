@@ -15,6 +15,7 @@ const pages = [
   ['/python-quiz/', 'Lesson', 'Practice Python debugging', 'quiz exercises challenges beginner programming coding tests code notebook colab jupyter problems puzzles learn'],
   ['/sql-join-visualizer/', 'Lesson', 'See how SQL joins work', 'join visualizer sql joins cheat sheet diagram pdf examples duplicates tables database left right inner outer learn practice exercises answers sum distinct double counting notebook sqlite colab'],
   ['/sql-practice/', 'Lesson', 'SQL practice problems', 'online editor playground exercises questions answers beginner beginners learn database sqlite group by window functions coding query queries challenges debugging joins'],
+  ['/time-zone-converter/#year', 'Research', '2027 office hours across 16 cities', 'annual shared working hours overlap time zone comparison weekday data csv London New York Auckland'],
   ['/time-zone-converter/#overlap', 'Tool', 'Find shared working hours', 'office work overlap cities remote teams time zones recurring weekly meeting daylight savings'],
   ['/time-zone-converter/#pacific', 'Tool', 'PST to EST and EST to PST', 'pacific eastern fixed standard time chart'],
   ['/time-zone-converter/', 'Tool', 'Time zone converter', 'time conversion chart hourly world time zones meeting planner pacific eastern pdt edt daylight saving utc london new york weekly call'],

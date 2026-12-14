@@ -12,7 +12,7 @@ const fixed={'-08:00':'PST','-05:00':'EST'};
 const common={
   [west]:'Los Angeles · Pacific',[east]:'New York · Eastern','America/Denver':'Denver · Mountain',
   'America/Chicago':'Chicago · Central','Europe/London':'London',UTC:'UTC',
-  'Asia/Kolkata':'Kolkata · India','Asia/Tokyo':'Tokyo','Australia/Sydney':'Sydney'
+  'Asia/Kolkata':'Kolkata · India','Asia/Kathmandu':'Kathmandu','Asia/Tokyo':'Tokyo','Australia/Sydney':'Sydney'
 };
 const city=z=>fixed[z]||z.split('/').at(-1).replaceAll('_',' ').replace('Calcutta','Kolkata');
 const zones=Intl.supportedValuesOf?.('timeZone')||[];

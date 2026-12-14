@@ -1,0 +1,80 @@
+---
+import {city,locations,officeYear,describeDay,hours} from '../lib/office-year.mjs';
+const sorted=[...locations].sort((a,b)=>city(a).localeCompare(city(b),'en'));
+const sample=officeYear('America/New_York','Europe/London');
+const when='2027-03-15';
+const example=describeDay(sample,when);
+---
+<section class="notes" id="year" aria-labelledby="year-title">
+  <h2 id="year-title">When do working hours overlap in 2027?</h2>
+  <p>Find a 30-minute call time that works all year. Both offices open Monday through Friday, 9 AM to 5 PM. This comparison includes holidays as ordinary weekdays.</p>
+  <div class="desk">
+    <div class="pick" hidden>
+      {['First city','Other city'].map((label,i)=><label>{label}
+        <select id={i?'year-to':'year-from'}>{sorted.map(zone=><option value={zone} selected={zone===(i?sample.to:sample.from)}>{city(zone)}</option>)}</select>
+      </label>)}
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <h3 id="year-total">{sample.heading}</h3>
+      <p id="year-advice">{sample.advice}</p>
+      <ul id="year-bars">
+        {sample.counts.map(([minutes,n])=><li><strong>{hours(minutes)}</strong><i aria-hidden="true" style={'--share:'+100*n/261+'%'}></i><span>{n} weekdays</span></li>)}
+      </ul>
+    </div>
+    <div id="single-day">
+      <label hidden>Check a date in <span id="year-city">New York</span>
+        <input id="year-date" type="date" placeholder="YYYY-MM-DD" min="2027-01-01" max="2027-12-31" value={when} />
+      </label>
+      <noscript>March 15, 2027</noscript>
+      <div>
+        <p id="year-times" role="status">{example.info}</p>
+        <a id="year-start" hidden>Open in converter ↑</a>
+      </div>
+    </div>
+    <div class="actions" hidden>
+      <button id="year-file">Download daily CSV ↓</button>
+      <button id="year-copy">Copy comparison link</button>
+      <span role="status" id="year-message"></span>
+    </div>
+    <input aria-label="Comparison link" type="text" id="year-manual" hidden readonly />
+  </div>
+  <p>New York and London share three hours on 246 weekdays and four hours on 15. The extra hour falls on March 15–26 and November 1–5, when the two countries are on different clock schedules.</p>
+  <p>Los Angeles and Auckland have a different problem. When the offices overlap, Auckland is already a day ahead. All 53 Los Angeles Fridays in 2027 miss Auckland’s workweek. <button id="year-example" hidden>Try those cities</button></p>
+  <details>
+    <summary>How I compared 16 cities · Data and code</summary>
+    <p>I took each of the first city’s 261 weekdays and compared its office hours in UTC with the other office on the previous, same and next local dates. I counted only minutes when both offices were open. A call can end exactly at closing time.</p>
+    <p>Each pair appears twice, once from each direction. Of 240 comparisons, 116 allow the same half-hour start every weekday, 40 have some overlap without a year-round start and 84 never overlap. The cities are examples. Actual teams may keep different hours.</p>
+    <p>The CSV gives minutes, counts of days and the earliest and latest half-hour meeting starts on the first city’s clock. Blank start times mean no start fits every weekday. The on-screen download covers individual dates for one pair.</p>
+    <p>I used the <a href="https://www.iana.org/time-zones">IANA time zone database</a> (2026f), via Python tzdata 2026.6. Governments can change the rules. The live converter above uses your browser’s data, which can differ from this December 2026 snapshot.</p>
+    <div class="actions">
+      <a href="/office-overlap-2027.csv" download data-cta="zone_year_data">All 240 comparisons (CSV)</a>
+      <a href="/office-overlap-2027.py.txt" download data-cta="zone_year_code">Python code</a>
+      <a href="/office-offsets-2027.json" download>Clock changes (JSON)</a>
+    </div>
+  </details>
+</section>
+<script>
+  import '../lib/office-year-ui.mjs';
+</script>
+<style>
+  .pick,.actions{display:flex;flex-wrap:wrap;gap:12px}
+  .pick label{flex:1 1 156px;min-width:0}
+  .pick select{padding-inline:7px}
+  h3{margin:18px 0 8px;font-size:clamp(1.3rem,4vw,1.65rem);letter-spacing:-.035em;line-height:1.18}
+  #year p{font-size:1rem}
+  #year-advice{margin-top:6px}
+  #year-bars{margin:16px 0 20px;padding:0;list-style:none}
+  #year-bars :global(li){display:grid;grid-template-columns:4em 1fr 7.3em;gap:8px;align-items:center;font-size:.95rem;line-height:1.9}
+  #year-bars :global(span){text-align:right}
+  #year-bars :global(i){width:100%;height:10px;border-radius:9px;background:linear-gradient(to right,#006b50 var(--share),#e2ede6 var(--share))}
+  #single-day{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--accent-dim);padding:16px;border-radius:14px}
+  #single-day label{flex:1 1 186px;min-width:0}
+  #year-date{padding-inline:6px}
+  #single-day div{flex:2 1 240px}
+  #year-times{white-space:pre-line;margin:0;color:var(--text);font-weight:650}
+  #year-start{display:inline-block;padding:9px 0 3px}
+  .actions{margin-top:16px}
+  #year-example{border:0;padding:0 2px;background:none;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+  summary{cursor:pointer;font-weight:700;color:var(--accent);padding:12px 0}
+  @media(max-width:430px){.actions button{width:100%}#year-bars :global(li){font-size:.87rem}}
+</style>

@@ -1,0 +1,69 @@
+"""Software Joe · 2027 office overlap. Run in an empty output folder.
+Python 3.10+ with python -m pip install tzdata==2026.6
+Creates the two published files for https://softwarejoe.com/time-zone-converter/#year
+"""
+from datetime import date, datetime, time, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo, reset_tzpath
+from itertools import permutations
+import csv
+import json
+import tzdata
+
+if tzdata.IANA_VERSION != "2026f":
+    raise SystemExit("Use tzdata==2026.6 to reproduce the December 2026 snapshot")
+reset_tzpath(())  # Use the pinned wheel even on machines with a system database.
+names = [
+    "America/New_York", "Europe/London", "America/Los_Angeles", "America/Chicago",
+    "America/Denver", "America/Phoenix", "Pacific/Honolulu", "America/Sao_Paulo",
+    "Europe/Berlin", "Asia/Kolkata", "Asia/Kathmandu", "Asia/Singapore",
+    "Asia/Tokyo", "Australia/Sydney", "Pacific/Auckland", "America/Toronto"
+]
+year = date(2027, 1, 1)
+days = [year + timedelta(days=i) for i in range(-1, 366)]
+workdays = [d for d in days if d.year == 2027 and d.weekday() < 5]
+offices, changes = {}, {}
+for name in names:
+    zone = ZoneInfo(name)
+    offices[name], changes[name] = {}, []
+    for d in days:
+        opens, closes = [datetime.combine(d, time(h), zone).astimezone(timezone.utc)
+                         for h in (9, 17)]
+        assert closes - opens == timedelta(hours=8)
+        offset = int(opens.astimezone(zone).utcoffset().total_seconds() // 60)
+        if not changes[name] or changes[name][-1][1] != offset:
+            changes[name].append([(d - year).days, offset])
+        if d.weekday() < 5:
+            offices[name][d] = (opens, closes)
+
+def overlap(a, b, d):
+    """Return the shared interval in minutes on the source clock."""
+    opened, closed = offices[a][d]
+    for difference in (-1, 0, 1):
+        office = offices[b].get(d + timedelta(days=difference))
+        if office:
+            start, end = max(opened, office[0]), min(closed, office[1])
+            if end > start:
+                return tuple(540 + int((t - opened).total_seconds() // 60)
+                             for t in (start, end))
+    return 0, 0
+
+def clock(minutes):
+    return f"{minutes // 60:02d}:{minutes % 60:02d}"
+
+with Path("office-overlap-2027.csv").open("w", newline="", encoding="utf8") as out:
+    writer = csv.writer(out, lineterminator="\n")
+    writer.writerow(["source_zone", "other_zone", "source_weekdays", "total_shared_minutes",
+                     "zero_days", "min_minutes", "max_minutes", "days_at_maximum",
+                     "earliest_30_min_start_all_days", "latest_30_min_start_all_days"])
+    for a, b in permutations(names, 2):
+        intervals = [overlap(a, b, d) for d in workdays]
+        lengths = [end - start for start, end in intervals]
+        first, last = max(start for start, _ in intervals), min(end for _, end in intervals) - 30
+        fixed = [clock(first), clock(last)] if first <= last else ["", ""]
+        writer.writerow([a, b, len(lengths), sum(lengths), lengths.count(0), min(lengths),
+                         max(lengths), lengths.count(max(lengths)), *fixed])
+
+# Date index 0 is January 1, 2027. Include a buffer on both sides of the year.
+Path("office-offsets-2027.json").write_bytes(
+    (json.dumps(changes, indent=2) + "\n").encode("utf8"))

@@ -2,6 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ToolLoading from '../components/ToolLoading.astro';
 import ToolTrail from '../components/ToolTrail.astro';
+import OfficeYear from '../components/OfficeYear.astro';
+import {officeStudy} from '../studies';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/hours.css';
@@ -19,6 +21,7 @@ const examples = [
 ];
 ---
 <BaseLayout title={title} description={description} image="/og/time-zone-converter.png">
+  <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify(officeStudy)} />
   <Nav />
   <main class="hours">
     <header>
@@ -66,7 +69,7 @@ const examples = [
         <textarea id="manual" readonly hidden rows="5" aria-label="Copy times manually"></textarea>
         <details id="overlap">
           <summary id="pacific-call">Find shared working hours</summary>
-          <p>Set each team’s local hours. I’ll check the full day every 15 minutes, keeping the first city’s time fixed.</p>
+          <p>Set each team’s local hours. I’ll check the full day every 15 minutes, keeping the first city’s time fixed. For a longer view, <a href="#year">compare 2027 office hours</a>.</p>
           <div class="team">
             {['home','away'].map(key=><fieldset>
               <legend id={key+'-label'}></legend>
@@ -110,7 +113,7 @@ const examples = [
         <thead><tr>{['Date','New York','London','Gap'].map(t=><th scope="col">{t}</th>)}</tr></thead>
         <tbody>{examples.map(([day,...times])=><tr><th scope="row">{day}</th>{times.map(t=><td>{t}</td>)}</tr>)}</tbody>
       </table>
-      <p>New York <a href="https://www.nist.gov/pml/time-and-frequency-division/popular-links/daylight-saving-time-dst">moves forward on the second Sunday in March</a>. London <a href="https://www.gov.uk/when-do-the-clocks-change">moves forward on March 28</a>. Set the recurring invitation to the city whose hour should stay fixed.</p>
+      <p>New York <a href="https://www.nist.gov/pml/time-and-frequency-division/popular-links/daylight-saving-time-dst">moves forward on the second Sunday in March</a>. London <a href="https://www.gov.uk/when-do-the-clocks-change">moves forward on March 28</a>. Set the recurring invitation to the city whose hour should stay fixed. <a href="#year">See all 15 weekdays with an extra shared hour</a>.</p>
       <button id="example" hidden>Try the March calls</button>
       <h2 id="pacific">PST to EST and EST to PST</h2>
       <p><strong>Add three hours to go from PST to EST.</strong> Subtract three going back. If both offices work 9 AM to 5 PM, the overlap runs from 9 AM to 2 PM Pacific, or noon to 5 PM Eastern.</p>
@@ -134,6 +137,7 @@ const examples = [
       <p>Calculations use your browser’s time zone data and <a href="/time-libraries.txt">Temporal</a>. The planner checks source dates from 1970 through 2099. Future rules can change. <a href="https://github.com/josephfernandez/softwarejoe.com/blob/master/src/lib/zone-converter.mjs">Read the code</a>.</p>
       <p>Have a departure and arrival time? <a href="/time-duration-calculator/">Calculate the flight duration</a>. For shifts and payroll, <a href="/time-to-decimal/#chart">convert minutes to decimal hours</a>.</p>
     </section>
+    <OfficeYear />
   </main>
   <Footer />
 </BaseLayout>
