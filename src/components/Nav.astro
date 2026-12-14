@@ -9,10 +9,137 @@ const home = Astro.url.pathname === '/';
     <a href="/learn/" data-cta="nav_learn">Learn</a>
     <a href="/about/" class="more-link">About</a>
     <a href="/blog/" class="more-link">Guides</a>
+    <button class="find-open" aria-label="Search Software Joe" aria-haspopup="dialog" disabled>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <span>Search</span>
+    </button>
     <a href="tel:+16508046179" class="nav-cta" data-cta="nav_phone"><span>Call Joe</span> <span>650-804-6179</span></a>
   </div>
 </nav>
+<dialog id="finder" aria-labelledby="find-label">
+  <div class="find-head">
+    <div class="find-row">
+      <label id="find-label" for="find-input">Search Software Joe</label>
+      <button aria-label="Close search" type="button">×</button>
+    </div>
+    <input id="find-input" type="search" placeholder="Try “work hours” or “Python”" autofocus autocomplete="off" maxlength="100" spellcheck="false" />
+    <div role="status" id="find-status"></div>
+  </div>
+  <div class="find-list"></div>
+  <div class="find-footer">Search stays in this tab.</div>
+</dialog>
+<script>
+  import { findPages } from '../lib/find.mjs';
+  const trigger = document.querySelector<HTMLButtonElement>('.find-open')!;
+  const dialog = document.querySelector<HTMLDialogElement>('#finder')!;
+  const input = dialog.querySelector('input')!;
+  const status = dialog.querySelector('#find-status')!;
+  const list = dialog.querySelector('.find-list')!;
+  let pages: string[][] | undefined;
+  const track = (event:string) => (window as any).gtag?.('event', 'finder_'+event);
+  function render() {
+    if (!pages) return;
+    const matches = findPages(pages, input.value);
+    status.textContent = !input.value.trim() ? 'Quick links' : !matches.length ?
+      'No matches. Try fewer words or browse below.' :
+      matches.length + (matches.length === 1 ? ' result' : ' results');
+    const results = matches.length ? matches : pages.filter(([url]) =>
+      ['/tools/', '/learn/', '/blog/', '/#book'].includes(url));
+    list.replaceChildren();
+    list.scrollTop = 0;
+    for (const [url, group, title] of results) {
+      const link = document.createElement('a');
+      link.href = url;
+      const badge = document.createElement('span');
+      badge.textContent = group;
+      link.append(badge, document.createTextNode(title));
+      link.addEventListener('click', () => {
+        track('select_'+group.toLowerCase());
+        dialog.close();
+      });
+      list.append(link);
+    }
+  }
+  if (typeof dialog.showModal === 'function') trigger.disabled = false;
+  trigger.addEventListener('click', async () => {
+    dialog.showModal();
+    input.focus();
+    track('open');
+    if (!pages) {
+      status.textContent = 'Loading the directory…';
+      try {
+        const response = await fetch('/find.json');
+        if (!response.ok) throw Error();
+        pages = await response.json();
+      } catch {
+        status.textContent = 'Search is unavailable. Close and reopen to try again.';
+        return;
+      }
+    }
+    render();
+  });
+  dialog.querySelector('button')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', e => {
+    if (e.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) dialog.close();
+  });
+  dialog.addEventListener('close', () => {
+    input.value = '';
+    list.replaceChildren();
+  });
+  input.addEventListener('input', render);
+  dialog.addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      dialog.close();
+      return;
+    }
+    const links = Array.from(list.querySelectorAll('a'));
+    const i = links.findIndex(link => link === e.target);
+    if (e.target !== input && i < 0) return;
+    if (e.key === 'Enter' && e.target === input && input.value.trim() && pages) {
+      if (findPages(pages, input.value).length) links[0]?.click();
+      else track('empty');
+    }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const next = i + (e.key === 'ArrowDown' ? 1 : -1);
+      (links[next] ?? input).focus();
+    }
+  });
+</script>
 <style>
+.find-open,#finder button{cursor:pointer;font:inherit;color:inherit;display:flex;align-items:center;justify-content:center;border:0;background:none;min-height:42px;min-width:40px;border-radius:24px}
+.find-open{gap:7px;font-weight:650}
+.find-open:disabled{visibility:hidden}
+.find-open:hover,#finder button:hover{color:var(--accent);background:var(--accent-dim)}
+#finder{position:fixed;inset:0;margin:clamp(12px,9dvh,95px) auto auto;width:min(590px,94vw);max-height:80vh;max-height:80dvh;border:1px solid var(--border);border-radius:22px;background:var(--bg);color:var(--text);box-shadow:0 18px 80px #10291e38;overflow:auto}
+#finder[open]{display:flex;flex-direction:column}
+#finder::backdrop{background:#0d2824a6}
+:global(html:has(#finder[open])){overflow:hidden}
+.find-head{padding:14px 22px 10px}
+.find-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;font-size:1.25rem;font-weight:800;letter-spacing:-.035em}
+#finder button{font-size:1.7rem;line-height:1}
+#find-input{width:100%;border:1px solid var(--accent);border-radius:12px;font:inherit;padding:12px;color:inherit;background:white}
+#find-input:focus{outline:3px solid #09684e30;outline-offset:1px}
+#find-status,.find-footer{color:var(--text-muted);font-size:.88rem;margin-top:12px}
+.find-list{overflow:auto;overscroll-behavior:contain;min-height:min(65px,22dvh);background:#fff;border-block:1px solid var(--border)}
+.find-list :global(a){display:grid;grid-template-columns:74px 1fr;align-items:center;gap:14px;padding:14px 22px;text-decoration:none;color:inherit;font-weight:700;line-height:1.35}
+.find-list :global(a+a){border-top:1px solid var(--border)}
+.find-list :global(span){font-size:.78rem;letter-spacing:.01em;border-radius:6px;background:var(--accent-dim);color:var(--accent);padding:5px 0;text-align:center}
+.find-list :global(a:hover),.find-list :global(a:focus-visible){background:#fff3cb;outline-offset:-4px}
+.find-footer{margin:0;padding:11px 22px}
+@media(max-width:990px){.find-open span{display:none}}
+@media(max-width:440px){
+  .find-head{padding-inline:14px}
+  .find-list :global(a){padding:13px 14px;gap:10px;grid-template-columns:64px 1fr}
+  .find-list :global(span){font-size:.73rem}
+  .nav .nav-links .find-open{margin-inline:-6px}
+}
+@media(max-width:600px){#finder{margin-top:12px}}
+@media(max-height:490px){#finder{margin-top:6px;max-height:96dvh}.find-footer{display:none}.find-head{padding-block:5px}.find-row{margin-bottom:3px}}
 .nav{max-width:1140px;background:var(--bg);border-color:#193b3426;padding:15px 24px;flex-wrap:wrap;column-gap:10px}
 .brand{font-size:1.48rem;letter-spacing:-.065em;line-height:1;white-space:nowrap}
 .brand span{font:700 1.59em/.85 'Caveat',cursive;color:var(--accent);margin-left:2px;letter-spacing:-.05em}
@@ -25,9 +152,13 @@ const home = Astro.url.pathname === '/';
   .nav{padding:9px 16px}.nav .nav-links{gap:15px}.nav .nav-links a{font-size:.89rem}
   .brand{font-size:1.24rem}.nav .nav-links .more-link{display:none}
 }
-@media(max-width:360px){
+@media(max-width:398px){
   .nav{padding-inline:10px}
-  .nav .nav-links{gap:10px;flex:1 0 auto;justify-content:space-between}
-  .brand{font-size:1.05rem;margin-inline:auto}
+  .nav .nav-links{gap:10px}
+  .brand{font-size:1.05rem}
+}
+@media(max-width:353px){
+  .nav .nav-links{gap:6px}.nav .nav-links a{font-size:.81rem}
+  .brand{font-size:.95rem}
 }
 </style>

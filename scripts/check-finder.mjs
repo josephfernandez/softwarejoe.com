@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { findPages } from '../src/lib/find.mjs';
+
+const read = path => readFileSync('dist/' + path,'utf8');
+const index = JSON.parse(read('find.json'));
+const sitemap = [...read('sitemap-0.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
+assert.equal(new Set(index.map(([url])=>url)).size,index.length);
+assert.deepEqual(new Set(index.map(([url])=>url.split('#')[0])),new Set(sitemap));
+for (const [url,kind,title,tags] of index) {
+  assert.ok(/^\/(?!\/)/.test(url) && !url.includes('?'));
+  assert(['Service','Guide','Tool','Lesson','Research','About'].includes(kind));
+  assert(title && tags);
+  const [path,fragment]=url.split('#');
+  const html=read(path.slice(1)+'index.html');
+  assert(html.includes('id="finder"'),path);
+  if (fragment) assert(html.includes('id="'+fragment+'"'));
+}
+const cases={
+  'how many hours did I work':'/time-card-calculator/',
+  'lunch break':'/time-card-calculator/',
+  'minutes to hours':'/time-to-decimal/',
+  'blank time sheet':'/timesheet-template/',
+  'how many questions can I miss':'/final-grade-calculator/',
+  'what grade do I need on my final?':'/final-grade-calculator/',
+  'workdays':'/business-days-calculator/',
+  'margin':'/markup-calculator/',
+  'PyThOn practice':'/python-quiz/',
+  'learn to code':'/learn/',
+  'SQL LEFT JOIN':'/sql-join-visualizer/',
+  'custom startup software':'/blog/custom-software-for-startups/',
+  'custom integration cost':'/blog/how-much-does-custom-software-cost/',
+  'how much does custom software cost':'/blog/how-much-does-custom-software-cost/',
+  'chatbots':'/blog/ai-chatbot-for-small-business/',
+  'get a quote':'/#book',
+  'hire Joe':'/#book',
+  'about':'/about/',
+  'calculators':'/tools/',
+  'excel':'/tools/',
+  'research':'/research/',
+  'guides':'/blog/'
+};
+for(const [q,url] of Object.entries(cases)) assert.equal(findPages(index,q)[0]?.[0],url,q);
+assert.equal(findPages(index,' ').length,5);
+assert.deepEqual(findPages(index,'missingzz'),[]);
+console.log(index.length+' finder destinations match the sitemap and '+Object.keys(cases).length+' searches passed.');

@@ -1,0 +1,46 @@
+import { getCollection } from 'astro:content';
+import type { APIRoute } from 'astro';
+
+// Short display names for narrow screens. Keep search vocabulary out of page metadata.
+const pages = [
+  ['/time-card-calculator/', 'Tool', 'Add up my work hours', 'time card calculator timecard clock shift lunch breaks overtime overnight weekly total hours worked timesheet add up'],
+  ['/final-grade-calculator/', 'Tool', 'What do I need on my final?', 'grade calculator weighted grades exam score pass passing percentage class marks assignment miss questions'],
+  ['/python-quiz/', 'Lesson', 'Practice Python debugging', 'quiz exercises challenges beginner programming coding tests code notebook jupyter problems puzzles learn'],
+  ['/sql-join-visualizer/', 'Lesson', 'See how SQL joins work', 'join visualizer examples duplicates tables database left right inner outer learn practice'],
+  ['/#book', 'Service', 'Talk to Joe about a project', 'hire developer engineer joe fernandez book call contact email meeting consultation help get quote'],
+  ['/business-days-calculator/', 'Tool', 'Count business days between dates', 'calculator deadline working days workdays calendar holidays weekdays'],
+  ['/time-to-decimal/', 'Tool', 'Convert hours and minutes to decimals', 'time conversion chart duration calculator hh mm decimal hours'],
+  ['/timesheet-template/', 'Tool', 'Download a blank timesheet', 'time sheet template printable weekly biweekly excel pdf attendance work hours'],
+  ['/contractor-estimate-template/', 'Tool', 'Make a contractor estimate', 'estimate template quote construction excel pdf printable'],
+  ['/markup-calculator/', 'Tool', 'Convert markup to gross margin', 'profit percentage pricing selling price calculator mark up'],
+  ['/automation-roi-calculator/', 'Tool', 'Calculate automation ROI', 'payback return savings calculator time saved break even'],
+  ['/automation-quiz/', 'Lesson', 'Test five AI and automation examples', 'quiz practice failures workshop slides'],
+  ['/learn/', 'Lesson', 'Learn software engineering', 'practice code programming interactive examples quiz student beginners lessons'],
+  ['/tools/', 'Tool', 'Browse all tools and templates', 'calculator calculators excel spreadsheets worksheets downloads free'],
+  ['/research/', 'Research', 'Explore Joe’s research and tests', 'studies datasets data methods source experiments evidence'],
+  ['/blog/', 'Guide', 'Browse all guides', 'blog articles writing newsletter rss'],
+  ['/about/', 'About', 'Meet Joe Fernandez', 'who biography experience meta resume background portfolio about'],
+  ['/', 'About', 'Software Joe home', 'homepage'],
+  ['/custom-software-development/', 'Service', 'Build a custom app with Joe', 'custom software development services hire developer app project scope'],
+  ['/software-developer-ventura-county/', 'Service', 'Hire a developer in Ventura County', 'local oxnard california software engineer near me'],
+  ['/workflow-automation-consulting/', 'Service', 'Automate a workflow', 'workflow automation consulting consultant services'],
+  ['/ai-consulting-for-small-business/', 'Service', 'AI consulting for small businesses', 'consultant implementation strategy assessment'],
+  ['/ai-assistant-setup/', 'Service', 'Set up an AI receptionist', 'assistant phone chatbot booking calls'],
+  ['/api-integration-services/', 'Service', 'Connect apps with an API', 'integration services sync data systems integrations'],
+  ['/customer-portal-development/', 'Service', 'Build a customer portal', 'development client login approvals'],
+  ['/data-entry-automation/', 'Service', 'Automate data entry', 'automation services orders imports'],
+  ['/invoice-automation/', 'Service', 'Automate invoices', 'invoice automation bills accounts payable'],
+  ['/quote-automation/', 'Service', 'Automate quotes and estimates', 'quote automation services bids pricing'],
+];
+const extras: Record<string,string> = {
+  'how-much-does-custom-software-cost': 'pricing prices price budget custom integration cost development rates software project quote comparison bids',
+  'custom-software-for-startups': 'startup prototype scope python order pickup tests',
+  'ai-chatbot-for-small-business': 'chatbots affordably affordable',
+  'webhook-retries': 'queue retry duplicate delivery idempotency',
+};
+
+export const GET: APIRoute = async () => {
+  const posts = (await getCollection('blog')).filter(p => !p.data.draft);
+  return Response.json([...pages, ...posts.map(({id, data}) =>
+    ['/blog/' + id + '/', 'Guide', data.title, [data.description, extras[id]].join(' ')])]);
+};
