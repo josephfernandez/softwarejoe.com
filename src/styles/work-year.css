@@ -55,6 +55,24 @@
  .article-body .yr-table :is(th,td){font-size:.8rem;padding:7px 3px}
 }
 @media(max-width:365px){#work-year .settings{grid-template-columns:1fr}}
+#work-by-month{border-block:1px solid var(--border);padding:4px 0;margin:22px 0 30px;font-variant-numeric:tabular-nums;scroll-margin-top:90px}
+#work-by-month [hidden]{display:none!important}
+#work-by-month summary{font-size:1.1rem;font-weight:750;color:var(--accent);cursor:pointer;padding:12px 0}
+#work-by-month p{font-size:.98rem;line-height:1.48;margin:6px 0 12px}
+#wy-amount{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin:14px 0;font-size:1rem}
+#wy-amount label{display:flex;gap:12px;align-items:center;font-weight:700}
+#wy-minutes{border:1px solid #718a80;border-radius:10px;font:inherit;width:5em;padding:8px;min-height:44px}
+#wy-minutes[aria-invalid=true]{border-color:#a7391d}
+#work-by-month #wy-result{border-radius:12px;padding:12px 14px;background:#123b32;color:white;font-weight:700;font-size:1.12rem}
+#work-by-month #wy-table{display:table;width:100%;margin:12px 0;table-layout:fixed}
+#work-by-month :is(th,td){text-align:right;white-space:normal;overflow-wrap:anywhere;padding:8px 5px;font-size:1rem}
+#work-by-month th:first-child{text-align:left}
+#work-by-month th:last-child{width:32%}
+#work-by-month abbr{text-decoration:none}
+#work-by-month tfoot{background:var(--accent-dim);font-weight:750}
+#wy-months-csv{background:white;color:var(--accent);border:1px solid var(--accent);border-radius:24px;padding:8px 14px;font:650 .98rem/1.3 'DM Sans',sans-serif;min-height:44px;cursor:pointer;margin:4px 0 16px}
+#wy-months-csv:disabled{opacity:.55;cursor:default}
+@media(max-width:465px){#work-by-month :is(th,td){font-size:.87rem;padding:8px 2px}}
 @media print{
  @page{margin:10mm;size:portrait}
  body:has(#work-year:not([hidden]) #wy-plan:not([hidden])) :is(.nav,.site-footer,.callbar,main> :not(article),article>.page> :not(.article-body),.article-body> :not(#work-year),#work-year> :not(#wy-plan),#wy-plan> :not(#wy-paper,.summary)){display:none!important}

@@ -1,8 +1,9 @@
 ---
 title: "How Many Business Days Are in a Year?"
-description: "Count working days and hours in 2026, 2027 and 2028. Choose your weekly schedule, holidays and vacation days. Print your year or download a daily CSV."
+description: "Count working days and hours by month in 2026, 2027 or 2028. Choose holidays and time off, estimate a daily task and download monthly or daily totals."
 focusKeyword: "how many business days in a year"
 publishDate: 2026-12-13
+updatedDate: 2026-12-14
 ---
 
 ## How many work hours are in a year?
@@ -12,6 +13,12 @@ publishDate: 2026-12-13
 That extra Friday gives a Monday through Friday team 261 scheduled days, or **2,088 hours** before holidays. Twelve observed closures take away 96 hours. If you also take ten full vacation days on days you would have worked, that leaves **1,912 hours**.
 
 A shorter shift changes the calculation. At 7½ hours per weekday the same 249 days give you 1,867½ hours before vacation. To see why two 31-day months can differ by 16 work hours, [compare January and March in the monthly hours calculator](/blog/how-many-hours-in-a-month/). The planner counts time available to work. Paid time off and hours on a paycheck can differ.
+
+## How many business days are in each month?
+
+For a Monday through Friday office observing US federal holidays in 2027, January and February each have **19 workdays**. March has **23**. At eight hours per day, that’s 152 hours in January against 184 in March. Before holidays the difference was only 16 hours.
+
+Suppose your team checks orders for 20 minutes each day. March takes 7 hours 40 minutes, compared with 6 hours 20 minutes in January. I’d give March an extra 80 minutes in the staffing plan. [Compare all 12 months](#work-by-month) or try the [three-day email schedule](?plan=batches#work-by-month). The second example assumes the office skips a batch whenever it closes.
 
 ## The 30-hour difference between two four-day weeks
 

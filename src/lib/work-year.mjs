@@ -39,6 +39,27 @@ export function workYear({year,days=schedules[0].days,hours=8,closed=new Set(Obj
     hours:raw.hours-holidayCount*Number(hours)-leaveHours,leaveHours,overlaps,months:summaries};
 }
 
+// One occurrence on each day with enough time, even after partial leave.
+// Accumulate whole minutes before formatting so small daily amounts stay exact.
+export function byMonth(plan,minutes){
+  if(!Number.isInteger(minutes)||minutes<1||minutes>1440)throw new RangeError('Use 1 to 1,440 whole minutes.');
+  const rows=plan.months.map(m=>{
+    const count=m.rows.filter(r=>r.work*60>=minutes).length;
+    return {name:m.name,days:m.days,hours:m.hours,count,total:count*minutes};
+  });
+  const count=rows.reduce((a,b)=>a+b.count,0);
+  return {rows,count,total:count*minutes,skipped:plan.working-count};
+}
+export function durationLabel(minutes){
+  const h=Math.floor(minutes/60),m=minutes%60;
+  return [h?h.toLocaleString('en-US')+'h':'',m||!h?m+'m':''].filter(Boolean).join(' ');
+}
+export function monthCSV(plan,minutes){
+  return ['Month,Workdays,Work hours,Minutes per task,Task days,Total task minutes',
+    ...byMonth(plan,minutes).rows.map((r,i)=>[plan.year+'-'+String(i+1).padStart(2,'0'),r.days,r.hours,minutes,r.count,r.total].join(','))
+  ].join('\r\n');
+}
+
 export function yearCSV(plan){
   return ['Date,Day,Status,Scheduled hours,Holiday hours,Time off hours,Work hours,US observance',
     ...plan.months.flatMap(m=>m.rows.map(r=>[r.date,names[r.weekday],r.status,r.shift,r.shift-r.pto-r.work,r.pto,r.work,r.name].join(',')))

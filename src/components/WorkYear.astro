@@ -1,5 +1,6 @@
 ---
-import {years,months,names,schedules,workYear} from '../lib/work-year.mjs';
+import {years,months,names,schedules,workYear,byMonth,durationLabel} from '../lib/work-year.mjs';
+const base=byMonth(workYear({year:2027}),20);
 ---
 <p>A year has <strong>260 to 262 weekdays</strong> before holidays. In 2027 there are 261. If your office closes on all 12 observed US federal holidays in that calendar year, you have <strong>249 business days</strong> or <strong>1,992 hours</strong> at eight hours a day.</p>
 <section id="work-year" hidden aria-label="Annual work calendar">
@@ -55,6 +56,26 @@ import {years,months,names,schedules,workYear} from '../lib/work-year.mjs';
   </div>
 </section>
 <noscript>Use the table below or <a href="/working-days-2027.pdf">print the 2027 monthly calendar</a>. Enable JavaScript to personalize the year.</noscript>
+<details id="work-by-month">
+  <summary>Workdays and hours by month · <span id="wy-caption">2027</span></summary>
+  <noscript>This table shows the five-day example. Enable JavaScript for custom schedules. With Monday, Wednesday and Friday only, 147 batches of 20 minutes add up to 49 hours.</noscript>
+  <p id="wy-week">Monday through Friday, with US federal holidays excluded.</p>
+  <div id="wy-amount" hidden>
+    <label>Minutes per task<input id="wy-minutes" type="text" inputmode="numeric" maxlength="4" value="20" aria-describedby="wy-rule"/></label>
+    <a href="#work-year">Change workdays ↑</a>
+  </div>
+  <p id="wy-rule">Count one task per workday. A short shift only counts toward task time if the whole task fits.</p>
+  <p id="wy-result" role="status" aria-atomic="true">20 minutes × {base.count} workdays = {durationLabel(base.total)}</p>
+  <table aria-label="Monthly workdays, hours and task time" id="wy-table">
+    <thead><tr><th scope="col">Month</th><th scope="col">Days</th><th scope="col">Hours</th><th scope="col">Task time</th></tr></thead>
+    <tbody>{base.rows.map(r=><tr>
+      <th scope="row"><abbr title={r.name}>{r.name.slice(0,3)}</abbr></th>
+      <td>{r.days}</td><td>{r.hours}</td><td>{durationLabel(r.total)}</td>
+    </tr>)}</tbody>
+    <tfoot><tr><th scope="row">Year</th><td>{base.count}</td><td>{base.rows.reduce((s,r)=>s+r.hours,0).toLocaleString('en-US')}</td><td>{durationLabel(base.total)}</td></tr></tfoot>
+  </table>
+  <button id="wy-months-csv" type="button" hidden>Download monthly totals (CSV)</button>
+</details>
 <h2 id="by-year">Business days by year, 2026 to 2028</h2>
 <p>For a Monday through Friday office, subtract each observed holiday that falls in the calendar year once. This table uses eight-hour shifts and the <a href="https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/">US Office of Personnel Management’s published holiday dates</a>.</p>
 <table class="yr-table" aria-label="Annual business days and hours after US holidays">

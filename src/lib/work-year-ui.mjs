@@ -1,5 +1,5 @@
 import {holidays} from './calendar.mjs';
-import {workYear,yearCSV,names,schedules} from './work-year.mjs';
+import {workYear,yearCSV,names,schedules,byMonth,durationLabel,monthCSV} from './work-year.mjs';
 
 const el=id=>document.getElementById('wy-'+id);
 const root=document.getElementById('work-year');
@@ -91,12 +91,49 @@ function printCalendar(plan){
     grid.append(box);
   }
 }
+const details=document.getElementById('work-by-month');
+const minutes=el('minutes');
+let current;
+function monthly(){
+  const plan=current;
+  const valid=/^\d{1,4}$/.test(minutes.value)&&Number(minutes.value)>0&&Number(minutes.value)<=1440;
+  minutes.setAttribute('aria-invalid',String(!valid));
+  el('months-csv').disabled=!valid;
+  const value=Number(minutes.value);
+  const info=valid?byMonth(plan,value):null;
+  const result=info?num(value)+(value===1?' minute':' minutes')+' × '+num(info.count)+(info.count===1?' workday':' workdays')+' = '+durationLabel(info.total):'Enter 1 to 1,440 whole minutes.';
+  el('result').textContent=result+(info?.skipped?' · '+info.skipped+(info.skipped===1?' short shift skipped':' short shifts skipped'):'');
+  function fill(row,days,hours,total){
+    row.cells[1].textContent=num(days);
+    row.cells[2].textContent=num(hours);
+    row.cells[3].textContent=info?durationLabel(total):'—';
+  }
+  const table=el('table');
+  plan.months.forEach((m,i)=>fill(table.tBodies[0].rows[i],m.days,m.hours,info?.rows[i].total));
+  fill(table.tFoot.rows[0],plan.working,plan.hours,info?.total);
+}
+function breakdown(plan,schedule){
+  current=plan;
+  el('caption').textContent=plan.year;
+  const week=names.filter((_,i)=>schedule.days.includes((i+1)%7)).join(', ');
+  el('week').textContent=week+' · '+num(Number(schedule.hours))+' h per shift · '+plan.holidayCount+
+    (plan.holidayCount===1?' holiday':' holidays')+' on scheduled days · '+num(plan.leaveHours)+' h of personal leave';
+  monthly();
+}
+details.ontoggle=()=>{if(details.open)track('months');};
+minutes.oninput=()=>{monthly();if(!el('months-csv').disabled)track('task');};
+el('months-csv').onclick=()=>{
+  if(el('months-csv').disabled||details.hidden)return;
+  download('monthly-hours-'+current.year+'.csv',monthCSV(current,Number(minutes.value)));
+  track('months_csv');
+};
+
 function render(used=false){
   const custom=el('pattern').value==='custom';
   el('custom').hidden=!custom;
   const schedule=custom?{days:workdays.filter(n=>n.checked).map(n=>Number(n.value)),hours:el('hours').value.trim()}:schedules[Number(el('pattern').value)];
   const plan=workYear({year:year(),...schedule,closed,leave});
-  el('plan').hidden=!!plan.error;
+  details.hidden=el('plan').hidden=!!plan.error;
   el('error').textContent=plan.error||'';
   if(plan.error)return;
   el('total').textContent=num(plan.working)+(plan.working===1?' workday · ':' workdays · ')+num(plan.hours)+(plan.hours===1?' hour':' hours');
@@ -117,6 +154,7 @@ function render(used=false){
     chip.setAttribute('aria-label','Remove time off for '+label);
     selected.append(chip);
   }
+  breakdown(plan,schedule);
   calendarGrid(plan.months[monthIndex()]);
   printCalendar(plan);
   if(used===true)track('used');
@@ -147,13 +185,28 @@ el('print').onclick=()=>{track('print');window.print()};
 el('download').onclick=()=>{
   const plan=render();
   if(!plan)return;
-  const a=document.createElement('a');
-  a.download='work-calendar-'+plan.year+'.csv';
-  a.href=URL.createObjectURL(new Blob([yearCSV(plan)],{type:'text/csv;charset=utf-8'}));
-  a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+  download('work-calendar-'+plan.year+'.csv',yearCSV(plan));
   track('csv');
 };
+function download(name,csv){
+  const a=document.createElement('a');
+  a.download=name;
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+}
+if(new URLSearchParams(location.search).get('plan')==='batches'){
+  el('pattern').value='custom';
+  for(const day of workdays)day.checked=['1','3','5'].includes(day.value);
+}
+el('amount').hidden=el('months-csv').hidden=false;
+function reveal(){
+  if(location.hash!=='#work-by-month')return;
+  details.open=true;
+  details.scrollIntoView({behavior:'instant'});
+}
 function init(){policies();render();root.hidden=false}
 init();
+reveal();
+window.addEventListener('hashchange',reveal);
 window.addEventListener('pageshow',init);

@@ -24,7 +24,7 @@ At eight hours per weekday, a month has **160 to 184 work hours** before holiday
 
 Take January and March 2027. Both have 31 days. January begins on Friday, so the three days beyond four full weeks are Friday, Saturday and Sunday. March begins on Monday, so all three extra days are weekdays. That gives you **168 hours in January and 184 in March**.
 
-If your shop schedules two-hour appointments, that difference is eight appointments per person. Try both months in the [monthly planner](#month-plan). Mark the dates your office closes, or use the [annual calendar with US holidays](/blog/how-many-business-days-in-a-year/) to start with a list of observed dates.
+If your shop schedules two-hour appointments, that difference is eight appointments per person. Try both months in the [monthly planner](#month-plan). Mark the dates your office closes, or use the [annual calendar with US holidays](/blog/how-many-business-days-in-a-year/) to start with a list of observed dates. With the two January closures, the gap grows to **32 hours**. [See all 12 months after holidays](/blog/how-many-business-days-in-a-year/#work-by-month).
 
 ### What if I work four days a week?
 
