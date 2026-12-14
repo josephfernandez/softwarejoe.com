@@ -1,5 +1,5 @@
 import {sampleFor} from './visit.mjs';
-import {price,discountCheck} from './pricing.mjs';
+import {price,discountCheck,costLimits} from './pricing.mjs';
 const el=id=>document.getElementById(id);
 const cash=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
 const percentage=n=>n.toLocaleString('en-US',{maximumFractionDigits:2})+'%';
@@ -25,12 +25,37 @@ function compare(result,track) {
     'At the same cost per unit, sell '+test.units.toLocaleString('en-US')+' units at this price to match the gross profit on 100 at full price.';
   if(track&&!checked){checked=true;window.gtag?.('event','margin_discount_checked')}
 }
+let budgetUsed=false;
+function showBudget(track){
+  el('answer').hidden=el('check').hidden=true;
+  const limits=costLimits(el('sale').value,el('goal').value);
+  el('error').textContent=limits.error||'';
+  el('limits').hidden=el('print').disabled=!!limits.error;
+  if(limits.error)return;
+  el('goal-label').textContent=percentage(limits.target);
+  for(const kind of ['margin','markup']){
+    const cap=limits[kind];
+    el(kind+'-limit').textContent=cap?cash(cap.cost):'No positive cost';
+    el(kind+'-left').textContent=cap?cash(cap.profit)+' gross profit':'Even a $0.01 cost misses this target.';
+  }
+  el('gap').textContent=limits.gap===null?'Only the markup target works with a positive cost at this price.':
+    limits.gap===0?'Both targets give the same cost limit in whole cents.':
+    'For a '+percentage(limits.target)+' margin, spend '+cash(limits.gap)+' less than the markup limit.';
+  if(track&&!budgetUsed){budgetUsed=true;window.gtag?.('event','margin_budget_used')}
+}
 function render(track=false){
   if(track)el('visit-copy').hidden=el('shelves').hidden=el('batch').hidden=true;
   const mode=el('mode').value, job=el('source').checked;
-  el('job').hidden=!job;
-  el('direct').hidden=job;
-  for(const label of document.querySelectorAll('[data-mode]'))label.hidden=label.dataset.mode!==mode;
+  const budget=mode==='budget';
+  el('budget').hidden=!budget;
+  el('sample').textContent=budget?'Try a labor estimate':'Try a contractor quote';
+  el('job').hidden=budget||!job;
+  el('job-toggle').hidden=budget;
+  el('direct').hidden=budget||job;
+  el('goal-field').hidden=!budget;
+  for(const label of document.querySelectorAll('[data-mode]'))label.hidden=label.dataset.mode!==(budget?'sale':mode);
+  if(budget)return showBudget(track);
+  el('limits').hidden=true;
   const result=price({cost:el('cost').value,mode,value:el(mode).value,job:job?
     Object.fromEntries(['hours','rate','materials','other'].map(k=>[k,el(k).value])):null});
   el('error').textContent=result.error||'';
@@ -55,7 +80,7 @@ function render(track=false){
   if(track&&!tracked){tracked=true;window.gtag?.('event','markup_calculator_used')}
 }
 function reset(example){
-  el('visit-copy').hidden=el('shelves').hidden=el('batch').hidden=true;
+  el('visit-copy').hidden=el('budget').hidden=el('shelves').hidden=el('batch').hidden=true;
   for(const input of document.querySelectorAll('#pricing input[type=text]'))input.value=input.defaultValue;
   el('source').checked=example;
   el('mode').value=example?'margin':'sale';
@@ -63,6 +88,15 @@ function reset(example){
   render(example);
 }
 function preset(scroll=false){
+  if(location.hash==='#budget'){
+    reset(false);
+    el('mode').value='budget';
+    el('sale').value='3200';
+    el('budget').textContent='Use the sample quote or enter your own price and target.';
+    render();
+    if(scroll)el('budget').scrollIntoView({block:'start',behavior:'instant'});
+    return;
+  }
   const sample=sampleFor(location.hash);
   if(!sample&&location.hash!=='#batch')return;
   const job=Boolean(sample);
@@ -93,6 +127,8 @@ preset();
 render();
 window.addEventListener('pageshow',()=>render());
 window.addEventListener('hashchange',()=>preset(true));
-document.querySelector('a[href="#batch"]').onclick=()=>{
-  if(location.hash==='#batch')preset(true);
-};
+for(const hash of ['#batch','#budget']){
+  document.querySelector('a[href="'+hash+'"]').onclick=()=>{
+    if(location.hash===hash)preset(true);
+  };
+}

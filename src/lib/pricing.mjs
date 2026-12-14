@@ -56,3 +56,17 @@ export function discountCheck(quote, discount, minimum) {
     units:profit>0n ? Number((100n*baseline+profit-1n)/profit) : null
   };
 }
+
+// At a fixed selling price, find the last whole cent that meets each target.
+// All costs here must be positive, just as in the forward calculator.
+export function costLimits(sellingPrice,target){
+  const sale=decimal(sellingPrice), rate=decimal(target);
+  if(!sale)return {error:'Enter a selling price from $0.01 to $99,999,999.99 with up to two decimal places.'};
+  if(rate===null||rate>1000000n)return {error:'Enter a target from 0% to 10,000% with up to two decimal places.'};
+  const margin=rate>=10000n?0n:sale*(10000n-rate)/10000n;
+  const markup=sale*10000n/(10000n+rate);
+  if(!markup)return {error:'Even a $0.01 cost would miss both targets. Raise the price or lower the target.'};
+  const limit=cents=>cents?{cost:Number(cents)/100,profit:Number(sale-cents)/100}:null;
+  return {margin:limit(margin),markup:limit(markup),target:Number(rate)/100,
+    gap:margin?Number(markup-margin)/100:null};
+}

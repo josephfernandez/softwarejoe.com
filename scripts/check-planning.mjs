@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { annual,calendar } from '../src/lib/calendar.mjs';
-import { price, discountCheck } from '../src/lib/pricing.mjs';
+import { price, discountCheck, costLimits } from '../src/lib/pricing.mjs';
 
 const records=readFileSync(new URL('../public/weekday-counts.csv',import.meta.url),'utf8').trim().split(/\r?\n/).slice(1);
 const counts=[0,0,0];
@@ -71,3 +71,28 @@ for(const [cost,sale] of [[1,3],[223,480],[8000,10000],[339999999,622222222]])fo
   }
 }
 console.log('Discounts, gross profit, minimum margin and sales volume verified for 40,000 inputs.');
+
+// Check both sides of each exact cutoff with integer cross multiplication.
+assert.deepEqual(costLimits('3,200','25'),{target:25,margin:{cost:2400,profit:800},markup:{cost:2560,profit:640},gap:160});
+assert.equal(costLimits('99.99',30).margin.cost,69.99);
+assert.equal(costLimits('99.99',30).markup.cost,76.91);
+assert.equal(costLimits('2.02',10000).markup.cost,.02);
+assert.equal(costLimits('99,999,999.99',0).margin.cost,99999999.99);
+for(const pair of [['',25],[0,25],['1,00',20],[5,-1],[3,10001],[5,''],[5,2.001],[.01,1]])assert(costLimits(...pair).error);
+let cutoffs=0;
+for(const sale of [1,2,37,125,9999,320000,9999999999]){
+  for(let rate=0;rate<=10100;rate++){
+    const caps=costLimits(sale/100,rate/100);
+    for(const type of ['markup','margin']){
+      const satisfies=cost=>(sale-cost)*10000>=(type==='margin'?sale:cost)*rate;
+      if(!caps[type])assert(!satisfies(1));
+      else{
+        const cents=Math.round(caps[type].cost*100);
+        assert(cents>0&&satisfies(cents)&&!satisfies(cents+1));
+        assert.equal(Math.round(caps[type].profit*100)+cents,sale);
+      }
+      cutoffs++;
+    }
+  }
+}
+console.log(cutoffs+' fixed quote cost limits checked to the cent.');

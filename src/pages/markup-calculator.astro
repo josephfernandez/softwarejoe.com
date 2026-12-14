@@ -6,29 +6,31 @@ import ToolTrail from '../components/ToolTrail.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/hours.css';
-const title='Profit Margin Calculator | Markup, Price & Discounts';
-const description='Calculate gross margin and markup from cost and selling price. Check a discount, find the lowest price for your target margin or build a quote from job costs.';
+const title='Profit Margin & Markup Calculator | Price or Maximum Cost';
+const description='Calculate profit margin, markup and selling price. Work backward from a fixed quote to find your maximum cost, or see how a discount affects gross profit.';
 const modes=[['sale','Selling price','Selling price ($)','100'],['margin','Target gross margin','Target margin (%)','25'],['markup','Markup on cost','Markup (%)','25']];
 ---
 <BaseLayout title={title} description={description} image="/og/markup-calculator.png">
   <Nav />
   <main class="hours">
     <header>
-      <ToolTrail title="Profit margin calculator" />
-      <h1>Profit margin calculator</h1>
+      <ToolTrail title="Margin and markup calculator" />
+      <h1>Margin and markup calculator</h1>
       <p>Buy for $80 and sell for $100. The $20 gross profit is a <strong>20% margin</strong> on sales and a <strong>25% markup</strong> on cost.</p>
     </header>
     <section id="pricing" class="desk" aria-label="Calculate margin, markup and selling price">
       <p id="visit-copy" hidden></p>
       <p id="shelves">Sample shelf installation · At $40 an hour, three hours of labor plus $120 in materials cost $240. A $360 quote leaves $120 in gross profit, or 33.33% of the price.</p>
       <p id="batch">Sample machine shop order · Each part costs $36 and sells for $45. A 10% discount cuts gross profit per piece from $9 to $4.50.</p>
+      <p id="budget">Sample contractor estimate · At a $3,200 selling price, a 25% gross margin allows $2,400 in costs. A 25% markup allows $2,560.</p>
       <div id="controls" hidden>
         <div class="inputs" id="entry">
-          <label>Calculate from<select id="mode">{modes.map(([k,label])=><option value={k}>{label}</option>)}</select></label>
+          <label>Start with<select id="mode">{modes.map(([k,label])=><option value={k}>{label}</option>)}<option value="budget">Fixed price + target</option></select></label>
           <label id="direct">Cost ($)<input id="cost" type="text" inputmode="decimal" value="80"/></label>
           {modes.map(([k,,label,value],i)=><label hidden={i!==0} data-mode={k}>{label}<input type="text" inputmode="decimal" id={k} value={value}/></label>)}
+          <label id="goal-field" hidden>Target (%)<input id="goal" type="text" inputmode="decimal" value="25"/></label>
         </div>
-        <label class="toggle"><input id="source" type="checkbox"/> Add up labor and materials</label>
+        <label class="toggle" id="job-toggle"><input id="source" type="checkbox"/> Add up labor and materials</label>
         <div class="inputs" id="job" hidden>
           {['Labor hours','Cost per hour ($)','Materials ($)','Other job costs ($)'].map((label,i)=>
             <label>{label}<input type="text" inputmode="decimal" id={['hours','rate','materials','other'][i]} value={['3','40','120','0'][i]} /></label>
@@ -47,6 +49,15 @@ const modes=[['sale','Selling price','Selling price ($)','100'],['margin','Targe
         <div id="bar" aria-hidden="true"><i></i></div>
         <p id="equation">$80.00 cost + $20.00 gross profit = $100.00 selling price</p>
         <p id="note">Gross margin = $20.00 ÷ $100.00 × 100 = 20%.</p>
+      </div>
+      <div id="limits" hidden aria-live="polite" aria-atomic="true">
+        <h2>Maximum cost at <span id="goal-label"></span></h2>
+        <div class="totals">
+          <div>Gross margin<strong id="margin-limit"></strong><small id="margin-left"></small></div>
+          <div>Markup on cost<strong id="markup-limit"></strong><small id="markup-left"></small></div>
+        </div>
+        <p id="gap"></p>
+        <p class="explain">Each limit rounds down to the cent. Gross profit is what’s left from the sale if you spend the full amount.</p>
       </div>
       <details id="check" hidden>
         <summary>What if I offer a discount?</summary>
@@ -73,6 +84,13 @@ const modes=[['sale','Selling price','Selling price ($)','100'],['margin','Targe
       <h2>How to calculate gross profit margin</h2>
       <p>Subtract the cost of the goods sold from sales, divide the difference by sales and multiply by 100. Use the same quantity for both amounts. For ten parts that cost $360 and sell for $450, the gross margin is ($450 − $360) ÷ $450 × 100 = <strong>20%</strong>.</p>
       <p>For a single item, enter its cost and selling price. For a job, add the labor and materials. If you already know the margin you want, choose “Target gross margin” to calculate the price.</p>
+      <h2>How much can I spend on a fixed-price job?</h2>
+      <p>Say the customer accepts a <a href="/contractor-estimate-template/">$3,200 estimate</a>. Before you order supplies, check what “25%” means on your worksheet.</p>
+      <ul>
+        <li><strong>25% gross margin.</strong> Keep a quarter of the sale as gross profit. That leaves $3,200 × 0.75 = <strong>$2,400</strong> for labor, materials and other direct costs.</li>
+        <li><strong>25% markup.</strong> The sale covers the cost plus a quarter of that cost. Divide $3,200 by 1.25 to get <strong>$2,560</strong>. Spending the full amount leaves $640, or 20% of sales.</li>
+      </ul>
+      <p>If labor will cost $1,440 and delivery will cost $60, the 25% margin leaves $900 for materials. Using the markup figure would put you $160 over that budget. <a href="#budget">Try the $3,200 quote</a>.</p>
       <h2>How a 10% discount can halve gross profit</h2>
       <p>Take one $45 part from that order. After 10% off, you collect $40.50. You still pay $36, so your gross profit falls from $9 to $4.50 and your margin drops to 11.11%. At that cost per piece, you’d have to sell 20 parts to earn the same $90 as the original ten.</p>
       <p>To keep a 15% margin, divide $36 by 0.85 and round up to $42.36. That leaves <strong>$2.64</strong> to take off the original price. At $42.35 the margin is just under 15%. <a href="#batch">Try the machine shop example</a>.</p>
@@ -122,13 +140,21 @@ const modes=[['sale','Selling price','Selling price ($)','100'],['margin','Targe
   import '../lib/markup.js';
 </script>
 <style>
+  #limits h2{font-size:1.25rem;margin:18px 0 10px}
+  #limits .totals{grid-template-columns:1fr 1fr;margin:0 0 14px}
+  #limits .totals strong{color:#ffdc7a}
+  #limits small{display:block;color:#def1e5;margin-top:6px;font-weight:500}
+  #gap{font-weight:700;color:#123b32}
+  #limits .explain{font-size:.96rem;margin-top:6px}
+  @media(max-width:470px){#limits .totals{grid-template-columns:1fr}}
+  @media print{#limits small{color:black} #limits .totals{grid-template-columns:1fr 1fr} #limits p{font-size:10pt}}
   #visit-copy{scroll-margin-top:96px;padding-bottom:14px}
-  #shelves,#batch{display:none;scroll-margin-top:96px}
-  #shelves:target:not([hidden]),#batch:target:not([hidden]){display:block;padding-bottom:14px}
-  :is(#shelves,#batch):target ~ #controls[hidden] ~ #answer{display:none}
-  @media print{:is(#shelves,#batch):target:not([hidden]){display:none}}
+  #shelves,#batch,#budget{display:none;scroll-margin-top:96px}
+  :is(#shelves,#batch,#budget):target:not([hidden]){display:block;padding-bottom:14px}
+  :is(#shelves,#batch,#budget):target ~ #controls[hidden] ~ #answer{display:none}
+  @media print{:is(#shelves,#batch,#budget):target:not([hidden]){display:none}}
   .inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin-bottom:14px}
-  #entry:has(#direct:not([hidden])){grid-template-columns:1.2fr 1fr 1fr}
+  #entry:has(#direct:not([hidden])),#entry:has(#goal-field:not([hidden])){grid-template-columns:1.2fr 1fr 1fr}
   #entry{margin-bottom:4px}
   .toggle{display:flex;gap:10px;align-items:center;width:fit-content;min-height:44px;cursor:pointer}
   .toggle input{margin:0;width:19px;min-height:19px;height:19px;accent-color:#09684e}
@@ -144,8 +170,8 @@ const modes=[['sale','Selling price','Selling price ($)','100'],['margin','Targe
   #comparison strong{color:#123b32}
   #comparison p+p{margin-top:6px}
   @media(max-width:700px){
-    #entry,#entry:has(#direct:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-    #entry label:first-child,#entry:has(#direct[hidden]) label{grid-column:1/-1}
+    #entry,#entry:has(#direct:not([hidden])),#entry:has(#goal-field:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    #entry label:first-child,#entry:has(#direct[hidden]):has(#goal-field[hidden]) label{grid-column:1/-1}
     #entry label{font-size:.88rem}
     #check .inputs{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
     #check label{font-size:.88rem}

@@ -28,6 +28,7 @@ const cases={
   'timesheet calculator':'/time-card-calculator/',
   'time clock conversion chart':'/time-to-decimal/',
   'markup vs margin calculator':'/markup-calculator/',
+  'maximum cost fixed price':'/markup-calculator/',
   'contractor markup calculator':'/markup-calculator/',
   'ai consulting services':'/ai-consulting-for-small-business/',
   'AI implementation services':'/ai-consulting-for-small-business/',
