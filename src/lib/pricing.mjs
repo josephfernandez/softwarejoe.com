@@ -70,3 +70,28 @@ export function costLimits(sellingPrice,target){
   return {margin:limit(margin),markup:limit(markup),target:Number(rate)/100,
     gap:margin?Number(markup-margin)/100:null};
 }
+
+// Divide the remaining budget in cents so every item can have the same price.
+export function supplierLimits(limits, fixed, quantity, quote='') {
+  if (limits.error) return {error:limits.error};
+  const spent=decimal(fixed);
+  if (spent===null) return {error:'Enter other costs in dollars, using 0 if there are none.'};
+  const count=String(quantity??'').trim();
+  if (!/^[0-9]{1,6}$/.test(count)||BigInt(count)===0n) return {error:'Enter a whole quantity from 1 to 999999.'};
+  const units=BigInt(count);
+  const compare=String(quote??'').trim()!=='';
+  const offer=compare?decimal(quote):null;
+  if (compare&&!offer) return {error:'Enter a positive unit price with up to two decimal places or leave it blank.'};
+  if (compare && offer*units+spent>9999999999n) return {error:'Total costs exceed $99,999,999.99. Check the quantity and prices.'};
+  function split(limit) {
+    if (!limit) return null;
+    const available=decimal(limit.cost)-spent;
+    const each=available>0n?available/units:0n;
+    return {
+      available:Number(available)/100,
+      each:Number(each)/100,
+      difference:compare?Number(available-offer*units)/100:null
+    };
+  }
+  return {margin:split(limits.margin),markup:split(limits.markup)};
+}

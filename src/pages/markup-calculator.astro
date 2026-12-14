@@ -23,6 +23,7 @@ const modes=[['sale','Selling price','Selling price ($)','100'],['margin','Targe
       <p id="shelves">Sample shelf installation · At $40 an hour, three hours of labor plus $120 in materials cost $240. A $360 quote leaves $120 in gross profit, or 33.33% of the price.</p>
       <p id="batch">Sample machine shop order · Each part costs $36 and sells for $45. A 10% discount cuts gross profit per piece from $9 to $4.50.</p>
       <p id="budget">Sample contractor estimate · At a $3,200 selling price, a 25% gross margin allows $2,400 in costs. A 25% markup allows $2,560.</p>
+      <p id="supplier">Sample order · Three walnut shelves for $340 installed. A 25% margin leaves $175 after $80 of labor, or up to $58.33 per shelf.</p>
       <div id="controls" hidden>
         <div class="inputs" id="entry">
           <label>Start with<select id="mode">{modes.map(([k,label])=><option value={k}>{label}</option>)}<option value="budget">Fixed price + target</option></select></label>
@@ -38,6 +39,20 @@ const modes=[['sale','Selling price','Selling price ($)','100'],['margin','Targe
           <small>Use what the labor costs you. Enter 0 for items you don’t need.</small>
         </div>
       </div>
+      <details id="purchase" hidden>
+        <summary>How much can I pay per item?</summary>
+        <div class="inputs">
+          <label>Other costs ($)<input id="fixed" type="text" inputmode="decimal" value="0" /></label>
+          <label>Quantity<input id="quantity" type="text" inputmode="numeric" value="1" /></label>
+          <label>Price per item ($)<input id="offer" type="text" inputmode="decimal" placeholder="Optional" /></label>
+          <small>Include labor, shipping and other costs once for the whole job. Enter a supplier’s unit price to check the offer.</small>
+        </div>
+        <div id="purchase-error" role="alert" class="warning"></div>
+        <div id="purchase-result" aria-live="polite" aria-atomic="true">
+          <p><strong>Margin</strong> <span id="purchase-margin"></span></p>
+          <p><strong>Markup</strong> <span id="purchase-markup"></span></p>
+        </div>
+      </details>
       <div role="alert" id="error" class="warning"></div>
       <div aria-live="polite" aria-atomic="true" id="answer">
         <div class="totals">
@@ -91,6 +106,8 @@ const modes=[['sale','Selling price','Selling price ($)','100'],['margin','Targe
         <li><strong>25% markup.</strong> The sale covers the cost plus a quarter of that cost. Divide $3,200 by 1.25 to get <strong>$2,560</strong>. Spending the full amount leaves $640, or 20% of sales.</li>
       </ul>
       <p>If labor will cost $1,440 and delivery will cost $60, the 25% margin leaves $900 for materials. Using the markup figure would put you $160 over that budget. <a href="#budget">Try the $3,200 quote</a>.</p>
+      <h3>What can I pay a supplier?</h3>
+      <p>Suppose you want to keep a $340 installed price for three shelves. At a 25% gross margin you can spend $255. After $80 of labor, divide the remaining $175 by three. Pay $58.33 each and you have a penny left. At $58.34 each you’re two cents over. <a href="#supplier">Try the supplier price</a>.</p>
       <h2>How a 10% discount can halve gross profit</h2>
       <p>Take one $45 part from that order. After 10% off, you collect $40.50. You still pay $36, so your gross profit falls from $9 to $4.50 and your margin drops to 11.11%. At that cost per piece, you’d have to sell 20 parts to earn the same $90 as the original ten.</p>
       <p>To keep a 15% margin, divide $36 by 0.85 and round up to $42.36. That leaves <strong>$2.64</strong> to take off the original price. At $42.35 the margin is just under 15%. <a href="#batch">Try the machine shop example</a>.</p>
@@ -149,10 +166,10 @@ const modes=[['sale','Selling price','Selling price ($)','100'],['margin','Targe
   @media(max-width:470px){#limits .totals{grid-template-columns:1fr}}
   @media print{#limits small{color:black} #limits .totals{grid-template-columns:1fr 1fr} #limits p{font-size:10pt}}
   #visit-copy{scroll-margin-top:96px;padding-bottom:14px}
-  #shelves,#batch,#budget{display:none;scroll-margin-top:96px}
-  :is(#shelves,#batch,#budget):target:not([hidden]){display:block;padding-bottom:14px}
-  :is(#shelves,#batch,#budget):target ~ #controls[hidden] ~ #answer{display:none}
-  @media print{:is(#shelves,#batch,#budget):target:not([hidden]){display:none}}
+  #shelves,#batch,#budget,#supplier{display:none;scroll-margin-top:96px}
+  :is(#shelves,#batch,#budget,#supplier):target:not([hidden]){display:block;padding-bottom:14px}
+  :is(#shelves,#batch,#budget,#supplier):target ~ #controls[hidden] ~ #answer{display:none}
+  @media print{:is(#shelves,#batch,#budget,#supplier):target:not([hidden]){display:none}}
   .inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin-bottom:14px}
   #entry:has(#direct:not([hidden])),#entry:has(#goal-field:not([hidden])){grid-template-columns:1.2fr 1fr 1fr}
   #entry{margin-bottom:4px}
@@ -165,6 +182,20 @@ const modes=[['sale','Selling price','Selling price ($)','100'],['margin','Targe
   .is-price #gross strong{color:white}
   details{border-block:1px solid var(--border);margin-top:16px}
   summary{cursor:pointer;padding:14px 0;color:var(--accent);font-weight:750}
+  #purchase .inputs{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
+  #purchase-result{background:#edf5ef;padding:12px 16px;border-radius:12px;margin-bottom:14px}
+  #purchase-result p{font-size:1rem;overflow-wrap:anywhere}
+  #purchase-result p+p{margin-top:8px}
+  #purchase-result strong{color:#123b32;margin-right:5px}
+  @media(max-width:700px){
+    #purchase .inputs{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #purchase label:last-of-type{grid-column:1/-1}
+  }
+  @media print{
+    #purchase:not([open]),#purchase small{display:none}
+    #purchase-result{padding:0}
+    #purchase-result p{font-size:10pt}
+  }
   #comparison{padding:14px 18px;background:#edf5ef;border-radius:12px;margin-bottom:16px}
   #comparison p{font-size:1rem;overflow-wrap:anywhere}
   #comparison strong{color:#123b32}

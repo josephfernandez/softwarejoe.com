@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { annual,calendar } from '../src/lib/calendar.mjs';
-import { price, discountCheck, costLimits } from '../src/lib/pricing.mjs';
+import { price, discountCheck, costLimits, supplierLimits } from '../src/lib/pricing.mjs';
 
 const records=readFileSync(new URL('../public/weekday-counts.csv',import.meta.url),'utf8').trim().split(/\r?\n/).slice(1);
 const counts=[0,0,0];
@@ -96,3 +96,39 @@ for(const sale of [1,2,37,125,9999,320000,9999999999]){
   }
 }
 console.log(cutoffs+' fixed quote cost limits checked to the cent.');
+
+const budget=costLimits(340,25);
+assert.deepEqual(supplierLimits(budget,80,3,'58.34'),{
+  margin:{available:175,each:58.33,difference:-0.02},
+  markup:{available:192,each:64,difference:16.98}
+});
+assert.equal(supplierLimits(budget,80,3,'58.33').margin.difference,0.01);
+assert.equal(supplierLimits(budget,80,3,'64').markup.difference,0);
+assert.equal(supplierLimits(budget,80,3).margin.difference,null);
+assert.equal(supplierLimits(budget,256,3).margin.available,-1);
+assert.equal(supplierLimits(costLimits(100,100),0,1).margin,null);
+for(const args of [['',1],[0,0],[0,'0.01'],[0,'5.1'],[0,'1000000'],[1,1,'0'],[1,1,'1.123'],[1,5,'99,999,999.99']])
+  assert(supplierLimits(budget,...args).error);
+let prices=0;
+for(const sale of [1,99,199,10000,34000,9999999999]){
+  for(const rate of [0,1,1234,2500,3333,9999,10000,13333]){
+    const limits=costLimits(sale/100,rate/100);
+    if(limits.error)continue;
+    for(const fixed of [0,1,2,80,8000,9999999]){
+      for(const quantity of [1,2,3,7,97,999999]){
+        const caps=supplierLimits(limits,fixed/100,quantity);
+        for(const kind of ['margin','markup']){
+          const each=Math.round((caps[kind]?.each??0)*100);
+          const ok=unit=>{
+            const cost=fixed+unit*quantity;
+            return (sale-cost)*10000>=rate*(kind==='margin'?sale:cost);
+          };
+          if(each)assert(ok(each));
+          assert(!ok(each+1));
+          prices++;
+        }
+      }
+    }
+  }
+}
+console.log(prices+' supplier limits verified at the cent and one above.');

@@ -3,7 +3,7 @@ title: "How to Use AI for Small Business"
 description: "Learn how to use AI for business with 10 customer email prompts. Check replies against an answer key, compare four AI tools and save a free worksheet."
 focusKeyword: "AI for small business"
 publishDate: 2026-06-20
-updatedDate: 2026-12-13
+updatedDate: 2026-12-14
 relatedHub: "/ai-consulting-for-small-business/"
 relatedHubLabel: "Explore AI consulting for small businesses"
 ---
@@ -21,7 +21,7 @@ You run a small installation shop. Read these two messages from the same custome
 >
 > Monday, 11 a.m. — Make it three shelves. Is walnut an option? Thursday afternoon works better.
 
-**Shop rules for this exercise.** Oak shelves cost $60 each. Walnut needs a supplier quote. Installation takes two hours at $80 an hour. Only a dispatcher can confirm a visit.
+**Shop rules for this exercise.** We charge $60 per oak shelf. Walnut needs a supplier quote. We bill two hours of installation at $80 an hour. Only a dispatcher can confirm a visit.
 
 <section id="email-check" class="guide-tool" aria-labelledby="check-heading">
   <h3 id="check-heading">Review the draft before it goes out</h3>
@@ -48,6 +48,8 @@ You run a small installation shop. Read these two messages from the same custome
 <script src="/ai-email-review.js" defer></script>
 
 The number is the easiest mistake to miss. **Three oak shelves plus installation really does come to $340.** The arithmetic is right for the wrong material.
+
+Suppose you want to offer walnut for that same $340. Your two hours of labor cost the shop $80 in total. To keep a 25% gross margin with no other costs, the shop can pay at most **$58.33 per shelf**. [Try a supplier price of $58.34 in the margin calculator](/markup-calculator/#supplier) to see why one more cent matters.
 
 Why would a model give such a plausible answer without a price for walnut? In my [next-word prediction experiment](/blog/how-does-ai-work/), you can make a tiny model favor “cheese” over “rock” by changing what it reads about the Moon. That’s why I check the price against the supplier’s list before I send a quote.
 
