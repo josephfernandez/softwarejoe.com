@@ -1,0 +1,161 @@
+---
+import {questions} from '../lib/quick-check.mjs';
+---
+<section id="bug-hunt" aria-label="Spot the bug" tabindex="-1">
+  {questions.map((q,i)=><div class="round" hidden={i!==0}>
+    <div class="label">
+      <strong>Spot the bug</strong>
+      <span>{i+1} of {questions.length}</span>
+    </div>
+    <h3 id={'prompt-'+i} tabindex="-1">{q.prompt}</h3>
+    <div class="choices" role="group" aria-labelledby={'prompt-'+i}>
+      {q.choices.map(label=><button class="pick" disabled type="button" data-right={String(label===q.answer)}>{label}</button>)}
+    </div>
+    <div class="reveal" hidden>
+      <div class="verdict" tabindex="-1"></div>
+      <div class="reason">{q.why}</div>
+      <div class="quiz-actions">
+        <a href={q.path} data-cta={'check_'+i}>{q.link} →</a>
+        {i < questions.length - 1 && <button type="button" class="advance">Next puzzle →</button>}
+      </div>
+    </div>
+  </div>)}
+  <div class="finish" hidden>
+    <strong id="score"></strong>
+    <div class="quiz-actions">
+      <button type="button" class="advance" id="invite">Challenge a friend</button>
+      <button type="button" id="again-check">Play again</button>
+    </div>
+    <div id="invite-note" role="status"></div>
+    <input type="text" aria-label="Copy the challenge link" readonly hidden/>
+  </div>
+  <noscript>
+    <style is:inline>#bug-hunt .choices{display:none}</style>
+    <details>
+      <summary>See how to check it</summary>
+      <div>{questions[0].answer}. {questions[0].why} <a href={questions[0].path}>{questions[0].link} →</a></div>
+    </details>
+  </noscript>
+</section>
+<script>
+  import { invitation, inviteUrl } from '../lib/quick-check.mjs';
+  const game=document.querySelector<HTMLElement>('#bug-hunt')!;
+  const rounds=[...game.querySelectorAll<HTMLElement>('.round')];
+  const finish=game.querySelector<HTMLElement>('.finish')!;
+  const note=game.querySelector<HTMLElement>('#invite-note')!;
+  const manual=game.querySelector('input')!;
+  const invite=game.querySelector<HTMLButtonElement>('#invite')!;
+  const seen=new Set<string>();
+  let score=0;
+  function track(name:string){
+    if(seen.has(name))return;
+    seen.add(name);
+    (window as any).gtag?.('event','quick_check_'+name);
+  }
+  function show(index:number){
+    rounds.forEach((r,i)=>r.hidden=i!==index);
+    const title=rounds[index].querySelector('h3')!;
+    title.focus({preventScroll:true});
+    const box=game.getBoundingClientRect();
+    if(box.top<80||box.bottom>innerHeight-90)game.scrollIntoView({block:'start',behavior:'instant'});
+  }
+  rounds.forEach((round,i)=>{
+    const picks=[...round.querySelectorAll<HTMLButtonElement>('.pick')];
+    const reveal=round.querySelector<HTMLElement>('.reveal')!;
+    const verdict=round.querySelector<HTMLElement>('.verdict')!;
+    picks.forEach(p=>p.disabled=false);
+    for(const pick of picks)pick.addEventListener('click',()=>{
+      if(!reveal.hidden)return;
+      const correct=pick.dataset.right==='true';
+      if(correct)score++;
+      round.classList.add('answered');
+      picks.forEach(p=>{
+        p.disabled=true;
+        p.classList.toggle('picked',p===pick);
+      });
+      const answer=picks.find(p=>p.dataset.right==='true')!.textContent;
+      verdict.textContent=(correct?'You got it. ':'The answer is ')+answer+'.';
+      reveal.hidden=false;
+      track(i===0?'start':i===rounds.length-1?'finish':'second');
+      if(i===rounds.length-1){
+        game.querySelector('#score')!.textContent=score+' of '+rounds.length+' correct';
+        finish.hidden=false;
+      }
+      verdict.focus({preventScroll:true});
+      const box=game.getBoundingClientRect();
+      if(box.top<70||box.bottom>innerHeight-82)game.scrollIntoView({block:'start',behavior:'instant'});
+    });
+    round.querySelector('.advance')?.addEventListener('click',()=>show(i+1));
+    round.querySelector('.reveal a')!.addEventListener('click',()=>track('example'));
+  });
+  game.querySelector('#again-check')!.addEventListener('click',()=>{
+    score=0;
+    finish.hidden=true;
+    manual.hidden=true;
+    note.textContent='';
+    for(const round of rounds){
+      round.classList.remove('answered');
+      round.querySelector<HTMLElement>('.reveal')!.hidden=true;
+      round.querySelectorAll<HTMLButtonElement>('.pick').forEach(p=>{
+        p.disabled=false;
+        p.classList.remove('picked');
+      });
+    }
+    show(0);
+  });
+  invite.textContent=navigator.share?'Challenge a friend':'Copy challenge link';
+  invite.onclick=async()=>{
+    note.textContent='';
+    manual.hidden=true;
+    if(navigator.share){
+      try{
+        await navigator.share({title:'Spot the bug with Software Joe',text:invitation,url:inviteUrl});
+        track('share');
+        return;
+      }catch(err){if((err as Error).name==='AbortError')return}
+    }
+    try{
+      await navigator.clipboard.writeText(inviteUrl);
+      note.textContent='Challenge link copied. Your score stays here.';
+      track('copy');
+    }catch{
+      note.textContent='Select and copy this link. Your score stays here.';
+      manual.value=inviteUrl;
+      manual.hidden=false;
+      manual.focus();
+      manual.select();
+    }
+  };
+</script>
+<style>
+  #bug-hunt{max-width:548px;margin-top:16px;padding:13px 17px;background:white;border:1px solid #b0cabc;border-radius:16px;scroll-margin-top:85px;font-size:1rem;line-height:1.4}
+  #bug-hunt [hidden]{display:none}
+  .label,.quiz-actions,.choices{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .label{font-size:.87rem;font-weight:700;color:var(--text-muted)}
+  .label strong{color:#123b32;background:linear-gradient(transparent 50%,#ffe093 50%);font-weight:850;font-size:.95rem}
+  h3{margin:6px 0 11px;font-size:1.05rem;font-weight:650;line-height:1.35;letter-spacing:-.014em;text-wrap:pretty}
+  button,summary{cursor:pointer}
+  button,input{border:1px solid var(--accent);border-radius:12px;background:white;color:var(--accent);padding:8px 15px;min-height:44px;font:750 .97rem/1.2 'DM Sans',sans-serif}
+  .pick{flex:1;white-space:nowrap}
+  button:enabled:hover{background:#dff3e7}
+  button:disabled{cursor:default;opacity:1;color:var(--text-muted);border-color:#cad8d2}
+  button.picked{color:#87341a;background:#fff1eb;border-color:#bc5532}
+  .answered button:disabled[data-right=true],button.advance{color:white;background:#09684e;border-color:#09684e}
+  button.advance:hover{background:#123b32}
+  .reveal,.finish{margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
+  .verdict,.finish strong{font-weight:850}
+  .verdict:focus-visible,h3:focus-visible{outline:3px solid #1253b2;outline-offset:3px;border-radius:3px}
+  .reason{margin-top:4px}
+  .quiz-actions{margin-top:10px;flex-wrap:wrap}
+  .quiz-actions a{font-size:.95rem}
+  .quiz-actions button{padding-inline:12px}
+  .quiz-actions a,summary{font-weight:750;color:var(--accent);text-underline-offset:3px;padding:10px 0}
+  #invite-note:not(:empty){margin-top:10px}
+  input{width:100%;margin-top:8px}
+  @media(max-width:810px){
+    #bug-hunt{margin:9px 0;padding:10px 13px}
+    h3{font-size:.98rem}
+    .pick{padding-inline:4px}
+    .choices{gap:5px}
+  }
+</style>
