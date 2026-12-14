@@ -1,5 +1,7 @@
 // First release timestamps. Keep the permalink and date stable when editing a tool.
 const releases = [
+  ['2026-12-14T12:44:00-08:00', 'google-workspace-pricing', 'Work', 'Compare Google Workspace plans',
+   'Change the number of users each month and see how the timing of seasonal hires changes the price. Save the 12-month comparison.'],
   ['2026-12-14T11:58:00-08:00', 'ebay-fee-calculator', 'Work', 'Compare eBay offers after fees',
    'Estimate US selling fees, compare postage and find the first item price that meets a target margin.'],
   ['2026-12-14T11:33:00-08:00', 'project-budget-template', 'Work', 'Track a project budget in Excel',

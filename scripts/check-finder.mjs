@@ -113,6 +113,8 @@ const cases={
   'SQL LEFT JOIN':'/sql-join-visualizer/',
   'custom startup software':'/blog/custom-software-for-startups/',
   'printable India time chart':'/time-zone-converter/#zone-chart',
+  'google workspace business starter':'/google-workspace-pricing/',
+  'google workspace cost per user':'/google-workspace-pricing/',
   'ebay profit spreadsheet':'/ebay-fee-calculator/',
   'workflow diagram':'/blog/workflow-automation/',
   'flowchart':'/blog/workflow-automation/',
@@ -199,7 +201,7 @@ assert.equal(searchDirectory(index,'Work out the profit on a job after a discoun
 // visible links and structured data point back to. Validate the rendered HTML.
 const topics={
   'time-and-dates':['days-from-today','time-zone-converter','time-card-calculator','time-duration-calculator','time-to-decimal','timesheet-template','business-days-calculator','clock-out-calculator'],
-  'pricing-and-costs':['markup-calculator','ebay-fee-calculator','project-budget-template','invoice-generator','contractor-estimate-template'],
+  'pricing-and-costs':['markup-calculator','google-workspace-pricing','ebay-fee-calculator','project-budget-template','invoice-generator','contractor-estimate-template'],
   'automation':['automation-roi-calculator','chatbot-builder']
 };
 const directory=read('tools/index.html');

@@ -44,6 +44,8 @@ If those hours can’t be put to another use, run the comparison again with the 
 4. Only one employee knows which spreadsheet has the latest changes.
 5. The next hire pushes the whole team onto a higher subscription tier.
 
+Even without changing tiers, a busy season can leave you paying for unused licenses. Try the [Google Workspace pricing calculator](/google-workspace-pricing/#seasonal) with five extra users at the beginning of a contract, then move them to the end.
+
 Take the most expensive problem to your current supplier first. Ask them to demonstrate the fix on your plan and quote any extra charges. That gives you a realistic price to beat.
 
 For a startup, I’d check that the problem repeats before comparing three years of costs. [Choose a test for your startup](/blog/custom-software-for-startups/#when-startups-actually-need-custom-software) based on whether you’re still looking for repeat orders, missing an approval step or copying data between apps.

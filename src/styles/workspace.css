@@ -1,0 +1,70 @@
+main{max-width:810px;margin:auto;padding:32px 20px 60px;line-height:1.5}
+main [hidden]{display:none!important}
+main h1{font-size:clamp(2rem,4.3vw,3.15rem);letter-spacing:-.052em;line-height:1.06;margin:15px 0}
+main p{margin:12px 0;color:var(--text-muted);font-size:1.07rem}
+main strong,main h1,main h2,main h3{color:var(--text)}
+main :is(a,button,summary){font-weight:700;color:var(--accent);text-underline-offset:4px}
+main :is(button,select,input,summary){font-family:inherit;cursor:pointer;min-height:44px;font-size:1rem}
+main button{border:0;background:none;padding:8px 0;text-decoration:underline;text-decoration-thickness:1px}
+main :focus-visible{outline:3px solid #1760a6;outline-offset:3px}
+#calculator{background:white;border:1px solid #bfcec4;padding:clamp(16px,3vw,26px);border-radius:20px;margin-top:22px;scroll-margin-top:84px}
+#calculator p,.fine{font-size:.98rem}
+.entry,#months{display:grid;grid-template-columns:minmax(0,2fr) minmax(122px,1fr);gap:10px}
+#months{grid-template-columns:repeat(6,minmax(0,1fr));padding:4px 0 18px}
+#calculator label{font-weight:700;font-size:.94rem}
+#calculator :is(input,select){color:#123c32;background:#fffdf7;padding:9px;border-radius:9px;border:1px solid #81978e;display:block;min-width:0;width:100%;margin-top:5px;font-weight:500}
+#calculator input{cursor:text}
+#calculator [aria-invalid=true]{outline:2px solid #a43319}
+#issue{color:#992f12;font-weight:700}
+#issue:empty{display:none}
+#rates{margin:8px 0 12px}
+#calculator details{border-block:1px solid #d1dfd6}
+#calculator summary{padding:10px 0;scroll-margin-top:88px}
+.presets,.key{display:flex;align-items:center;gap:0 18px;flex-wrap:wrap;font-size:.96rem}
+.presets{padding:6px 0 10px}
+.presets button{font-size:.96rem}
+.presets button:last-child{margin-left:auto}
+.result{padding:22px 20px;background:#103c32;color:#d6ede1;border-radius:16px}
+.result strong{display:block;font-size:clamp(1.5rem,3.8vw,2.3rem);font-weight:750;line-height:1.18;letter-spacing:-.04em;color:#ffdf86;margin:4px 0 16px}
+.result dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0;border-top:1px solid #ffffff47;padding-top:13px}
+.result dd{font-weight:700;color:#fff;font-size:clamp(1.22rem,3vw,1.7rem);margin:0;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+#bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(3px,1vw,11px);margin:18px 0 9px;text-align:center;font-size:.89rem;font-variant-numeric:tabular-nums}
+#bars>div{display:flex;flex-direction:column;justify-content:end;height:106px}
+.track{height:calc(var(--paid,100%) * .54);background:#ffda78;border-radius:4px 4px 0 0;display:flex;align-items:end;overflow:hidden;margin:3px 0}
+.track>div{width:100%;height:var(--used,100%);background:#1e745a}
+.key{color:var(--text-muted);font-size:.91rem}
+.key span:nth-child(-n+2):before{content:'';display:inline-block;margin-right:6px;width:12px;height:12px;border-radius:2px;background:#1e745a}
+.key span:nth-child(2):before{background:#ffda78}
+.key span:last-child{margin-left:auto}
+#save{margin-top:18px;padding:12px 20px;background:var(--accent);color:#fff;border-radius:30px;text-decoration:none}
+#monthly{min-height:auto;padding:0;font-size:inherit}
+main article{max-width:66ch;margin:auto}
+main :is(h2,h3){scroll-margin-top:88px;letter-spacing:-.035em;margin:29px 0 8px;line-height:1.19}
+main h2{font-size:1.65rem}
+main h3{font-size:1.22rem}
+main .scroll{max-width:100%;overflow:auto;margin:0 0 12px}
+main table{border-collapse:collapse;width:100%;font-size:1rem;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+main caption{text-align:left;font-weight:700;margin:6px 0 10px}
+main :is(td,th){padding:10px;border-bottom:1px solid #d1dfd6;text-align:right}
+main th:first-child{text-align:left}
+main thead{background:#e2f0e7}
+@media(max-width:610px){
+  #months{grid-template-columns:repeat(3,minmax(0,1fr))}
+  main{padding:20px 14px 42px}
+  .presets{gap:0 14px}
+  .presets span{width:100%;margin-top:6px}
+  .key span:last-child{margin-left:0}
+  .result{padding:17px 13px}
+  #bars{font-size:.78rem}
+  .result dt{font-size:.92rem}
+}
+@media(max-width:480px){
+  .entry{grid-template-columns:1fr}
+  #calculator{padding:14px}
+  .presets button{font-size:.91rem}
+  #bars{font-size:clamp(.65rem,3.1vw,.82rem)}
+  .result dl{grid-template-columns:1fr}
+  .result dl>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .key{gap:4px 11px;font-size:.85rem}
+}
+@media print{#inputs,#save,.tool-trail{display:none}}

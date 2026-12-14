@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import {team,compare,editions,scheduleCSV} from '../src/lib/workspace-cost.mjs';
+
+const [starter]=editions;
+const totals=users=>{
+  const b=compare(users,starter);
+  return [b.annual,b.flexible,b.unused,b.summary];
+};
+assert.deepEqual(totals(team(5)),[42000,50400,0,'Annual saves $84']);
+assert.deepEqual(totals(team(5).fill(10,0,3)),[84000,63000,45,'Flexible saves $210']);
+assert.deepEqual(totals(team(5).fill(10,9)),[52500,63000,0,'Annual saves $105']);
+assert.deepEqual(totals([6,4,...team(5).slice(2)]),[50400,50400,12,'Both plans cost the same']);
+for(const n of [0,301,2.5,NaN,'',null,-1,Infinity]){
+  assert.throws(()=>team(n),RangeError);
+  assert.throws(()=>compare(team(1).fill(n,6,7),starter),/Month 7/);
+}
+for(const series of [team(1).slice(1),[...team(5),1],Array(12),null])assert.throws(()=>compare(series,starter),RangeError);
+assert.throws(()=>compare(team(4),{}),RangeError);
+assert.deepEqual(editions.map(e=>[e.annual,e.flexible]),[[700,840],[1400,1680],[2200,2640]]);
+for(const e of editions){
+  for(let n=1;n<=300;n++){
+    const steady=compare(team(n),e);
+    assert.equal(steady.annual,12*n*e.annual);
+    assert.equal(steady.flexible,12*n*e.flexible);
+    const users=team(n).map((v,i)=>(v-1+37*i)%300+1);
+    const b=compare(users,e);
+    // Charge each new license for its remaining term, including the month added.
+    let annual=0,flexible=0;
+    for(const [i,u] of users.entries()){
+      annual+=Math.max(0,u-Math.max(0,...users.slice(0,i)))*(12-i)*e.annual;
+      flexible+=u*e.flexible;
+      assert.equal(b.rows[i].licenses,u+b.rows[i].unused);
+    }
+    assert.equal(b.annual,annual);
+    assert.equal(b.flexible,flexible);
+    const csv=scheduleCSV(b,e).trim().split('\r\n').map(r=>r.split(','));
+    assert.equal(csv.length,14);
+    assert.ok(csv.every(r=>r.length===9));
+    assert.deepEqual(csv.at(-1),['Year total',e.name,String(b.needed),String(b.needed+b.unused),String(b.unused),'','',(annual/100).toFixed(2),(flexible/100).toFixed(2)]);
+    for(const col of [7,8])assert.equal(csv.slice(1,-1).reduce((s,r)=>s+Math.round(100*Number(r[col])),0),col===7?annual:flexible);
+  }
+}
+console.log('Workspace pricing passed for three editions, 1,800 team schedules, seasonal examples, ties, input errors and CSVs.');

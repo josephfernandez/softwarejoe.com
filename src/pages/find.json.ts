@@ -30,6 +30,7 @@ const pages = [
   ['/business-days-calculator/', 'Tool', 'Count business days between dates', 'calculator deadline working days workdays calendar holidays weekdays'],
   ['/time-to-decimal/', 'Tool', 'Convert hours and minutes to decimals', 'time clock conversion chart minutes to decimal printable calculator hh mm ss decimal hours seconds spreadsheet column list batch convert excel google sheets'],
   ['/timesheet-template/', 'Tool', 'Download a blank timesheet', 'time sheet template printable weekly biweekly excel pdf attendance work hours'],
+  ['/google-workspace-pricing/', 'Tool', 'Google Workspace pricing calculator', 'google workspace business starter standard plus plans cost per user monthly annual flexible gmail licenses spreadsheet'],
   ['/ebay-fee-calculator/', 'Tool', 'eBay fee calculator', 'ebay fees profit seller selling price calculator us promoted listing shipping postage compare offers break even ebay profit spreadsheet excel fees calculator'],
   ['/project-budget-template/', 'Tool', 'Project budget template for Excel', 'project budget example spreadsheet costs calculator forecast expense tracker unpaid deposits'],
   ['/invoice-generator/', 'Tool', 'Free invoice generator', 'invoice maker pdf printable contractor template billing deposit approved changes freelance credit billable hours calculator hourly rate time card csv'],

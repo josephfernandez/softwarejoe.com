@@ -1,0 +1,101 @@
+---
+import '../styles/workspace.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import ToolTrail from '../components/ToolTrail.astro';
+import Footer from '../components/Footer.astro';
+import {editions,compare,team,money} from '../lib/workspace-cost.mjs';
+const title='Google Workspace Pricing Calculator | Business Starter to Plus';
+const description='Compare Google Workspace Business Starter, Standard and Plus prices in US dollars. Change team size by month to see when a flexible plan costs less.';
+const example=compare(team(5),editions[0]);
+---
+<BaseLayout title={title} description={description} image="/og/google-workspace-pricing.png">
+  <Nav/>
+  <main>
+    <ToolTrail title="Google Workspace pricing calculator"/>
+    <h1>Google Workspace pricing calculator</h1>
+    <p class="intro">Business Starter costs <strong>$7 per user per month</strong> with a one-year commitment or <strong>$8.40</strong> on the Flexible plan. Which costs less if your team changes?</p>
+    <section id="calculator" aria-label="Compare annual and flexible costs">
+      <div id="inputs" hidden>
+        <div class="entry">
+          <label>Edition<select id="edition">{editions.map(p=><option>{p.name}</option>)}</select></label>
+          <label>Users all year<input id="all-users" type="number" value="5" min="1" max="300" step="1" inputmode="numeric"/></label>
+        </div>
+        <p id="rates"></p>
+        <details id="schedule">
+          <summary>Edit team size by month</summary>
+          <p>Month 1 starts a new contract. Enter the number of people who need accounts each month. Changing “Users all year” replaces all 12 entries.</p>
+          <div id="months">
+            {example.rows.map(r=><label>Month {r.month}<input type="number" min="1" max="300" required step="1" value="5" inputmode="numeric"/></label>)}
+          </div>
+        </details>
+        <div class="presets">
+          <span>Try 5 users plus 5 extra</span>
+          <button id="early">First 3 months</button><button id="late">Last 3 months</button><button id="reset">Reset</button>
+        </div>
+      </div>
+      <noscript>The example shows five Business Starter users all year. Enable JavaScript to edit the team.</noscript>
+      <p id="issue" role="alert"></p>
+      <div id="summary">
+        <div class="result" role="status" aria-atomic="true">
+          <span id="count-label">5 users all year</span>
+          <strong id="verdict">{example.summary}</strong>
+          <dl>
+            <div><dt>Annual · 1 year</dt><dd id="annual">{money(example.annual)}</dd></div>
+            <div><dt>Flexible · 1 year</dt><dd id="flexible">{money(example.flexible)}</dd></div>
+          </dl>
+        </div>
+        <div id="bars" aria-hidden="true">
+          {example.rows.map(r=><div><b>{r.users}</b><div class="track"><div></div></div><span>{r.month}</span></div>)}
+        </div>
+        <div class="key"><span>Users</span><span>Unused annual licenses</span><span>Months 1–12</span></div>
+        <p id="explain">Every annual license is in use for each month you pay for it.</p>
+        <details>
+          <summary>Monthly cost breakdown</summary>
+          <div class="scroll" role="region" aria-label="Monthly cost comparison" tabindex="0">
+            <table>
+              <thead><tr><th>Month</th><th>Users</th><th>Annual licenses</th><th>Annual cost</th><th>Flexible cost</th></tr></thead>
+              <tbody id="breakdown">
+                {example.rows.map(r=><tr><th scope="row">{r.month}</th><td>{r.users}</td><td>{r.licenses}</td><td>{money(r.annual)}</td><td>{money(r.flexible)}</td></tr>)}
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <button id="save" hidden>Download 12 months (CSV) ↓</button>
+      </div>
+    </section>
+    <p class="fine">Independent US estimate by Joe Fernandez. Prices checked December 14, 2026. Excludes taxes and promotions. <a href="#assumptions">How I calculate it</a></p>
+    <article>
+      <h2 id="plans">Business Starter vs Standard vs Plus</h2>
+      <p>For five people, Business Starter costs $420 a year on an annual commitment. Standard costs $840 and Plus costs $1,320. Here’s what changes for each person.</p>
+      <div class="scroll" role="region" aria-label="Business edition prices" tabindex="0">
+        <table>
+          <caption>US list price per user per month</caption>
+          <thead><tr><th>Edition</th><th>Annual</th><th>Flexible</th><th>Storage</th><th>Meet limit</th></tr></thead>
+          <tbody>{editions.map(p=><tr><th scope="row">{p.name.slice(9)}</th><td>{money(p.annual)}</td><td>{money(p.flexible)}</td><td>{p.storage}</td><td>{p.meet}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p>Storage is pooled across the organization. Five Starter licenses contribute 150 GB in total. The Meet limit is the maximum number of participants in a video call.</p>
+      <p>I’d start with Starter for a small team that needs company email and shared documents. If you need to record meetings or host a 120-person call, check Standard first. For 200 people on a call, look at Plus. Compare the <a href="https://workspace.google.com/pricing.html">current features and offers from Google</a> before signing up.</p>
+      <h2 id="seasonal">When does Flexible cost less?</h2>
+      <p>Imagine a shop with five permanent staff and five seasonal staff. Both examples below use 75 months of account access in total. Moving the busy season changes which plan wins.</p>
+      <h3>Busy at the start of the contract</h3>
+      <p>Ten people work for three months. Five stay for nine more. On the annual plan you keep paying for all ten licenses until renewal. That’s 120 license-months at $7, or <strong>$840</strong>. Flexible costs 75 × $8.40 = <strong>$630</strong>. Flexible saves $210.</p>
+      <h3>Busy at the end of the contract</h3>
+      <p>Start with five licenses, then add five at the start of month 10. You pay for 75 license-months either way. Annual costs <strong>$525</strong> and Flexible costs <strong>$630</strong>. Annual saves $105. That assumes you can reduce the commitment at renewal.</p>
+      <p><a href="#calculator">Try both schedules</a> or change the team size each month.</p>
+      <p><button id="monthly" hidden>Edit monthly team size</button></p>
+      <h3>How many unused licenses erase the discount?</h3>
+      <p>For every six months you pay for an annual Starter license, you need five months of use to break even. Six × $7 and five × $8.40 both come to $42. If more than one sixth of the license-months you buy go unused, Flexible costs less at these rates.</p>
+      <h2 id="assumptions">How the estimate works</h2>
+      <p>I start each annual contract with the licenses needed in month 1. Each month I use the highest user count so far for annual billing. For Flexible I use that month’s count. The chart shows unused annual licenses in gold. Each month’s cost is allocated to that month, even if a bill arrives at another time.</p>
+      <p>Use 1 to 300 users. This assumes changes at the beginning of each full month, one edition and a new 12-month term. It leaves out partial months, free trials, add-ons, reseller terms and setup. Use actual billable accounts. A teammate going on leave may still need a paid account.</p>
+      <p>Check Google’s <a href="https://knowledge.workspace.google.com/admin/billing/compare-flexible-and-annual-fixed-term-payment-plans">plan terms and list prices</a> and <a href="https://knowledge.workspace.google.com/admin/billing/understand-google-workspace-bills-and-charges">billing and proration rules</a> for an existing contract.</p>
+      <p>For a larger project, include the subscriptions you’ll keep when you <a href="/blog/build-vs-buy-software/">compare buying and building software</a>. Add any migration work to the <a href="/blog/how-much-does-custom-software-cost/#software-development-cost-calculator">one-time setup budget</a>.</p>
+    </article>
+  </main>
+  <Footer/>
+</BaseLayout>
+<script>
+  import '../lib/workspace-ui.mjs';
+</script>
