@@ -1,6 +1,6 @@
 ---
-title: "Custom Software for Startups | A Working MVP Example"
-description: "Test a startup MVP on duplicate orders, compare build costs with staff time, and download a free scope template and acceptance tests to send to a developer."
+title: "Custom Software for Startups | When to Build an MVP"
+description: "Try a working MVP, see how a one-week launch delay changes the break-even point and download an Excel calculator to compare a custom build with your current app."
 focusKeyword: "custom software for startups"
 publishDate: 2026-06-20
 updatedDate: 2026-12-13
@@ -66,7 +66,9 @@ I’d make the next funding decision after timing that review. If the existing t
 
 I’ve worked on privacy, security and payments at Meta. Two questions I bring to this example are “What happens if the same update arrives twice?” and “Does the dispatcher need the customer’s full record to make this decision?” Try the [sample payment review](/workflow-automation-consulting/#payment-example) to see how a similar duplicate can show up in billing.
 
-## Custom software for startups: where the money goes
+<span id="custom-software-for-startups-where-the-money-goes"></span>
+
+## How much would the first version cost?
 
 Deciding whether to start on the web or launch in both app stores? Use the [app development cost calculator](/blog/how-much-does-it-cost-to-make-an-app/) to see which work carries over to a second platform.
 
@@ -78,19 +80,34 @@ Suppose the delivery team gets two quotes. These are invented figures for the ex
 The custom option costs $8,700 in year one. The existing app costs $1,800. That leaves **$6,900** for the time savings to cover. Six minutes saved at $40 per staff hour is worth $4 per order.
 
 <section class="startup-example" id="startup-example" aria-labelledby="startup-question">
-  <h3 id="startup-question">When does the custom tool break even?</h3>
+  <h3 id="startup-question">Will the build pay for itself in year one?</h3>
   <div class="startup-controls" hidden>
     <label for="weekly-orders">Orders per week <output id="order-count" for="weekly-orders">20</output></label>
     <input type="range" id="weekly-orders" min="0" max="100" step="1" value="20" />
     <div class="startup-scale" aria-hidden="true"><span>0</span><span>50</span><span>100</span></div>
+    <label for="launch-weeks">Weeks until launch <output id="delay-count" for="launch-weeks">0</output></label>
+    <input type="range" id="launch-weeks" min="0" max="52" step="1" value="0" />
+    <div class="startup-scale" aria-hidden="true"><span>Today</span><span>26</span><span>52</span></div>
   </div>
   <div class="startup-summary" aria-live="polite" aria-atomic="true">
     <strong id="startup-balance">$2,740 short of break-even</strong>
-    <span id="startup-time">At 20 orders a week, 104 staff hours saved per year are worth $4,160.</span>
+    <span id="startup-time">In 52 weeks, 104 staff hours saved are worth $4,160. The extra cost is $6,900.</span>
   </div>
-  <p>At <b>34 orders a week</b> for 52 weeks, the time saved first covers the extra year-one cost. This assumes the tool is available for the full year.</p>
+  <p id="order-threshold">With an immediate launch, it takes at least <b>34 orders a week</b> to cover the extra cost in year one.</p>
+  <div class="launch-presets" hidden>
+    <button type="button" id="launch-eight">Try 40 orders with an 8-week build</button>
+    <button type="button" id="launch-reset">Reset</button>
+  </div>
 </section>
 <script src="/startup-example.js" defer></script>
+
+### What one extra week costs
+
+At **40 orders a week**, an eight-week build leaves 44 weeks to save time. That’s 176 hours worth $7,040 against $6,992.31 in additional costs. The build comes out **$47.69 ahead**. Launch a week later and it finishes **$123.85 short**. I’d ask the developer what the dispatcher could start using a week earlier.
+
+The clock starts when you commit to the build. The team pays for the existing app until launch, then switches to the custom tool. I spread each subscription’s annual cost evenly over 52 weeks. The full build fee is due in year one. The example assumes steady orders, an immediate time saving after launch and no overlap between subscriptions.
+
+<a href="/startup-break-even.xlsx" data-cta="startup_workbook" download>Download the Excel break-even calculator</a> to change the build price, fees, staff rate and minutes saved. The second sheet compares all 53 launch dates from today through the end of week 52. Set the hourly value to zero to compare cash costs alone.
 
 At 20 orders per week, I’d keep the existing app and try a simpler duplicate check. At 50, I’d test the proposed tool on a batch of past orders and [measure the review time](/time-duration-calculator/). If a batch of ten orders takes 50 minutes by hand and 20 with the tool, that saves only three minutes per order. At 50 orders a week, the annual value drops to $5,200 and the build falls short again.
 

@@ -41,3 +41,54 @@ for(const invalid of ['a','Z','AB!','ABCABC','AB\n',null,1]){
 assert.throws(()=>brief(''));
 assert.equal(analyze('').rows.length,0);
 console.log(seen.size,'pickup sequences match the SQLite CSV across',steps,'steps and three rules.');
+
+// Exercise the actual startup calculator, including the last week of year one.
+const {runInNewContext}=await import('node:vm');
+const elements=new Map();
+function control(selector){
+  if(!elements.has(selector))elements.set(selector,{
+    addEventListener(type,fn){this[type]=fn},
+    get valueAsNumber(){return Number(this.value)}
+  });
+  return elements.get(selector);
+}
+const orders=control('#weekly-orders'),delay=control('#launch-weeks');
+orders.value=orders.defaultValue='20';
+delay.value=delay.defaultValue='0';
+const sent=[];
+runInNewContext(readFileSync('public/startup-example.js','utf8'),{
+  document:{getElementById:()=>({querySelector:control}),querySelector:control},
+  window:{addEventListener(){},gtag:(...a)=>sent.push(a)}
+});
+assert.equal(sent.length,0);
+control('#launch-eight').onclick();
+assert.equal(control('#startup-balance').textContent,'$47.69 above break-even');
+delay.value='9';
+delay.input();
+assert.equal(control('#startup-balance').textContent,'$123.85 short of break-even');
+control('#launch-reset').onclick();
+assert.equal(control('#startup-balance').textContent,'$2,740 short of break-even');
+for(let wait=0;wait<=52;wait++){
+  delay.value=String(wait);
+  for(let count=0;count<=100;count++){
+    orders.value=String(count);
+    orders.input();
+    const staff=count*(52-wait)*6/60*40;
+    const expense=7500+12*(wait*150+(52-wait)*100)/52;
+    const delta=staff+1800-expense;
+    const label=control('#startup-balance').textContent;
+    const sign=label.includes('short')?-1:1;
+    assert.equal(sign*Math.round(Number(label.replace(/[^0-9.]/g,''))*100),Math.round(delta*100));
+    const threshold=control('#order-threshold').textContent;
+    if(wait===52)assert.match(threshold,/No order volume/);
+    else{
+      const n=Number(threshold.replace(/[^0-9]/g,''));
+      assert(n*(52-wait)*4>=expense-1800);
+      assert((n-1)*(52-wait)*4<expense-1800);
+    }
+  }
+}
+const html=readFileSync('dist/blog/custom-software-for-startups/index.html','utf8');
+assert(html.includes('id="launch-weeks"')&&html.includes('href="/startup-break-even.xlsx"'));
+assert.equal(readFileSync('dist/startup-break-even.xlsx').subarray(0,2).toString(),'PK');
+console.log('5,353 startup launch dates and volumes, thresholds, example and workbook link passed.');

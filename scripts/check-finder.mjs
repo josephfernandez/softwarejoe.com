@@ -22,6 +22,7 @@ const cases={
   'minimum viable product':'/blog/minimum-viable-product/',
   'what is an mvp':'/blog/minimum-viable-product/',
   'mvp':'/blog/minimum-viable-product/',
+  'startup break even calculator':'/blog/custom-software-for-startups/',
   'startup mvp':'/blog/custom-software-for-startups/',
   'mvp examples':'/blog/minimum-viable-product/',
   'time clock calculator':'/time-card-calculator/',
