@@ -1,0 +1,133 @@
+---
+import data from '../lib/employer-counts.json';
+const records:Record<string,number[][]>=data.records;
+const fmt=(n:number)=>n.toLocaleString('en-US');
+const sizes=['Under 500 employees','Under 20 employees','20 to 499 employees','All employer sizes'];
+---
+<p>The <a href="https://advocacy.sba.gov/2026/02/03/frequently-asked-questions-about-small-business-2026/">SBA’s February 2026 summary</a> reports <strong>36.2 million small businesses in the US</strong>. About 82% had no paid employees. If you’re building software for a team, start with a smaller number. The 2022 Census business tables count <strong>6,374,594 employer firms</strong> with fewer than 500 employees.</p>
+
+<section id="employers" aria-label="Small business statistics by state and industry">
+  <div class="choices" hidden>
+    <label>Area<select id="region">{data.areas.map(([key,label])=><option value={key}>{label}</option>)}</select></label>
+    <label>Industry<select id="sector">{data.sectors.map(([key,label])=><option value={key}>{label}</option>)}</select></label>
+    <label>Company size<select id="band">{sizes.map((label,i)=><option value={i}>{label}</option>)}</select></label>
+  </div>
+  <div class="board" role="status" aria-atomic="true">
+    <div id="firm-title">United States · All industries · Under 500 employees</div>
+    <div id="pair">
+      <div><strong id="firms">6,374,594</strong>Employer firms</div>
+      <div><strong id="locations">6,912,462</strong>Establishments</div>
+    </div>
+    <div id="difference">537,868 more establishments than firms.</div>
+  </div>
+  <div class="links">
+    <a href="/employer-counts-2022.csv" download data-cta="firms_data">All counts (CSV)</a>
+    <button type="button" id="copy-firms" hidden>Copy link to this view</button>
+    <span id="copied-view" role="status"></span>
+    <input readonly hidden id="link-box" aria-label="Link to this view" />
+  </div>
+  <small>US Census Bureau · 2022 · Employer businesses only. A firm can run several establishments. Company size is measured across the enterprise.</small>
+</section>
+
+<details id="state-counts">
+  <summary>Small employer firms by state and DC</summary>
+  <p>All industries, fewer than 500 employees in 2022. These rows stay fixed when you change the filters above.</p>
+  <table>
+    <thead><tr><th scope="col">Area</th><th scope="col">Firms</th><th scope="col">Sites</th></tr></thead>
+    <tbody>{data.areas.slice(1).map(([key,label])=>{
+      const [firms,sites]=records[key+'---'][0];
+      return <tr><th scope="row">{label}</th><td>{fmt(firms)}</td><td>{fmt(sites)}</td></tr>
+    })}</tbody>
+  </table>
+</details>
+<script>
+  import data from '../lib/employer-counts.json';
+  const records:Record<string,number[][]>=data.records;
+  const el=(id:string)=>document.getElementById(id)!;
+  const box=el('link-box') as HTMLInputElement;
+  const selects=Array.from(document.querySelectorAll<HTMLSelectElement>('#employers select'));
+  const [area,sector,size]=selects;
+  const copy=el('copy-firms') as HTMLButtonElement;
+  const format=(n:number)=>n.toLocaleString('en-US');
+  const events=new Set<string>();
+  function track(name:string){
+    if(!events.has(name)){events.add(name);(window as any).gtag?.('event',name)}
+  }
+  function update(){
+    const item=records[area.value+'-'+sector.value]?.[Number(size.value)];
+    el('firm-title').textContent=selects.map(s=>s.selectedOptions[0].textContent).join(' · ');
+    el('copied-view').textContent='';
+    box.hidden=true;
+    el('pair').hidden=!item;
+    if(!item){
+      el('difference').textContent='No published row for this selection. Try another industry or area.';
+      return;
+    }
+    const [firms,sites]=item;
+    el('firms').textContent=format(firms);
+    el('locations').textContent=format(sites);
+    const gap=sites-firms;
+    el('difference').textContent=gap===0?'Both counts are the same.':format(gap)+' more '+(gap===1?'establishment':'establishments')+' than firms.';
+  }
+  const query=new URLSearchParams(location.search);
+  for(const s of selects){
+    const value=query.get(s.id);
+    if(Array.from(s.options).some(option=>option.value===value))s.value=value!;
+    s.addEventListener('change',()=>{update();track('employer_counts_changed')});
+  }
+  function shareUrl(){
+    const url=new URL('/blog/small-business-statistics/',location.origin);
+    for(const s of selects)url.searchParams.set(s.id,s.value);
+    url.hash='employers';
+    return url.href;
+  }
+  copy.addEventListener('click',async()=>{
+    const url=shareUrl();
+    try{
+      await navigator.clipboard.writeText(url);
+      if(shareUrl()===url)el('copied-view').textContent='Copied.';
+      track('employer_counts_copied');
+    }catch{
+      if(shareUrl()!==url)return;
+      box.value=url;
+      box.hidden=false;
+      box.focus();
+      box.select();
+      el('copied-view').textContent='Copy the selected link.';
+    }
+  });
+  window.addEventListener('pageshow',update);
+  update();
+  el('employers').querySelector<HTMLElement>('.choices')!.hidden=false;
+  copy.hidden=false;
+</script>
+<style>
+  #employers{margin:22px 0 12px;scroll-margin-top:92px}
+  #employers [hidden]{display:none!important}
+  .choices{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:12px;margin-bottom:14px}
+  label{font-size:.94rem;font-weight:700;min-width:0}
+  select,input{background:white;color:var(--text);font:550 1rem 'DM Sans',sans-serif;border:1px solid #91a79f;width:100%;min-width:0;padding:9px;border-radius:10px;min-height:46px;margin-top:4px;text-overflow:ellipsis}
+  .board{padding:clamp(16px,4vw,26px);background:#123b32;color:#f5f7ed;border-radius:18px;line-height:1.4;overflow-wrap:anywhere}
+  #firm-title{font-size:.97rem;color:#d4efdc}
+  #pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0;font-size:1rem}
+  #pair strong{display:block;color:#fffaf1;font-size:clamp(1.32rem,5.9vw,2.65rem);letter-spacing:-.045em;line-height:1.2;font-variant-numeric:tabular-nums}
+  #pair #firms{color:#ffdc7a}
+  #difference{margin-top:12px;padding-top:12px;border-top:1px solid #ffffff45;font-size:.99rem}
+  .links{display:flex;align-items:center;flex-wrap:wrap;gap:0 14px;margin:9px 0}
+  .links a,button{font:650 1rem 'DM Sans',sans-serif;min-height:44px;display:inline-flex;align-items:center;color:var(--accent)}
+  button{border:0;padding:0;cursor:pointer;background:none;text-decoration:underline;text-underline-offset:4px}
+  small{display:block;font-size:.94rem;color:var(--text-muted);line-height:1.5}
+  #state-counts{border-block:1px solid #c5d3cd;margin:18px 0}
+  summary{font-weight:700;padding:12px 0;cursor:pointer}
+  #state-counts table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:1rem}
+  #state-counts :is(th,td){text-align:right;padding:7px 6px;border-bottom:1px solid #dbe5df}
+  #state-counts th:first-child{text-align:left}
+  @media(max-width:700px){
+    .choices{grid-template-columns:1fr 1fr;gap:8px}
+    .choices label:last-child{grid-column:1/-1}
+    #pair{font-size:.88rem;gap:6px}
+    #state-counts table{font-size:.89rem}
+    #state-counts :is(th,td){padding:6px 3px}
+  }
+  @media(max-width:365px){.choices{grid-template-columns:1fr}}
+</style>

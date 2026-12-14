@@ -1,0 +1,49 @@
+"""Rebuild Software Joe's 2022 employer counts with Python 3.
+
+Run python employer-counts.py.txt us_state_naics_detailedsizes_2022.txt
+in an empty directory. Outputs employer-counts-2022.csv and employer-counts.json.
+Download the Census Bureau SUSB source file from
+https://www2.census.gov/programs-surveys/susb/tables/2022/us_state_naics_detailedsizes_2022.txt
+"""
+import csv
+import json
+import re
+import sys
+
+regions, sectors, cells = {}, {}, {}
+with open(sys.argv[1], encoding="cp1252", newline="") as f:
+    for r in csv.DictReader(f):
+        area, code, size = r["STATE"], r["NAICS"], r["ENTRSIZE"]
+        if size not in ("33", "37", "01"):
+            continue
+        if code == "99" or not re.fullmatch(r"--|[0-9]{2}(-[0-9]{2})?", code):
+            continue
+        regions[area] = r["STATEDSCR"]
+        sectors[code] = "All industries" if code == "--" else r["NAICSDSCR"]
+        cell = cells.setdefault((area, code), {})
+        assert size not in cell
+        cell[size] = [int(r["FIRM"]), int(r["ESTB"])]
+
+assert len(regions) == 52 and len(sectors) == 20 and len(cells) == 1039
+assert cells["00", "--"]["37"] == [6374594, 6912462]
+assert cells["00", "--"]["01"][0] == 6395635
+records = {}
+with open("employer-counts-2022.csv", "w", encoding="utf8", newline="") as out:
+    w = csv.writer(out)
+    w.writerow(["year","area","sector","enterprise_employees","employer_firms","establishments"])
+    for area, label in regions.items():
+        for code, sector in sectors.items():
+            if (area, code) not in cells:
+                assert (area, code) == ("11", "21")  # DC mining
+                continue
+            cell = cells[area, code]
+            small, medium, total = cell["33"], cell["37"], cell["01"]
+            assert all(0 <= x <= y <= z for x,y,z in zip(small,medium,total))
+            rows = [medium, small, [x-y for x,y in zip(medium,small)], total]
+            for size, pair in zip(["Under 500","Under 20","20 to 499","All sizes"],rows):
+                assert pair[1] >= pair[0]
+                w.writerow([2022,label,sector,size,*pair])
+            records[area+"-"+code] = rows
+with open("employer-counts.json","w",encoding="utf8") as out:
+    json.dump({"areas":list(regions.items()),"sectors":list(sectors.items()),"records":records},out,separators=(",",":"))
+    out.write("\n")

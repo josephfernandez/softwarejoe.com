@@ -23,6 +23,15 @@ export const rounding = {
 };
 export const studies = [
   {
+    slug:'small-business-statistics',id:'firms',heading:'US small business statistics by state and industry',
+    source:'Census Bureau · 2022 Statistics of U.S. Businesses',
+    original:'https://www.census.gov/data/datasets/2022/econ/susb/2022-susb.html',
+    finding:'86,320',sub:'Extra firm counts when adding the states and DC',
+    description:'Compare employer firms and establishments across the US, 50 states and DC. Choose an industry and enterprise size to see the difference.',
+    caveat:'A firm can appear in several states. Use the national row for a national count. The table excludes nonemployer businesses.',
+    csv:'employer-counts-2022.csv',code:'employer-counts.py.txt',period:'2022',published:'2026-12-14'
+  },
+  {
     slug:'how-many-hours-in-a-month',id:'months',heading:'Weekdays and work hours across 4,800 months',
     source:'Software Joe · Gregorian calendar · December 14, 2026',original:'https://aa.usno.navy.mil/faq/leap_years',
     finding:'1,715 of 4,800',sub:'Months with exactly 22 weekdays',

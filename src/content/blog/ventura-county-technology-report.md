@@ -3,6 +3,7 @@ title: "Ventura County technology report | Computer services jobs"
 description: "Ventura County computer services employment grew 6.1% from 2022 to 2025. Compare California and U.S. trends, explore four local industries and download the data."
 focusKeyword: "Ventura County technology report"
 publishDate: 2026-12-12
+updatedDate: 2026-12-14
 relatedHub: "/software-developer-ventura-county/"
 relatedHubLabel: "Work with Joe in Ventura County"
 ---
@@ -22,7 +23,7 @@ The first three categories together added 213 jobs. The drop in the fourth broug
 
 From 2024 to 2025 the county’s annual average establishment count rose from 408 to 435 while average payroll employment fell from 3,054 to 3,022. Dividing the two published totals gives roughly **7.5 jobs per establishment in 2024 and 6.9 in 2025**.
 
-That ratio describes the whole industry. One business can operate several establishments, and the mix can change when a workplace opens, closes or changes classification. These figures can’t tell us whether a typical local company reduced its team.
+That ratio describes the whole industry. In [California’s professional, scientific and technical services sector](/blog/small-business-statistics/?region=06&sector=54&band=0#employers), the 2022 Census table counted 131,898 employer firms with fewer than 500 employees and 134,734 establishments. That statewide sector covers more than local computer services. One business can operate several establishments, and the mix can change when a workplace opens, closes or changes classification. These figures can’t tell us whether a typical local company reduced its team.
 
 ## Why this differs from a count of tech workers
 

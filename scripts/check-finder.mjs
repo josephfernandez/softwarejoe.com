@@ -19,6 +19,8 @@ for (const [url,kind,title,tags] of index) {
   if (fragment) assert(html.includes('id="'+fragment+'"'));
 }
 const cases={
+  'how many small businesses in the us':'/blog/small-business-statistics/',
+  'small business statistics':'/blog/small-business-statistics/',
   'minimum viable product':'/blog/minimum-viable-product/',
   'what is an mvp':'/blog/minimum-viable-product/',
   'mvp':'/blog/minimum-viable-product/',

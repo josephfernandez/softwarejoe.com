@@ -3,7 +3,7 @@ title: "AI adoption by industry in 2026 | Sales vs. customer service"
 description: "Compare AI use in sales and customer service across 19 industries and seven employer sizes. Download a chart for each group with Census data and survey dates."
 focusKeyword: "AI adoption by industry"
 publishDate: 2026-12-12
-updatedDate: 2026-12-13
+updatedDate: 2026-12-14
 relatedHub: "/ai-assistant-setup/"
 relatedHubLabel: "See how I set up an AI assistant"
 ---
@@ -19,6 +19,8 @@ The contrast looks different in a construction office. There the estimates were 
 Yes, in each of the seven published employee groups. Among businesses with one to four employees, the estimates were 13.1% for sales and marketing and 7.1% for customer service. For employers with 250 or more, they were 19.0% and 14.2%.
 
 The largest observed size-group gap was **8.5 points among employers with 100 to 249 employees**. The next group up had the smallest gap at 4.8 points. These tables don’t tell us the rate for a four-person construction firm specifically. That would require an industry-by-size breakdown.
+
+For a separate question about how many firms operate in a market, [look up employer counts by state, industry and size](/blog/small-business-statistics/). Those counts come from 2022. Multiplying them by a later AI survey percentage would mix years and populations.
 
 ## Read the denominator first
 

@@ -38,6 +38,8 @@ Download the [results for all 1,364 sequences](/pickup-tests.csv) or save the [P
 
 ## Start with an MVP you can test on real orders
 
+Before estimating sales, decide who pays. If one retailer pays for all its stores, [compare retail firms with store locations](/blog/small-business-statistics/?region=00&sector=44-45&band=0#employers). Counting every location as a separate buyer would inflate the list by 75,830 in the US under-500 group in 2022.
+
 For the delivery startup above, I’d limit the minimum viable product (MVP) to one decision a dispatcher makes every day. If you’re still testing demand, try the [bakery MVP example](/blog/minimum-viable-product/) first. You can measure repeat orders before paying for a build.
 
 - **Keep** the order form, spreadsheet and messaging provider.

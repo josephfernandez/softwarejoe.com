@@ -4,6 +4,10 @@ const guide=(slug,label)=>({href:'/blog/'+slug+'/',label});
 const tool=(slug,label)=>({href:'/'+slug+'/',label});
 
 export const nextSteps={
+  'small-business-statistics':[
+    guide('ai-adoption-business-tasks','Compare sales and customer service AI use across 19 industries'),
+    guide('minimum-viable-product','Test demand with a bakery ordering experiment')
+  ],
   'how-much-does-it-cost-to-make-an-app':[
     guide('minimum-viable-product','Test whether customers come back before paying for a build'),
     guide('given-when-then-examples','Write a test for an exception in your booking rules')

@@ -20,6 +20,7 @@ import OfficeDemo from '../../components/OfficeDemo.astro';
 import Readiness from '../../components/Readiness.astro';
 import TradeEmployment from '../../components/TradeEmployment.astro';
 import MvpTrial from '../../components/MvpTrial.astro';
+import EmployerCounts from '../../components/EmployerCounts.astro';
 import AdoptionStudy from '../../components/AdoptionStudy.astro';
 import FieldResearch from '../../components/FieldResearch.astro';
 import Benchmark from '../../components/Benchmark.astro';
@@ -59,6 +60,7 @@ const followUp=(Object.keys(tests) as Kind[]).find(k=>tests[k].slug===post.id);
   {worksheet && <IndustryWorksheet kind={worksheet} />}
   {post.id === 'ai-readiness-assessment' && <Readiness />}
   {post.id === 'plumbing-hvac-employment' && <TradeEmployment />}
+  {post.id === 'small-business-statistics' && <EmployerCounts />}
   {post.id === 'ai-adoption-business-tasks' && <AdoptionStudy />}
   {['ventura-county-technology-report','cost-of-manual-data-entry','ai-adoption-barriers'].includes(post.id) && <FieldResearch slug={post.id} />}
   {followUp && <><Recovery kind={followUp}/><h2 id="first-test">The original test · December 12, 2026</h2><Benchmark slug={post.id} /></>}
