@@ -11,7 +11,7 @@ const directory = new URL('./src/content/blog/', import.meta.url);
 // tool. Keep deployment dates, styling and common navigation edits out of here.
 const changed = new Map([
   ['/', '2026-12-13'],
-  ['/explore/', '2026-12-13'],
+  ['/explore/', '2026-12-14'],
   ['/about/', '2026-12-14'],
   ['/ai-assistant-setup/', '2026-12-12'],
   ['/ai-consulting-for-small-business/', '2026-12-13'],

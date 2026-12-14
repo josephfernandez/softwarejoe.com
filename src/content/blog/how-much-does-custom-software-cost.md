@@ -120,6 +120,8 @@ The numbers are examples you can edit. A supplier’s bid may also cover migrati
 
 Imagine that your office wants approved estimates to appear on a job board. Two suppliers both put “connect the quoting app” on their proposals. Ask each one to walk through a customer changing an approved job.
 
+Want to see what the two apps exchange? [Send a real API request](/blog/what-is-an-api/) and inspect the reply. One detail I look for in a bid is what the app will do if that reply never arrives.
+
 **One-way import.** The first supplier reads the estimate number and creates one job. If someone changes the address later, the office corrects it by hand. A 12-hour allowance at $125 per hour is **$1,500**.
 
 **Two-way updates.** The second supplier sends edits back, checks which address changed most recently and handles retries when one system is offline. A 32-hour allowance at the same rate is **$4,000**.

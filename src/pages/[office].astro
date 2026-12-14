@@ -62,7 +62,7 @@ const description = billing ?
         </> : <>
           <h2>How do two business apps share one order?</h2>
           <p><a href="/blog/webhook-retries/#follow-up">Replay an interrupted delivery</a> to see why one release can produce two packing tickets.</p>
-          <p>An API is a way for one app to ask another to read or update a record. In the demo, a supplier receives North Yard’s order for 14 bins. The order app saves it, but the confirmation never reaches the inbox. Sending a second “create order” request without checking could leave the warehouse with two jobs.</p>
+          <p><a href="/blog/what-is-an-api/">An API</a> is a way for one app to ask another to read or update a record. In the demo, a supplier receives North Yard’s order for 14 bins. The order app saves it, but the confirmation never reaches the inbox. Sending a second “create order” request without checking could leave the warehouse with two jobs.</p>
           <p>In this example, the buyer and PO number identify one order. We look up that pair before trying again. A different buyer can also have PO 1842. A later correction from North Yard needs a revision check so an old email can’t overwrite the new quantity.</p>
           <h2>Which kind of integration do you need?</h2>
           <dl>

@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import FormatStudy from '../../components/FormatStudy.astro';
 import BudgetExport from '../../components/BudgetExport.astro';
 import AppCost from '../../components/AppCost.astro';
+import ApiExample from '../../components/ApiExample.astro';
 import TokenCounter from '../../components/TokenCounter.astro';
 import ProductBrief from '../../components/ProductBrief.astro';
 import DataMapping from '../../components/DataMapping.astro';
@@ -74,6 +75,7 @@ const followUp=(Object.keys(tests) as Kind[]).find(k=>tests[k].slug===post.id);
   {post.id === 'how-many-hours-in-a-month' && <MonthPlan />}
   {post.id === 'how-many-business-days-in-a-year' && <WorkYear />}
   {post.id === 'given-when-then-examples' && <Acceptance />}
+  {post.id === 'what-is-an-api' && <ApiExample />}
   {post.id === 'what-is-a-token-in-ai' && <TokenCounter />}
   {post.id === 'prd-template' && <ProductBrief />}
   {post.id === 'minimum-viable-product' && <MvpTrial />}

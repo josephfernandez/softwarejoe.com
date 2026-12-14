@@ -4,6 +4,10 @@ const guide=(slug,label)=>({href:'/blog/'+slug+'/',label});
 const tool=(slug,label)=>({href:'/'+slug+'/',label});
 
 export const nextSteps={
+  'what-is-an-api':[
+    guide('webhook-retries','See what happens when messages arrive out of order'),
+    guide('what-are-ai-agents','See an AI agent handle a missing ticket confirmation')
+  ],
   'data-mapping':[
     guide('automate-order-entry','Find the correction in five order emails'),
     guide('given-when-then-examples','Turn a mapping rule into an acceptance test')

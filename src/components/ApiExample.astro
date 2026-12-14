@@ -1,0 +1,155 @@
+---
+import {locations,city,officeYear} from '../lib/office-year.mjs';
+import {key,endpoint,summary} from '../lib/hours-api.mjs';
+const sample=summary(officeYear('America/New_York','Europe/London'));
+const initial=endpoint('new-york','london');
+const options=locations.map(zone=>({zone,name:city(zone),value:key(zone)})).sort((a,b)=>a.name.localeCompare(b.name));
+---
+<p><strong>API stands for application programming interface.</strong> It’s a set of rules for using a piece of software from another program. The rules tell you what you can ask for, how to ask and what you’ll get back.</p>
+<p>Pick two cities. Your browser can ask my website how many hours their offices share in 2027.</p>
+<section id="api-demo" aria-label="Office hours API example">
+  <div class="top">
+    <div class="controls" hidden>
+      <div class="api-fields">
+        {['new-york','london'].map((current,i)=><label>{i?'Second office':'First office'}
+          <select id={i?'api-to':'api-from'}>
+            {options.map(o=><option value={o.value} data-zone={o.zone} selected={o.value===current}>{o.name}</option>)}
+          </select>
+        </label>)}
+        <button type="button" id="send">Send request →</button>
+      </div>
+      <small>9 AM to 5 PM local time, Monday through Friday, including holidays.</small>
+    </div>
+    <noscript>New York and London share 798 office hours in 2027. Open the JSON below to read the raw result. Enable JavaScript to change cities.</noscript>
+    <p class="address"><b>GET</b><a id="endpoint" href={initial}>{initial}</a></p>
+  </div>
+  <div class="reply" aria-live="polite" aria-atomic="true">
+    <small id="response">Example response · New York and London</small>
+    <strong id="hours">798 shared hours</strong>
+    <div id="meaning">Start a 30-minute call between 09:00 and 11:30 in New York and it fits every weekday.</div>
+  </div>
+  <div class="actions" hidden>
+    <button id="zero" type="button">Try New York and Tokyo</button>
+    <button id="lost" type="button">Simulate a lost reply</button>
+  </div>
+  <details id="inspect">
+    <summary>See the JSON response</summary>
+    <pre id="result">{JSON.stringify(sample,null,2)}</pre>
+  </details>
+</section>
+<script>
+  import {endpoint,describe} from '../lib/hours-api.mjs';
+  const root=document.getElementById('api-demo')!;
+  const el=(query:string)=>root.querySelector<HTMLElement>(query)!;
+  const from=el('#api-from') as HTMLSelectElement;
+  const to=el('#api-to') as HTMLSelectElement;
+  const link=el('#endpoint') as HTMLAnchorElement;
+  const button=el('#send') as HTMLButtonElement;
+  const seen=new Set<string>();
+  function track(name:string){
+    if(seen.has(name))return;
+    seen.add(name);
+    (window as Window & {gtag?:(...args:string[])=>void}).gtag?.('event','api_'+name);
+  }
+  function show(status:string,value:string,label:string,raw:string){
+    el('#response').textContent=status;
+    el('#hours').textContent=value;
+    el('#meaning').textContent=label;
+    el('#result').textContent=raw;
+  }
+  const active=(s:HTMLSelectElement)=>s.selectedOptions[0];
+  function label(){return active(from).text+' and '+active(to).text}
+  let ticket=0;
+  let controller:AbortController|undefined;
+  function cancel(){
+    controller?.abort();
+    ticket++;
+    button.disabled=false;
+    button.textContent='Send request →';
+    el('.reply').removeAttribute('aria-busy');
+  }
+  function choose(changed:HTMLSelectElement){
+    cancel();
+    const other=changed===from?to:from;
+    if (changed.value===other.value) other.value=changed.dataset.previous!;
+    from.dataset.previous=from.value;
+    to.dataset.previous=to.value;
+    const url=endpoint(from.value,to.value);
+    link.href=url;
+    link.textContent=url;
+    show('Ready · '+label(),'Send the request','The two city names in the address tell the server which result to return.','No response yet.');
+  }
+  function unavailable(message:string){
+    show(message,'Hours unknown','I’d leave the meeting undecided and try again. A missing answer tells us nothing about the hours.','No usable response.');
+  }
+  async function send(){
+    cancel();
+    const id=ticket;
+    const pending=new AbortController();
+    controller=pending;
+    const timer=setTimeout(()=>pending.abort(),10000);
+    button.disabled=true;
+    button.textContent='Sending…';
+    el('.reply').setAttribute('aria-busy','true');
+    show('Request sent · '+label(),'Waiting for a reply…','Reading the office hours file.','Waiting for a response.');
+    try {
+      const response=await fetch(link.href,{signal:pending.signal,credentials:'omit',cache:'no-store'});
+      if(id!==ticket)return;
+      if(!response.ok) {unavailable('HTTP '+response.status+' · '+label());return;}
+      const raw=await response.text();
+      if(id!==ticket)return;
+      const data=JSON.parse(raw);
+      const result=describe(data,active(from).dataset.zone,active(to).dataset.zone);
+      show(response.status+' OK · '+label(),result.hours+' shared hours',
+        result.explanation.replace('the first city',active(from).text),raw);
+      track('received');
+      if(data.shared_minutes===0)track('zero');
+    } catch {
+      if(id===ticket)unavailable('No usable reply · '+label());
+    } finally {
+      clearTimeout(timer);
+      if(id===ticket)cancel();
+    }
+  }
+  from.onchange=()=>choose(from);
+  to.onchange=()=>choose(to);
+  from.dataset.previous=from.value;
+  to.dataset.previous=to.value;
+  if(from.value!=='new-york'||to.value!=='london'){
+    if(from.value===to.value)to.value=from.value==='london'?'new-york':'london';
+    choose(from);
+  }
+  button.onclick=send;
+  el('#lost').onclick=()=>{cancel();unavailable('Simulated loss · '+label());track('simulated')};
+  el('#zero').onclick=()=>{from.value='new-york';to.value='tokyo';choose(from);send()};
+  el('#inspect').addEventListener('toggle',()=>{if(el('#inspect').hasAttribute('open'))track('inspected')});
+  el('.controls').hidden=false;
+  el('.actions').hidden=false;
+</script>
+<style>
+  #api-demo{border-radius:22px;background:white;border:1px solid #cedad2;overflow:hidden;margin:24px 0;color:#163e34;font:500 1rem/1.48 'DM Sans',sans-serif;scroll-margin-top:70px}
+  #api-demo [hidden]{display:none}
+  .top{padding:22px}
+  .api-fields{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+  label,small{display:block;font-size:.92rem}
+  label{font-weight:680;min-width:0}
+  small{margin-top:10px}
+  select,button{font:inherit;cursor:pointer;color:#11614f;min-height:46px;font-weight:700;background:transparent;border:none}
+  select{width:100%;font-size:1rem;color:#143d33;margin-top:4px;background:#fffbf5;border:1px solid #81968d;border-radius:9px;padding:8px}
+  #send{background:#16674f;border-radius:10px;padding:8px 16px;color:white}
+  #send:hover{background:#113c32}
+  #api-demo .address{display:flex;gap:12px;font:500 .94rem/1.5 monospace;margin:16px 0 0;overflow-wrap:anywhere}
+  #api-demo .address b{flex:none;white-space:nowrap}
+  #api-demo .address a{min-width:0;color:#195d48;text-underline-offset:4px}
+  .reply{background:#103b32;color:white;padding:20px 22px}
+  .reply small{margin:0;color:#c8eadf}
+  #hours{display:block;font-size:clamp(1.6rem,5vw,2.35rem);color:#ffdf8b;letter-spacing:-.04em;line-height:1.15;margin:7px 0}
+  .actions{display:flex;gap:0 22px;flex-wrap:wrap;padding:8px 22px}
+  .actions button{text-align:left;text-decoration:underline;text-underline-offset:4px}
+  #inspect{margin:0;border:none;border-top:1px solid #d9e3dc;padding:0 22px}
+  #inspect summary{cursor:pointer;min-height:50px;padding:14px 0;font-weight:700}
+  #result{font:500 .91rem/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:0;color:#163e34;background:transparent}
+  @media(max-width:680px){.api-fields{grid-template-columns:repeat(2,minmax(0,1fr))}#send{grid-column:1/-1}.top,.reply{padding:16px}.actions,#inspect{padding-inline:16px}}
+  @media(max-width:460px){#api-demo .address{font-size:.84rem;gap:9px}}
+  @media(max-width:365px){.api-fields{grid-template-columns:1fr;gap:8px}}
+</style>
