@@ -159,6 +159,12 @@ export function dataRecord(study: typeof studies[number]) {
     publisher:{'@type':'Organization','@id':site+'/#business',name:'Software Joe'},
     datePublished:study.published ?? '2026-12-12',temporalCoverage:study.period,
     ...(['voice','document','webhook','pickups','formats','months'].includes(study.id) ? {measurementTechnique:study.source} : {isBasedOn:study.original}), citation:study.source,
+    ...(study.id==='usage'?{hasPart:{
+      '@type':'Dataset',name:'AI use by industry and employer size',url:url+'#by-industry-and-size',
+      description:'Three two-week comparisons for each of 19 sectors and seven employee groups, including standard errors and withheld results.',
+      isBasedOn:study.original,temporalCoverage:study.period,
+      distribution:{'@type':'DataDownload',encodingFormat:'text/csv',contentUrl:site+'/ai-industry-size.csv'}
+    }}:{}),
     distribution:{'@type':'DataDownload',encodingFormat:'text/csv',contentUrl:site+'/'+study.csv}
   };
 }

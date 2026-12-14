@@ -1,0 +1,75 @@
+"""Recreate Software Joe's industry and size data from the Census BTOS.
+Requires Python 3.10+ and openpyxl 3.1.5. Download the workbook from
+https://www.census.gov/hfp/btos/downloads/Sector%20by%20Employment%20Size%20Class.xlsx
+Save this script as industry.py. Run in the same directory as the workbook
+    python industry.py > ai-industry-size.csv
+No network requests. Later versions of the Census workbook may revise figures.
+Period IDs refer to the reference dates. S is withheld. Standard errors in points.
+Uses shortened labels for the BTOS industry groups, excluding multi-sector XX.
+https://softwarejoe.com/blog/ai-usage-statistics/#by-industry-and-size
+"""
+import csv
+from decimal import Decimal
+from pathlib import Path
+import sys
+import openpyxl
+
+PERIODS = ('202624', '202623', '202622')
+SIZES = dict(zip('ABCDEFG', ('1 to 4','5 to 9','10 to 19','20 to 49',
+                               '50 to 99','100 to 249','250 or more')))
+INDUSTRIES = {
+    '11':'Agriculture and related industries (partial)',
+    '21':'Mining and oil and gas extraction', '22':'Utilities', '23':'Construction',
+    '31':'Manufacturing', '42':'Wholesale trade', '44':'Retail trade',
+    '48':'Transportation and warehousing', '51':'Information',
+    '52':'Finance and insurance', '53':'Real estate and rental',
+    '54':'Professional and technical services', '55':'Management of companies',
+    '56':'Administrative and waste services', '61':'Educational services',
+    '62':'Health care and social assistance', '71':'Arts and recreation',
+    '72':'Accommodation and food services', '81':'Other services'
+}
+
+def values(sheet):
+    rows = sheet.values
+    header = next(rows)
+    columns = [header.index(p) for p in PERIODS]
+    fields = [header.index(name) for name in ('Sector','Empsize','Question ID','Question','Answer')]
+    data = {}
+    for row in rows:
+        code,size,q,wording,answer = [row[i] for i in fields]
+        if code == 'XX' or q not in (7,8) or answer != 'Yes':
+            continue
+        if ('business functions' if q == 7 else 'work-related tasks') not in wording:
+            raise ValueError('Check question wording before continuing')
+        for period,col in zip(PERIODS, columns):
+            key = (str(code),size,period,q)
+            if key in data or str(code) not in INDUSTRIES or size not in SIZES:
+                raise ValueError(key)
+            v = row[col]
+            if v != 'S':
+                if not v.endswith('%') or not 0 <= Decimal(v[:-1]) <= 100:
+                    raise ValueError(v)
+                v = v[:-1]
+            data[key] = v
+    return data
+
+def build(book):
+    dates = {str(r[3]):[d.date().isoformat() for d in r[6:9]]
+             for r in book['Collection and Reference Dates'].values if str(r[3]) in PERIODS}
+    estimates = values(book['Response Estimates'])
+    errors = values(book['Response Standard Errors'])
+    for code,industry in INDUSTRIES.items():
+        for size,employees in SIZES.items():
+            for period in PERIODS:
+                a,b = [(code,size,period,q) for q in (7,8)]
+                first,second = estimates[a],estimates[b]
+                gap = 'S' if 'S' in (first,second) else Decimal(second)-Decimal(first)
+                yield [code,industry,size,employees,period,*dates[period],first,errors[a],second,errors[b],gap]
+
+if __name__ == '__main__':
+    path = Path('Sector by Employment Size Class.xlsx')
+    book = openpyxl.load_workbook(path,read_only=True,data_only=True)
+    out = csv.writer(sys.stdout,lineterminator='\n')
+    out.writerow('sector industry size employees period start end published business_ai_pct business_se_pp staff_genai_pct staff_se_pp staff_minus_business_pp'.split())
+    out.writerows(build(book))
+    book.close()

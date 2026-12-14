@@ -16,6 +16,11 @@ for(const line of readFileSync('public/ai-usage-2026.csv','utf8').trim().split(/
   const [scope,code,period,,,,id,...values]=line.split(',');
   rows[[scope,code,period,id].join('-')]=values;
 }
+const joint:Record<string,string[]>= {};
+for(const line of readFileSync('public/ai-industry-size.csv','utf8').trim().split(/\r?\n/).slice(1)){
+  const [sector,,size,,period,,,,first,se1,second,se2]=line.split(',');
+  joint[[sector,size,period].join('-')]=[first,se1,second,se2];
+}
 const pair=['Business used AI','Employees used generative AI'];
 const initial=pair.map((_,i)=>rows['national-US-202624-'+(i+7)]);
 ---
@@ -26,6 +31,7 @@ const initial=pair.map((_,i)=>rows['national-US-202624-'+(i+7)]);
       {categories.map(({label,options})=><optgroup label={label}>{options.map(([id,name])=><option value={id}>{name}</option>)}</optgroup>)}
     </select></label>
     <label>Reference period<select id="usage-period">{periods.map(([id,label])=><option value={id}>{label}</option>)}</select></label>
+    <label id="usage-narrow" hidden><span></span><select id="usage-subgroup"></select></label>
   </div>
   <div role="status" aria-atomic="true" class="bars">
     <b id="usage-caption">All US employers in scope · Nov 2–15, 2026</b>
@@ -38,13 +44,15 @@ const initial=pair.map((_,i)=>rows['national-US-202624-'+(i+7)]);
   </div>
   <div class="actions">
     <button id="usage-copy" hidden>Copy figures and source</button>
-    <a href="/ai-usage-2026.csv" download data-cta="usage_csv">Download data (CSV)</a>
+    <a id="usage-download" href="/ai-usage-2026.csv" download data-cta="usage_csv">Download data (CSV)</a>
   </div>
   <p id="usage-feedback" role="status"></p>
   <textarea id="usage-manual" aria-label="Figures to copy" rows="6" readonly hidden></textarea>
   <small>US Census Bureau · Business Trends and Outlook Survey · Share of employers answering yes. Each bar runs from 0 to 100%.</small>
+  <script is:inline id="usage-joint" type="application/json" set:html={JSON.stringify(joint)}></script>
   <script is:inline id="usage-data" type="application/json" set:html={JSON.stringify(rows)}></script>
 </section>
+<p class="example">Choose an industry to narrow it by team size. Try <a href="?group=sector-23&size=A&period=202624#usage">construction firms with 1 to 4 employees</a>.</p>
 <UsageCharts industries={categories[3].options} {rows} />
 <noscript>Use the data file for all groups and dates. The table below shows the November figures by size.</noscript>
 <script>
@@ -54,6 +62,8 @@ const initial=pair.map((_,i)=>rows['national-US-202624-'+(i+7)]);
   #usage{padding:clamp(12px,3vw,24px);border:1px solid var(--border);background:white;border-radius:20px;margin:1.35rem 0;line-height:1.4;font-size:1rem}
   #usage [hidden]{display:none}
   .pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.74fr);gap:12px;margin-bottom:16px}
+  #usage-narrow{grid-column:1/-1}
+  .example{font-size:1rem}
   label{display:block;min-width:0;font-weight:700}
   select,button,textarea{display:block;width:100%;font:600 1rem/1.3 'DM Sans',sans-serif;border:1px solid #80998d;border-radius:10px;padding:10px;min-height:46px;background:white;color:var(--text)}
   select{margin-top:5px}
