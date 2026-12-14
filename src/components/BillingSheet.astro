@@ -1,5 +1,6 @@
 ---
 import HourlyCharge from './HourlyCharge.astro';
+import {terms} from '../lib/invoice-dates.mjs';
 interface Props { estimate?: boolean }
 const {estimate=false} = Astro.props;
 ---
@@ -25,8 +26,14 @@ const {estimate=false} = Astro.props;
         <div class="dates">
           <label><span id="identifier">Invoice number</span><input id="number" required maxlength="40" placeholder="INV-001" /></label>
           <label>Issue date<input id="issued" type="date" required /></label>
-          <label><span id="deadline">Due date</span> <small>Optional</small><input id="due" type="date" /></label>
+          <label id="payment-terms" hidden={estimate}>Payment terms
+            <select id="term"><option value="">Set by hand</option>
+              {terms.map(n=><option value={n}>Net {n}</option>)}
+            </select>
+          </label>
+          <label><span id="deadline">Due date</span> <small id="optional-date">Optional</small><input id="due" type="date" /></label>
         </div>
+        <p id="term-note" role="status" hidden></p>
         <h2>Items</h2>
         {!estimate && <HourlyCharge />}
         <div id="lines"></div>
@@ -64,6 +71,10 @@ const {estimate=false} = Astro.props;
   </div>
     <div id="preview" hidden>
       <div class="bar"><button type="button" id="edit">← Edit invoice</button><button class="primary" id="print" data-cta={estimate ? "estimate_print":"invoice_print"}>Print or save PDF</button></div>
+      <div id="calendar-file" hidden>
+        <button type="button" id="save-due">Save due date (.ics)</button>
+        <small>One all-day calendar event. No names, invoice number or amounts.</small>
+      </div>
       {estimate && <div id="next">
         <p>Keep the editable file for yourself. It contains customer details. Give your customer the PDF.</p>
         <div class="bar">
@@ -89,6 +100,7 @@ const {estimate=false} = Astro.props;
 </div>
 <script>
   import {example, invoice, limit} from '../lib/invoice.mjs';
+  import {fromDateLink,invoiceDate,invoiceEvent} from '../lib/invoice-dates.mjs';
   import {mountHours} from '../lib/hourly-editor.mjs';
   import {readEstimate} from '../lib/estimate-file.mjs';
   const get = (selector:string) => document.querySelector<HTMLElement>(selector)!;
@@ -110,8 +122,12 @@ const {estimate=false} = Astro.props;
   let revision = 0;
   let reference = '';
   const fileStatus = get('#load-status');
+  const term = document.querySelector<HTMLSelectElement>('#term')!;
+  const dueFormat = new Intl.DateTimeFormat('en-US',{dateStyle:'full',timeZone:'UTC'});
   function setMode(estimate:boolean) {
     estimating = estimate;
+    get('#payment-terms').hidden = estimate;
+    term.value = '';
     reference = '';
     get('#converted').hidden = true;
     get('#heading').textContent = estimate ? 'Free estimate maker' : 'Invoice details';
@@ -171,6 +187,23 @@ const {estimate=false} = Astro.props;
     const deadline = field('due');
     const issued = field('issued');
     deadline.min = issued.value;
+    const note=get('#term-note');
+    note.hidden=estimating||!term.value;
+    get('#optional-date').hidden=!note.hidden;
+    if(!note.hidden){
+      let message;
+      const date=invoiceDate(issued.value,term.value);
+      if(deadline.value!==(date||''))deadline.value=date||'';
+      if(date){
+        const day=new Date(date+'T00:00:00Z');
+        message='Due '+dueFormat.format(day)+' · '+term.value+' calendar days after issue.'+
+          ([0,6].includes(day.getUTCDay())?' This falls on a weekend. Check your agreement.':'');
+      }else{
+        message='Choose issue and due dates within 1900–2200 for automatic terms, or set a date by hand.';
+        issued.setCustomValidity(message);
+      }
+      if(note.textContent!==message)note.textContent=message;
+    }
     if (deadline.value && issued.value && Date.parse(deadline.value) < Date.parse(issued.value)) {
       deadline.setCustomValidity(estimating ? 'Use an expiration date on or after the issue date.' : 'Choose a due date on or after the issue date.');
     }
@@ -236,9 +269,11 @@ const {estimate=false} = Astro.props;
     get('#incomplete').hidden = ready;
     paper.hidden = !ready;
     if (!ready) return false;
+    const dueDate=field('due').value;
+    get('#calendar-file').hidden=estimating||!due||!/^[1-9]\d{3}-/.test(dueDate)||dueDate==='9999-12-31';
     get('#from').textContent = field('sender').value;
     get('#to').textContent = field('customer').value;
-    get('#reference').textContent = '#'+field('number').value+'\nIssued '+field('issued').value+(field('due').value ? (estimating ? '\nValid through ' : '\nDue ')+field('due').value : '')+(reference ? '\nEstimate #'+reference : '');
+    get('#reference').textContent = '#'+field('number').value+'\nIssued '+field('issued').value+(field('due').value ? (estimating ? '\nValid through ' : '\nDue ')+dueDate+(term.value?' (Net '+term.value+')':'') : '')+(reference ? '\nEstimate #'+reference : '');
     get('#memo').textContent = field('notes').value;
     const body = get('#paper tbody');
     body.replaceChildren();
@@ -265,6 +300,24 @@ const {estimate=false} = Astro.props;
     line(estimating ? 'Estimated total (USD)' : 'Balance due (USD)', due);
     return true;
   }
+  // A manual edit releases the date from automatic recalculation.
+  field('due').oninput=()=>{term.value=''};
+  term.onchange=()=>{
+    update();
+    if(term.value)record('invoice_term_selected');
+  };
+  get('#save-due').onclick=()=>{
+    if(estimating||get('#calendar-file').hidden)return;
+    const date=field('due').value;
+    const event=invoiceEvent(date);
+    if(!event)return;
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([event],{type:'text/calendar;charset=utf-8'}));
+    link.download='invoice-due-'+date+'.ics';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+    record('invoice_date_saved');
+  };
   form.oninput = event => { if (event.target !== field('load')) { revision++; edited = true; update(); } };
   get('#add').onclick = () => {const row = add(); revision++; edited = true; update(); cell(row,'item').focus();};
   get('#clear').onclick = () => reset(false);
@@ -378,6 +431,13 @@ const {estimate=false} = Astro.props;
     }
   });
   reset(false);
+  const linked=!maker&&fromDateLink(location.hash);
+  if(linked){
+    field('issued').value=linked.issued;
+    term.value=linked.term;
+    update();
+    record('invoice_date_opened');
+  }
   if(hoursPanel && location.hash==='#hourly')get('#hourly').scrollIntoView({block:'start'});
 </script>
 <style>
@@ -406,6 +466,15 @@ const {estimate=false} = Astro.props;
   .primary:hover{background:#173e33}
   .pair,.dates,.line,.parties{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
   .dates{grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:8px}
+  #payment-terms{scroll-margin-top:100px}
+  #term-note{margin:-12px 0 0;font-size:.96rem;line-height:1.4}
+  #calendar-file small{display:block}
+  @media(min-width:641px){
+    .dates:has(#payment-terms:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media(min-width:890px){
+    .dates:has(#payment-terms:not([hidden])){grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
   label{display:block;font-size:.94rem;font-weight:680;min-width:0}
   small{font-size:.9rem;font-weight:450;color:#50635c}
   input,select,textarea{display:block;width:100%;min-width:0;min-height:45px;font-weight:400;font-family:inherit;font-size:1rem;line-height:1.35;color:#173c32;border:1px solid #90a99f;background:#fffcf7;border-radius:9px;padding:10px;margin-top:5px}

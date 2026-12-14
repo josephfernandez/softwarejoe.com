@@ -1,3 +1,4 @@
+import {terms} from './invoice-dates.mjs';
 import {setupRange} from './date-range-ui.mjs';
 import {compareDates,deviceDate,dateFile} from './date-offset.mjs';
 
@@ -60,6 +61,12 @@ function show(){
     button.setAttribute('aria-pressed',String(n===days));
   }
   byId('table-note').hidden=!missing;
+  const invoice=byId('invoice-date');
+  invoice.hidden=!terms.includes(days);
+  if(!invoice.hidden){
+    invoice.href='/invoice-generator/#net='+start.value+','+days;
+    invoice.textContent='Use '+format(date)+' as a Net '+days+' invoice due date →';
+  }
   byId('custom').href='/business-days-calculator/#count='+[start.value,days,Number(federal.checked)].join(',');
   return result;
 }
@@ -148,6 +155,17 @@ start.value=deviceDate();
 loadPlan();
 setupRange();
 window.addEventListener('hashchange',loadPlan);
+for(const link of document.querySelectorAll('a[href^="#plan="]')){
+  link.addEventListener('click',event=>{
+    if(event.button||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();
+    if(location.hash===link.hash){
+      loadPlan();
+      byId('add-days').click();
+    }else location.hash=link.hash;
+    byId('review').scrollIntoView({block:'start'});
+  });
+}
 byId('review').removeAttribute('inert');
 window.addEventListener('pageshow',()=>{rollover();show()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollover()});

@@ -58,6 +58,7 @@ const description='Find 30, 60 or 90 days from today or count days and weeks bet
         <p id="count"></p>
         <details id="holidays" hidden><summary>Which holidays did I skip?</summary><ul></ul></details>
         <p class="fine">Save date downloads one all-day calendar event (.ics).</p>
+        <a id="invoice-date" hidden href="/invoice-generator/" data-cta="date_invoice">Use this calendar date on an invoice →</a>
         <h2 id="other-dates">More dates from today</h2>
         <table aria-labelledby="other-dates">
           <thead><tr><th scope="col">Days</th><th scope="col">Calendar</th><th scope="col">Business</th></tr></thead>
@@ -109,6 +110,9 @@ const description='Find 30, 60 or 90 days from today or count days and weeks bet
       <h2>What is 10 business days from today?</h2>
       <p>Pick 10 in the table. If a team gets a draft on <strong>Monday, December 14, 2026</strong>, the first review day is Tuesday the 15th. The tenth calendar day is Thursday the 24th. The tenth weekday is Monday the 28th. If the office closes for Christmas, the tenth business day moves to <strong>Tuesday the 29th</strong>.</p>
       <p>The optional holiday calendar uses <a href="https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/">US federal observed dates</a>. A workplace can follow different rules. Check which days count before relying on a due date.</p>
+      <h2>When is a Net 30 invoice due?</h2>
+      <p>If the agreed term is 30 calendar days from the invoice date, treat the issue date as day zero. An invoice dated December 14, 2026 is due January 13, 2027. Use the calendar column even if you skip holidays in the business column.</p>
+      <p><a href="#plan=2026-12-14,30,0">Check the 30 days</a> or <a href="/invoice-generator/#net=2026-12-14,30">start an invoice with those dates</a>. Check the agreed start date and weekend rules before sending it.</p>
       <h2>How do I count days from today in Excel?</h2>
       <p>Put <a href="https://support.microsoft.com/en-us/excel/functions/today-function"><code>=TODAY()</code></a> in A1. Use <code>=A1+30</code> for 30 calendar days or <a href="https://support.microsoft.com/en-us/excel/functions/workday-function"><code>=WORKDAY(A1,10)</code></a> for ten weekdays. If your office closure dates are in D2 through D8, use <code>=WORKDAY(A1,10,D2:D8)</code>. Format the result as a date.</p>
       <p>For a fixed project schedule, type the actual start date in A1. Otherwise the result can change when the workbook recalculates.</p>
@@ -134,6 +138,7 @@ const description='Find 30, 60 or 90 days from today or count days and weeks bet
   .shortcuts button{min-width:44px;padding:5px 10px;min-height:44px}
   .shortcuts #today{padding:0 3px;border:none;text-decoration:underline;text-underline-offset:4px}
   .shortcuts button[aria-pressed=true],th button[aria-pressed=true]{background:var(--accent);color:white}
+  #invoice-date{display:inline-flex;align-items:center;min-height:44px;font-size:.96rem;line-height:1.4}
   #review[inert] #count{display:block;min-height:2.6em}
   #review[inert] #answers span:empty{min-height:1.4em}
   .check{display:flex;gap:9px;align-items:center;min-height:44px;cursor:pointer;margin:10px 0}
@@ -185,7 +190,7 @@ const description='Find 30, 60 or 90 days from today or count days and weeks bet
     th button{padding-inline:4px;min-width:44px}
   }
   @media print{
-    .save,#today,.desk .fine,.desk p:last-child{display:none}
+    .save,#today,#invoice-date,.desk .fine,.desk p:last-child{display:none}
     #answers strong,#answers span{color:black}
     .dates{padding:12px 0}
   }
