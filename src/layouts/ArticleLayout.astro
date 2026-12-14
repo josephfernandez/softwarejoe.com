@@ -1,6 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
-import { newestFirst } from '../post-order';
+import { nextSteps } from '../lib/next-steps.mjs';
 import { studies, dataRecord } from '../studies';
 import { tests, followUpRecord, type Kind } from '../recovery';
 import '../styles/guide-tools.css';
@@ -24,15 +23,7 @@ const { title, description, slug, publishDate, updatedDate, relatedHub, relatedH
 const url = `https://softwarejoe.com/blog/${slug}/`;
 const study = studies.find(item=>item.slug===slug);
 
-// Cross-link siblings: same cluster (relatedHub) first, then fill with the most
-// recent other posts. Keeps every article linked to 2+ others so Google can crawl
-// the whole cluster (the Graph Build Engine).
-const allPosts = (await getCollection('blog')).filter((p) => !p.data.draft && p.id !== slug);
-const sameCluster = allPosts.filter((p) => relatedHub && p.data.relatedHub === relatedHub).sort(newestFirst);
-const fillers = allPosts
-  .filter((p) => !sameCluster.includes(p))
-  .sort(newestFirst);
-const related = [...sameCluster, ...fillers].slice(0, 3);
+const related=nextSteps[slug] ?? [];
 const fmt = (d: Date) =>
   d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 ---
@@ -77,11 +68,11 @@ const fmt = (d: Date) =>
         </div>
 
         {related.length > 0 && (
-          <aside class="related-reading">
-            <h2>Related reading</h2>
+          <aside class="related-reading" aria-labelledby="next-heading">
+            <h2 id="next-heading">Try next</h2>
             <ul>
-              {related.map((p) => (
-                <li><a href={`/blog/${p.id}/`}>{p.data.title}</a></li>
+              {related.map(({href,label},i) => (
+                <li><a href={href} data-cta={'guide_next_'+(i+1)}>{label}<span aria-hidden="true">→</span></a></li>
               ))}
             </ul>
           </aside>
@@ -103,20 +94,13 @@ const fmt = (d: Date) =>
 </BaseLayout>
 
 <style>
-  .related-reading {
-    margin-top: 2.5rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border);
-  }
-  .related-reading h2 {
-    font-size: 1rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--text-muted);
-    margin-bottom: 0.75rem;
-  }
-  .related-reading ul { list-style: none; padding: 0; margin: 0; }
-  .related-reading li { margin: 0.4rem 0; }
-  .related-reading a { color: var(--accent); text-decoration: none; }
-  .related-reading a:hover { text-decoration: underline; }
+  .related-reading {margin:2.25rem 0 1.6rem}
+  .related-reading h2 {font-size:1.35rem;letter-spacing:-.035em;margin:0 0 10px}
+  .related-reading ul {list-style:none;padding:0;margin:0;border-top:1px solid var(--border)}
+  .related-reading li {margin:0;border-bottom:1px solid var(--border)}
+  .related-reading a {display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;padding:13px 2px;color:var(--accent);font-size:1.04rem;font-weight:650;text-decoration:none;line-height:1.4}
+  .related-reading a span {font-size:1.3rem;line-height:1}
+  .related-reading a:hover {text-decoration:underline;text-underline-offset:4px}
+  .related-reading a:focus-visible {outline:3px solid var(--accent);outline-offset:2px}
+  @media print {.related-reading{display:none}}
 </style>

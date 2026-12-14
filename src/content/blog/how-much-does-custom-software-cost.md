@@ -179,6 +179,8 @@ In this example, A costs $1,500 less to launch. B saves $225 each month, so it p
 
 Ask each developer to walk you through the work left after a typical order. For a week, track the time spent checking orders and fixing exceptions. Use a [weekly timesheet](/timesheet-template/) on paper or [total the review time online](/time-card-calculator/) if you work in one block a day. Suppose the new tool still needs three hours of review per week. Across 52 weeks, that averages 13 hours per month. At $30 an hour, enter $390 a month in your budget, or use 13 hours and $30 in the comparison above. Count that cost once.
 
+If the work happens every day the office opens, use the [annual work calendar](/blog/how-many-business-days-in-a-year/) to count actual shifts. At 20 minutes a day for 249 days, you’d spend 83 hours a year on review. At $30 an hour that’s $2,490 a year, or $207.50 a month. Enter that amount in place of the weekly estimate.
+
 ### How much should I allow for software maintenance?
 
 Ask what the monthly fee covers when a connected app changes. Does the developer fix the connection, rerun failed updates and check for duplicates? In a fictional $125 monthly plan, four extra hours a year at $150 an hour add $600. Enter $175 a month to include that annual allowance. Leave it at $125 if those hours are already covered.

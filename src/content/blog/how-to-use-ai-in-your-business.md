@@ -49,6 +49,8 @@ You run a small installation shop. Read these two messages from the same custome
 
 The number is the easiest mistake to miss. **Three oak shelves plus installation really does come to $340.** The arithmetic is right for the wrong material.
 
+Why would a model give such a plausible answer without a price for walnut? In my [next-word prediction experiment](/blog/how-does-ai-work/), you can make a tiny model favor “cheese” over “rock” by changing what it reads about the Moon. That’s why I check the price against the supplier’s list before I send a quote.
+
 <span id="where-to-use-ai-in-your-business-first"></span>
 <span id="ai-examples"></span>
 

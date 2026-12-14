@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {nextSteps} from '../src/lib/next-steps.mjs';
 import assert from 'node:assert/strict';
 
 const base = 'https://softwarejoe.com';
@@ -57,6 +58,23 @@ for (const file of fs.readdirSync('dist', {recursive:true}).filter(x=>x.endsWith
     }
     if (data['@type']==='Article') assert.equal(dates.get(url.href),data.dateModified.slice(0,10),'article sitemap date '+url);
   }
+  const article=url.pathname.match(/^\/blog\/([^/]+)\/$/);
+  if(article){
+    const steps=nextSteps[article[1]]??[];
+    const body=html.split('<div class="article-body"')[1]?.split('<aside class="related-reading"')[0];
+    assert(body,'missing article content '+url);
+    const seen=new Set([url.pathname,...[...body.matchAll(/<a\b[^>]*?\bhref="([^"]+)"/g)].map(m=>new URL(m[1],url)).filter(u=>u.origin===base).map(u=>u.pathname)]);
+    const rendered=[...html.matchAll(/<a\b[^>]*?href="([^"]+)"[^>]*?data-cta="guide_next_([12])"/g)];
+    assert(steps.length<=2&&rendered.length===steps.length,'next links '+url);
+    for(const [i,step] of steps.entries()){
+      assert.equal(rendered[i][1],step.href);
+      assert.equal(rendered[i][2],String(i+1));
+      assert(step.label.trim().length>0);
+      assert(sitemap.includes(base+step.href),'noncanonical recommendation '+step.href);
+      assert(!seen.has(step.href),'repeated recommendation '+step.href+' on '+url);
+      seen.add(step.href);
+    }
+  }
   const edges = [];
   for (const m of html.matchAll(/<a\b[^>]*?\bhref="([^"]*)"/g)) {
     // Astro escapes ampersands in computed hrefs. Decode before parsing the fragment.
@@ -69,6 +87,7 @@ for (const file of fs.readdirSync('dist', {recursive:true}).filter(x=>x.endsWith
   }
   pages.set(url.pathname, edges);
 }
+for(const slug of Object.keys(nextSteps))assert(pages.has('/blog/'+slug+'/'),'stale article '+slug);
 function crawl(page) {
   if(linked.has(page))return;
   linked.add(page);
