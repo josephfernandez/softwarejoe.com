@@ -1,6 +1,6 @@
 ---
 title: "US Small Business Statistics by State and Industry"
-description: "How many small businesses are there in the US? Compare employer firms and locations by state, industry and size using 2022 Census data. Download the counts."
+description: "How many small businesses are there in the US? Compare 2022 Census figures by state, industry and company size. Download a chart or copy the figures and source."
 focusKeyword: "small business statistics"
 publishDate: 2026-12-14
 relatedHub: "/custom-software-development/"
@@ -15,13 +15,22 @@ I checked the employer figure against the [Census Bureau’s 2022 Statistics of 
 
 I use the SBA figure when quoting its national summary and the Census size rows for the comparisons in the tool. If you’re building a staff scheduling app, there’s another useful distinction. Of those 6,374,594 smaller employer firms, **5,720,093 had fewer than 20 employees**. That leaves 654,501 in the 20 to 499 group.
 
+## What percentage of retail locations do small businesses run?
+
+In 2022, US retail firms with fewer than 500 employees operated **68.7% of retail establishments** in the Census employer data. Those firms made up **99.6% of retail employer firms**. Both numbers are correct. The difference is what you count.
+
+- **Firms** · 643,115 of 645,404 retail employers had fewer than 500 employees.
+- **Locations** · Those firms operated 718,945 of 1,045,890 retail establishments.
+
+That leaves **2,289 larger firms running 326,945 locations**. A software vendor selling one license per firm would see a very different market from a vendor charging per location. Neither share measures sales or revenue.
+
+[Download the US retail chart (PNG)](/retail-firms-and-locations-2022.png) · [Open the US retail chart](?region=00&sector=44-45&band=0#business-chart) or [compare California with the US](?region=06&sector=44-45&band=0#business-chart). For your own report, choose an area and industry above. Open “Compare shares and download a chart” to save a PNG or copy the supporting figures with a link to that view.
+
 ## How many potential customers does that leave?
 
 Imagine selling software that routes work between a central office and several job sites. An owner might buy one company subscription, while a branch manager might buy a license for each location. Those two plans call for different counts.
 
-In [US retail trade](/blog/small-business-statistics/?region=00&sector=44-45&band=0#employers), the under-500 group had 643,115 firms and 718,945 establishments. Counting sites as separate buyers would give you 75,830 extra entries. You can’t tell how many companies actually have multiple stores from that difference alone.
-
-Now try [California construction](/blog/small-business-statistics/?region=06&sector=23&band=0#employers). Of 83,428 smaller employer firms, 75,950 were under 20 employees. If the product only makes sense for teams of 20 or more, that leaves **7,478 firms** in the smaller employer group. A temporary job site needn’t be a separate business establishment. I’d ask contractors who schedules the crew, who pays for software and how many jobs share a dispatcher before predicting sales.
+Try [California construction](/blog/small-business-statistics/?region=06&sector=23&band=0#employers). Of 83,428 smaller employer firms, 75,950 were under 20 employees. If the product only makes sense for teams of 20 or more, that leaves **7,478 firms** in the smaller employer group. A temporary job site needn’t be a separate business establishment. I’d ask contractors who schedules the crew, who pays for software and how many jobs share a dispatcher before predicting sales.
 
 ## Why the state totals don’t add up
 
@@ -40,5 +49,7 @@ I used the [Census file with detailed enterprise sizes](https://www2.census.gov/
 I cross-checked the subtraction against the [Census table with broader size bands](https://www2.census.gov/programs-surveys/susb/tables/2022/us_state_6digitnaics_2022.txt). In 999 cases the file listed both 20 to 99 and 100 to 499 employees. Adding the two rows matched the subtraction for both firms and establishments every time. The other 40 cases lacked at least one of those rows, so I relied on the published under-500 and under-20 totals.
 
 [Download the Python script](/employer-counts.py.txt) and save it as `counts.py`. Run `python counts.py us_state_naics_detailedsizes_2022.txt` beside the downloaded source file to reproduce the [CSV](/employer-counts-2022.csv) and the data used by the calculator. The script uses the Python standard library.
+
+To calculate each percentage, divide the count for that size group by the all-size count for the same area, industry and measure. The all-size chart splits firms and sites into three groups. I calculated the 500-or-more group by subtracting the under-500 counts from the totals. I checked this calculation against the broader Census table. All 1,010 published pairs matched. Of the 29 combinations without a separate 500-or-more row, 17 had a nonzero difference. Treating every blank as zero would miss those firms or locations. Percentages are rounded separately.
 
 To cite this comparison, include Joe Fernandez, *US Small Business Statistics by State and Industry*, Software Joe, December 14, 2026, and the 2022 Census SUSB reference year. Use “Copy link to this view” to include the selected area, industry and size.

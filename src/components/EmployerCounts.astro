@@ -2,7 +2,7 @@
 import data from '../lib/employer-counts.json';
 const records:Record<string,number[][]>=data.records;
 const fmt=(n:number)=>n.toLocaleString('en-US');
-const sizes=['Under 500 employees','Under 20 employees','20 to 499 employees','All employer sizes'];
+import {sizes} from '../lib/employer-shares.mjs';
 ---
 <p>The <a href="https://advocacy.sba.gov/2026/02/03/frequently-asked-questions-about-small-business-2026/">SBA’s February 2026 summary</a> reports <strong>36.2 million small businesses in the US</strong>. About 82% had no paid employees. If you’re building software for a team, start with a smaller number. The 2022 Census business tables count <strong>6,374,594 employer firms</strong> with fewer than 500 employees.</p>
 
@@ -27,6 +27,27 @@ const sizes=['Under 500 employees','Under 20 employees','20 to 499 employees','A
     <input readonly hidden id="link-box" aria-label="Link to this view" />
   </div>
   <small>US Census Bureau · 2022 · Employer businesses only. A firm can run several establishments. Company size is measured across the enterprise.</small>
+  <details id="business-chart" hidden>
+    <summary>Compare shares and download a chart</summary>
+    <div id="comparison" role="status" aria-atomic="true">
+      <strong id="chart-heading"></strong>
+      {[0,1,2].map(()=><div class="share-group" hidden>
+        <b></b>
+        {['Employer firms','Establishments'].map(label=><div class="ratio">
+          <span>{label}</span><strong></strong>
+          <div class="rail" aria-hidden="true"><i></i></div>
+          <span class="counts"></span>
+        </div>)}
+      </div>)}
+    </div>
+    <small>Each share uses all employer sizes in the same area and industry. Source · <a href="https://www.census.gov/data/datasets/2022/econ/susb/2022-susb.html">2022 Census SUSB</a>.</small>
+    <div class="links">
+      <button id="save-chart" type="button">Download chart (PNG)</button>
+      <button id="cite-chart" type="button">Copy figures and citation</button>
+    </div>
+    <span id="chart-status" role="status"></span>
+    <textarea id="chart-text" aria-label="Figures and citation to copy" readonly hidden rows="7"></textarea>
+  </details>
 </section>
 
 <details id="state-counts">
@@ -42,6 +63,7 @@ const sizes=['Under 500 employees','Under 20 employees','20 to 499 employees','A
 </details>
 <script>
   import data from '../lib/employer-counts.json';
+  import {employerChart} from '../lib/employer-shares.mjs';
   const records:Record<string,number[][]>=data.records;
   const el=(id:string)=>document.getElementById(id)!;
   const box=el('link-box') as HTMLInputElement;
@@ -53,7 +75,70 @@ const sizes=['Under 500 employees','Under 20 employees','20 to 499 employees','A
   function track(name:string){
     if(!events.has(name)){events.add(name);(window as any).gtag?.('event',name)}
   }
+  const panel=el('business-chart') as HTMLDetailsElement;
+  const fallback=el('chart-text') as HTMLTextAreaElement;
+  const status=el('chart-status');
+  const download=el('save-chart') as HTMLButtonElement;
+  const selected=()=>employerChart(data,area.value,sector.value,Number(size.value));
+  function renderChart(){
+    const chart=selected();
+    panel.hidden=!chart;
+    fallback.hidden=true;
+    fallback.value=status.textContent='';
+    if(!chart){panel.open=false;return}
+    el('chart-heading').textContent=chart.industry+' · '+chart.heading+' · 2022';
+    const list=panel.querySelectorAll<HTMLElement>('.share-group');
+    list.forEach((group,i)=>{
+      const row=chart.groups[i];
+      group.hidden=!row;
+      if(!row)return;
+      group.querySelector('b')!.textContent=row.label;
+      group.querySelectorAll('.ratio').forEach((line,j)=>{
+        const stat=j?row.sites:row.firms;
+        line.querySelector('strong')!.textContent=stat.pct;
+        line.querySelector('.counts')!.textContent=stat.counts;
+        line.querySelector('i')!.style.width=stat.value+'%';
+      });
+    });
+  }
+  download.onclick=async()=>{
+    const chart=selected();
+    if(!chart)return;
+    download.disabled=true;
+    try{
+      const {drawEmployerChart}=await import('../lib/employer-picture.mjs');
+      const png=await drawEmployerChart(chart) as Blob;
+      if(selected()?.url!==chart.url)return;
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(png);
+      link.download=chart.file;
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+      status.textContent='Chart download requested.';
+      track('employer_chart_png');
+    }catch{
+      if(selected()?.url===chart.url)status.textContent='Could not create the chart. You can still copy the figures.';
+    }finally{download.disabled=false}
+  };
+  el('cite-chart').onclick=async()=>{
+    const chart=selected();
+    if(!chart)return;
+    fallback.hidden=true;
+    try{
+      await navigator.clipboard.writeText(chart.citation);
+      if(selected()?.url===chart.url)status.textContent='Figures, sources and link copied.';
+      track('employer_chart_copied');
+    }catch{
+      if(selected()?.url!==chart.url)return;
+      fallback.value=chart.citation;
+      fallback.hidden=false;
+      fallback.focus();
+      fallback.select();
+      status.textContent='Copy the selected figures and citation.';
+    }
+  };
   function update(){
+    renderChart();
     const item=records[area.value+'-'+sector.value]?.[Number(size.value)];
     el('firm-title').textContent=selects.map(s=>s.selectedOptions[0].textContent).join(' · ');
     el('copied-view').textContent='';
@@ -100,6 +185,13 @@ const sizes=['Under 500 employees','Under 20 employees','20 to 499 employees','A
   update();
   el('employers').querySelector<HTMLElement>('.choices')!.hidden=false;
   copy.hidden=false;
+  function showChart(){
+    if(location.hash!=='#business-chart'||panel.hidden)return;
+    panel.open=true;
+    panel.scrollIntoView({block:'start'});
+  }
+  window.addEventListener('hashchange',showChart);
+  showChart();
 </script>
 <style>
   #employers{margin:22px 0 12px;scroll-margin-top:92px}
@@ -117,6 +209,26 @@ const sizes=['Under 500 employees','Under 20 employees','20 to 499 employees','A
   .links a,button{font:650 1rem 'DM Sans',sans-serif;min-height:44px;display:inline-flex;align-items:center;color:var(--accent)}
   button{border:0;padding:0;cursor:pointer;background:none;text-decoration:underline;text-underline-offset:4px}
   small{display:block;font-size:.94rem;color:var(--text-muted);line-height:1.5}
+  #business-chart{scroll-margin-top:90px;margin-top:14px;background:white;border:1px solid var(--border);border-radius:14px;padding:0 clamp(12px,3vw,22px)}
+  #business-chart summary{color:var(--accent);font-size:1.06rem}
+  #business-chart[open]{padding-bottom:14px}
+  #comparison{line-height:1.38;margin:6px 0 16px}
+  .share-group{margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
+  .share-group b{font-size:1.1rem}
+  .ratio{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 14px;font-size:1rem;font-variant-numeric:tabular-nums;margin-top:9px}
+  .ratio strong{text-align:right;color:#00745d}
+  .rail{background:#e2e9e1;border-radius:6px;overflow:hidden}
+  .rail i{display:block;height:12px;background:#00745d}
+  .ratio:last-child strong{color:#aa4d15}
+  .ratio:last-child i{background:#aa4d15}
+  .counts{text-align:right;font-size:.94rem;color:var(--text-muted)}
+  #chart-text{display:block;width:100%;font:1rem/1.5 'DM Sans',sans-serif;background:#f9f7ef;border:1px solid var(--border);border-radius:10px;padding:10px}
+  #chart-status{font-size:.97rem}
+  @media(max-width:540px){
+    .rail,.counts{grid-column:1/-1}
+    .counts{text-align:left}
+    .ratio{margin-top:14px}
+  }
   #state-counts{border-block:1px solid #c5d3cd;margin:18px 0}
   summary{font-weight:700;padding:12px 0;cursor:pointer}
   #state-counts table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:1rem}
