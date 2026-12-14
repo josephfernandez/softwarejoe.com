@@ -48,6 +48,8 @@ For the delivery startup above, I’d limit the minimum viable product (MVP) to 
 
 ### How I’d spend the first week
 
+A Monday kickoff and Friday demo are four days apart. If work starts Monday morning, you have [five working days for the prototype](/days-from-today/#prototype-week). Change the dates to check your own week.
+
 **Monday.** Ask the dispatcher to walk through one smooth pickup and one mistake. Record the decision after each update. Confirm which system owns the list of required locations.
 
 **Tuesday and Wednesday.** Build the read-only review screen against fictional orders. Give a developer [the five-step test](?pickups=AABCX#pickup-lab) and ask them to predict each decision before running it. Use these [Given When Then examples](/blog/given-when-then-examples/) to write down what the customer should see after each scan.

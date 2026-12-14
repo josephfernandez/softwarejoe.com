@@ -2,14 +2,15 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import DateRange from '../components/DateRange.astro';
 import ToolTrail from '../components/ToolTrail.astro';
 import ToolLoading from '../components/ToolLoading.astro';
 import {widgetOptions} from '../lib/date-links.mjs';
 import {spans} from '../lib/date-offset.mjs';
 import '../styles/hours.css';
 const heading='Days from today calculator';
-const title='30, 60 and 90 Days From Today | Date Calculator | Software Joe';
-const description='Find a date 30, 60 or 90 days from today. Compare calendar and business days, skip US holidays, count backward and save either date to your calendar.';
+const title='Days From Today & Days Between Dates | Software Joe';
+const description='Find 30, 60 or 90 days from today or count days and weeks between two dates. Compare calendar and business days, check holidays and share the results.';
 ---
 <BaseLayout title={title} description={description} image="/og/days-from-today.png">
   <Nav />
@@ -17,10 +18,16 @@ const description='Find a date 30, 60 or 90 days from today. Compare calendar an
     <header>
       <ToolTrail title={heading} />
       <h1>{heading}</h1>
-      <p>Count forward or back from your local date.</p>
+      <p>Add or subtract days, or count the days between two dates.</p>
     </header>
     <ToolLoading href="#examples">See the date examples</ToolLoading>
     <section class="desk" id="review" inert aria-label="Date calculator">
+      <div class="modes" role="group" aria-label="Date calculation">
+        <button id="add-days" aria-pressed="true">Add or subtract</button>
+        <button id="between" aria-pressed="false">Between dates</button>
+      </div>
+      <DateRange />
+      <div id="offset-view">
       <div class="inputs">
         <label>Start date<input id="start" type="date" min="1900-01-01" max="2200-12-31" placeholder="YYYY-MM-DD" /></label>
         <label>Days (+ or −)<input id="offset" type="number" step="1" min="-1000" max="1000" value="30" /></label>
@@ -62,6 +69,7 @@ const description='Find a date 30, 60 or 90 days from today. Compare calendar an
         <p id="table-note" class="fine" hidden>Some business dates are outside the available schedule. Select the number of days to check.</p>
         <p>Work Saturdays or have extra days off? <a id="custom" href="/business-days-calculator/" data-cta="date_custom">Set your own workweek</a>.</p>
       </div>
+      </div>
     </section>
     <details id="embed">
       <summary>Share a date or embed this calculator</summary>
@@ -91,7 +99,13 @@ const description='Find a date 30, 60 or 90 days from today. Compare calendar an
         <li><strong>60 days later</strong> · Friday, March 5</li>
         <li><strong>90 days later</strong> · Sunday, April 4</li>
       </ul>
-      <p>For a countdown, enter a negative number. Starting on April 4 and entering −90 brings you back to January 4. To count days <em>between</em> two dates, use the <a href="/business-days-calculator/#planner">business days calculator</a>.</p>
+      <p>For a countdown, enter a negative number. Starting on April 4 and entering −90 brings you back to January 4. Choose <a href="#between">Between dates</a> to check the difference.</p>
+      <h2>How many days and weeks are between two dates?</h2>
+      <p id="holiday-count">From Monday, December 14 to Tuesday, December 29, 2026, <strong>15 days</strong> pass. That’s two weeks and one day. Four weekend days leave 11 weekdays. If the office closes on Christmas, you have <strong>10 business days</strong>. <a href="#holiday-count">Check those dates on the calendar</a>.</p>
+      <p>For a trip, that same span covers 15 nights. Select <strong>Count both dates</strong> to include arrival and departure for 16 calendar days. To see how many days have passed since an event, enter it as the start and use today as the end. To count down to a deadline, start today.</p>
+      <p id="prototype-week"><strong>Five-day project.</strong> Monday, January 4 to Friday, January 8, 2027 covers four nights. Counting both dates gives you five working days.</p>
+      <p id="trial-days"><strong>Two-week trial.</strong> December 14 through 27, 2026 covers 14 dates, including four weekend days. An office closed for Christmas has nine working days in that span.</p>
+      <p>Need a different workweek? The <a href="/business-days-calculator/#planner">business days calculator</a> lets you choose workdays and add closures.</p>
       <h2>What is 10 business days from today?</h2>
       <p>Pick 10 in the table. If a team gets a draft on <strong>Monday, December 14, 2026</strong>, the first review day is Tuesday the 15th. The tenth calendar day is Thursday the 24th. The tenth weekday is Monday the 28th. If the office closes for Christmas, the tenth business day moves to <strong>Tuesday the 29th</strong>.</p>
       <p>The optional holiday calendar uses <a href="https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/">US federal observed dates</a>. A workplace can follow different rules. Check which days count before relying on a due date.</p>
@@ -109,6 +123,10 @@ const description='Find a date 30, 60 or 90 days from today. Compare calendar an
   .hours{max-width:810px}
   .hours header{padding-bottom:18px}
   .hours h1{font-size:clamp(2rem,5vw,3.3rem)}
+  .modes{display:grid;grid-template-columns:1fr 1fr;background:#eff5f2;border-radius:14px;padding:4px;margin-bottom:17px}
+  .modes button{background:transparent;border:0;border-radius:11px;padding:6px 4px;font-size:clamp(.86rem,3.6vw,1rem)}
+  .modes button[aria-pressed="true"]{background:white;box-shadow:0 1px 5px #18433828;color:var(--text)}
+  #between{scroll-margin-top:120px}
   .inputs{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:end;gap:10px}
   .inputs input{padding-inline:8px}
   .shortcuts{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:4px;flex-wrap:wrap}
@@ -145,6 +163,7 @@ const description='Find a date 30, 60 or 90 days from today. Compare calendar an
   th,td{padding:5px 4px;border-bottom:1px solid var(--border)}
   th:first-child{text-align:left}
   th button{min-height:44px;min-width:60px;padding:6px 14px}
+  .notes p[id]{scroll-margin-top:94px}
   .notes code{overflow-wrap:anywhere}
   @media(max-width:550px){
     .hours header{padding-top:14px}

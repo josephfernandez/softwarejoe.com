@@ -26,6 +26,41 @@ for(const federal of [true,false]){
     }
   }
 }
+import {betweenDates,rangeLink} from '../src/lib/date-range.mjs';
+let ranges=0;
+for(let i=0;i<calendar.length;i+=5){
+  for(const gap of [0,1,2,6,7,15,27,30,62,93,94,180,365,710]){
+    if(!calendar[i+gap])continue;
+    for(const include of [false,true])for(const federal of [false,true]){
+      const a=calendar[i],b=calendar[i+gap];
+      const r=betweenDates(a,b,include,federal);
+      const reversed=betweenDates(b,a,include,federal);
+      const all=calendar.slice(i+Number(!include),i+gap+1);
+      const work=all.filter(d=>![0,6].includes(new Date(d).getUTCDay())&&!(federal&&holidays[d]));
+      assert.equal(r.days,all.length);
+      assert.equal(r.weeks*7+r.extra,r.days);
+      assert.equal(r.business,work.length);
+      assert.equal(r.business+r.weekends+r.closed.length,r.days);
+      assert.equal(reversed.business,r.business);
+      assert.equal(reversed.days,r.days);
+      assert.deepEqual(rangeLink(reversed.hash),{start:b,end:a,include,federal});
+      if(r.days<=93)assert.deepEqual(r.rows.filter(d=>d.kind==='weekday').map(d=>d.date),work);
+      else assert.equal(r.rows.length,0);
+      ranges++;
+    }
+  }
+}
+assert.equal(betweenDates('2024-02-28','2024-03-01').days,2);
+assert.equal(betweenDates('2024-02-28','2024-03-01',false,true).business,null);
+assert.equal(betweenDates('1900-01-01','2200-12-31',true).days,109938);
+assert.equal(betweenDates('2027-01-04','2027-01-08',true,true).business,5);
+assert.equal(betweenDates('2026-12-14','2026-12-27',true,true).business,9);
+assert.equal(betweenDates('2026-12-14','2026-12-29',false,true).business,10);
+for(const invalid of ['','1899-12-01','2026-02-29','2027-12-32','2201-01-01']){
+  assert(betweenDates(first,invalid).error);
+  assert.equal(rangeLink('#between='+first+','+invalid+',1,1'),null);
+}
+console.log(ranges+' date ranges verified in both directions.');
 const entry=compareDates('2026-12-14',10,true);
 assert.equal(entry.business,'2026-12-29');
 assert.equal(compareDates('2024-02-28',1).date,'2024-02-29');

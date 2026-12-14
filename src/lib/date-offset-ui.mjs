@@ -1,3 +1,4 @@
+import {setupRange} from './date-range-ui.mjs';
 import {compareDates,deviceDate,dateFile} from './date-offset.mjs';
 
 import {dateLinks,readPlan} from './date-links.mjs';
@@ -145,6 +146,7 @@ byId('preview').onclick=()=>track('widget_preview');
 byId('fixed').hidden=byId('copy-code').hidden=false;
 start.value=deviceDate();
 loadPlan();
+setupRange();
 window.addEventListener('hashchange',loadPlan);
 byId('review').removeAttribute('inert');
 window.addEventListener('pageshow',()=>{rollover();show()});

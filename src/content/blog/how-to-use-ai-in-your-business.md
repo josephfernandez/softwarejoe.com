@@ -117,6 +117,8 @@ Suppose ten replies usually take 60 minutes. Drafting with a tool takes 15 minut
 
 How many batches will you actually run? In 2027, Monday, Wednesday and Friday fall on 157 dates. If you skip the ten that coincide with observed US federal holidays, that leaves **147 batches and 49 hours saved**. If the work piles up until you reopen, count the extra batches too. [Try the three-day schedule](/blog/how-many-business-days-in-a-year/?plan=batches#work-by-month) or [pick individual dates in a month](/blog/how-many-hours-in-a-month/#month-plan).
 
+Before you compare two weeks, [check how many days the team was open](/days-from-today/#trial-days). If the office closed for Christmas, compare equal batches of replies so the shorter week doesn’t make the tool look faster.
+
 [Compare the two weeks on a time card](/time-card-calculator/#two-weeks). Enter three 9:00 to 10:00 sessions in week one and three 9:00 to 9:40 sessions in week two. For your own trial, use different messages of similar difficulty each week so remembering an answer doesn’t inflate the savings. Include the time to correct mistakes. Then try your figures in the [automation ROI calculator](/automation-roi-calculator/).
 
 ## Do you need a custom tool, or just a subscription?
