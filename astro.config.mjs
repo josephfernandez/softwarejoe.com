@@ -14,7 +14,7 @@ const changed = new Map([
   ['/explore/', '2026-12-14'],
   ['/about/', '2026-12-14'],
   ['/ai-assistant-setup/', '2026-12-12'],
-  ['/ai-consulting-for-small-business/', '2026-12-13'],
+  ['/ai-consulting-for-small-business/', '2026-12-14'],
   ['/api-integration-services/', '2026-12-12'],
   ['/automation-roi-calculator/', '2026-12-13'],
   ['/automation-quiz/', '2026-12-13'],

@@ -21,6 +21,7 @@ for (const [url,kind,title,tags] of index) {
 const cases={
   'what is custom software':'/custom-software-development/#what-is-custom-software',
   'software development budget excel':'/blog/how-much-does-custom-software-cost/#software-estimate',
+  'ai adoption slide':'/blog/ai-usage-statistics/#usage-history',
   'ai usage chart':'/blog/ai-usage-statistics/#usage-charts',
   'ai adoption by industry chart':'/blog/ai-usage-statistics/#usage-charts',
   'construction ai usage':'/blog/ai-usage-statistics/',

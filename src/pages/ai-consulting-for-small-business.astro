@@ -29,6 +29,11 @@ const faqs = [
     a: 'The first 30-minute consultation is free. A paid assessment or build has a separate scope and quote. The price depends on the apps involved, how much the inputs vary and who needs to review the result.'
   },
   {
+    q: 'How many businesses my size use AI?',
+    a: 'It depends on the work and the industry. For November 2–15, 2026, an estimated 18.2% of US construction employers with 10 to 19 employees reported using AI in a business function. When asked about staff using generative AI for work, 24.8% said yes. Both figures count employers. I’d ask your team which tools they already use before buying another one.',
+    source: '/blog/ai-usage-statistics/?group=sector-23&size=C&period=202624#usage-history'
+  },
+  {
     q: 'Is AI worth it for a small business?',
     a: 'Include review time and corrections in your test. If checking a draft takes as long as writing it, or an error can reach a customer unchecked, I would change the design before rolling it out.'
   },
@@ -123,7 +128,11 @@ const faqs = [
         </section>
         <h2>AI consulting questions</h2>
         <div class="choices">
-          {faqs.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+          {faqs.map(f=><details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+            {f.source && <p><a href={f.source} data-cta="consult_usage">Compare three Census survey periods for your industry and team size →</a></p>}
+          </details>)}
         </div>
         <h2>Tools and guides for business owners</h2>
         <nav class="resources" aria-label="AI tools and guides">

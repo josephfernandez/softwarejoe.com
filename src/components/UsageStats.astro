@@ -49,6 +49,22 @@ const initial=pair.map((_,i)=>rows['national-US-202624-'+(i+7)]);
   <p id="usage-feedback" role="status"></p>
   <textarea id="usage-manual" aria-label="Figures to copy" rows="6" readonly hidden></textarea>
   <small>US Census Bureau · Business Trends and Outlook Survey · Share of employers answering yes. Each bar runs from 0 to 100%.</small>
+  <details id="usage-history" hidden>
+    <summary>Compare three periods and save a chart</summary>
+    <h3 id="usage-subject"></h3>
+    <p>Share of employers in 2026. Standard errors (SE) are in percentage points. Differences may reflect sampling variation.</p>
+    <div role="table" aria-labelledby="usage-subject">
+      <div role="row" class="columns"><b role="columnheader">Dates</b><b role="columnheader">Business used AI</b><b role="columnheader">Staff used generative AI</b></div>
+      <div role="rowgroup" id="usage-sample"></div>
+    </div>
+    <a class="change-group" href="#usage-group">Change group ↑</a>
+    <div class="actions">
+      <button id="usage-save" type="button">Save chart (PNG)</button>
+      <button id="usage-quote" type="button">Copy all three with source</button>
+    </div>
+    <p id="usage-notice" role="status"></p>
+    <textarea id="usage-fallback" aria-label="Three periods and source to copy" rows="8" readonly hidden></textarea>
+  </details>
   <script is:inline id="usage-joint" type="application/json" set:html={JSON.stringify(joint)}></script>
   <script is:inline id="usage-data" type="application/json" set:html={JSON.stringify(rows)}></script>
 </section>
@@ -61,6 +77,8 @@ const initial=pair.map((_,i)=>rows['national-US-202624-'+(i+7)]);
 <style>
   #usage{padding:clamp(12px,3vw,24px);border:1px solid var(--border);background:white;border-radius:20px;margin:1.35rem 0;line-height:1.4;font-size:1rem}
   #usage [hidden]{display:none}
+  #usage-group{scroll-margin-top:104px}
+  #usage-history .change-group{display:inline-flex;align-items:center;min-height:44px;font-weight:650}
   .pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.74fr);gap:12px;margin-bottom:16px}
   #usage-narrow{grid-column:1/-1}
   .example{font-size:1rem}
@@ -81,6 +99,20 @@ const initial=pair.map((_,i)=>rows['national-US-202624-'+(i+7)]);
   small{font-size:.9rem}
   .bars small{color:#d1e7e1}
   .actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:16px 0}
-  #usage-feedback:empty{display:none}
+  #usage-history{border-top:1px solid var(--border);margin-top:16px;scroll-margin-top:90px}
+  #usage-history summary{padding:14px 0 4px;min-height:46px;cursor:pointer;font-weight:750;color:var(--accent)}
+  #usage-history h3{font-size:1.16rem;letter-spacing:-.02em;margin:12px 0 6px}
+  #usage-history p{margin:4px 0 12px;font-size:.97rem}
+  #usage-history .columns,#usage-sample :global(div){display:grid;grid-template-columns:.96fr 1fr 1.18fr;gap:10px;align-items:center;text-align:right;padding:10px 0;font-size:.98rem;line-height:1.25;font-variant-numeric:tabular-nums}
+  #usage-sample :global(div){border-top:1px solid var(--border)}
+  #usage-history .columns b:first-child,#usage-sample :global(b){text-align:left}
+  #usage-sample :global(span){font-weight:750}
+  #usage-sample :global(small){display:block;color:var(--text-muted);font-size:.88rem;font-weight:500}
+  #usage-quote{padding:0;border:0;background:transparent;color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+  #usage-feedback:empty,#usage-notice:empty{display:none}
+  @media(max-width:420px){
+    #usage-history .columns,#usage-sample :global(div){gap:4px;font-size:.88rem;overflow-wrap:anywhere}
+    #usage-sample :global(small){font-size:.76rem}
+  }
   @media(max-width:570px){.pick{grid-template-columns:1fr}.reading>div:first-child{flex-wrap:wrap;gap:2px 8px}}
 </style>

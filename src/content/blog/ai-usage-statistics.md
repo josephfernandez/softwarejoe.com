@@ -51,6 +51,14 @@ Take the 10-to-19 group in November. Business use was 14.5% and staff use was 12
 
 [Download all 399 industry and size comparisons (CSV)](/ai-industry-size.csv) or [get the extraction code](/ai-industry-size.py.txt). I used the [Census sector by employment size workbook](https://www.census.gov/hfp/btos/downloads/Sector%20by%20Employment%20Size%20Class.xlsx) and excluded the separate multi-sector category. The last column subtracts business use from staff use in percentage points. If either estimate is withheld, the difference stays unavailable.
 
+### What about businesses with fewer than ten employees?
+
+Among employers with 1 to 4 employees, the staff estimate was higher in all three periods in **13 of 15 industries** with complete data. Among employers with 5 to 9 employees, that happened in **7 of 15**. I counted an industry only when Census published both estimates for all three periods in that size group. Each industry counts once.
+
+Look at [retailers with 1 to 4 employees](?group=sector-44&size=A&period=202624#usage-history). The staff estimate was higher in the first period, lower in the second and higher again in the third. The middle difference was just 1.1 percentage points. A change in direction can reflect sampling variation. The survey can’t tell us what happens when a particular shop hires its fifth employee.
+
+Choose a group above and open **Compare three periods** to save a chart for a slide or copy the figures with their source. The chart uses a common scale from 0 to 100%. A withheld value stays blank on the scale.
+
 ## How to read and reproduce the figures
 
 I used the [US Census Bureau’s Business Trends and Outlook Survey](https://www.census.gov/hfp/btos/data_downloads). The December 3 release covers work during November 2–15. Businesses answered between November 16 and 29. The other two reference periods ran October 5–18 and October 19–November 1.

@@ -1,3 +1,4 @@
+import {seriesFor,quotation,drawSlide} from './usage-slide.mjs';
 const root=document.getElementById('usage');
 const get=id=>root.querySelector('#usage-'+id);
 const rows=JSON.parse(get('data').textContent);
@@ -35,13 +36,85 @@ for(const control of [group,period]){
   if([...control.options].some(o=>o.value===value))control.value=value;
   control.onchange=()=>{
     if(control===group)narrow();
-    render();track('changed');
+    render(true);track('changed');
   };
 }
 narrow(params.get(narrowBy())||'');
-subgroup.onchange=()=>{render();track('changed');if(subgroup.value)track('narrowed');};
+subgroup.onchange=()=>{render(true);track('changed');if(subgroup.value)track('narrowed');};
 let copy;
-function render(){
+let series,reference;
+const seriesPanel=get('history');
+function updateSeries(key,size,heading,url){
+  series=seriesFor(rows,joint,key,size,heading);
+  url.hash='usage-history';
+  reference=quotation(series,url.href);
+  get('subject').textContent=heading;
+  get('sample').replaceChildren(...series.samples.map(({date,pair})=>{
+    const line=document.createElement('div');
+    const time=document.createElement('b');
+    line.setAttribute('role','row');
+    time.setAttribute('role','rowheader');
+    time.textContent=date;
+    line.append(time);
+    for(const m of pair){
+      const cell=document.createElement('span');
+      cell.setAttribute('role','cell');
+      cell.textContent=m?m.value+'%':'Withheld';
+      if(m){
+        const note=document.createElement('small');
+        note.textContent='SE '+m.error;
+        cell.append(note);
+      }
+      line.append(cell);
+    }
+    return line;
+  }));
+  get('save').hidden=!series.available;
+  get('quote').hidden=!series.available;
+  get('notice').textContent=series.available?'':'Census withheld all six estimates for this group. Try a broader group.';
+  get('fallback').hidden=true;
+}
+
+seriesPanel.addEventListener('toggle',()=>{if(seriesPanel.open)track('series_open')});
+get('quote').onclick=async()=>{
+  const value=reference;
+  try{
+    await navigator.clipboard.writeText(value);
+    if(value===reference)get('notice').textContent='Figures, source and link copied.';
+    track('series_copied');
+  }catch{
+    if(value!==reference)return;
+    const box=get('fallback');
+    box.value=value;
+    box.hidden=false;
+    box.select();
+  }
+};
+get('save').onclick=async()=>{
+  const chosen=series;
+  if(!chosen.available)return;
+  const button=get('save');
+  button.disabled=true;
+  try{
+    await document.fonts.ready;
+    const canvas=document.createElement('canvas');
+    drawSlide(canvas,chosen);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    if(!blob)throw Error('Image unavailable');
+    if(chosen!==series)return;
+    const file=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.download=chosen.file;
+    a.href=file;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(file),30000);
+    get('notice').textContent='Chart prepared for download.';
+    track('series_png');
+  }catch{
+    if(chosen===series)get('notice').textContent='Couldn’t create a chart here. Try copying the figures instead.';
+  }finally{button.disabled=false;}
+};
+function render(sync=false){
   const selected=narrowBy()&&subgroup.value;
   const base=group.value.split('-')[1];
   const sector=narrowBy()==='size'?base:subgroup.value;
@@ -77,7 +150,18 @@ function render(){
   if(pair)url.searchParams.set('size',size);
   url.searchParams.set('period',period.value);
   url.hash='usage';
+  if(sync){
+    // Keep shared links and the current selection consistent, even if a reader
+    // returns to the original link in this tab. Avoid adding a history entry per edit.
+    const current=new URL(location.href);
+    for(const key of ['group','size','sector','period']) current.searchParams.delete(key);
+    for(const [key,value] of url.searchParams) current.searchParams.set(key,value);
+    current.hash=seriesPanel.open?'usage-history':'usage';
+    try{window.history.replaceState(window.history.state,'',current);}catch{ /* The copy link still works in restricted frames. */ }
+  }
   copy=notes.concat(['US Census Bureau, Business Trends and Outlook Survey. Comparison by Joe Fernandez, Software Joe.',url.href]).join('\n');
+  const label=controls.slice(0,-1).map(el=>el.selectedOptions[0].textContent).join(' · ');
+  updateSeries(pair?'sector-'+sector:group.value,pair?size:'',label,url);
 }
 get('copy').onclick=async()=>{
   const value=copy;
@@ -100,3 +184,12 @@ window.addEventListener('pageshow',()=>{
 render();
 root.querySelector('.pick').hidden=false;
 get('copy').hidden=false;
+seriesPanel.hidden=false;
+function followHistory(){
+  if(location.hash==='#usage-history'){
+    seriesPanel.open=true;
+    seriesPanel.scrollIntoView({block:'start',behavior:'instant'});
+  }
+}
+followHistory();
+window.addEventListener('hashchange',followHistory);

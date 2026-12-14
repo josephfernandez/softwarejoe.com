@@ -90,6 +90,7 @@ export const GET: APIRoute = async () => {
     }
     if (id==='ai-usage-statistics') {
       entries.push([path+'#usage-charts', 'Research', 'AI adoption chart by industry and company size', 'usage statistics charts printable download png pdf census']);
+      entries.push([path+'#usage-history', 'Research', 'Business AI use over three survey periods', 'compare adoption by team size industry state timeline presentation slide export census statistics data source']);
     }
     return entries;
   });

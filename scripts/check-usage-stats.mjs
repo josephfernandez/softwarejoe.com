@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
+import {seriesFor,quotation,drawSlide} from '../src/lib/usage-slide.mjs';
 const read=file=>readFileSync('dist/'+file,'utf8');
 const page='blog/ai-usage-statistics/';
 const html=read(page+'index.html');
@@ -72,3 +73,34 @@ assert.deepEqual(cross['72-C-202624'],['14.5','1.49','12.9','2.01']);
 assert(html.includes('id="by-industry-and-size"')&&html.includes('ai-industry-size.py.txt')&&read('research/index.html').includes('ai-industry-size.csv'));
 console.log('AI use across 399 industry and size rows, 98 withheld pairs and 92 complete groups passed.');
 console.log('AI use comparison, all 486 source rows, 21 employer size pairs and sector exception passed.');
+const seen=new Set();
+const buckets={all:0,some:0,none:0};
+const bySize={A:[],B:[]};
+for(const key of [...Object.keys(pairs).filter(k=>k.endsWith('202624-7')).map(k=>[k.split('-').slice(0,2).join('-'),'']),
+                    ...[...groups.keys()].map(k=>['sector-'+k.split('-')[0],k.split('-')[1]])]){
+  const [group,size]=key;
+  const model=seriesFor(pairs,cross,group,size,'Group');
+  assert(!seen.has(model.file));
+  seen.add(model.file);
+  const values=model.samples.flatMap(row=>row.pair);
+  const count=values.filter(Boolean).length;
+  assert.equal(model.available,count>0);
+  buckets[count===6?'all':count?'some':'none']++;
+  assert.deepEqual(model.samples.map(r=>r.period),['202622','202623','202624']);
+  for (const {period,pair} of model.samples){
+    const expected=size?cross[[group.slice(7),size,period].join('-')]:
+      [7,8].flatMap(q=>pairs[[group,period,q].join('-')].slice(0,2));
+    assert.deepEqual(pair.flatMap(c=>c?[c.value,c.error]:['S','S']),expected);
+  }
+  if(size in bySize && count===6)bySize[size].push(model.samples.every(({pair:[a,b]})=>Number(b.value)>Number(a.value)));
+  assert.equal((quotation(model,'url').match(/Withheld/g)||[]).length,6-count);
+  if(!count)assert.throws(()=>drawSlide({},model),/No estimates/);
+}
+assert.equal(seen.size,214);
+assert.equal(buckets.none,22);
+assert.deepEqual(Object.values(bySize).map(g=>[g.length,g.filter(Boolean).length]),[[15,13],[15,7]]);
+assert(html.includes('13 of 15 industries')&&html.includes('7 of 15')&&html.includes('id="usage-history"'));
+const service=read('ai-consulting-for-small-business/index.html');
+assert.deepEqual(cross['23-C-202624'],['18.2','2.71','24.8','2.39']);
+assert(service.includes('18.2%')&&service.includes('24.8%')&&service.includes('data-cta="consult_usage"'));
+console.log('Three-period chart groups checked',buckets);
