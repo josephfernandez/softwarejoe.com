@@ -2,6 +2,7 @@
 import { nextSteps } from '../lib/next-steps.mjs';
 import { studies, dataRecord } from '../studies';
 import { tests, followUpRecord, type Kind } from '../recovery';
+import yearCSS from '../styles/work-year.css?inline';
 import '../styles/guide-tools.css';
 import '../styles/workflow-example.css';
 import BaseLayout from './BaseLayout.astro';
@@ -29,6 +30,7 @@ const fmt = (d: Date) =>
 ---
 
 <BaseLayout title={`${title} | Software Joe`} description={description} image={`/og/${slug}.png`}>
+  {slug === 'how-many-business-days-in-a-year' && <style slot="head" is:inline set:html={yearCSS} />}
   {study && <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify(dataRecord(study))} />}
   {study && study.id in tests && <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify(followUpRecord(study.id as Kind))} />}
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify({
@@ -94,6 +96,14 @@ const fmt = (d: Date) =>
 </BaseLayout>
 
 <style>
+  /* Match the width of DM Sans headlines during a slow first font load. */
+  @font-face {
+    font-family: 'Guide heading fallback';
+    src: local('Arial Bold'), local('Arial-BoldMT');
+    font-weight: 800;
+    size-adjust: 103%;
+  }
+  .article-title {font-family:'DM Sans','Guide heading fallback',Arial,sans-serif}
   .related-reading {margin:2.25rem 0 1.6rem}
   .related-reading h2 {font-size:1.35rem;letter-spacing:-.035em;margin:0 0 10px}
   .related-reading ul {list-style:none;padding:0;margin:0;border-top:1px solid var(--border)}

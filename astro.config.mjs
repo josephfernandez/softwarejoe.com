@@ -1,4 +1,5 @@
 // @ts-check
+import { guideStyles } from './scripts/guide-styles.mjs';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { copyFileSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -80,6 +81,7 @@ export default defineConfig({
         },
       },
     },
+    {name:'guide-styles',hooks:{'astro:build:done':({dir})=>guideStyles(dir)}},
     sitemap({
       serialize(entry) {
         const lastmod = changed.get(new URL(entry.url).pathname);
