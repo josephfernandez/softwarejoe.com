@@ -1,4 +1,4 @@
-import { convertColumn, decimalHours, elapsed } from '../src/lib/decimal-hours.mjs';
+import { convertColumn, decimalHours, elapsed, repeatedTime } from '../src/lib/decimal-hours.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { shift, clock, decimal, timesheet, compareWeeks, parseDuration, decimalToMinutes } from '../src/lib/time.mjs';
@@ -11,11 +11,30 @@ for (const places of [2,3,4,6]) {
     const expected=(rounded/scale)+'.'+String(rounded%scale).padStart(places,'0');
     assert.equal(decimalHours(s,places),expected);
   }
+  for (const seconds of [0,1,18,59,60,1200,2700,3600,28860,99999*3600+999999*61]){
+    for (const count of [1,2,5,249,500,9999]){
+      const actual=repeatedTime(seconds,count,places);
+      const rounded=n=>(n*scale+1800n)/3600n;
+      const toUnits=str=>BigInt(str.replace('.',''));
+      assert.equal(toUnits(actual.total),rounded(BigInt(seconds*count)));
+      assert.equal(toUnits(actual.separate),rounded(BigInt(seconds))*BigInt(count));
+      assert.equal(toUnits(actual.single),rounded(BigInt(seconds)));
+      if(count<=500 && seconds<360000000) {
+        const column=convertColumn((elapsed(seconds)+'\n').repeat(count),'duration',places);
+        assert.equal(actual.total,column.total);
+        assert.equal(actual.separate,column.separate);
+      }
+    }
+  }
   const full=convertColumn('99999:59:59\n'.repeat(500),'duration',places);
   const units=(179999999500n*scale+1800n)/3600n;
   assert.equal(full.total,(units/scale)+'.'+String(units%scale).padStart(places,'0'));
   assert.equal(full.count,500);
 }
+assert.deepEqual(repeatedTime(1200,249,2),{total:'83.00',single:'0.33',elapsed:'83:00',separate:'82.17'});
+for(const bad of [0,-1,1.25,10000,NaN,Infinity])assert.throws(()=>repeatedTime(60,bad,2));
+assert.throws(()=>repeatedTime(-1,1,2));
+assert.throws(()=>repeatedTime(1,1,5));
 assert.equal(elapsed(86405),'24:00:05');
 assert.equal(convertColumn('15\r\n20\r\n45\r\n','minutes',2).column,'0.25\n0.33\n0.75');
 assert.deepEqual(convertColumn('\n8:01\n\n8:01\n8:01\n8:01\n8:01\n','duration',2),

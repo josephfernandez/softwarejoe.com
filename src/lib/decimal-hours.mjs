@@ -20,6 +20,20 @@ export function decimalHours(seconds, places) {
   return fixed(units(seconds, places), places);
 }
 
+// Round after multiplying the time. Also show the effect of adding rounded entries.
+export function repeatedTime(seconds, count, places) {
+  if (!Number.isSafeInteger(seconds) || seconds < 0 || seconds > 99999*3600 + 999999*61 ||
+      !Number.isInteger(count) || count < 1 || count > 9999 || ![2,3,4,6].includes(places)) {
+    throw new RangeError('Invalid duration, repetition count or precision');
+  }
+  return {
+    total: decimalHours(seconds * count, places),
+    elapsed: elapsed(seconds * count),
+    single: decimalHours(seconds, places),
+    separate: fixed(units(seconds, places) * count, places)
+  };
+}
+
 export function convertColumn(text, format, places) {
   if (!['minutes','duration'].includes(format) || ![2,3,4,6].includes(places)) throw new RangeError('Invalid format');
   // A spreadsheet normally terminates the selection with one newline.

@@ -37,7 +37,7 @@ const changed = new Map([
   ['/clock-out-calculator/', '2026-12-13'],
   ['/time-card-calculator/', '2026-12-13'],
   ['/time-duration-calculator/', '2026-12-13'],
-  ['/time-to-decimal/', '2026-12-13'],
+  ['/time-to-decimal/', '2026-12-14'],
   ['/timesheet-template/', '2026-12-13'],
   ['/tools/', '2026-12-14'],
   ['/workflow-automation-consulting/', '2026-12-12'],

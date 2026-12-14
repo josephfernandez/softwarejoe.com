@@ -9,7 +9,7 @@ import { rounding } from '../studies';
 import '../styles/hours.css';
 
 const title='Time to Decimal Calculator & Minutes Chart | Software Joe';
-const description='Convert minutes or hours to decimals, including seconds. Paste a spreadsheet column, copy each result, check rounding or print the free minutes chart.';
+const description='Convert minutes to decimal hours, repeat a duration or paste a column of times. Check rounding, copy your results or print the free minutes chart.';
 const groups=[0,15,30,45];
 ---
 <BaseLayout title={title} description={description} image="/og/time-to-decimal.png">
@@ -19,7 +19,7 @@ const groups=[0,15,30,45];
     <header>
       <ToolTrail title="Time to decimal calculator" />
       <h1>Time to decimal calculator</h1>
-      <p>7 hours and 45 minutes is <strong>7.75 hours</strong>. Enter a duration, paste a column or <a href="#chart">find a minute in the chart</a>.</p>
+      <p>90 minutes is <strong>1.50 hours</strong>. Enter minutes alone, add hours and seconds or <a href="#chart">use the minutes chart</a>.</p>
     </header>
     <div id="column"><noscript>Enable JavaScript to convert a column, or use the minutes table below.</noscript></div>
     <div class="desk" id="convert" hidden>
@@ -30,10 +30,16 @@ const groups=[0,15,30,45];
       </div>
       <div class="fields">
         <div class="inputs">
-          <div class="pair">
-            <label>Hours<input id="whole" type="text" value="7" inputmode="numeric" /></label>
-            <label>Minutes<input id="minutes" type="text" value="45" inputmode="numeric" /></label>
-            <label>Seconds<input id="seconds" type="text" placeholder="0" inputmode="numeric" /></label>
+          <div id="duration">
+            <div class="pair">
+              <label>Hours<input id="whole" type="text" placeholder="0" inputmode="numeric" /></label>
+              <label>Minutes<input id="minutes" type="text" placeholder="0" inputmode="numeric" /></label>
+              <label>Seconds<input id="seconds" type="text" placeholder="0" inputmode="numeric" /></label>
+            </div>
+            <div class="repeat">
+              <button type="button" id="repeat" aria-expanded="false" aria-controls="repeat-count">Repeat this time</button>
+              <label id="repeat-count" hidden>Times<input id="count" type="text" value="2" inputmode="numeric" aria-label="Number of times, including the first" /></label>
+            </div>
           </div>
           <label hidden>Decimal hours<input type="text" id="dec" inputmode="decimal" value="7.75" /></label>
           <div id="batch" hidden>
@@ -100,6 +106,9 @@ const groups=[0,15,30,45];
       <h2>How to convert a column of minutes to decimal hours</h2>
       <p>Choose <a href="#column">Add a list</a> and select <strong>Whole minutes</strong>. Paste a column from Excel or Google Sheets. For 15, 20 and 45 minutes you’ll get 0.25, 0.33 and 0.75 hours at two decimal places. Copy the column into an empty column beside the original. Blank rows keep their place.</p>
       <p>For durations like 8:20:30, choose Time. That’s 8 + 20 ÷ 60 + 30 ÷ 3,600, or <strong>8.3417 hours</strong> at four decimal places. The total uses the original times. Your entries stay in this tab.</p>
+      <h2>How many hours is 20 minutes a day?</h2>
+      <p>Over three days that’s one hour. If you round each day to 0.33 hours before adding, you get 0.99 hours. Those missing 36 seconds add up.</p>
+      <p>For 249 days, multiply 20 × 249 to get 4,980 minutes. Divide by 60 for <strong>83 hours</strong>. Adding 0.33 hours per day gives only 82.17 hours. <button type="button" id="try-days" hidden>Try 20 minutes for 249 days</button></p>
       <h2>Does rounding every shift change the total?</h2>
       <p>Sometimes. Five shifts of 8:01 give you 40:05. Convert that total once and you get <strong>40.08 hours</strong>. Convert each shift to 8.02 first and the sum becomes 40.10 hours. Try “Add a list” above to check your own times.</p>
       <p>I compared both methods for every possible five-shift sequence where each shift lasted from 8:00 through 8:59 in whole minutes. Of the 777,600,000 possible sequences, the two methods agreed in 451,200,000 and differed in <strong>326,400,000</strong>.</p>
@@ -130,7 +139,7 @@ const groups=[0,15,30,45];
 </BaseLayout>
 <script>
   import { clock, decimal, decimalToMinutes } from '../lib/time.mjs';
-  import { convertColumn, decimalHours, elapsed } from '../lib/decimal-hours.mjs';
+  import { convertColumn, repeatedTime } from '../lib/decimal-hours.mjs';
   const byId=(id:string)=>document.getElementById(id)!;
   const slider=byId('minute-slider') as HTMLInputElement;
   function showMinute(){
@@ -171,6 +180,14 @@ const groups=[0,15,30,45];
   let mode=0;
   let used=false;
   let result='';
+  const repeated=byId('repeat-count');
+  const repeat=byId('repeat');
+  const count=byId('count') as HTMLInputElement;
+  function showRepeat(show:boolean) {
+    repeated.hidden=!show;
+    repeat.setAttribute('aria-expanded',String(show));
+    repeat.textContent=show?'Use once':'Repeat this time';
+  }
   const copy=byId('copy') as HTMLButtonElement;
   const list=byId('list') as HTMLTextAreaElement;
   const output=byId('output') as HTMLTextAreaElement;
@@ -205,13 +222,26 @@ const groups=[0,15,30,45];
     label.textContent=mode===1?'Hours and minutes':'Decimal hours';
     result='';
     detail.textContent='';
-    byId('usage').textContent=['Use any field on its own. For 90 minutes, leave hours blank.','Enter a decimal number. The result rounds to the nearest minute.','Paste up to 500 rows. Blank rows stay in place.'][mode];
+    byId('usage').textContent=['','Enter a decimal number. The result rounds to the nearest minute.','Paste up to 500 rows. Blank rows stay in place.'][mode];
     if(mode===0){
       const h=value('whole'), m=value('minutes'), s=value('seconds');
-      if((h||m||s) && /^\d{0,5}$/.test(h) && /^\d{0,6}$/.test(m) && /^\d{0,6}$/.test(s)){
+      const times=repeated.hidden?1:Number(value('count'));
+      const badCount=!repeated.hidden&&(!/^\d{1,4}$/.test(value('count'))||times<1);
+      count.setAttribute('aria-invalid',String(badCount));
+      if(badCount)detail.textContent='Enter 1 to 9,999 times, including the first.';
+      else if(!(h||m||s))detail.textContent='Enter a time to see the calculation.';
+      else if(/^\d{0,5}$/.test(h) && /^\d{0,6}$/.test(m) && /^\d{0,6}$/.test(s)){
         const n=Number(h)*3600+Number(m)*60+Number(s);
-        result=decimalHours(n,places);
-        detail.textContent=elapsed(n)+(n%60?' in hours, minutes and seconds':' in hours and minutes');
+        const converted=repeatedTime(n,times,places);
+        result=converted.total;
+        const minutes=(n*times/60).toLocaleString('en-US');
+        if(times>1){
+          label.textContent='Total decimal hours';
+          const duration=n%60?converted.elapsed+' total (h:mm:ss)':(n/60).toLocaleString('en-US')+' min × '+times+' = '+minutes+' min';
+          detail.textContent=duration+'. Adding each rounded entry gives '+converted.single+' × '+times+' = '+converted.separate+' hours.';
+        }else{
+          detail.textContent=converted.elapsed+(n%60?' in hours, minutes and seconds':' in hours and minutes · '+minutes+' min ÷ 60');
+        }
       } else detail.textContent='Use whole, nonnegative hours, minutes or seconds.';
     }else if(mode===1){
       const n=decimalToMinutes(value('dec'));
@@ -241,8 +271,15 @@ const groups=[0,15,30,45];
     tabs.forEach((node,j)=>node.setAttribute('aria-pressed',String(i===j)));
     render();
   }));
+  repeat.addEventListener('click',()=>{
+    showRepeat(repeated.hidden);
+    render();
+    if(!repeated.hidden){count.focus();count.select()}
+    if(mode===0 && !repeated.hidden && Number(count.value)>1 && result)track('decimal_repeated');
+  });
   desk.addEventListener('input',e=>{
     render();
+    if(result && mode===0 && !repeated.hidden && Number(count.value)>1)track('decimal_repeated');
     if(result && e.target===list && list.value!==examples.get(format.value))track('decimal_column_used');
     if(result && e.target===byId('places'))track('decimal_precision_used');
     if(!used&&result){
@@ -272,6 +309,7 @@ const groups=[0,15,30,45];
   byId('reset').addEventListener('click',()=>{
     const entries=inputs[mode].querySelectorAll<HTMLInputElement|HTMLTextAreaElement>('input,textarea');
     entries.forEach(input=>input.value='');
+    if(mode===0){showRepeat(false);count.value='2'}
     if(mode===2)drafts.set(format.value,'');
     entries[0].focus();
     render();
@@ -285,6 +323,23 @@ const groups=[0,15,30,45];
     if(location.hash==='#column')openColumn();
   });
   window.addEventListener('hashchange',openColumn);
+  function loadReview(){
+    (byId('whole') as HTMLInputElement).value='';
+    (byId('seconds') as HTMLInputElement).value='';
+    (byId('places') as HTMLSelectElement).value='2';
+    (byId('minutes') as HTMLInputElement).value='20';
+    count.value='249';
+    showRepeat(true);
+  }
+  const tryDays=byId('try-days');
+  tryDays.hidden=false;
+  tryDays.addEventListener('click',()=>{
+    loadReview();
+    tabs[0].click();
+    byId('minutes').focus({preventScroll:true});
+    desk.scrollIntoView({block:'start'});
+  });
+  if(new URLSearchParams(location.search).get('example')==='review')loadReview();
   desk.hidden=false;
   openColumn();
   render();
@@ -308,9 +363,14 @@ const groups=[0,15,30,45];
   @media(max-width:450px){#precision{width:100%}.columns{gap:6px}.columns label{font-size:.86rem}.columns textarea{padding:6px}}
 
   .result{background:#123b32;color:white;padding:22px;border-radius:16px;overflow-wrap:anywhere}
-  .result strong{display:block;font-size:clamp(2.1rem,6vw,3.2rem);color:#ffdc7a;letter-spacing:-.04em;line-height:1.25;user-select:all}
+  .result strong{display:block;font-size:clamp(1.75rem,5vw,3rem);color:#ffdc7a;letter-spacing:-.04em;line-height:1.25;user-select:all}
   .result div,#usage,figure p{font-size:.96rem}
-  #usage{margin-top:10px}
+  #usage:not(:empty){margin-top:10px}
+  .repeat{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}
+  #repeat{border:0;padding:0 4px;text-decoration:underline;text-underline-offset:4px;font-size:.96rem}
+  #repeat-count{display:flex;align-items:center;gap:8px}
+  #count{width:5em;margin:0}
+  #try-days{padding:0 4px;border:none;text-decoration:underline;text-underline-offset:4px}
   #chart{margin:38px 0}
   #chart h3{font-size:1.35rem;line-height:1.2;letter-spacing:-.03em}
   #chart p{margin:10px 0 14px}

@@ -198,7 +198,7 @@ Suppose the new tool still needs three hours of review every Wednesday. With 52 
 
 For staffing, [try the Wednesday schedule in the monthly hours calculator](/blog/how-many-hours-in-a-month/?plan=review#month-plan). February 2027 has four Wednesdays and March has five. That’s **$360 in February and $450 in March** at the same hourly rate. If you skip a review, select that date to remove it.
 
-If the work happens every day the office opens, use the [annual work calendar](/blog/how-many-business-days-in-a-year/) to count actual shifts. At 20 minutes a day for 249 days, you’d spend 83 hours a year on review. At $30 an hour that’s $2,490 a year, or $207.50 a month. Enter that amount in place of the weekly estimate.
+If the work happens every day the office opens, use the [annual work calendar](/blog/how-many-business-days-in-a-year/) to count actual shifts. At 20 minutes a day for 249 days, [convert the full 4,980 minutes to decimal hours](/time-to-decimal/?example=review#convert). You get **83 hours**. Rounding each day to 0.33 hours first gives 82.17 hours and understates the budget by $24.90 at $30 an hour. Use $2,490 a year, or $207.50 a month, in place of the weekly estimate.
 
 ### How much should I allow for software maintenance?
 
