@@ -4,11 +4,12 @@ import { getCollection } from 'astro:content';
 import { newestFirst } from '../post-order';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import OrderReview from '../components/OrderReview.astro';
-import ServiceScopes from '../components/ServiceScopes.astro';
+import { categories } from '../categories';
+import InvoicePilot from '../components/InvoicePilot.astro';
 import Nav from '../components/Nav.astro';
 import Booking from '../components/Booking.astro';
 import Footer from '../components/Footer.astro';
-import RelatedReading from '../components/RelatedReading.astro';
+const group=categories.ai;
 
 const clusterPosts = (await getCollection('blog'))
   .filter((p) => !p.data.draft && p.data.relatedHub === '/ai-consulting-for-small-business/')
@@ -16,7 +17,7 @@ const clusterPosts = (await getCollection('blog'))
 
 const title = 'AI Consulting for Small Business | Software Joe';
 const description =
-  'Work directly with Joe Fernandez to assess one task, test tricky cases and implement AI in your existing tools. Try a free checklist or book a 30-minute call.';
+  'Work directly with Joe Fernandez on AI consulting and implementation. See a sample assessment, test time savings or book a free 30-minute call.';
 
 const faqs = [
   {
@@ -77,11 +78,11 @@ const faqs = [
           <span>Joe Fernandez<small>Software engineer · Oxnard, CA</small></span>
         </a>
         <h1>AI consulting for <span class="accent">small business</span></h1>
-        <p class="subtitle">Show me a task that eats up your day. We’ll test it with real-world examples, measure the time you could save and decide what your team should still review.</p>
-        <p class="experience">My engineering work at Meta spans privacy, payments and AI training data. At Software Joe, you work directly with me.</p>
+        <p class="subtitle">I help owners decide where AI is worth using. Bring one recurring task. We’ll test the tricky cases, count the time spent fixing mistakes and decide what to automate.</p>
+        <p class="experience">I’ve worked on payments and AI training data at Meta. Here, you work directly with me.</p>
         <div class="hero-cta">
           <a href="#book" class="cta-button" data-cta="aiconsult_hero_book">Book a free 30-minute call</a>
-          <a href="#assessment" class="cta-secondary" data-cta="aiconsult_sample">Try the assessment ↓</a>
+          <a href="#pilot-example" class="cta-secondary" data-cta="consult_sample_report">See a sample report ↓</a>
         </div>
       </header>
       <OrderReview />
@@ -90,54 +91,57 @@ const faqs = [
     <section class="section" id="process">
       <div class="page">
         <h2>What you get from an AI assessment</h2>
-        <p>Start with a <a href="/blog/ai-readiness-assessment/" data-cta="consult_readiness">free AI readiness assessment</a>. You’ll leave with a test plan you can keep. If you’d like me to run the assessment with your team, here’s how we’d tackle it.</p>
-        <p>A draft can look polished and still quote the wrong job. In my <a href="/blog/invoice-ocr-accuracy/" data-cta="consult_ocr">invoice scanning test</a>, the software read a corrected 36 as 4,136. I’d check the quantity against the order before letting that bill through.</p>
-        <ul class="feature-list">
-          <li><strong>A map of one task.</strong> We trace the request from the first message to the person who signs off. We mark which details the tool needs and which can stay private.</li>
-          <li><strong>A set of test cases.</strong> Your team gets sample inputs, expected answers and the mistakes that should stop a job. A changed quantity should trigger a new estimate, even if the old one was approved.</li>
-          <li><strong>A pilot plan.</strong> We pick an owner, a review step and a measure of success. You can run the test with your team or ask me to build it.</li>
-        </ul>
-        <h2>How I’d decide whether to keep the tool</h2>
-        <p>My <a href="/blog/ai-adoption-business-tasks/" data-cta="consult_industry">analysis of AI adoption across 19 industries</a> shows where companies use these tools. To decide whether a tool pays for itself in your business, I’d measure what happens on one job.</p>
-        <p>Suppose a coordinator spends six minutes entering an order. In a trial, the draft takes one minute and checking it takes three. At 30 orders a week, that would free up one hour. If corrections add another two minutes per order, the time savings disappear.</p>
-        <p>To check that assumption, time a batch of orders and <a href="/blog/cost-of-manual-data-entry/" data-cta="consult_data_entry">calculate the cost per 1,000 records</a>. Use the <a href="/automation-roi-calculator/">automation ROI calculator</a> to compare your own time and costs. I’d also count incorrect quotes and missed changes separately. One wrong order could outweigh a week of saved time.</p>
-
-        <p>Want to try it before a call? <a href="/blog/how-to-use-ai-in-your-business/#draft-review" data-cta="consult_email_test">Review a sample customer reply</a> and check which claims you can verify from the original messages.</p>
-        <ServiceScopes category="ai" />
-        <h2>What an AI implementation consultant can build</h2>
-        <p>For after-hours calls, see how <a href="/ai-assistant-setup/">an AI receptionist hands a call to your team</a>. For repeat orders, try the <a href="/blog/workflow-automation/" data-cta="aiconsult_workflow">workflow automation example</a> to see which decisions a rule can make.</p>
-        <p>I can connect the pilot to your existing apps, build a <a href="/custom-software-development/">custom review screen</a> or help your team configure a tool you already have. When the steps follow fixed rules, I offer <a href="/workflow-automation-consulting/">workflow automation consulting</a>.</p>
-        <h2>Bring one example to our first call</h2>
-        <p>Tell me which apps you use and walk me through a made-up request that would trip up your current process. Leave out customer records and passwords. We’ll pick one thing you can test and agree on what would make it worth doing. I work remotely worldwide and locally in <a href="/software-developer-ventura-county/">Ventura County</a>.</p>
-        <p><a href="#book" data-cta="consult_plan_call">Plan my first test with Joe in a free 30-minute call →</a></p>
-        <a href="/#build" class="cta-secondary" data-cta="aiconsult_services">See all services →</a>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="page">
+        <p>I map one task from the first request to final approval. You get a recommendation, test cases and a pilot plan that names the reviewer and the mistakes that would stop the trial. Sometimes an existing setting or a simple rule does the job.</p>
+        <InvoicePilot />
+        <p>Prefer to start on your own? <a href="/blog/ai-readiness-assessment/" data-cta="consult_readiness">Make a free pilot plan</a> or <a href="/blog/how-to-use-ai-in-your-business/#draft-review" data-cta="consult_email_test">check a draft customer reply</a>.</p>
+        <h2 id="scope-title">AI consulting and implementation services</h2>
+        <p>I can set up a tool you already have, connect it to your apps or build a <a href="/custom-software-development/">custom review screen</a>. Choose a project to see the first thing I’d test.</p>
+        <div class="choices" id="projects">
+          {group.jobs.map(job=><details id={job.id}>
+            <summary>{job.name}</summary>
+            <p>{job.scope}</p>
+            <p><strong>How we’ll test it.</strong> {job.test}</p>
+            <div class="next">
+              {job.example && <a href={job.example[0]} data-cta={'example_'+job.id}>{job.example[1]} →</a>}
+              <a href="#book" data-cta={'consult_'+job.id}>Discuss this project</a>
+            </div>
+          </details>)}
+        </div>
+        <p>If a rule can handle every case, I also offer <a href="/workflow-automation-consulting/">workflow automation consulting</a>. <a href="/blog/workflow-automation/" data-cta="aiconsult_workflow">Try the repeat order example.</a></p>
+        <h2>What to bring to our first call</h2>
+        <p>Bring a made-up request that would trip up your current process. Leave out passwords and customer records. We’ll pick one thing to test and agree on what a good result looks like.</p>
+        <p><a href="#book" data-cta="consult_plan_call">Plan my first test with Joe →</a></p>
         <h2>AI consulting questions</h2>
-        {faqs.map((f) => (
-          <div class="faq-item">
-            <h3>{f.q}</h3>
-            <p>{f.a}</p>
-          </div>
-        ))}
+        <div class="choices">
+          {faqs.map(f=><details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+        </div>
+        <h2>Tools and guides for business owners</h2>
+        <nav class="resources" aria-label="AI tools and guides">
+          <a href="/automation-roi-calculator/">Estimate the return on automation</a>
+          <a href="/blog/cost-of-manual-data-entry/" data-cta="consult_data_entry">Calculate the cost per 1,000 records</a>
+          <a href="/blog/ai-adoption-business-tasks/" data-cta="consult_industry">Compare AI adoption across 19 industries</a>
+          {clusterPosts.filter(p=>!['ai-readiness-assessment','how-to-use-ai-in-your-business'].includes(p.id)).map(p=><a href={'/blog/'+p.id+'/'}>{p.data.title}</a>)}
+          <a href="/software-developer-ventura-county/">Work with Joe in Ventura County</a>
+        </nav>
       </div>
     </section>
-
-    <RelatedReading
-      posts={clusterPosts}
-      eyebrow="Guides"
-      heading="AI for business guides"
-      sub="How to actually use AI in your business — and when a chatbot is (and isn't) worth it."
-    />
 
     <Booking />
   </main>
 
   <Footer />
 </BaseLayout>
+<script>
+  function showProject(){
+    const project=document.getElementById(location.hash.slice(1));
+    if(project instanceof HTMLDetailsElement&&project.parentElement?.id==='projects'){
+      project.open=true;
+      project.scrollIntoView({block:'start'});
+    }
+  }
+  showProject();
+  window.addEventListener('hashchange',showProject);
+</script>
 <style>
   .intro{display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(24px,4vw,46px);align-items:center;margin:clamp(32px,6vw,70px) auto 22px}
   .hero{text-align:left;padding:0}
@@ -150,6 +154,20 @@ const faqs = [
   .experience{font-size:.97rem;color:var(--text-muted)}
   .hero-cta{justify-content:flex-start;gap:14px;margin:24px 0 0}
   .hero-cta a{text-align:center}
-  .feature-list li{line-height:1.65}
+  .hero-cta .cta-secondary{display:inline-flex;min-height:44px;align-items:center;font-weight:700;color:var(--accent)}
+  #process{padding:34px 0 8px}
+  .page a{color:var(--accent);text-underline-offset:3px;font-weight:650}
+  .choices{border-top:1px solid var(--border);margin:12px 0 20px}
+  details{border-bottom:1px solid var(--border);scroll-margin-top:92px}
+  summary{list-style:none;cursor:pointer;font-size:1.1rem;font-weight:700;letter-spacing:-.02em;line-height:1.35;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0;min-height:56px}
+  summary::-webkit-details-marker{display:none}
+  summary:after{content:'+';font-size:1.44rem;color:var(--accent)}
+  details[open] summary:after{content:'−'}
+  summary:hover,details[open] summary{color:var(--accent)}
+  details p{font-size:1.03rem;line-height:1.5}
+  .next{display:flex;gap:0 20px;flex-wrap:wrap;padding-bottom:10px}
+  .next a,.resources a{display:inline-flex;align-items:center;min-height:44px}
+  .resources{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;line-height:1.4}
+  @media(max-width:660px){.resources{grid-template-columns:1fr}.choices summary{font-size:1.04rem}}
   @media(max-width:820px){.intro{grid-template-columns:1fr;max-width:580px;gap:32px}.hero h1{font-size:clamp(2.25rem,8vw,3rem)}}
 </style>

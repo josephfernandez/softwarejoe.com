@@ -1,0 +1,74 @@
+---
+import {results,tests} from '../recovery';
+import {pilotTime} from '../lib/invoice-pilot.mjs';
+const trial=tests.document;
+const cases=results(trial.file+'.csv',trial.count);
+const reviews=cases.filter(r=>r.Receipt.endsWith('review')).length;
+const formatMisses=cases.filter(r=>r.Format==='Wrong pass').length;
+const misses=cases.filter(r=>r.Receipt==='Wrong pass').length;
+const seconds=90;
+const initial=pilotTime(cases.length,reviews,seconds,20);
+if(cases.length!==60||reviews!==40||misses!==0||formatMisses!==24)throw Error('Review the AI consulting report against the new data.');
+---
+<section id="pilot-example" aria-labelledby="pilot-title" data-total={cases.length} data-review={reviews} data-seconds={seconds}>
+  <div class="label">Sample assessment · Invoice review</div>
+  <h3 id="pilot-title">The order said 33. Only 30 arrived.</h3>
+  <p>A scanner read the invoice correctly. It matched the purchase order, too. Without the delivery record the shop could have paid for three missing items.</p>
+  <p>In my <a href="/blog/invoice-ocr-accuracy/#review" data-cta="consult_ocr">test of {cases.length} fictional invoices</a>, a format check let {formatMisses} errors through. Checking the receipt and price caught all {formatMisses}. That still left <strong>{reviews} invoices for a person to check.</strong></p>
+  <div class="test">
+    <h4>Would the shop save time?</h4>
+    <p>Assume each manual review takes 90 seconds. Preparing every scan has to take less than {initial.limit} seconds on average to save time on this batch.</p>
+    <div id="pilot-control" hidden>
+      <label for="prep">Time to prepare each scan <b id="prep-value">20 sec</b></label>
+      <input id="prep" type="range" min="0" max="90" step="1" value="20" aria-describedby="pilot-caveat"/>
+    </div>
+    <div role="status" aria-atomic="true">
+      <strong id="pilot-result">{initial.saved/60} minutes saved per batch</strong>
+      <span id="pilot-breakdown">{initial.manual/60} min by hand · {initial.assisted/60} min with scanning at 20 sec per invoice</span>
+    </div>
+    <small id="pilot-caveat">Illustrative times. Setup, fees and independent checks during the trial are extra.</small>
+  </div>
+  <p><strong>My recommendation</strong> is to test the scanner alongside the bookkeeper. Keep payments under human control. Stop at the first incorrect pass and find out why it happened.</p>
+  <a class="report" href="/ai-consulting-sample.pdf" download data-cta="consult_report">Download my one-page assessment (PDF) ↓</a>
+</section>
+<script>
+  import {pilotTime} from '../lib/invoice-pilot.mjs';
+  const area=document.getElementById('pilot-example')!;
+  const input=document.querySelector<HTMLInputElement>('#prep')!;
+  const {total,review,seconds}=area.dataset;
+  const minutes=(n:number)=>n===1?'1 minute':n+' minutes';
+  function show(){
+    const prep=input.valueAsNumber;
+    const {manual,assisted,saved}=pilotTime(+total!,+review!,+seconds!,prep);
+    input.setAttribute('aria-valuetext',prep+(prep===1?' second':' seconds'));
+    document.getElementById('prep-value')!.textContent=prep+' sec';
+    document.getElementById('pilot-result')!.textContent=saved===0?'Same time either way':
+      minutes(Math.abs(saved)/60)+(saved>0?' saved':' extra')+' per batch';
+    document.getElementById('pilot-breakdown')!.textContent=manual/60+' min by hand · '+assisted/60+' min with scanning at '+prep+' sec per invoice';
+  }
+  area.querySelector('.report')!.addEventListener('click',()=>{(window as any).gtag?.('event','consult_report_requested')},{once:true});
+  input.addEventListener('input',show);
+  input.addEventListener('input',()=>{(window as any).gtag?.('event','consult_pilot_used')},{once:true});
+  document.getElementById('pilot-control')!.hidden=false;
+  window.addEventListener('pageshow',show);
+  show();
+</script>
+<style>
+  #pilot-example{padding:clamp(16px,4vw,30px);border-radius:22px;background:#fff;border:1px solid var(--border);margin:24px 0;scroll-margin-top:94px}
+  .label{font-weight:750;font-size:.92rem;color:var(--accent)}
+  #pilot-example h3{font-size:clamp(1.38rem,3vw,1.84rem);letter-spacing:-.04em;line-height:1.14;margin:8px 0 14px}
+  #pilot-example p{line-height:1.52;font-size:1.06rem;margin:10px 0}
+  a{color:var(--accent);font-weight:700;text-underline-offset:3px}
+  .report{display:inline-flex;align-items:center;min-height:44px}
+  .test{background:#123e34;color:#fff;padding:clamp(16px,3vw,24px);border-radius:16px;margin:20px 0}
+  .test h4{font-size:1.26rem;letter-spacing:-.02em;line-height:1.2}
+  #pilot-example .test p{font-size:1rem;color:#edf7f1}
+  label{display:flex;align-items:center;flex-wrap:wrap;gap:5px 15px;justify-content:space-between;font-weight:650;line-height:1.35}
+  label b{color:#ffdc82;font-variant-numeric:tabular-nums}
+  input{display:block;width:100%;margin:0;height:44px;accent-color:#ffdc82;cursor:pointer}
+  input:focus-visible{outline-color:#ffdc82;outline-offset:1px}
+  #pilot-result{display:block;color:#ffdf91;font-size:1.31rem;letter-spacing:-.03em;line-height:1.3;margin-bottom:6px}
+  #pilot-breakdown,small{display:block;font-size:.97rem;line-height:1.45}
+  small{font-size:.86rem;color:#c3ddd4;margin-top:10px}
+  @media print{#pilot-control{display:none}}
+</style>
