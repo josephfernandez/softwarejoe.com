@@ -4,6 +4,10 @@ const guide=(slug,label)=>({href:'/blog/'+slug+'/',label});
 const tool=(slug,label)=>({href:'/'+slug+'/',label});
 
 export const nextSteps={
+  'data-mapping':[
+    guide('automate-order-entry','Find the correction in five order emails'),
+    guide('given-when-then-examples','Turn a mapping rule into an acceptance test')
+  ],
   'small-business-statistics':[
     guide('ai-adoption-business-tasks','Compare sales and customer service AI use across 19 industries'),
     guide('minimum-viable-product','Test demand with a bakery ordering experiment')

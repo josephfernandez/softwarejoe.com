@@ -123,7 +123,7 @@ Imagine that your office wants approved estimates to appear on a job board. Two 
 
 **Two-way updates.** The second supplier sends edits back, checks which address changed most recently and handles retries when one system is offline. A 32-hour allowance at the same rate is **$4,000**.
 
-That $2,500 difference buys specific behavior. If the address changes twice a year, a manual correction might be fine. If it changes several times a day, ask for a demonstration with a late edit and a duplicate before deciding. Try a [duplicate order](/data-entry-automation/) and see [how an API integration handles a lost confirmation](/api-integration-services/#office-demo).
+That $2,500 difference buys specific behavior. If the address changes twice a year, a manual correction might be fine. If it changes several times a day, ask for a demonstration with a late edit and a duplicate before deciding. Before you ask for a price, use the [Excel data mapping template](/blog/data-mapping/#how-to-use-the-excel-data-mapping-template) to mark which app controls each field. Then try a [duplicate order](/data-entry-automation/) and see [how an API integration handles a lost confirmation](/api-integration-services/#office-demo).
 
 ## How to request a custom software quote
 

@@ -1,0 +1,90 @@
+---
+import {examples,evaluateOrders} from '../lib/order-map.mjs';
+const sample=evaluateOrders('billing','cases');
+---
+<p><strong>Data mapping</strong> is deciding where each piece of information belongs when you move it between systems, and how its value should change. If a store sells two cases of 12 mugs, the warehouse needs a pick list for <strong>24 mugs</strong>.</p>
+<p>Try the three orders below or <a href="/data-mapping-template.xlsx" download data-cta="mapping_excel">download the Excel mapping template</a>.</p>
+<section id="order-map" aria-labelledby="map-title">
+  <h2 id="map-title">Can you fix the packing list?</h2>
+  <p>Start with order <strong>0072</strong>. Bill the office in 93001. Ship two cases of 12 to the branch in <strong>02108</strong>.</p>
+  <div class="rules">
+    <label>Delivery ZIP
+      <select id="map-zip" disabled>
+        <option value="billing">Billing ZIP</option>
+        <option value="shipping">Shipping ZIP</option>
+      </select>
+    </label>
+    <label>Units to pick
+      <select id="map-qty" disabled>
+        <option value="cases">Cases</option>
+        <option value="units">Cases × pack size</option>
+      </select>
+    </label>
+  </div>
+  <div class="feedback" role="status" aria-atomic="true">
+    <strong id="map-score">{sample.passed} of 3 orders correct</strong>
+    <span id="map-tip">{sample.tip}</span>
+  </div>
+  <table>
+    <thead><tr><th scope="col">Order</th><th scope="col">Your result</th><th scope="col">Check</th></tr></thead>
+    <tbody>{examples.map(({id},i)=><tr>
+      <th scope="row">{id}</th><td>{sample.results[i].value}</td>
+      <td><b data-pass={String(sample.results[i].match)}>{sample.results[i].match?'Pass':'Fix'}</b></td>
+    </tr>)}</tbody>
+  </table>
+  <details>
+    <summary>See all three original orders</summary>
+    <ul>{examples.map(row=><li><b>{row.id}</b> · Bill {row.billing}, ship {row.shipping}. {row.cases} cases, {row.pack===null?'pack size missing':row.pack+' per case'}.</li>)}</ul>
+  </details>
+  <noscript>The table shows the original mistake. Follow the corrected field map below or try both rules in Excel.</noscript>
+</section>
+<script>
+  import {evaluateOrders} from '../lib/order-map.mjs';
+  const panel=document.querySelector<HTMLElement>('#order-map')!;
+  const zip=panel.querySelector<HTMLSelectElement>('#map-zip')!;
+  const qty=panel.querySelector<HTMLSelectElement>('#map-qty')!;
+  const rows=panel.querySelectorAll('tbody tr');
+  function renderMap(){
+    const {results,passed,tip}=evaluateOrders(zip.value,qty.value);
+    panel.querySelector('#map-score')!.textContent=passed+' of 3 orders correct';
+    panel.querySelector('#map-tip')!.textContent=tip;
+    rows.forEach((row,i)=>{
+      const mark=row.querySelector('b')!;
+      mark.dataset.pass=String(results[i].match);
+      mark.textContent=results[i].match?'Pass':'Fix';
+      row.querySelector('td')!.textContent=results[i].value;
+    });
+    return passed;
+  }
+  let started=false,finished=false;
+  panel.addEventListener('change',()=>{
+    const score=renderMap();
+    const track=(window as Window & {gtag?:(...args:string[])=>void}).gtag;
+    if(!started){started=true;track?.('event','mapping_try')}
+    if(score===3&&!finished){finished=true;track?.('event','mapping_solved')}
+  });
+  renderMap();
+  zip.disabled=qty.disabled=false;
+  window.addEventListener('pageshow',renderMap);
+</script>
+<style>
+  #order-map ~ :global(table :is(th,td)){white-space:normal;text-align:left;vertical-align:top}
+  #order-map ~ :global(table th:first-child){width:38%}
+  #order-map ~ :global(pre){padding:16px;border-radius:14px;font-size:.94rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+  #order-map{background:white;border:1px solid var(--border);border-radius:20px;padding:clamp(14px,3vw,26px);margin:22px 0;color:var(--text);font-variant-numeric:tabular-nums}
+  #order-map h2{margin:0 0 10px;font-size:clamp(1.32rem,3vw,1.68rem);letter-spacing:-.035em;line-height:1.16}
+  #order-map p{margin:0 0 14px;font-size:1rem;line-height:1.5}
+  .rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .rules label{min-width:0;font-weight:700;font-size:.97rem}
+  .rules select{display:block;width:100%;height:46px;border-radius:9px;padding:0 8px;margin-top:4px;background:white;border:1px solid #749186;color:var(--text);font:600 1rem 'DM Sans',sans-serif}
+  .feedback{background:#123b32;color:white;line-height:1.45;font-size:1rem;border-radius:14px;margin-top:16px;padding:14px 16px}
+  .feedback strong{display:block;font-size:1.25rem;letter-spacing:-.02em;color:#ffdc7a;margin-bottom:3px}
+  #order-map table{display:table;width:100%;font-size:1rem;margin:10px 0;border-collapse:collapse;white-space:normal}
+  #order-map :is(th,td){padding:9px 2px;text-align:left;background:none;border:none;border-bottom:1px solid var(--border);color:var(--text);line-height:1.4;white-space:normal}
+  #order-map tr>:last-child{text-align:right}
+  #order-map [data-pass=false]{color:#a04121}
+  #order-map [data-pass=true]{color:var(--accent)}
+  #order-map summary{cursor:pointer;color:var(--accent);font-size:1rem;font-weight:700;padding:10px 0;line-height:1.5}
+  #order-map ul{font-size:1rem;margin:0 0 4px}
+  @media(max-width:540px){.rules{grid-template-columns:minmax(0,1fr)}#order-map table{font-size:.94rem}}
+</style>

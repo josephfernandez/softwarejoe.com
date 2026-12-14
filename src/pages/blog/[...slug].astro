@@ -5,6 +5,7 @@ import BudgetExport from '../../components/BudgetExport.astro';
 import AppCost from '../../components/AppCost.astro';
 import TokenCounter from '../../components/TokenCounter.astro';
 import ProductBrief from '../../components/ProductBrief.astro';
+import DataMapping from '../../components/DataMapping.astro';
 import MonthPlan from '../../components/MonthPlan.astro';
 import WorkYear from '../../components/WorkYear.astro';
 import Acceptance from '../../components/Acceptance.astro';
@@ -77,6 +78,7 @@ const followUp=(Object.keys(tests) as Kind[]).find(k=>tests[k].slug===post.id);
   {post.id === 'prd-template' && <ProductBrief />}
   {post.id === 'minimum-viable-product' && <MvpTrial />}
   {post.id === 'how-much-does-it-cost-to-make-an-app' && <AppCost />}
+  {post.id === 'data-mapping' && <DataMapping />}
   <Content />
   {post.id === 'how-much-does-custom-software-cost' && <BudgetExport />}
   {post.id === 'what-is-a-token-in-ai' && <FormatStudy />}

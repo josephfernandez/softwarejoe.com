@@ -109,6 +109,8 @@ const cases={
   'workflow automation services':'/workflow-automation-consulting/',
   'api integration services':'/api-integration-services/',
   'custom integration cost':'/blog/how-much-does-custom-software-cost/',
+  'data mapping template':'/blog/data-mapping/',
+  'field mapping':'/blog/data-mapping/',
   'how much does custom software cost':'/blog/how-much-does-custom-software-cost/',
   'chatbots':'/blog/ai-chatbot-for-small-business/',
   'get a quote':'/#book',

@@ -42,6 +42,7 @@ const pages = [
   ['/quote-automation/', 'Service', 'Automate quotes and estimates', 'quote automation services bids pricing'],
 ];
 const extras: Record<string,string> = {
+  'data-mapping': 'field mapping example source target transformation API data map spreadsheet xlsx shipping ZIP',
   'how-to-use-ai-in-your-business': 'chatgpt for small business AI prompts for small business customer service email templates draft reply test scorecard',
   'workflow-automation': 'workflow automation examples template map design trigger reminders personal tests',
   'what-is-a-token-in-ai': 'AI tokens calculator counter tokenizer count GPT emoji words prompt length token IDs cl100k_base o200k_base text encodings csv vs json token counts tables formats tiktoken',

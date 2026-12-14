@@ -1,5 +1,7 @@
 // First release timestamps. Keep the permalink and date stable when editing a tool.
 const releases = [
+  ['2026-12-14T08:25:00-08:00', 'blog/data-mapping', 'Work', 'Map fields between two apps',
+   'Catch a shipping mistake in three orders. Download a field map and a test sheet in Excel.'],
   ['2026-12-14T02:13:00-08:00', 'time-zone-converter', 'Work', 'Compare meeting times across cities',
    'Check 12 weekly calls for clock changes. Copy both local times and print the hour-by-hour chart.'],
   ['2026-12-14T01:21:00-08:00', 'chatbot-builder', 'Work', 'Build a website chatbot',
