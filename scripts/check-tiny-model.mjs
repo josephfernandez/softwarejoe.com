@@ -1,5 +1,34 @@
 import assert from 'node:assert/strict';
 import {train,draw,starter,examples,words} from '../src/lib/tiny-language-model.mjs';
+import {readFileSync} from 'node:fs';
+import {traceReply} from '../src/lib/reply.mjs';
+const guide=readFileSync('dist/blog/how-does-ai-work/index.html','utf8');
+const lines=[...guide.matchAll(/data-copies="(\d+)"[^>]*>[^]*?<span[^>]*>([^<]+)<\/span>/g)]
+  .flatMap(([,copies,message])=>Array(+copies).fill(message));
+assert.equal(lines.length,7);
+for(const data of [lines, [...lines].reverse()]){
+  const short=traceReply(data.join('\n'),2),long=traceReply(data.join('\n'),5);
+  for(const result of [short,long]){
+    assert.equal(result[0].context,'Your cabinets');
+    assert.deepEqual(result.slice(0,3).map(r=>r.word),['will','arrive','on']);
+    for (const step of result){
+      assert.equal(step.lines.length,step.count);
+      for(const line of step.lines)assert(data[line].toLowerCase().includes((step.context+' '+step.word).toLowerCase()));
+    }
+  }
+  assert.deepEqual(short.map(r=>[r.count,r.total]),[[2,3],[2,2],[6,6],[4,7]]);
+  assert.deepEqual(long.map(r=>[r.count,r.total]),[[2,3],[2,2],[2,2],[2,2]]);
+  assert.equal(short[3].prompt,'Your cabinets will arrive on Friday');
+  assert.equal(short[3].before,'Your cabinets will');
+  assert.equal(short[3].seen,false);
+  assert.equal(long[3].prompt,'Your cabinets will arrive on Monday');
+  assert.equal(long[3].before,'');
+  assert.equal(long[3].seen,true);
+}
+const chatbot=readFileSync('dist/blog/ai-chatbot-for-small-business/index.html','utf8');
+assert(chatbot.includes('href="/blog/how-does-ai-work/#how-can-a-chatbot-invent-a-delivery-date"'));
+assert(guide.includes('id="how-can-a-chatbot-invent-a-delivery-date"'));
+console.log('All eight prediction steps and source matches verified in both message orders.');
 const sample=examples.join('\n');
 const model=train(sample,starter,4);
 assert.deepEqual(model.choices.map(c=>[c.word,c.n]),[['rock',2],['cheese',1]]);

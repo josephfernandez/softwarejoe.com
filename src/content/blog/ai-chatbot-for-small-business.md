@@ -34,7 +34,7 @@ Imagine a cabinet shop in Oxnard. Its inbox fills up with three types of message
 
 - **“Do you serve Ventura?”** Put the service area on the contact page. A short list may settle this for everyone.
 - **“Do I need to empty the cabinets before a visit?”** If the answer depends on the type of visit, a chatbot can ask which service the customer booked, then use the shop’s instructions.
-- **“Will my cabinets arrive by Friday?”** The answer depends on a specific order. If the assistant can’t verify it, collect a callback request and route it to the office.
+- **“Will my cabinets arrive by Friday?”** [Watch a chatbot invent a delivery date](/blog/how-does-ai-work/#how-can-a-chatbot-invent-a-delivery-date) from seven old messages. If the assistant can’t verify the customer’s order, collect a callback request and route it to the office.
 
 Start on one page, with one job. If you already pay for a support or booking tool, check what it can do before adding another subscription. Keep a visible way to contact a person.
 

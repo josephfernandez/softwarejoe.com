@@ -1,6 +1,6 @@
 ---
 title: "How Does AI Work? Train a Tiny Language Model"
-description: "Make a computer predict what the Moon is made of. Change eight lines of text, draw the next word and see how an unlikely answer becomes the favorite."
+description: "Train a tiny language model on eight lines of text, then see how a chatbot invents a delivery date. Try both AI experiments in your browser."
 focusKeyword: "how does AI work"
 publishDate: 2026-12-13
 ---
@@ -31,17 +31,57 @@ The ordinary display picks the most frequent answer, breaking ties in favor of t
 
 ## How does generative AI work beyond this example?
 
-A text generator can repeat the prediction step. It picks a token, adds it to the conversation and predicts another token. A token can be a whole word, a piece of a word or punctuation. [Count the tokens in a slice of pizza](/blog/what-is-a-token-in-ai/) to see how the split works. This experiment stops after one word so you can inspect the choice.
+A text generator can repeat the prediction step. It picks a token, adds it to the conversation and predicts another token. A token can be a whole word, part of a word or punctuation. [Count the tokens in a slice of pizza](/blog/what-is-a-token-in-ai/) to see how the split works.
 
-Modern language models learn large sets of numerical parameters during training. A mechanism called **attention** lets a model weigh connections between tokens in its context. That helps it use clues much farther back than the four words in this demo. It can also produce continuations for phrases it never saw together in training.
+## How can a chatbot invent a delivery date?
 
-Here’s where the comparison breaks down. Give this model the prompt “A comet is made of” with four words of context. It finds no match and shows a question mark. A modern model might produce a fluent explanation. Checking that explanation against a reliable source is a separate step.
+A customer asks, “Will my cabinets arrive by Friday?” I gave the little model seven made-up delivery messages. **None says the cabinets will arrive on Friday.** At each step it adds the most frequent next word. Try building the reply, then switch from two words of context to five.
+
+<section id="chat-reply" aria-label="Predict a delivery message">
+  <div id="reply-demo" hidden>
+    <div class="reply-display" role="status" aria-atomic="true">
+      <small id="reply-step"></small>
+      <div id="reply-words"></div>
+      <div id="reply-reason"></div>
+      <div id="reply-outcome"></div>
+    </div>
+    <div class="reply-actions">
+      <button type="button" id="reply-next">Next word</button>
+      <button type="button" id="reply-back">Back</button>
+    </div>
+    <div class="reply-actions">
+      <span id="reply-memory"></span>
+      <button type="button" id="reply-depth">Use 5 words</button>
+    </div>
+  </div>
+  <details>
+    <summary>See all seven training messages</summary>
+    <ul>
+      <li data-copies="2"><b>2×</b> <span>Your cabinets will arrive on Monday.</span></li>
+      <li data-copies="1"><b>1×</b> <span>Your cabinets may arrive on Tuesday.</span></li>
+      <li data-copies="4"><b>4×</b> <span>Your tiles will arrive on Friday.</span></li>
+    </ul>
+    <p>Repeated messages count each time. <span id="reply-key" hidden>Marked messages supplied the last word.</span></p>
+  </details>
+</section>
+
+With two words of context, the last prediction uses only **arrive on**. Four of the seven matches end in Friday. All four are about tiles. With five words, the model sees **Your cabinets will arrive on**. Both matches end in Monday.
+
+The model learned something about old messages. It has no information about this customer’s order. I’d have the [shop’s chatbot](/blog/ai-chatbot-for-small-business/#how-small-businesses-can-use-chatbots-affordably) check the order record or ask dispatch before giving a date.
+
+## How do large language models work?
+
+During training, a large language model (LLM) makes predictions on examples and adjusts numerical weights to reduce its errors. When you ask a question, the model uses those learned weights to calculate probabilities for the next token. Each token it generates becomes part of the input for the next step.
+
+In a transformer, **attention** helps the model use connections between tokens in its context. A word like “cabinets” can influence a prediction much farther along in the sentence. Our counting model needs an exact match for the last few words. A transformer can generate text for combinations it never saw together in training.
+
+Try the [Moon experiment](#moon-lab) again. Give it the prompt “A comet is made of” with four words of context. It finds no match and shows a question mark. A modern model might produce a fluent explanation. Checking that explanation against a reliable source is a separate step.
 
 ## Look inside the code
 
 This is an unsmoothed **n-gram language model**. It lowercases the text and counts each occurrence of the selected context followed by a word, including repetitions on the same line. A newline starts a fresh example. It ignores punctuation except for apostrophes inside words. Unseen endings get no probability. Use the fractions for exact results because the displayed percentages are rounded.
 
-[Read the small JavaScript model](https://github.com/josephfernandez/softwarejoe.com/blob/master/src/lib/tiny-language-model.mjs) or [inspect the checks for 4,913 distributions](https://github.com/josephfernandez/softwarejoe.com/blob/master/scripts/check-tiny-model.mjs). For more background, see Jurafsky and Martin’s [chapter on n-gram language models](https://web.stanford.edu/~jurafsky/slp3/3.pdf) and Google’s [illustrated guide to transformers](https://developers.google.com/machine-learning/crash-course/llm/transformers).
+[Read the small JavaScript model](https://github.com/josephfernandez/softwarejoe.com/blob/master/src/lib/tiny-language-model.mjs), [follow the four prediction steps](https://github.com/josephfernandez/softwarejoe.com/blob/master/src/lib/reply.mjs) or [inspect the checks for 4,913 distributions](https://github.com/josephfernandez/softwarejoe.com/blob/master/scripts/check-tiny-model.mjs). For more background, see Jurafsky and Martin’s [chapter on n-gram language models](https://web.stanford.edu/~jurafsky/slp3/3.pdf) and Google’s [illustrated guide to transformers](https://developers.google.com/machine-learning/crash-course/llm/transformers).
 
 ## What else can go wrong?
 
