@@ -20,7 +20,7 @@ Getting bids? [Start with my software quote request template](#how-to-request-a-
 
 Choose a project and change any value. Count planning and design in core hours. Include hosting, subscriptions and support in monthly costs.
 
-Pricing software by the user? Five Google Workspace Business Starter accounts at the US annual list rate cost $35 a month, or $420 for a full year. If your team changes size, [compare annual and flexible subscription costs](/google-workspace-pricing/). Include only new costs the project adds.
+Pricing software by the user? Five Google Workspace Business Starter accounts at the US annual list rate cost $35 a month, or $420 for a full year. For seasonal staff, [watch how hiring dates change the bill](/google-workspace-annual-vs-flexible/) or [calculate your own subscription costs](/google-workspace-pricing/). Include only new costs the project adds.
 
 <section id="software-estimate" class="guide-tool" aria-label="Project cost worksheet">
   <div class="budget-controls" hidden>
