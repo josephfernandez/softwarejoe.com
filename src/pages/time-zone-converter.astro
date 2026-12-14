@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ToolLoading from '../components/ToolLoading.astro';
 import ToolTrail from '../components/ToolTrail.astro';
+import EventTime from '../components/EventTime.astro';
 import OfficeYear from '../components/OfficeYear.astro';
 import {officeStudy} from '../studies';
 import ReferenceChart from '../components/ReferenceChart.astro';
@@ -76,6 +77,7 @@ const examples = [
       <p role="alert" class="warning" id="error"></p>
       <p role="status" id="device" hidden></p>
       <div id="output">
+        <a id="back-event" href="#event-time" hidden>Back to your event ↓</a>
         <div role="status" aria-atomic="true">
           <div class="pair">
             {['first','second'].map(key=><div>
@@ -128,6 +130,7 @@ const examples = [
           </div>
           <small>Hours apply every day, including weekends. I skip calls that cross a clock change or touch a repeated hour. Check holidays and everyone’s calendar before booking.</small>
         </details>
+        <EventTime/>
         <details id="hours">
           <summary>Hourly time zone conversion chart</summary>
           <div class="actions">
@@ -209,7 +212,7 @@ const examples = [
       <p id="coasts">For a half-hour call between two 9-to-5 offices, the last start is <strong>1:30 PM Pacific or 4:30 PM Eastern</strong>. <a href="#coasts" id="coast-example" hidden>Try the two offices</a></p>
       <p>Open <strong>Find shared working hours</strong> to check a different schedule. Choose a start and select <strong>Use time</strong> to see all 12 dates grouped by local time. Shared links include the start and selected cities. Your office hours stay in this tab.</p>
       <p>Enter the date and time in the first city. The converter finds that instant in UTC and displays it on both clocks. Swap cities to keep the same instant and plan from the other side.</p>
-      <p>Use <strong>Copy link</strong> to share the selected time and all the cities. Anyone with the link can open it and see the same instant on their own clock.</p>
+      <p>Use <strong>Copy link</strong> to share a comparison of all the cities. For a webinar, <a href="#event-time">create an event time link</a> or put the local time widget on your site. A guest in Mumbai sees 11:30 PM for a <a href="/embed/event-time/#start=1804528800&amp;host=America%2FNew_York&amp;minutes=60&amp;title=Product+demo" target="_blank" rel="noopener noreferrer">1 PM New York demo on March 8, 2027</a>. The same 1 PM start on March 15 is 10:30 PM in Mumbai.</p>
       <p>For weekly calls, I check that same local time on 12 dates, starting with the one you picked. If a clock skips an hour or repeats it, check the invitation before you schedule that week. The hourly chart shows both readings of a repeated hour with their UTC offsets.</p>
       <p>Calculations use your browser’s time zone data and <a href="/time-libraries.txt">Temporal</a>. The planner checks source dates from 1970 through 2099. Future rules can change. <a href="https://github.com/josephfernandez/softwarejoe.com/blob/master/src/lib/zone-converter.mjs">Read the code</a>.</p>
       <p>Have a departure and arrival time? <a href="/time-duration-calculator/">Calculate the flight duration</a>. For shifts and payroll, <a href="/time-to-decimal/#chart">convert minutes to decimal hours</a>.</p>
@@ -223,6 +226,8 @@ const examples = [
 </script>
 <style>
   .places,.when{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:12px}
+  #back-event{display:inline-flex;align-items:center;min-height:44px;margin-top:4px}
+  @media print{#back-event{display:none}}
   .place{min-width:0}
   .place>div{display:flex;margin-top:4px;gap:5px}
   .place select{margin:0}

@@ -31,12 +31,12 @@ function fold(line){
 
 // A separate UTC event for each verified occurrence avoids relying on
 // importing apps to agree on recurrence rules or time zone identifiers.
-export function meetingCalendar(instants,minutes,names,now,uid){
+export function meetingCalendar(instants,minutes,names,now,uid,summary){
   if(![1,12].includes(instants.length)||!instants.every((s,i)=>Number.isSafeInteger(s)&&(!i||s>instants[i-1]))||
       ![15,30,45,60,90].includes(minutes)||!/^[a-zA-Z0-9-]{1,48}$/.test(uid))
     throw new RangeError('Choose a valid meeting');
   const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Software Joe//Meeting Planner//EN'];
-  const title='Meeting - '+escapeText(names.join(' / '));
+  const title=escapeText(summary??('Meeting - '+names.join(' / ')));
   instants.forEach((second,i)=>{
     lines.push('BEGIN:VEVENT','UID:'+uid+'-'+i+'@softwarejoe.com','DTSTAMP:'+stamp(now),
       'DTSTART:'+stamp(second*1000),'DTEND:'+stamp((second+minutes*60)*1000),

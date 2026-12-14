@@ -114,6 +114,8 @@ const cases={
   'custom startup software':'/blog/custom-software-for-startups/',
   'printable India time chart':'/time-zone-converter/#zone-chart',
   'google workspace business starter':'/google-workspace-pricing/',
+  'event time announcer':'/time-zone-converter/#event-time',
+  'time zone widget':'/time-zone-converter/#event-time',
   'workspace video':'/google-workspace-annual-vs-flexible/',
   'annual vs flexible':'/google-workspace-annual-vs-flexible/',
   'google workspace cost per user':'/google-workspace-pricing/',

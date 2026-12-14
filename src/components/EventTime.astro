@@ -1,0 +1,37 @@
+---
+import {eventLengths} from '../lib/event-time.mjs';
+---
+<details id="event-time">
+  <summary>Share an event in local time</summary>
+  <p>Share one meeting or webinar. Guests see the start in their time zone and can save a calendar file. Use the first city above as the host.</p>
+  <div class="fields">
+    <label>Public event title (optional)<input id="event-title" autocomplete="off" placeholder="Meeting" maxlength="52" aria-describedby="event-privacy"/></label>
+    <label>Duration<select id="event-length">{eventLengths.map(n=><option value={n} selected={n===30}>{n} minutes</option>)}</select></label>
+  </div>
+  <small id="event-privacy">Anyone with the link can read the title and schedule. Leave out private details. If you change the time, send a new link.</small>
+  <div class="example">
+    <strong id="event-start"></strong>
+    <a href="#converter" id="edit-start">Change start</a>
+  </div>
+  <div class="actions">
+    <button id="event-copy" class="primary">Copy event link</button>
+    <button id="event-embed">Copy embed code</button>
+    <a id="event-preview" target="_blank" rel="noopener noreferrer">Preview ↗</a>
+  </div>
+  <p id="event-message" role="status"></p>
+  <textarea id="event-manual" hidden readonly rows="4" aria-label="Copy this event link or code manually"></textarea>
+</details>
+<style>
+  details{border-top:1px solid var(--border);margin-top:18px;scroll-margin-top:94px}
+  summary{font-weight:750;color:var(--accent);cursor:pointer;padding-top:15px}
+  .fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(154px,1fr);gap:12px}
+  #event-time p{margin:10px 0;font-size:1rem}
+  #event-time select{padding-inline:7px}
+  small{display:block;color:var(--text-muted);margin-top:10px;line-height:1.48}
+  .example{display:flex;gap:8px 20px;align-items:center;flex-wrap:wrap;margin:16px 0;padding:14px;background:#f1f6ef;border-radius:12px}
+  a{display:inline-flex;align-items:center;min-height:40px}
+  #event-message:empty{display:none}
+  #event-manual{overflow-wrap:anywhere}
+  @media(max-width:540px){.fields{grid-template-columns:1fr}}
+  @media print{details{display:none!important}}
+</style>

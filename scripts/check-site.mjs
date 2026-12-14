@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {eventPath,readEvent} from '../src/lib/event-time.mjs';
 import {nextSteps} from '../src/lib/next-steps.mjs';
 import assert from 'node:assert/strict';
 
@@ -87,7 +88,8 @@ for (const file of fs.readdirSync('dist', {recursive:true}).filter(x=>x.endsWith
     if(target.origin!==base) continue;
     const file = target.pathname+(target.pathname.endsWith('/')?'index.html':'');
     assert(fs.existsSync(path.join('dist',file)),'missing link '+target+' from '+url);
-    if(target.hash) assert(read(file).includes('id="'+target.hash.slice(1)+'"'),'broken fragment '+target+' from '+url);
+    if(target.pathname===eventPath) assert(readEvent(target.hash),'invalid event time link from '+url);
+    else if(target.hash) assert(read(file).includes('id="'+target.hash.slice(1)+'"'),'broken fragment '+target+' from '+url);
     edges.push(target.pathname);
   }
   pages.set(url.pathname, edges);

@@ -1,0 +1,90 @@
+---
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="robots" content="noindex"/>
+  <meta name="referrer" content="no-referrer"/>
+  <title>Event in your local time | Software Joe</title>
+</head>
+<body>
+  <main>
+    <p id="status" role="status">Enable JavaScript to see this event in your time zone.</p>
+    <section hidden id="event">
+      <header><span>Event time</span><span id="duration"></span></header>
+      <h1 id="title" dir="auto"></h1>
+      <div class="local">
+        <span id="zone"></span>
+        <b id="date"></b>
+        <strong id="interval"></strong>
+        <span id="ends"></span>
+      </div>
+      <p id="original"></p>
+      <button id="save">Save calendar file (.ics)</button>
+      <small>One event. No invitations sent.</small>
+    </section>
+    <a href="/time-zone-converter/#event-time" target="_blank" rel="nofollow noreferrer noopener">Create a time link with Software Joe ↗</a>
+  </main>
+</body>
+</html>
+<script>
+  import {eventFile,eventReading,readEvent} from '../../lib/event-time.mjs';
+  const el=(id:string)=>document.getElementById(id)!;
+  const status=el('status');
+  function render(){
+    const item=readEvent(location.hash);
+    el('event').hidden=true;
+    el('save').onclick=null;
+    status.hidden=false;
+    status.textContent='This event link is incomplete or unsupported. Ask the organizer for a new link.';
+    if(!item)return;
+    try{
+      const zone=Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if(!zone)throw new Error('Missing time zone');
+      const here=eventReading(item,zone),host=eventReading(item,item.host);
+      el('title').textContent=item.title||'Meeting';
+      el('duration').textContent=item.minutes+' minutes';
+      el('zone').textContent=['Your device',here.zone,here.offset].filter(Boolean).join(' · ');
+      el('date').textContent=here.date;
+      el('interval').textContent=here.start+(here.next?'':' – '+here.end);
+      el('ends').textContent=here.next?'Ends '+here.next+' at '+here.end:'';
+      el('original').textContent=['Host start',host.zone,host.date,host.start,host.offset].filter(Boolean).join(' · ');
+      status.hidden=true;
+      el('event').hidden=false;
+      el('save').onclick=()=>{
+        const link=document.createElement('a');
+        link.download='event-'+new Date(item.seconds*1000).toISOString().slice(0,10)+'.ics';
+        link.href=URL.createObjectURL(new Blob([eventFile(item,Date.now())],{type:'text/calendar;charset=utf-8'}));
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+      };
+    }catch{
+      status.textContent='Your device time zone could not be read. Check the time with the organizer.';
+    }
+  }
+  render();
+  window.addEventListener('hashchange',render);
+</script>
+<style is:global>
+  *{box-sizing:border-box}
+  html,body{margin:0;font:16px/1.42 system-ui,sans-serif;color:#123b32}
+  body{background:#fffbf3;display:grid;min-height:100svh;align-items:center}
+  main{background:#fff;border:1px solid #c7d7cc;border-radius:20px;padding:clamp(12px,4vw,22px);width:min(100%,520px);margin:auto;overflow-wrap:anywhere}
+  header{display:flex;justify-content:space-between;color:#14624a;font-weight:650;font-size:.93rem;gap:5px;flex-wrap:wrap}
+  h1{font-size:clamp(1.22rem,5.7vw,1.66rem);letter-spacing:-.04em;line-height:1.14;margin:8px 0 14px}
+  .local{background:#103c32;color:#fff;padding:14px 16px;border-radius:14px}
+  .local span{color:#d9f1e6;font-size:.93rem}
+  b,strong{display:block}
+  b{margin-top:6px;font-size:1.05rem}
+  strong{font-size:clamp(1.25rem,6vw,1.78rem);letter-spacing:-.04em;color:#ffda78;line-height:1.22}
+  p{font-size:.94rem;margin:12px 0}
+  button,a{min-height:44px;font-weight:650;cursor:pointer}
+  button{color:white;background:#07654f;border-radius:26px;border:0;font-family:inherit;font-size:1rem;padding:10px 16px}
+  small{display:block;margin-top:6px;color:#48635a}
+  a{display:flex;align-items:center;color:#06624d;text-underline-offset:4px;font-size:.91rem;margin-top:4px}
+  :focus-visible{outline:3px solid #b54e00;outline-offset:3px}
+</style>

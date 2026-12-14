@@ -3,6 +3,7 @@ import {hourlyRows,hourlyCSV} from './zone-chart.mjs';
 import {convert,weekly,clock,inZone} from './zone-converter.mjs';
 import {meetingOptions,meetingCalendar} from './team-meeting.mjs';
 import {span} from './duration.mjs';
+import {eventComposer} from './event-compose.mjs';
 import {meetingHash,readMeeting} from './zone-link.mjs';
 
 const el=id=>document.getElementById(id);
@@ -51,6 +52,7 @@ function track(action){
   window.gtag?.('event','zone_'+action);
 }
 
+const updateEvent=eventComposer(track);
 const panel=el('overlap'),slots=el('slots'),planDate=el('plan-date');
 const boundaries=['home-start','home-end','away-start','away-end'];
 const minutesLabel=m=>m===1440?'Midnight':reading({hour:Math.floor(m/60),minute:Math.floor(m%60),second:Math.round(m*60)%60});
@@ -248,8 +250,10 @@ function render(interacted=false){
   text('error',result.error||'');
   el('output').hidden=!!result.error;
   el('swap').disabled=!!result.error||result.target.year<1970||result.target.year>2099||!!result.target.second;
-  if(result.error)return;
+  if(result.error){updateEvent(null);return;}
   const {source,target,difference}=result;
+  updateEvent({seconds:source.epochMilliseconds/1000,host:from.value,
+    description:city(from.value)+' · '+day(source)+' · '+reading(source)+' (UTC'+source.offset+')'});
   const output=[];
   for(const [prefix,t,z] of [['first',source,from.value],['second',target,to.value]]){
     text(prefix+'-city',city(z));
@@ -405,6 +409,12 @@ el('print').onclick=()=>{track('print');window.print();};
 // Reject unsupported zones instead of silently changing a shared appointment.
 const supported=new Set(Array.from(from.options,o=>o.value));
 function openMeeting(){
+  if(location.hash==='#event-time'){
+    if(!result)now();
+    el('event-time').open=true;
+    (result.error?el('converter'):el('event-time')).scrollIntoView({behavior:'instant'});
+    return;
+  }
   if(['#overlap','#coasts','#pacific-call'].includes(location.hash)){
     if(location.hash!=='#overlap'){
       clearOffices();
