@@ -1,18 +1,41 @@
-import {price} from './pricing.mjs';
+import {price,discountCheck} from './pricing.mjs';
 const el=id=>document.getElementById(id);
 const cash=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
 const percentage=n=>n.toLocaleString('en-US',{maximumFractionDigits:2})+'%';
-let tracked=false;
+let tracked=false, checked=false;
+function compare(result,track) {
+  const panel = el('check');
+  panel.hidden = !!result.error;
+  el('print').disabled = !!result.error;
+  if (panel.hidden || !panel.open) return;
+  const test = discountCheck(result,el('discount').value,el('minimum').value);
+  el('discount-error').textContent = test.error || '';
+  el('comparison').hidden = el('print').disabled = !!test.error;
+  if (test.error) return;
+  const verdict = test.meets ? 'Meets your minimum.' : 'Below your minimum.';
+  el('verdict').textContent = verdict+' At '+cash(test.price)+', the gross '+
+    (test.profit<0?'loss':'profit')+' is '+cash(Math.abs(test.profit))+' and the margin is '+percentage(test.margin)+'.'+
+    (!test.meets && test.margin===Number(el('minimum').value) ? ' The displayed percentage rounds up. The exact margin falls short.' : '');
+  el('limit').textContent = 'The minimum price is '+cash(test.minimum)+'. '+(test.room<0 ?
+    'The original price is already '+cash(-test.room)+' short.' :
+    'You can take up to '+cash(test.room)+' off each unit.');
+  el('volume').textContent = result.profit<=0 ? 'The original price earns no gross profit.' :
+    test.units===null ? 'No number of discounted sales can match the original gross profit.' :
+    'At the same cost per unit, sell '+test.units.toLocaleString('en-US')+' units at this price to match the gross profit on 100 at full price.';
+  if(track&&!checked){checked=true;window.gtag?.('event','margin_discount_checked')}
+}
 function render(track=false){
-  if(track)el('shelves').hidden=true;
-  const mode=el('mode').value, job=el('source').value==='job';
+  if(track)el('shelves').hidden=el('batch').hidden=true;
+  const mode=el('mode').value, job=el('source').checked;
   el('job').hidden=!job;
   el('direct').hidden=job;
   for(const label of document.querySelectorAll('[data-mode]'))label.hidden=label.dataset.mode!==mode;
   const result=price({cost:el('cost').value,mode,value:el(mode).value,job:job?
     Object.fromEntries(['hours','rate','materials','other'].map(k=>[k,el(k).value])):null});
   el('error').textContent=result.error||'';
-  el('answer').hidden=el('print').disabled=!!result.error;
+  el('answer').hidden=!!result.error;
+  el('answer').classList.toggle('is-price',mode!=='sale');
+  compare(result,track);
   if(result.error)return;
   const loss=result.profit<0;
   el('gain').querySelector('span').textContent=loss?'Gross loss':'Gross profit';
@@ -27,25 +50,40 @@ function render(track=false){
   el('note').textContent=(job?'Labor costs '+cash(result.labor)+'. ':'')+
     ({markup:'The price includes the markup, rounded to the nearest cent.',
       margin:'The price rounds up if needed to meet your target margin.',
-      sale:loss?'The quote falls short of your costs by '+cash(-result.profit)+'.':'The percentages use the selling price you entered.'})[mode];
+      sale:loss?'The quote falls short of your costs by '+cash(-result.profit)+'.':'Gross margin = '+cash(result.profit)+' ÷ '+cash(result.price)+' × 100 = '+percentage(result.margin)+'.'})[mode];
   if(track&&!tracked){tracked=true;window.gtag?.('event','markup_calculator_used')}
 }
 function reset(example){
-  el('shelves').hidden=true;
-  for(const input of el('controls').querySelectorAll('input'))input.value=input.defaultValue;
-  el('source').value=example?'job':'total';
-  el('mode').value=example?'margin':'markup';
+  el('shelves').hidden=el('batch').hidden=true;
+  for(const input of document.querySelectorAll('#pricing input[type=text]'))input.value=input.defaultValue;
+  el('source').checked=example;
+  el('mode').value=example?'margin':'sale';
+  el('check').open=false;
   render(example);
 }
+function preset(scroll=false){
+  if(!['#shelves','#batch'].includes(location.hash))return;
+  const job=location.hash==='#shelves';
+  reset(false);
+  el(job?'shelves':'batch').hidden=false;
+  el('source').checked=job;
+  el('sale').value=job?'360':'45';
+  if(!job)el('cost').value='36';
+  el('check').open=!job;
+  render();
+  if(scroll)el(job?'shelves':'batch').scrollIntoView({block:'start',behavior:'instant'});
+}
 el('controls').addEventListener('input',()=>render(true));
+el('check').addEventListener('toggle',()=>render());
+el('check').addEventListener('input',()=>render(true));
 el('sample').onclick=()=>reset(true);
 el('reset').onclick=()=>reset(false);
 el('print').onclick=()=>{window.gtag?.('event','markup_print');window.print()};
 el('controls').hidden=el('buttons').hidden=false;
-if(location.hash==='#shelves'){
-  el('source').value='job';
-  el('mode').value='sale';
-  el('sale').value='360';
-}
+preset();
 render();
 window.addEventListener('pageshow',()=>render());
+window.addEventListener('hashchange',()=>preset(true));
+document.querySelector('a[href="#batch"]').onclick=()=>{
+  if(location.hash==='#batch')preset(true);
+};

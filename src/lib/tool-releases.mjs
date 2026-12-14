@@ -25,7 +25,7 @@ const releases = [
   ['2026-12-13T14:21:37-08:00', 'business-days-calculator', 'Work', 'Count the working days until a deadline',
    'Choose your working week and holidays, or enter a start date and the number of workdays you need.'],
   ['2026-12-13T14:21:37-08:00', 'markup-calculator', 'Work', 'Check the margin in a quote',
-   'An $80 job with a 25% markup sells for $100. See why the gross margin is 20%, then try your own costs.'],
+   'Enter a cost and selling price. Check gross margin, markup and how many extra sales it takes to cover a discount.'],
   ['2026-12-13T14:10:30-08:00', 'time-card-calculator', 'Work', 'Add up a week of shifts',
    'Enter start times, end times and breaks. Save your time card and reuse the schedule for another week.'],
   ['2026-12-13T14:10:30-08:00', 'time-to-decimal', 'Work', 'Convert hours and minutes to decimals',

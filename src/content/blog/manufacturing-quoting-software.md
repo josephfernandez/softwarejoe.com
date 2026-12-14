@@ -27,9 +27,9 @@ The calculator rounds each batch total to cents before dividing by quantity. It 
 
 ## Check the selling price on the 10-piece batch
 
-Enter $36 in the [markup calculator](/markup-calculator/). A 25% markup adds $9 to each piece, so the customer pays $45. The $9 accounts for 20% of that sale.
+Choose “Markup on cost” in the [markup calculator](/markup-calculator/) and enter $36. A 25% markup adds $9 to each piece, so the customer pays $45. The $9 accounts for 20% of that sale.
 
-Now ask the vendor for a 25% gross margin. The same $36 has to cover 75% of the sale, so the price is $36 ÷ 0.75, or $48. On ten pieces, that one setting changes the quote by $30. Check the label on the percentage field before saving a default for the whole shop.
+Now ask the vendor for a 25% gross margin. The same $36 has to cover 75% of the sale, so the price is $36 ÷ 0.75, or $48. On ten pieces, that one setting changes the quote by $30. Check the label on the percentage field before saving a default for the whole shop. If the buyer asks for 10% off the $45 price, [check the margin after the discount](/markup-calculator/#batch). Gross profit on ten parts drops from $90 to $45.
 
 ## Four questions for a quoting software demo
 

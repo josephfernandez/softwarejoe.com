@@ -35,3 +35,24 @@ export function price({cost,mode,value,job}){
   return {cost:Number(cents)/100,labor:job?Number(labor)/100:null,price:Number(sale)/100,profit:Number(profit)/100,
     markup:percent(profit,cents),margin:percent(profit,sale)};
 }
+
+// Round the discounted unit price once. Compare whole cents with the target
+// before rounding any displayed percentage.
+export function discountCheck(quote, discount, minimum) {
+  const off = decimal(discount);
+  if (off === null || off >= 10000n) return {error:'Enter a discount from 0% to 99.99%.'};
+  const floor = price({cost:quote.cost, mode:'margin', value:minimum});
+  if (floor.error) return {error:'Minimum margin: '+floor.error};
+  const cents = decimal(quote.price);
+  const reduced = round(cents*(10000n-off),10000n);
+  if (!reduced) return {error:'This discount rounds the price to zero. Try a smaller percentage.'};
+  const cost = decimal(quote.cost);
+  const profit = reduced-cost;
+  const baseline = cents-cost;
+  const minPrice = decimal(floor.price);
+  return {
+    price:Number(reduced)/100, profit:Number(profit)/100, margin:percent(profit,reduced),
+    minimum:floor.price, meets:reduced>=minPrice, room:Number(cents-minPrice)/100,
+    units:profit>0n ? Number((100n*baseline+profit-1n)/profit) : null
+  };
+}

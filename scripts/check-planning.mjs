@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { annual,calendar } from '../src/lib/calendar.mjs';
-import { price } from '../src/lib/pricing.mjs';
+import { price, discountCheck } from '../src/lib/pricing.mjs';
 
 const records=readFileSync(new URL('../public/weekday-counts.csv',import.meta.url),'utf8').trim().split(/\r?\n/).slice(1);
 const counts=[0,0,0];
@@ -43,3 +43,31 @@ for(const cost of [1,10,231,1056,84031])for(let n=0;n<10000;n++){
   assert((cents-1)*(10000-n)<cost*10000);
 }
 console.log('400 calendar years, observed dates, custom schedules, quote examples and 50,000 target price checks passed.');
+
+const cut=(cost,sale,off=10,minimum=15)=>discountCheck(test('sale',sale,cost),off,minimum);
+assert.deepEqual(cut(36,45),{price:40.5,profit:4.5,margin:11.11,minimum:42.36,meets:false,room:2.64,units:200});
+assert.equal(cut(36,42.35,0).meets,false);
+assert.equal(cut(360,423.52,0).margin,15);
+assert.equal(cut(360,423.52,0).meets,false);
+assert.equal(cut(360,423.53,0).meets,true);
+assert.equal(cut(36,42.36,0).meets,true);
+assert.equal(cut(80,100,20).units,null);
+assert.equal(cut(80,100,21).profit,-1);
+assert.equal(cut(80,90,0).room,-4.12);
+assert.equal(cut(0.01,0.03,50,0).price,.02);
+assert.equal(cut(1,2,1,0).units,103);
+for(const args of [[1,2,100],[1,2,0,100],[1,2,''],[1,2,-1],[.01,.01,51],[1,2,4,'x']])assert(cut(...args).error);
+for(const [cost,sale] of [[1,3],[223,480],[8000,10000],[339999999,622222222]])for(let d=0;d<10000;d++){
+  const check=cut(cost/100,sale/100,d/100);
+  const rounded=Math.floor((sale*(10000-d)+5000)/10000);
+  if(!rounded){assert(check.error);continue}
+  assert.equal(Math.round(check.price*100),rounded);
+  assert.equal(check.meets,rounded*85>=100*cost);
+  const gain=rounded-cost;
+  if(gain<=0)assert.equal(check.units,null);
+  else {
+    assert(check.units*gain>=100*(sale-cost));
+    assert((check.units-1)*gain<100*(sale-cost));
+  }
+}
+console.log('Discounts, gross profit, minimum margin and sales volume verified for 40,000 inputs.');

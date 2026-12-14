@@ -19,7 +19,7 @@ const pages = [
   ['/time-to-decimal/', 'Tool', 'Convert hours and minutes to decimals', 'time conversion chart minutes to decimal chart printable calculator hh mm decimal hours'],
   ['/timesheet-template/', 'Tool', 'Download a blank timesheet', 'time sheet template printable weekly biweekly excel pdf attendance work hours'],
   ['/contractor-estimate-template/', 'Tool', 'Make a contractor estimate', 'estimate template quote construction excel pdf printable'],
-  ['/markup-calculator/', 'Tool', 'Convert markup to gross margin', 'profit percentage pricing selling price calculator mark up'],
+  ['/markup-calculator/', 'Tool', 'Profit margin and markup calculator', 'gross percentage pricing selling price mark up discount job cost labor materials'],
   ['/automation-quiz/', 'Lesson', 'Test five AI and automation examples', 'quiz practice failures workshop slides'],
   ['/learn/', 'Lesson', 'Learn software engineering', 'practice code programming interactive examples quiz student beginners lessons'],
   ['/tools/', 'Tool', 'Browse all tools and templates', 'calculator calculators excel spreadsheets worksheets downloads free'],
