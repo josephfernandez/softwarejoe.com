@@ -1,0 +1,12 @@
+import { comparisons } from '../src/lib/adoption.mjs';
+
+// Only visitor-facing reference material. Keep design assets and social cards out.
+export const sitemapImages = new Map([
+  ['/blog/ai-adoption-business-tasks/', comparisons().map(row=>row.chart)],
+  ['/time-to-decimal/', ['/minutes-to-decimal-chart.png']],
+  ['/markup-calculator/', ['/markup-vs-margin-chart.png']],
+  ['/sql-join-visualizer/', ['/sql-joins-cheat-sheet.png']],
+  ['/time-card-calculator/', ['/form-previews/sample-time-card.png']],
+  ['/contractor-estimate-template/', ['/form-previews/contractor-estimate.png']],
+  ['/timesheet-template/', ['/form-previews/weekly-timesheet.png','/form-previews/biweekly-timesheet.png']]
+]);

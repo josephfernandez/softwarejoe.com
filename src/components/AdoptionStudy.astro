@@ -1,6 +1,11 @@
 ---
+import {readFileSync} from 'node:fs';
 import { comparisons } from '../lib/adoption.mjs';
-const rows = comparisons();
+const rows = comparisons().map(row=>({
+  ...row,
+  height:readFileSync('public'+row.chart).readUInt32BE(20),
+  alt:row.label+' · AI use for sales and marketing '+row.sales+'%, customer service '+row.service+'%. US Census survey, November 2025 to February 2026.'
+}));
 const groups = ['National','Sector','Employees'];
 const national = rows[0];
 ---
@@ -41,14 +46,20 @@ const national = rows[0];
     <a href="/ai-adoption-brief.pdf" data-cta="research_pdf">Read the two-page brief (PDF)</a>
     <a href="/ai-adoption-by-industry.csv" download data-cta="research_csv">Get all 27 comparisons (CSV)</a>
   </div>
+  <details id="chart-preview">
+    <summary>Preview chart for download</summary>
+    <a href={national.chart}>
+      <img src={national.chart} alt={national.alt} loading="lazy" decoding="async" width="1200" height={national.height} />
+    </a>
+  </details>
   {groups.slice(1).map(kind => (
     <details>
       <summary>{kind==='Sector'?'All 19 industries':'All seven team sizes'}</summary>
       <table>
-        <caption>Share using AI for sales and marketing or customer service in the previous six months. Gaps are in percentage points. An asterisk marks overlapping uncertainty ranges.</caption>
+        <caption>Share using AI for sales and marketing or customer service in the previous six months. Gaps are in percentage points. An asterisk marks overlapping uncertainty ranges. Select a row label to open its chart.</caption>
         <thead><tr><th scope="col">{kind==='Sector'?'Sector':'Team'}</th><th scope="col" aria-label="Sales and marketing"><span>Sales</span><span class="long"> &amp; marketing</span></th><th scope="col" aria-label="Customer service"><span class="long">Customer </span>Service</th><th scope="col">Gap</th></tr></thead>
         <tbody>{rows.filter(r=>r.kind===kind).map(r=><tr>
-          <th scope="row">{r.label.replace('Accommodation','Accom\u00admodation').replace('Transportation','Trans\u00adportation').replace('Administrative','Admin\u00adistrative').replace('Manufacturing','Manu\u00adfacturing').replace('Professional','Profes\u00adsional')}</th><td>{r.sales}%</td><td>{r.service}%</td><td>{r.gap}{r.overlap==='Yes'?'*':''}</td>
+          <th scope="row"><a class="chart-view" href={r.chart} aria-label={'Open chart for '+r.label}>{r.label.replace('Accommodation','Accom\u00admodation').replace('Transportation','Trans\u00adportation').replace('Administrative','Admin\u00adistrative').replace('Manufacturing','Manu\u00adfacturing').replace('Professional','Profes\u00adsional')}</a></th><td>{r.sales}%</td><td>{r.service}%</td><td>{r.gap}{r.overlap==='Yes'?'*':''}</td>
         </tr>)}</tbody>
       </table>
     </details>
@@ -60,6 +71,9 @@ const national = rows[0];
   const select = root.querySelector('select')!;
   const download = root.querySelector<HTMLAnchorElement>('.chart-actions a')!;
   const copy = root.querySelector<HTMLButtonElement>('.chart-actions button')!;
+  const preview=root.querySelector<HTMLDetailsElement>('#chart-preview')!;
+  const full=preview.querySelector('a')!;
+  const image=preview.querySelector('img')!;
   const status = root.querySelector<HTMLElement>('.copy-status')!;
   const field = root.querySelector<HTMLInputElement>('input')!;
   const canonical = document.querySelector<HTMLLinkElement>('link[rel=canonical]')!.href;
@@ -92,6 +106,10 @@ const national = rows[0];
     root.querySelector('.errors')!.textContent='Standard errors in percentage points are '+row.se1+' for sales and marketing and '+row.se2+' for customer service.';
     root.querySelector<HTMLElement>('.warning')!.hidden=row.overlap!=='Yes';
     download.setAttribute('href',row.chart);
+    full.setAttribute('href',row.chart);
+    image.alt=row.alt;
+    image.height=row.height;
+    if(image.getAttribute('src')!==row.chart)image.setAttribute('src',row.chart);
     resetCopy();
   }
   const params = new URL(location.href).searchParams.getAll('group');
@@ -114,6 +132,10 @@ const national = rows[0];
       history.replaceState(history.state,'',url);
     }
   });
+  preview.addEventListener('toggle',()=>{if(preview.open)record('industry_chart_preview')});
+  for(const a of root.querySelectorAll('#chart-preview a, .chart-view')){
+    a.addEventListener('click',()=>record('industry_chart_full'));
+  }
   download.addEventListener('click',()=>record('industry_chart_png'));
   copy.addEventListener('click',async ()=>{
     const link=chartLink();
@@ -135,6 +157,9 @@ const national = rows[0];
 </script>
 <style>
   #compare-ai{scroll-margin-top:86px;margin:24px 0;padding:clamp(14px,3vw,30px);border:1px solid var(--border);background:white;border-radius:22px}
+  #chart-preview a,#chart-preview img{display:block;width:100%;height:auto;border-radius:10px;cursor:zoom-in}
+  #chart-preview a{margin-bottom:18px;border:1px solid var(--border)}
+  #compare-ai .chart-view{color:var(--accent);text-underline-offset:3px;text-decoration-thickness:1px}
   .chart-actions{display:flex;align-items:center;gap:4px 20px;flex-wrap:wrap;margin-top:12px;font-size:.96rem;font-weight:700}
   .chart-actions button{font:inherit;border:1px solid var(--accent);border-radius:9px;color:var(--accent);background:white;padding:8px 14px;cursor:pointer;min-height:44px}
   .chart-actions button:hover{background:#f2f8f5}

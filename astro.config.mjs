@@ -1,4 +1,5 @@
 // @ts-check
+import { sitemapImages } from './scripts/sitemap-images.mjs';
 import { guideStyles } from './scripts/guide-styles.mjs';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
@@ -20,7 +21,7 @@ const changed = new Map([
   ['/blog/', '2026-12-14'],
   ['/business-days-calculator/', '2026-12-13'],
   ['/chatbot-builder/', '2026-12-14'],
-  ['/contractor-estimate-template/', '2026-12-13'],
+  ['/contractor-estimate-template/', '2026-12-14'],
   ['/custom-software-development/', '2026-12-14'],
   ['/customer-portal-development/', '2026-12-12'],
   ['/data-entry-automation/', '2026-12-12'],
@@ -38,7 +39,7 @@ const changed = new Map([
   ['/time-card-calculator/', '2026-12-14'],
   ['/time-duration-calculator/', '2026-12-13'],
   ['/time-to-decimal/', '2026-12-14'],
-  ['/timesheet-template/', '2026-12-13'],
+  ['/timesheet-template/', '2026-12-14'],
   ['/tools/', '2026-12-14'],
   ['/workflow-automation-consulting/', '2026-12-12'],
 ]);
@@ -85,8 +86,14 @@ export default defineConfig({
     {name:'guide-styles',hooks:{'astro:build:done':({dir})=>guideStyles(dir)}},
     sitemap({
       serialize(entry) {
-        const lastmod = changed.get(new URL(entry.url).pathname);
-        return lastmod ? { ...entry, lastmod } : entry;
+        const path = new URL(entry.url).pathname;
+        const lastmod = changed.get(path);
+        const images = sitemapImages.get(path);
+        return {
+          ...entry,
+          ...(lastmod ? { lastmod } : {}),
+          ...(images ? { img: images.map(src=>({url:new URL(src,entry.url).href})) } : {})
+        };
       },
       // Exclude noindex pages (thank-you, etc.) from the sitemap.
       filter: (page) => !/^\/(?:embed\/|(?:hi|thanks|404)\/?$)/.test(new URL(page).pathname),

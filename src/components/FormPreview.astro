@@ -1,0 +1,36 @@
+---
+import images from '../form-previews.json';
+
+interface Props { file: keyof typeof images }
+const {file}=Astro.props;
+const {width,height}=images[file];
+const src='/form-previews/'+file+'.png';
+const [label,alt]={
+  'weekly-timesheet':['Preview weekly form','Weekly timesheet with seven rows for dates, start and end times, breaks, net hours and notes.'],
+  'biweekly-timesheet':['Preview biweekly form','Biweekly timesheet for 14 shifts with separate weekly subtotals, a combined total and a review line.'],
+  'contractor-estimate':['Preview printable estimate','Contractor estimate with scope, exclusions, 12 itemized rows for quantity and unit price, and a total before tax.'],
+  'sample-time-card':['Preview completed time card','Two-week time card with overnight lunch punches. Week one totals 34 hours 15 minutes and week two totals 40 hours 15 minutes.']
+}[file];
+---
+<details class="sheet-preview">
+  <summary>{label}</summary>
+  <a href={src} aria-label={'Open full-size image. '+alt}>
+    <img {src} {alt} {width} {height} loading="lazy" decoding="async" />
+  </a>
+</details>
+<script>
+  for(const sheet of document.querySelectorAll<HTMLDetailsElement>('.sheet-preview')){
+    sheet.addEventListener('toggle',()=>{
+      if(sheet.open)(window as any).gtag?.('event','form_preview_open');
+    });
+    sheet.querySelector('a')!.addEventListener('click',()=>(window as any).gtag?.('event','form_preview_full'));
+  }
+</script>
+<style>
+  .sheet-preview{margin:8px 0 0;width:100%;max-width:580px;font-size:.95rem;line-height:1.4}
+  summary{cursor:pointer;font-weight:680;min-height:44px;padding:12px 0;color:var(--accent)}
+  summary:hover{text-decoration:underline;text-underline-offset:4px}
+  a,img{display:block;width:100%;height:auto;border-radius:10px;cursor:zoom-in}
+  a{border:1px solid var(--border);background:white;margin:4px 0 8px;box-shadow:0 5px 15px #123b320a}
+  @media print{.sheet-preview{display:none}}
+</style>

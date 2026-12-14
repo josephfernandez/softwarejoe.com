@@ -1,0 +1,26 @@
+{
+  "weekly-timesheet": {
+    "width": 1224,
+    "height": 1584,
+    "pdf": "2b4b2bb12e54adc53ab335d3d6f28a96cdac4f55370970da99cfcaf74ed4ee79",
+    "png": "73c04618e664bd84a1e8bb58b080481e27733b7798611affe0ecbd4bcb839c6b"
+  },
+  "biweekly-timesheet": {
+    "width": 1224,
+    "height": 1584,
+    "pdf": "9ee75a0cc1ead77967e4773daece2e23e8cc25ced6ac4a44e876f78a085c066a",
+    "png": "f825078b1dd0104cf23dbabfb5dcd931723389b9e38ee54f07b83114a891ca56"
+  },
+  "contractor-estimate": {
+    "width": 1224,
+    "height": 1584,
+    "pdf": "1cfa824ee2e13aa8114c825259bce86f6b07d968fa955eb3b8b005d103de5a05",
+    "png": "a6acbee6f6ca036baf025a2daf470030fbf1ece1314146be4d123a8a5d1e1f42"
+  },
+  "sample-time-card": {
+    "width": 1224,
+    "height": 1584,
+    "pdf": "0e64c0a125167073e7eb37d86c20328819a7500eb14564c02816844e92f1f26e",
+    "png": "d2cadf530c50b5aea766723ebab63199b6b2ef742d4b90b90673bf933482a7a6"
+  }
+}

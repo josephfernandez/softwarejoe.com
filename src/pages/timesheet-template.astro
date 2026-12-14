@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import FormPreview from '../components/FormPreview.astro';
 import ToolTrail from '../components/ToolTrail.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -28,6 +29,7 @@ const forms=[
             <a download href={'/'+id+'-timesheet.xlsx'} data-cta={id+'_sheet_excel'} aria-label={'Download '+id+' timesheet in Excel'}>Excel ↓</a>
             <a download href={'/'+id+'-timesheet.pdf'} data-cta={id+'_sheet_pdf'} aria-label={'Download '+id+' timesheet as fillable PDF'}>Fillable PDF ↓</a>
           </div>
+          <FormPreview file={id==='weekly'?'weekly-timesheet':'biweekly-timesheet'} />
         </div>
       )}
     </section>
@@ -102,7 +104,7 @@ const forms=[
   h1{font-size:clamp(2.3rem,6vw,3.9rem);letter-spacing:-.055em;line-height:1.07;margin:14px 0}
   h2{font-size:clamp(1.4rem,3.2vw,1.78rem);line-height:1.14;letter-spacing:-.035em}
   p,li{font-size:1.08rem;line-height:1.56;color:var(--text-muted)}
-  .downloads{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .downloads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px}
   .downloads>div{display:flex;flex-direction:column;align-items:start;padding:clamp(16px,3vw,28px);border-radius:20px;background:white;border:1px solid var(--border);scroll-margin-top:96px}
   .downloads span{padding:4px 12px;border-radius:20px;background:#dff2e8;font-size:.94rem;font-weight:750;margin-bottom:14px}
   #biweekly span{background:#ffedb8}

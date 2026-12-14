@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import TimeCardPrint from '../components/TimeCardPrint.astro';
 import Visit from '../components/Visit.astro';
+import FormPreview from '../components/FormPreview.astro';
 import ToolTrail from '../components/ToolTrail.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -136,6 +137,7 @@ const description='Calculate weekly or biweekly hours with lunch breaks and over
       <p>For lunch punches, copy four columns starting with In, Lunch out, Back in and Out. A fifth column can hold extra unpaid minutes. For example, <strong>22:00, 23:45, 00:15, 06:00</strong> gives 7 hours and 30 minutes overnight.</p>
       <h2>How do I compare two weeks of work?</h2>
       <p>My <a href="/sample-time-card.pdf" data-cta="card_sample_pdf">completed time card (PDF)</a> shows a fictional front desk schedule. Week one totals 34 hours 15 minutes. Week two totals 40 hours 15 minutes. That leaves <strong>15 minutes of overtime</strong> under the example’s 40-hour weekly rule, even though the two weeks add up to just 74 hours 30 minutes.</p>
+      <FormPreview file="sample-time-card" />
       <p>To try it, <a href="/sample-time-card.csv" download data-cta="card_sample_csv">download the example CSV</a> and choose <strong>Open CSV</strong>. Save your own shifts first. Change the second Friday’s end time from 6:15 PM to 6:00 PM to bring that week down to exactly 40 hours.</p>
       <p>Choose <strong>2 weeks</strong> and enter at least one shift in each week. The comparison below the second week uses hours and minutes after breaks. Check the number of shifts before you draw conclusions. An empty row adds no time.</p>
       <p>For example, three 9:00 to 10:00 sessions total 3 hours. Three 9:00 to 9:40 sessions total 2 hours. If each session handled the same ten requests, the difference is 1 hour for 30 requests. <a href="/blog/how-to-use-ai-in-your-business/#how-to-use-ai-without-wasting-money">Try it with ten sample customer emails.</a></p>
