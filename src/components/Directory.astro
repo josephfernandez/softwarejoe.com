@@ -7,6 +7,7 @@ const {title,subtitle,kind}=Astro.props;
     <h1>{title}<span>.</span></h1>
     <p>{subtitle}</p>
   </div>
+  <slot/>
   <div class="filter" hidden>
     <label for="topic-filter">Show</label>
     <select id="topic-filter">
@@ -20,13 +21,17 @@ const {title,subtitle,kind}=Astro.props;
   const names=[...new Set(groups.map(g=>g.dataset.topic!))];
   for(const name of names)filter.add(new Option(name,name));
   function apply(value:string){
+    filter.dispatchEvent(new Event("topicreset"));
     filter.value=value;
     for(const section of groups)section.hidden=Boolean(value&&section.dataset.topic!==value);
   }
   function reveal(){
     const target=document.getElementById(location.hash.slice(1));
     const group=target?.closest<HTMLElement>('[data-topic]');
-    if(group?.hidden){apply('');target?.scrollIntoView({block:'start'})}
+    if(group?.hidden||target?.id==='calculators'){
+      apply('');
+      target?.scrollIntoView({block:'start'});
+    }
   }
   filter.onchange=()=>{
     if(document.getElementById(location.hash.slice(1))?.closest('[data-topic]')){
@@ -46,5 +51,13 @@ const {title,subtitle,kind}=Astro.props;
   .filter:not([hidden]){display:flex;gap:12px;align-items:center;max-width:100%}
   label{font-size:.94rem;font-weight:600;color:var(--text-muted)}
   select{border:1px solid #96aa9f;background:white;color:var(--text);font:650 1rem 'DM Sans',sans-serif;min-height:46px;border-radius:14px;padding:8px 12px;min-width:0;cursor:pointer}
+  header:has(#task-search:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 16px;align-items:center;padding:clamp(24px,4vw,46px) 0 26px}
+  header:has(#task-search:not([hidden]))>div:first-child{grid-column:1/-1}
+  header:has(#task-search:not([hidden])) p{display:none}
+  header:has(#task-search:not([hidden])) label[for=topic-filter]{position:absolute;clip-path:inset(50%)}
+  @media(max-width:620px){
+    header:has(#task-search:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(109px,40%);gap:16px 9px}
+    header:has(#task-search:not([hidden])) select{width:100%;padding-inline:8px}
+  }
   @media(max-width:715px){p{font-size:1rem}header{padding-bottom:25px}.filter{width:100%}select{flex:1}}
 </style>

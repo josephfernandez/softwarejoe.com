@@ -159,6 +159,12 @@ const cases={
   '3 way matching in accounts payable':'/invoice-automation/#three-way-match',
   'three way match':'/invoice-automation/#three-way-match',
   'workflow automation services':'/workflow-automation-consulting/',
+  'how many hours did I work today':'/time-card-calculator/',
+  'what is an api':'/blog/what-is-an-api/',
+  'what is API':'/blog/what-is-an-api/',
+  'AI agent':'/blog/what-are-ai-agents/',
+  'net 30 payment terms':'/invoice-generator/#net-30',
+  'invoice due date':'/invoice-generator/#net-30',
   'api meaning':'/blog/what-is-an-api/',
   'api examples':'/blog/what-is-an-api/',
   'how do APIs work':'/blog/what-is-an-api/',
@@ -208,9 +214,12 @@ for(const [query,url] of [
   ['Compare adoption of AI between large and small US companies', '/blog/ai-usage-statistics/'],
   ['Answering service pricing','/blog/ai-receptionist-vs-answering-service/'],
   ['Business days in a month','/blog/how-many-hours-in-a-month/#how-many-business-days-are-in-a-month'],
+  ['Where can I make a free invoice without signing up?', '/invoice-generator/'],
+  ['How much does it cost to build custom software?', '/blog/how-much-does-custom-software-cost/'],
+  ['What is an AI agent and what can it do?', '/blog/what-are-ai-agents/'],
   ['Bespoke software cost','/blog/how-much-does-custom-software-cost/']
 ])assert.equal(findPages(index,query)[0]?.[0],url,query);
-for(const q of ['When is my next dentist appointment?','How to start a business in New York','What is the best business credit card?','Can AI suggest an affordable app to design my kitchen?','What is the weather in London?']){
+for(const q of ['convert PDF to Excel','when is the next full moon?', 'When is my next dentist appointment?','How to start a business in New York','What is the best business credit card?','Can AI suggest an affordable app to design my kitchen?','What is the weather in London?']){
   assert.deepEqual(findPages(index,q),[],q);
 }
 assert.equal(searchDirectory(index,'margin calculator').related,false);

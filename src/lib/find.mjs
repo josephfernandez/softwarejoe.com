@@ -5,14 +5,14 @@ function words(text) {
 
 // If a whole question has no literal match, rank related pages using
 // distinctive words in this site's directory. Only cache document terms.
-const ignored = new Set([...filler,...'about after am before by could don find from give has if into let like our please show some t than that their then there they this through try us was we were when where which why who with without work you your'.split(' ')]);
+const ignored = new Set([...filler,...'about after am before by could don find from give has if into let like our please show some t than that their then there they this through try us was we were when where which why who with without work you your also pm will just own each more must three both same all one two ten first these sees enter next'.split(' ')]);
 const synonyms = new Map([
   ['bespoke','custom'],['built','build'],['building','build'],['application','app'],
   ['consultancy','consulting'],['consultancies','consulting'],['consultants','consulting'],['consultant','consulting'],
   ['customizable','custom'],['customizing','custom'],['sme','business'],['smb','business'],['company','business'],['companies','business'],
   ['automated','automation'],['automate','automation'],['pricing','price'],
   ['costs','cost'],['predicts','predict'],['bookings','booking'],['simulation','simulator'],
-  ['calculating','calculate'],['worked','work'],['compared','compare'],['comparing','compare'],
+  ['signing','sign'],['credited','credit'],['calculating','calculate'],['worked','work'],['compared','compare'],['comparing','compare'],
   ['big','large'],['overlapping','overlap'],['learns','learn'],['conversion','convert']
 ]);
 function normalize(term){
@@ -21,6 +21,7 @@ function normalize(term){
   else if(term.length>3&&term.endsWith('s')&&!term.endsWith('ss'))term=term.slice(0,-1);
   return synonyms.get(term)||term;
 }
+const formats=new Set(['pdf','excel','xlsx','csv','jpg','png','word','docx']);
 const directory=new WeakMap();
 function related(index,all){
   const terms=[...new Set(all.map(normalize).filter(t=>!ignored.has(t)&&t.length>1&&!/^\d+$/.test(t)))];
@@ -70,6 +71,8 @@ export function searchDirectory(index, input) {
     ['how many business days in a month','/blog/how-many-hours-in-a-month/#how-many-business-days-are-in-a-month'],
     ['business days in a month','/blog/how-many-hours-in-a-month/#how-many-business-days-are-in-a-month'],
     ['time clock calculator','/time-card-calculator/'],
+    ['how many hours did i work','/time-card-calculator/'],
+    ['how many hours did i work today','/time-card-calculator/'],
     ['how much is software','/blog/how-much-does-custom-software-cost/'],
     ['software rfq','/blog/how-much-does-custom-software-cost/'],
     ['chatbots','/blog/ai-chatbot-for-small-business/'],
@@ -77,6 +80,12 @@ export function searchDirectory(index, input) {
     ['calculator','/tools/'], ['calculators','/tools/'], ['excel','/tools/']
   ]).get(all.join(' '));
   const terms = [...new Set(all.filter(t => !filler.has(t)))];
+  // Merely offering several download formats does not imply file conversion.
+  const conversion=all.findIndex((term,i)=>term==='to'&&formats.has(all[i-1])&&formats.has(all[i+1]));
+  if(conversion>0){
+    const phrase=all.slice(conversion-1,conversion+2).join(' ');
+    return {pages:index.filter(page=>words(page[2]+' '+page[3]).join(' ').includes(phrase)),related:false};
+  }
   if (!terms.length) return {pages:[],related:false};
   const matches = [];
   for (const page of index) {
@@ -89,6 +98,15 @@ export function searchDirectory(index, input) {
         tags.includes(term) ? 4 : tags.some(prefix) ? 2 : 0;
       if (!weight) { score = 0; break; }
       score += weight;
+    }
+    // A question repeated at the start of a guide title is stronger than
+    // an incidental match on the same words in a service name.
+    if(score){
+      const subject=heading.filter(t=>!filler.has(t)).map(normalize);
+      const concepts=terms.map(normalize);
+      if(subject.length===concepts.length&&subject.every((t,i)=>t===concepts[i]))score+=6;
+      if(heading[0]==='what'&&subject[0]===concepts[0]&&
+        (concepts.length===1||subject[1]===concepts[1]))score+=3;
     }
     if (score || page[0] === preferred) matches.push({page, score:page[0] === preferred ? Infinity : score});
   }

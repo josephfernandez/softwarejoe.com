@@ -21,19 +21,29 @@ const groups = [...new Set(sheets.map(s=>s.group))];
 <BaseLayout title={title} description={description} image="/og/tools.png">
   <Nav />
   <main>
-    <Directory title="Free tools" subtitle="Calculate hours, compare prices, combine images or download a worksheet." kind="tools" />
+    <Directory title="Free tools" subtitle="Calculate hours, compare prices, combine images or download a worksheet." kind="tools">
+      <div id="task-search" hidden role="search">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+        <input type="search" id="task-input" aria-label="Find a tool or worksheet" placeholder="Find a tool" maxlength="220" autocomplete="off" spellcheck="false" aria-controls="tool-results" />
+      </div>
+    </Directory>
+    <div id="tool-results" hidden>
+      <div class="matches"><p role="status" id="task-count"></p><button type="button" id="reset-tools">Show all</button></div>
+      <div class="grid" id="task-list"></div>
+      <p id="task-empty" hidden>Try “invoice,” “time card” or “Excel.” For articles and services, use Search in the main menu.</p>
+    </div>
     <div id="calculators">
       {toolGroups.map(section=><section class="catalog" id={section.id} data-topic={section.name}>
         <h2>{section.name}</h2>
         <div class="grid">
-          {section.items.map(([url,label,note,event])=>
-            <a href={url} data-cta={event}><strong>{label}</strong><span>{note}</span></a>)}
+          {section.items.map(([url,label,note,event,hint])=>
+            <a href={url} data-cta={event} data-hint={hint}><strong>{label}</strong><span>{note}</span></a>)}
         </div>
       </section>)}
     </div>
     <section id="sheets" data-topic="Worksheets">
       <h2>Small business Excel templates</h2>
-      <a class="cta-button" href="/small-business-templates.xlsx" download data-cta="tools_workbook">Download all eight worksheets ↓</a>
+      <a class="cta-button" data-hint="excel templates spreadsheet small business worksheet workbook" href="/small-business-templates.xlsx" download data-cta="tools_workbook">Download all eight worksheets ↓</a>
       <p>Use the yellow cells in Excel for your entries. The change order and manufacturing sheets calculate totals for you. The individual CSV files are plain worksheets you can open in a spreadsheet app.</p>
       <p><a href="/blog/change-order-template/#workbench" data-cta="tools_preview">Try a sample change order online →</a></p>
       {groups.map((g,i)=><section class="group" id={'group-'+i}>
@@ -82,6 +92,7 @@ const groups = [...new Set(sheets.map(s=>s.group))];
   <Footer />
 </BaseLayout>
 <script>
+  import '../lib/tool-search';
   const status=document.getElementById('feed-message')!;
   for(const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-feed]')){
     button.hidden=false;
@@ -98,6 +109,21 @@ const groups = [...new Set(sheets.map(s=>s.group))];
 </script>
 <style>
   main{max-width:970px}
+  #task-search{position:relative;color:var(--text-muted);min-width:0}
+  #task-search svg{position:absolute;left:14px;top:13px;pointer-events:none}
+  #task-input{background:white;min-width:0;width:100%;height:46px;border:1px solid #96aa9f;border-radius:14px;color:var(--text);font:inherit;font-size:1rem;padding:8px 12px 8px 42px}
+  #task-input::placeholder{color:#536a61}
+  #task-input:focus{outline:3px solid #197e5b40;border-color:var(--accent)}
+  #tool-results{min-height:40vh;padding-bottom:24px}
+  .matches{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid #23493f;margin-bottom:6px}
+  #task-count{font-weight:700;color:var(--text)}
+  #task-empty{margin-top:18px}
+  #reset-tools{padding:10px 2px;min-height:44px;color:var(--accent);background:none;border:none;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+  #task-list :global(a){display:block;padding:16px 20px 16px 0;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none;position:relative}
+  #task-list :global(a)::after{content:'→';position:absolute;right:2px;top:14px;font-size:1.2rem;color:var(--accent)}
+  #task-list :global(a:hover strong){color:var(--accent);text-decoration:underline}
+  #task-list :global(strong){font-size:1.1rem;letter-spacing:-.02em}
+  #task-list :global(span){display:block;color:var(--text-muted);margin-top:4px;line-height:1.48;font-size:.95rem}
   section[hidden]{display:none!important}
   h2{font-size:1.48rem;line-height:1.23;letter-spacing:-.036em;margin-bottom:14px}
   .catalog{margin-bottom:34px;scroll-margin-top:96px}
