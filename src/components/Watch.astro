@@ -31,7 +31,7 @@ const video={
   <main>
     <p class="format">{format}</p>
     <h1>{heading}</h1>
-    <video width="1280" height="720" controls playsinline preload="metadata" poster={film.poster}
+    <video width="1280" height="720" controls playsinline preload="metadata" poster={film.poster.replace(/\.jpg$/,'.webp')}
       src={film.file} aria-label={label} data-events={prefix} aria-describedby="equivalent">
       <track kind="captions" srclang="en" label="English" src={film.captions}/>
       <a href={film.file}>Download the MP4</a>

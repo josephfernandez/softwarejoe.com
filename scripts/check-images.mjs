@@ -41,6 +41,18 @@ const verified=new Set();
 const found=new Set();
 for(const [,url,block] of xml.matchAll(/<url><loc>([^<]+)<\/loc>(.*?)<\/url>/gs)){
   const path=new URL(url).pathname;
+  const thumbnail=block.match(/<video:thumbnail_loc>(.*?)<\/video:thumbnail_loc>/)?.[1];
+  if(thumbnail){
+    const original=new URL(thumbnail).pathname;
+    const poster=original.replace(/\.jpg$/,'.webp');
+    const page=readFileSync('dist'+path+'index.html','utf8');
+    assert.equal(page.match(/<video\b[^>]*\bposter="([^"]+)"/)?.[1],poster,path);
+    assert(page.includes('property="og:image" content="'+thumbnail+'"'),path);
+    const preview=readFileSync('dist'+poster);
+    const {width,height,format}=await sharp(preview).metadata();
+    assert.deepEqual([width,height,format],[1280,720,'webp'],poster);
+    assert(preview.length<readFileSync('dist'+original).length/2,'Check poster size '+poster);
+  }
   const expected=sitemapImages.get(path)??[];
   const images=[...block.matchAll(/<image:image><image:loc>([^<]+)<\/image:loc><\/image:image>/g)].map(m=>m[1]);
   assert.deepEqual(images,expected.map(p=>site+p),path);
