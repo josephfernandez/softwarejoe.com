@@ -1,5 +1,7 @@
 import {samples,visible,count} from './token-labels.mjs';
 
+import {mountCost} from './token-cost-ui.mjs';
+
 const el=id=>document.getElementById('token-'+id);
 const examples=JSON.parse(el('counter').dataset.examples);
 const input=el('input'),results=el('results'),status=el('status');
@@ -12,6 +14,7 @@ function track(action){
   window.gtag?.('event','tokens_'+action);
   sent.add(action);
 }
+const price=mountCost(examples[0].map(r=>r.ids.length),track);
 let key=0,timer,worker,previous='';
 const restore=el('restore');
 restore.onclick=()=>{
@@ -24,8 +27,10 @@ function message(text,quiet=false){
   status.classList.toggle('quiet',quiet);
   status.textContent=text;
   results.hidden=!quiet;
+  if(!quiet)price(null);
 }
 function show(pair){
+  price(pair.map(row=>row.ids.length));
   pair.forEach(({ids,groups,shown},i)=>{
     const row=rows[i];
     row.querySelector('strong').textContent=count(ids.length);

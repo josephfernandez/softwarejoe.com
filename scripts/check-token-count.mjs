@@ -62,3 +62,43 @@ assert.deepEqual(measured.filter(r=>/^(weekday-counts|ai-email-trial),10,(csv|ob
   .map(r=>Number(r.split(',')[4])),[115,128,263,345,375,491]);
 console.log('240 published counts match the browser tokenizer for three tables, ten prefix sizes and four formats.');
 console.log('AI token IDs, Unicode groups, input limits, discovery and on-demand worker passed.');
+
+import {tasks} from '../src/lib/business-prompts.mjs';
+import {callsFor,tokenCost,money} from '../src/lib/token-cost.mjs';
+const business=readFileSync('dist/blog/how-to-use-ai-in-your-business/index.html','utf8');
+const costs=JSON.parse(html.match(/data-cases="(\[\{&#34;id&#34;:[^"]+)"/)[1].replaceAll('&#34;','"'));
+assert.equal(costs.length,5);
+for(const t of tasks){
+  assert(html.includes('id="cost-'+t.id+'"'));
+  assert(business.includes('href="'+path+'#cost-'+t.id+'"'));
+  const parts=[t.prompt,t.first,t.update,t.revised].map(text=>compare(text));
+  for(const i of [0,1]){
+    const counts=parts.map(pair=>pair[i].ids.length);
+    assert.deepEqual(costs.find(c=>c.id===t.id).counts[i],counts);
+    const [a,b,c,d]=counts;
+    for(const both of [true,false]){
+      const calls=callsFor(counts,both);
+      assert.deepEqual(calls,both?[[a,b],[a+b+c,d]]:[[a,b]]);
+      for(const n of [1,7,1000,10000000]){
+        for(const [x,y] of [[0,0],[1,4],[0.000001,0.012345],[1.25,25],[999999.999999,100]]){
+          const cost=tokenCost(calls,n,x.toFixed(6),y.toFixed(6));
+          const priced=(input,output)=>BigInt(input)*BigInt(Math.round(x*1e6))+BigInt(output)*BigInt(Math.round(y*1e6));
+          assert.equal(cost.monthly,(priced(a,b)+(both?priced(a+b+c,d):0n))*BigInt(n));
+        }
+      }
+    }
+  }
+}
+const loaf=callsFor(costs[0].counts[0]);
+assert.deepEqual(loaf,[[41,28],[95,28]]);
+const bakery=tokenCost(loaf,1000,'1','4');
+assert.equal(money(bakery.monthly),'$0.36');
+assert.equal(money(bakery.cost),'$0.00036');
+assert.equal(money(0n),'$0.00');
+assert.equal(money(1n),'under $0.000001');
+assert.equal(money(500000n),'$0.000001');
+assert.equal(money(tokenCost([[10000000,10000000]],10000000,'999999.999999','999999.999999').monthly),'$199,999,999,999,800.00');
+for(const n of [NaN,-1,0,1.5,10000001])assert.equal(tokenCost(loaf,n,'1','4'),null);
+for(const rate of ['','1e2','0,25','1.2.3','-1','.','1000000','1.0000001'])assert.equal(tokenCost(loaf,12,rate,'0'),null);
+for(const pair of [[0,NaN],[-1,4],[0,1.2],[0,10000001]])assert.equal(tokenCost([pair],1,'1','4'),null);
+console.log('400 API cost comparisons across five conversations, two encodings and both request counts passed.');

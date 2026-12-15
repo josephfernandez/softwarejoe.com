@@ -47,7 +47,7 @@ export const toolGroups = [
     ["/automation-roi-calculator/", "Automation ROI", "Estimate hours saved and the time it takes to recover your setup cost.", "tools_calc_0"],
     ["/blog/cost-of-manual-data-entry/#study", "Manual data entry costs", "Compare the cost of typing records with the cost of reviewing them.", "tools_calc_3"],
     ["/blog/build-vs-buy-software/#decision", "Build vs buy calculator", "Compare buying, connecting and building software. Download the Excel decision matrix.", "tools_calc_6"],
-    ["/blog/what-is-a-token-in-ai/", "AI token counter", "Count tokens in a prompt and compare how two encodings split the same text.", "tools_calc_11"],
+    ["/blog/what-is-a-token-in-ai/", "AI token counter", "Count tokens in a prompt, compare two encodings and estimate monthly API costs.", "tools_calc_11"],
     ["/ai-prompt-generator/", "AI prompt generator", "Build a prompt and a follow-up. Test one change or check the answer for errors.", "tools_prompt_gen", "chatgpt claude gemini prompt builder writer maker"],
     ["/blog/how-to-use-ai-in-your-business/#business-prompts", "AI prompts for small business", "Try five everyday tasks, change one detail and check the result with your team.", "tools_business_ai"],
     ["/blog/how-to-use-ai-in-your-business/#email-trial", "AI email test", "Copy ten customer prompts, check the replies and save your scorecard.", "tools_calc_12"],

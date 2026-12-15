@@ -1,8 +1,9 @@
 ---
 title: "What Is a Token in AI? Free Token Counter"
-description: "Count AI tokens in your text with two OpenAI encodings. See why one emoji takes two or three tokens, how spaces change the count and which token IDs go together."
+description: "Count AI tokens in your text with two OpenAI encodings. Estimate monthly API costs and see why the same pizza emoji can take two or three tokens."
 focusKeyword: "what is a token in ai"
 publishDate: 2026-12-13
+updatedDate: 2026-12-15
 ---
 
 ## Why does the pizza take two tokens or three?
@@ -39,6 +40,12 @@ Tables behave differently from prose. I sent the same ten rows through the token
 Use the encoding for the model you plan to call. For example, GPT-4o uses `o200k_base` and GPT-4 uses `cl100k_base`. Other model families can use different vocabularies.
 
 The counter covers the plain text in the box. A chat request can include instructions, previous turns, tool definitions and message formatting. Allow room for the answer too. For billing, check the usage the service reports for the complete request. If a vendor bills by conversation or outcome, [compare the two chatbot pricing models](/blog/ai-chatbot-for-small-business/) instead.
+
+## How much does a follow-up cost?
+
+Take the [bakery promotion](/blog/how-to-use-ai-in-your-business/#ai-marketing). The first prompt takes 41 tokens and my draft takes 28 with `o200k_base`. Then the baker changes the offer in 26 tokens. Send the conversation so far with the correction and the second request takes **95 input tokens** (41 + 28 + 26). The revised post takes 28 output tokens.
+
+That’s **136 input and 56 output tokens** across the two requests. At illustrative rates of $1 per million input and $4 per million output tokens, 1,000 runs cost **$0.36** for the message text. [Try the bakery in the token cost calculator](#cost-marketing) and switch to “First only” to see what the correction adds.
 
 ## How to check the result
 

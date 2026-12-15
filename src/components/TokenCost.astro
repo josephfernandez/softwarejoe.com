@@ -1,0 +1,78 @@
+---
+import {tasks} from '../lib/business-prompts.mjs';
+import {compare} from '../lib/token-count.mjs';
+import {callsFor,tokenCost,money} from '../lib/token-cost.mjs';
+
+const cases=tasks.map(({id,title,prompt,first,update,revised})=>{
+  const parts=[prompt,first,update,revised].map(text=>compare(text));
+  const counts=[0,1].map(i=>parts.map(pair=>pair[i].ids.length));
+  const calls=callsFor(counts[0]);
+  return {id,title,counts,calls,price:money(tokenCost(calls,1000,'1','4')!.monthly)};
+});
+---
+{cases.map(c=><span id={'cost-'+c.id} class="case-link"></span>)}
+<details id="token-cost" data-cases={JSON.stringify(cases.map(({id,counts})=>({id,counts})))}>
+  <summary>Token cost calculator</summary>
+  <p>Estimate monthly API costs with sample rates or enter your own below.</p>
+  <div id="price-controls" hidden>
+    <label>What do you want to price?
+      <select id="price-task" autocomplete="off">
+        <option value="text">My text above</option>
+        {cases.map(c=><option value={c.id}>{c.title}</option>)}
+        <option value="usage">My API usage</option>
+      </select>
+    </label>
+    <div class="pair">
+      <label id="codec-field">Encoding
+        <select id="price-codec" autocomplete="off">
+          <option value="0">o200k_base</option>
+          <option value="1">cl100k_base</option>
+        </select>
+      </label>
+      <label id="turn-field">Requests
+        <select id="price-turns" autocomplete="off">
+          <option value="both">With follow-up</option>
+          <option value="one">First only</option>
+        </select>
+      </label>
+      <label id="usage-field">Input tokens<input id="price-in" type="number" inputmode="numeric" required min="0" max="10000000" value="1000" autocomplete="off" /></label>
+      <label id="reply-field">Output tokens <input id="price-out" type="number" inputmode="numeric" required min="0" max="10000000" value="250" autocomplete="off" /></label>
+    </div>
+    <p class="note" id="price-hint">Estimate the length of one reply in output tokens.</p>
+    <div class="estimate">
+      <div id="price-result" role="status" aria-atomic="true"></div>
+      <div id="price-detail"></div>
+    </div>
+    <label>Runs per month<input id="price-runs" type="number" inputmode="numeric" required min="1" max="10000000" value="1000" autocomplete="off" /></label>
+    <p class="note">Rates in USD per million tokens</p>
+    <div class="pair">
+      <label>Input ($)<input id="price-read" type="text" inputmode="decimal" maxlength="13" value="1" autocomplete="off" /></label>
+      <label>Output ($)<input id="price-write" type="text" inputmode="decimal" maxlength="13" value="4" autocomplete="off" /></label>
+    </div>
+    <a id="price-source" href="#token-counter">Edit the text above ↑</a>
+  </div>
+  <noscript>
+    <p>Here’s the monthly estimate for 1,000 runs at $1 per million input tokens and $4 per million output tokens using o200k_base. Each run includes the follow-up.</p>
+    {cases.map(c=><p><a href={'/blog/how-to-use-ai-in-your-business/#ai-'+c.id}>{c.title}</a> · {c.price}</p>)}
+  </noscript>
+  <p class="note">The examples count each message separately and send the first exchange again with the follow-up. Actual API usage can include extra instructions, message formatting and reasoning tokens. This estimate skips discounts, tool fees and taxes.</p>
+  <p class="note">Check <a href="https://openai.com/api/pricing/">API pricing</a> and <a href="https://developers.openai.com/api/docs/guides/conversation-state/">how history works</a>. A <a href="https://help.openai.com/en/articles/8156019">ChatGPT subscription is billed separately</a>.</p>
+</details>
+<style>
+  .case-link{display:block;scroll-margin-top:100px}
+  #token-cost{scroll-margin-top:96px;margin:14px 0 26px;border-radius:18px;border:1px solid #c3d7cb;padding:4px clamp(14px,3vw,24px);background:#fffefa;color:#163c32}
+  #token-cost [hidden]{display:none!important}
+  #token-cost summary{font:700 1.12rem/1.4 'DM Sans',sans-serif;padding:13px 0;cursor:pointer;color:#08654b}
+  #token-cost p{font-size:1rem;line-height:1.48;margin:0 0 14px}
+  #token-cost .note,#price-source{font-size:.94rem;line-height:1.45}
+  #token-cost label{display:block;font-size:.99rem;font-weight:650;line-height:1.3;margin-bottom:12px;min-width:0}
+  #token-cost :is(select,input){display:block;width:100%;min-width:0;min-height:44px;font:500 1rem 'DM Sans',sans-serif;margin-top:5px;border:1px solid #7b998b;border-radius:10px;padding:8px;background:white;color:inherit}
+  .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+  .estimate{padding:14px 16px;background:#143e33;color:white;border-radius:14px;margin:2px 0 16px;font-size:.96rem;line-height:1.5;overflow-wrap:anywhere}
+  #price-result{font-weight:700;font-size:1.18rem;line-height:1.35;color:#ffdf91}
+  #price-detail{margin-top:5px;white-space:pre-line;font-variant-numeric:tabular-nums}
+  #price-detail:empty{display:none}
+  #price-source{display:inline-block;margin:0 0 13px;font-weight:650}
+  #token-cost :focus-visible{outline:3px solid #1253b2;outline-offset:2px}
+  @media(max-width:470px){.pair:has(#turn-field:not([hidden])){grid-template-columns:1fr}}
+</style>

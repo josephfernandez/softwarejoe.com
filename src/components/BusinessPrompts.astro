@@ -31,6 +31,7 @@ import {tasks} from '../lib/business-prompts.mjs';
         <h4>After the update</h4>
         <p>{task.revised}</p>
         <p class="check"><strong>What I’d check</strong> · {task.check}</p>
+        <a href={'/blog/what-is-a-token-in-ai/#cost-'+task.id} data-cta="business_prompt_cost">Estimate the API cost of these two replies →</a>
       </details>
       <a class="adapt" href={'/ai-prompt-generator/#'+task.id} data-cta="business_prompt_adapt">Edit this example in the AI prompt generator →</a>
     </section>

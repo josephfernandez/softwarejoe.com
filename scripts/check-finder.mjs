@@ -348,6 +348,8 @@ const cases={
   'flowchart':'/blog/workflow-automation/',
   'workflow automation template':'/blog/workflow-automation/',
   'token counter':'/blog/what-is-a-token-in-ai/',
+  'token cost calculator':'/blog/what-is-a-token-in-ai/',
+  'api token pricing':'/blog/what-is-a-token-in-ai/',
   'app development cost calculator':'/blog/how-much-does-it-cost-to-make-an-app/',
   'how much does it cost to make an app':'/blog/how-much-does-it-cost-to-make-an-app/',
   'ai tokens':'/blog/what-is-a-token-in-ai/',

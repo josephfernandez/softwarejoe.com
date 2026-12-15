@@ -25,7 +25,7 @@ export const nextSteps={
     guide('build-vs-buy-software','Compare a custom build with an existing tool')
   ],
   'what-is-a-token-in-ai':[
-    guide('how-to-use-ai-in-your-business','Check a generated answer against a customer email'),
+    tool('ai-prompt-generator','Build a prompt and change one fact to test the reply'),
     guide('ai-voice-agent-testing','Hear what happens when a caller changes the date')
   ],
   'prd-template':[

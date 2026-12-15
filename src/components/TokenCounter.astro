@@ -1,5 +1,6 @@
 ---
 import Manual from './Manual.astro';
+import TokenCost from './TokenCost.astro';
 import {compare} from '../lib/token-count.mjs';
 import {samples,visible,count} from '../lib/token-labels.mjs';
 const examples=samples.map(([,text])=>compare(text));
@@ -28,6 +29,7 @@ const examples=samples.map(([,text])=>compare(text));
   </div>
   <noscript>JavaScript is off. The comparison above shows the pizza example. Enable JavaScript to count your own text.</noscript>
 </section>
+<TokenCost />
 <Manual />
 <script>
   import '../lib/token-ui.mjs';
