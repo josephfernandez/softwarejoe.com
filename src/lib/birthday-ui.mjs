@@ -31,8 +31,11 @@ function render(){
   show('error',!ok&&!!month&&!!date);
   write('error',r.error||'');
   show('welcome',!ok);
-  for(const id of ['answer','actions','card'])show(id,ok);
-  show('age',!!r.age);
+  for(const id of ['answer','actions'])show(id,ok);
+  show('age',!!r.age&&!example);
+  show('try',ok&&example);
+  show('save',ok&&!example);
+  show('card',ok&&!example);
   show('ten',!!r.age&&r.milestone!==10000);
   show('milestone-save',!!r.age);
   write('message','');
@@ -52,6 +55,11 @@ function render(){
     const remaining=r.milestone-r.alive;
     write('when',full(r.milestoneDate)+' · '+(remaining?amount(remaining,'day')+' away':'On this date'));
     write('ten','10,000 days old on '+full(r.tenThousand)+'.');
+  }
+  if(example){
+    write('count',amount(r.alive,'day')+' old');
+    write('date',weekday(asOf)+', '+full(asOf));
+    write('from','Example · Born '+full('2000-01-01'));
   }
   drawCard(el('picture'),{weekday:weekday(r.next),full:full(r.next)});
   el('picture').setAttribute('aria-label','My birthday, '+weekday(r.next)+', '+full(r.next));
@@ -100,14 +108,21 @@ el('download').onclick=()=>el('picture').toBlob(blob=>{
   save(blob,'birthday-card.png');
   if(blob)track('card_save');
 });
-el('example').onclick=()=>{
+function tryExample(){
   clear();
   el('month').value='1';el('day').value='1';el('year').value='2000';
   el('asof').value='2027-05-19';
   custom=example=true;
   render();
-  el('age').scrollIntoView({block:'center'});
-  track('example');
+  el('answer').focus({preventScroll:true});
+  el('answer').scrollIntoView({block:'center'});
+}
+el('example').onclick=()=>{tryExample();track('example')};
+el('try').onclick=()=>{
+  clear();
+  if(location.hash==='#10000-days')history.replaceState(history.state,'',location.pathname+location.search);
+  el('month').focus();
+  track('try_own');
 };
 function refresh(){
   if(!custom&&today!==deviceDate())reference(false);
@@ -120,3 +135,4 @@ drawCard(el('welcome'));
 document.fonts.ready.then(()=>{drawCard(el('welcome'));if(result)render()});
 document.getElementById('birthday').hidden=false;
 show('example',true);
+if(location.hash==='#10000-days')tryExample();

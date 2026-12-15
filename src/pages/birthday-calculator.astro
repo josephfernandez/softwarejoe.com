@@ -33,7 +33,7 @@ const months=Array.from({length:12},(_,i)=>new Date(2000,i,1).toLocaleString('en
       </div>
       <p id="b-error" role="alert" hidden></p>
       <div aria-live="polite" aria-atomic="true">
-        <div id="b-answer" hidden>
+        <div id="b-answer" tabindex="-1" hidden>
           <strong id="b-count"></strong>
           <span id="b-date"></span>
           <span id="b-from"></span>
@@ -45,6 +45,7 @@ const months=Array.from({length:12},(_,i)=>new Date(2000,i,1).toLocaleString('en
       </div>
       <p id="b-ten" hidden></p>
       <div id="b-actions" hidden>
+        <button class="primary" id="b-try" hidden>Try my birthday</button>
         <button class="primary" id="b-save">Save birthday to calendar</button>
         <button class="secondary" id="b-milestone-save" hidden>Save milestone</button>
       </div>
@@ -101,6 +102,7 @@ const months=Array.from({length:12},(_,i)=>new Date(2000,i,1).toLocaleString('en
   #b-ref-note{font-size:.9rem;color:var(--text-muted);padding:6px 0}
   #february{margin:15px 0 0}
   #b-answer{background:#103d36;color:#fff6d9;display:flex;flex-direction:column;align-items:center;text-align:center;border-radius:16px;padding:21px 10px}
+  #b-answer:focus-visible{outline-offset:4px}
   #b-count{font-size:clamp(1.8rem,5vw,2.85rem);letter-spacing:-.04em;line-height:1.14;color:#ffda78}
   #b-date{font-weight:650;font-size:1.16rem;margin-top:6px}
   #b-from{font-size:.89rem;color:#caecdc}
