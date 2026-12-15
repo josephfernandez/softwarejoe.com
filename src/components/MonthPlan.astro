@@ -1,6 +1,7 @@
 ---
-import {months,countMonth,dayNames} from '../lib/month-hours.mjs';
+import {months,countMonth,dayNames,monthlyTotals} from '../lib/month-hours.mjs';
 const initial=countMonth(2027,3);
+const example=monthlyTotals(2027,8,new Map());
 ---
 <p>A month has <strong>672, 696, 720 or 744 hours</strong> when you count 24 hours per day. A 30-day month has 720. A 31-day month has 744. Work hours depend on which days you work.</p>
 <section id="month-plan" aria-labelledby="month-title">
@@ -24,6 +25,8 @@ const initial=countMonth(2027,3);
       <div>Calendar hours<strong id="mp-total">{initial.calendar}</strong><span id="mp-days">31 days × 24</span></div>
       <div>Work hours<strong id="mp-work">{initial.hours}</strong><span id="mp-count">23 days × 8</span></div>
     </div>
+    <p id="mp-left" role="status" hidden></p>
+    <button type="button" id="mp-today" hidden>Back to this month</button>
     <p id="mp-hint">Monday through Friday, before holidays and time off.</p>
     <div class="week" aria-hidden="true">{['M','T','W','T','F','S','S'].map(name=><span>{name}</span>)}</div>
     <div class="week" id="mp-grid" role="group" aria-label="Workdays" aria-describedby="mp-hint">
@@ -33,17 +36,34 @@ const initial=countMonth(2027,3);
       <button id="mp-reset" type="button">Clear date edits</button>
       <button id="mp-save" type="button">Download CSV ↓</button>
     </div>
+    <details id="mp-compare">
+      <summary>Compare 12 months · <span id="mp-period">2027</span></summary>
+      <p id="mp-description">Monday through Friday at eight hours per day, before holidays.</p>
+      <table aria-label="Monthly totals for the selected schedule">
+        <thead><tr><th scope="col">Month</th><th scope="col">Calendar<br/>hours</th><th scope="col">Work<br/>days</th><th scope="col">Work<br/>hours</th></tr></thead>
+        <tbody>{example.map((row,i)=><tr>
+          <th scope="row"><button type="button" hidden data-month={i+1} aria-label={'View '+row.name}>{row.name.slice(0,3)}</button><noscript>{row.name.slice(0,3)}</noscript></th>
+          <td>{row.calendar}</td><td>{row.workdays}</td><td>{row.hours}</td>
+        </tr>)}</tbody>
+      </table>
+      <button type="button" id="mp-export" hidden>Download monthly totals ↓</button>
+    </details>
     <noscript>Green dates are weekdays. Enable JavaScript to change the schedule or download all 4,800 months below.</noscript>
   </div>
 </section>
 <script>
-  import {months,countMonth,scheduleCSV,dayNames} from '../lib/month-hours.mjs';
+  import {months,countMonth,scheduleCSV,dayNames,localMonth,remaining,monthlyTotals,totalsCSV} from '../lib/month-hours.mjs';
   const root=document.getElementById('month-plan')!;
   const field=(id:string)=>root.querySelector<HTMLInputElement>('#mp-'+id)!;
   const text=(id:string,value:string)=>{document.getElementById(id)!.textContent=value};
   const grid=field('grid');
   const edits=new Map<string,Map<number,boolean>>();
   const review=new URLSearchParams(location.search).get('plan')==='review';
+  const today=localMonth();
+  if(today&&!review){
+    field('month').value=String(today.month);
+    field('year').value=String(today.year);
+  }
   const week=new Set<number>(review?[2]:[0,1,2,3,4]);
   if(review)field('shift').value='3';
   const recurring=Array.from(root.querySelectorAll<HTMLButtonElement>('#mp-week button'));
@@ -51,6 +71,37 @@ const initial=countMonth(2027,3);
   const read=()=>[Number(field('year').value),Number(field('month').value),Number(field('shift').value),edits.get(key())??new Map<number,boolean>(),week] as const;
   let last='',tracked=false;
   const log=(name:string)=>(window as Window & {gtag?:(...args:string[])=>void}).gtag?.('event',name);
+  const comparison=root.querySelector<HTMLDetailsElement>('#mp-compare')!;
+  const table=root.querySelector<HTMLTableSectionElement>('#mp-compare tbody')!;
+  function compare(){
+    const [year,month,shift]=read();
+    const totals=monthlyTotals(year,shift,edits,week);
+    totals.forEach((row,i)=>{
+      const cells=table.rows[i].cells;
+      cells[1].textContent=String(row.calendar);
+      cells[2].textContent=String(row.workdays);
+      cells[3].textContent=String(row.hours);
+      const btn=cells[0].querySelector('button')!;
+      btn.hidden=false;
+      if(i+1===month)btn.setAttribute('aria-current','true');
+      else btn.removeAttribute('aria-current');
+    });
+    text('mp-description',field('pattern').textContent+' · '+shift+(shift===1?' hour':' hours')+' per shift. Includes your date edits. Select a month to edit it.');
+    return totals;
+  }
+  table.addEventListener('click',e=>{
+    if(!(e.target instanceof HTMLButtonElement))return;
+    field('month').value=e.target.dataset.month!;
+    display(true);
+    field('month').focus({preventScroll:true});
+    root.scrollIntoView({block:'start',behavior:'instant'});
+  });
+  let compared=false;
+  comparison.ontoggle=()=>{
+    if(!comparison.open||field('result').hidden)return;
+    compare();
+    if(!compared){log('month_plan_compared');compared=true}
+  };
   function showWeek(){
     recurring.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(week.has(i))));
     const active=dayNames.filter((_,i)=>week.has(i));
@@ -81,6 +132,16 @@ const initial=countMonth(2027,3);
     text('mp-work',String(plan.hours));
     text('mp-days',plan.days+' days × 24');
     text('mp-count',plan.workdays+(plan.workdays===1?' day × ':' days × ')+shift);
+    const now=localMonth();
+    const current=now&&now.month===month&&now.year===year;
+    field('left').hidden=!current;
+    field('today').hidden=!now||!!current;
+    if(current){
+      const left=remaining(plan,now.day,shift);
+      text('mp-left','After '+name.slice(0,3)+' '+now.day+' · '+left.workdays+' workday'+(left.workdays===1?'':'s')+' left ('+left.hours+' '+(left.hours===1?'hour':'hours')+')');
+    }
+    text('mp-period',String(year));
+    if(comparison.open)compare();
     if(key()!==last){
       grid.replaceChildren(...plan.dates.map(({day,weekday})=>{
         const button=document.createElement('button');
@@ -93,7 +154,12 @@ const initial=countMonth(2027,3);
       }));
       last=key();
     }
-    plan.dates.forEach(({working},i)=>grid.children[i].setAttribute('aria-pressed',String(working)));
+    plan.dates.forEach(({working,day},i)=>{
+      const button=grid.children[i];
+      button.setAttribute('aria-pressed',String(working));
+      if(current&&day===now.day)button.setAttribute('aria-current','date');
+      else button.removeAttribute('aria-current');
+    });
     if(track&&!tracked){log('month_plan_used');tracked=true}
   }
   for(const id of ['month','year','shift'])field(id).addEventListener('input',()=>display(true));
@@ -107,24 +173,42 @@ const initial=countMonth(2027,3);
     edits.set(key(),changes);
     display(true);
   });
+  field('today').onclick=()=>{
+    const now=localMonth();
+    if(!now)return;
+    field('month').value=String(now.month);
+    field('year').value=String(now.year);
+    display(true);
+    field('month').focus();
+  };
   field('reset').onclick=()=>{edits.delete(key());display(false)};
-  field('save').onclick=()=>{
-    const url=URL.createObjectURL(new Blob([scheduleCSV(...read())],{type:'text/csv;charset=utf-8'}));
+  function download(filename:string,csv:string){
+    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
     const link=document.createElement('a');
     link.href=url;
-    link.download='work-hours-'+key()+'.csv';
+    link.download=filename;
     link.click();
     setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+  field('export').hidden=false;
+  field('export').onclick=()=>{
+    const year=read()[0];
+    download('monthly-hours-'+year+'.csv',totalsCSV(year,compare()));
+    log('month_plan_totals_csv');
+  };
+  field('save').onclick=()=>{
+    download('work-hours-'+key()+'.csv',scheduleCSV(...read()));
     log('month_plan_csv');
   };
   showWeek();
-  text('mp-hint','Green dates count as workdays. Select a date to add a shift or remove a holiday.');
+  text('mp-hint','Green dates count as workdays. Tap to add shifts or remove holidays. No holidays are excluded automatically.');
   display(false);
   root.querySelectorAll<HTMLElement>('.settings,.actions,#mp-repeat').forEach(e=>e.hidden=false);
   window.addEventListener('pageshow',()=>display(false));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)display(false)});
 </script>
 <style>
-  #month-plan{background:white;border:1px solid var(--border);border-radius:22px;padding:clamp(12px,3vw,26px);margin:22px 0;line-height:1.35}
+  #month-plan{scroll-margin-top:80px;background:white;border:1px solid var(--border);border-radius:22px;padding:clamp(12px,3vw,26px);margin:22px 0;line-height:1.35}
   #month-title{font-size:1.45rem;margin:0 0 16px}
   .settings:not([hidden]){display:grid;grid-template-columns:1.3fr .9fr 1fr;gap:12px}
   label{display:flex;flex-direction:column;justify-content:end;font-size:.91rem;font-weight:700;min-width:0}
@@ -146,12 +230,25 @@ const initial=countMonth(2027,3);
   .metrics{display:grid;grid-template-columns:1fr 1fr;padding:16px 0;background:#123b32;border-radius:16px;margin:16px 0;color:white;font-size:.96rem;text-align:center}
   .metrics div+div{border-left:1px solid #64857a}
   .metrics strong{font-size:clamp(1.55rem,5vw,2rem);letter-spacing:-.04em;display:block;color:#ffdb88}
+  #mp-today{font-size:1rem;border:0;background:transparent;padding:0;color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+  #mp-left{font-size:.98rem;font-weight:700;color:var(--accent);margin:0 0 6px}
+  #mp-compare{margin-top:12px;border-top:1px solid var(--border)}
+  #mp-compare summary{cursor:pointer;font-size:1rem;color:var(--accent);font-weight:700;padding:14px 0}
+  #mp-compare p{font-size:.95rem;margin:0 0 12px}
+  #mp-compare table{font-variant-numeric:tabular-nums;width:100%;font-size:1rem}
+  #mp-compare :is(th,td){text-align:right;padding:3px 5px;white-space:nowrap}
+  #mp-compare th:first-child{text-align:left}
+  #mp-compare button{font-weight:700;color:var(--accent);background:white;border:0;text-decoration:underline;text-underline-offset:4px}
+  #mp-compare button[aria-current]{background:#dbf3e6}
+  #mp-export{font-size:1rem}
+  @media(max-width:410px){#mp-compare table{font-size:.86rem}#mp-compare :is(th,td){padding:2px}}
   #mp-hint{font-size:.97rem;margin-bottom:14px}
   .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center;font-size:.92rem;font-weight:700}
   .week span{padding:6px 0}
   #mp-grid :global(button){background:#fff;color:#475957;padding:0;border-color:#d2ded5}
   #mp-grid :global(button[aria-pressed=true]),#mp-grid .on{color:var(--accent);background:#dbf3e6;border-color:#83b29e;box-shadow:inset 0 -3px #18745a}
   #mp-grid :global(button[aria-pressed=false]){box-shadow:none}
+  #mp-grid :global(button[aria-current=date]){border:2px solid #a64a18}
   #mp-grid :global(button:focus-visible){outline-offset:1px}
   .actions:not([hidden]){display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:16px}
   .actions button{font-size:.92rem;font-weight:700;color:var(--accent);border:0;background:none}

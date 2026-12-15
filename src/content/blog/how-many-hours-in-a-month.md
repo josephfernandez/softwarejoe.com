@@ -1,8 +1,9 @@
 ---
 title: "How Many Hours Are in a Month?"
-description: "A month has 672 to 744 hours. Choose a month, change your workdays and download your hours. See how often a calendar month has 20, 21, 22 or 23 weekdays."
+description: "A month has 672 to 744 hours and 20 to 23 weekdays. Check work hours left this month, mark days off and compare all 12 months on your schedule."
 focusKeyword: "how many hours in a month"
 publishDate: 2026-12-14
+updatedDate: 2026-12-15
 ---
 
 ## Calendar hours by month length
@@ -25,6 +26,14 @@ At eight hours per weekday, a month has **160 to 184 work hours** before holiday
 Take January and March 2027. Both have 31 days. January begins on Friday, so the three days beyond four full weeks are Friday, Saturday and Sunday. March begins on Monday, so all three extra days are weekdays. That gives you **168 hours in January and 184 in March**.
 
 If your shop schedules two-hour appointments, that difference is eight appointments per person. Try both months in the [monthly planner](#month-plan). Mark the dates your office closes, or use the [annual calendar with US holidays](/blog/how-many-business-days-in-a-year/) to start with a list of observed dates. With the two January closures, the gap grows to **32 hours**. [See all 12 months after holidays](/blog/how-many-business-days-in-a-year/#work-by-month).
+
+### How many workdays are left this month?
+
+The [monthly calculator](#month-plan) starts with the date on your device. It counts scheduled days **after today**, through the end of the month. Tap a holiday to take it off the schedule. If you work a Saturday instead, tap that date too.
+
+For example, after Friday, January 22, 2027, there are five weekdays left in January. On an eight-hour schedule that’s 40 hours. Close on Monday and work Saturday instead and you still have 40 hours, on different dates. The daily CSV shows which ones.
+
+For an office that follows US federal holidays, use the [annual work calendar](/blog/how-many-business-days-in-a-year/#work-by-month) to compare the observed dates. The monthly calculator lets you choose your own closures.
 
 ### What if I work four days a week?
 

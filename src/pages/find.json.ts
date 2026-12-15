@@ -124,6 +124,7 @@ export const GET: APIRoute = async () => {
       entries.push([path+'#chatbot-test', 'Tool', 'Test a chatbot with 10 customer questions', 'chatbot tests checklist example scripts handoff service inbox support bot evaluation sheet small business AI launch before test cases']);
     }
     if (id==='how-many-hours-in-a-month') {
+      entries.push([path+'#month-plan', 'Tool', 'Work hours left this month', 'workdays business days remaining weekdays working days calendar shifts next compare planner']);
       entries.push([path+'#how-many-business-days-are-in-a-month', 'Guide', 'Business days in a month', 'how many weekdays per month average monthly work days']);
     }
     if (id==='how-many-business-days-in-a-year') {

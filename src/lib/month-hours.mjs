@@ -14,6 +14,28 @@ export function countMonth(year,month,shift=8,changes=new Map(),week=new Set([0,
   const workdays=dates.filter(d=>d.working).length;
   return {days,first,dates,workdays,hours:workdays*shift,calendar:days*24};
 }
+// Local dates decide which month the visitor means. Counting still uses whole dates.
+export function localMonth(now=new Date()){
+  const year=now.getFullYear();
+  return year>=2000&&year<=2399?{year,month:now.getMonth()+1,day:now.getDate()}:null;
+}
+export function remaining(plan,day,shift){
+  if(!Number.isInteger(day)||day<1||day>plan.days)throw new RangeError('Choose a date in the selected month.');
+  const workdays=plan.dates.filter(d=>d.day>day&&d.working).length;
+  return {workdays,hours:workdays*shift};
+}
+export function monthlyTotals(year,shift,edits,week){
+  return months.map((name,i)=>{
+    const month=i+1;
+    const {calendar,workdays,hours}=countMonth(year,month,shift,edits.get(year+'-'+month),week);
+    return {name,calendar,workdays,hours};
+  });
+}
+export function totalsCSV(year,rows){
+  return ['Year,Month,Calendar hours,Workdays,Work hours',
+    ...rows.map(r=>[year,r.name,r.calendar,r.workdays,r.hours].join(','))
+  ].join('\r\n')+'\r\n';
+}
 export function scheduleCSV(year,month,shift,changes,week) {
   const plan=countMonth(year,month,shift,changes,week);
   const pad=n=>String(n).padStart(2,'0');
