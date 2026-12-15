@@ -3,6 +3,31 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { shift, clock, decimal, timesheet, compareWeeks, parseDuration, decimalToMinutes } from '../src/lib/time.mjs';
 
+import {oneShift} from '../src/lib/one-shift.mjs';
+import {planPaste} from '../src/lib/paste-shifts.mjs';
+
+const night=oneShift('21:00','05:00',[['02:30','02:45'],['23:45','00:15']]);
+assert.deepEqual([night.gross,night.minutes,night.unpaid,night.overnight],[480,435,45,true]);
+assert.equal(night.row,'21:00, 05:00, 45');
+assert.equal(planPaste(night.row,Array.from({length:7},()=>['','',''])).minutes,435);
+assert.equal(oneShift('07:00','10:00',[]).minutes,180);
+assert.equal(oneShift('07:00','10:00',[['07:00','08:00'],['08:00','08:45']]).minutes,75);
+assert.match(oneShift('21:00','05:00',[['23:45','00:15'],['23:55','00:05']]).error,/overlap by 10 min/);
+for(const breaks of [[['','']],[['00:10','']],[['19:00','21:15']],[['23:15','23:15']],[['05:00','04:00']],[['21:00','23:45'],['23:45','05:00']]]){
+  assert(oneShift('21:00','05:00',breaks).error);
+}
+for(let start=0;start<1440;start++){
+  const at=m=>clock((start+m)%1440).padStart(5,'0');
+  const r=oneShift(at(0),at(500),[[at(480),at(500)],[at(105),at(145)]]);
+  assert.equal(r.minutes,440);
+  assert.equal(r.overnight,start+500>=1440);
+}
+const widget=readFileSync('dist/embed/work-hours/index.html','utf8');
+assert.match(widget,/content="noindex"/);
+assert(!/<(?:link|script[^>]* src=)|gtag\(|localStorage|fetch\(/i.test(widget));
+assert(!readFileSync('dist/sitemap-0.xml','utf8').includes('/embed/work-hours/'));
+assert.match(readFileSync('dist/time-card-calculator/index.html','utf8'),/id="one-shift"/);
+
 // Compare every second of one day with independent integer-rational rounding.
 for (const places of [2,3,4,6]) {
   const scale = 10n ** BigInt(places);

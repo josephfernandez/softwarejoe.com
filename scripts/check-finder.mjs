@@ -107,6 +107,8 @@ const cases={
   'business day calculator':'/business-days-calculator/',
   'what is an AI':'/blog/how-does-ai-work/',
   'what is an API':'/blog/what-is-an-api/',
+  'multiple breaks':'/time-card-calculator/#one-shift',
+  'one shift with multiple breaks':'/time-card-calculator/#one-shift',
   'time card calculater':'/time-card-calculator/',
   'timecardcalculator':'/time-card-calculator/',
   'time zone convertr':'/time-zone-converter/',

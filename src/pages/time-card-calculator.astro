@@ -8,6 +8,9 @@ import ToolTrail from '../components/ToolTrail.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/hours.css';
+import '../styles/one-shift.css';
+import OneShift from '../components/OneShift.astro';
+const widget='<iframe src="https://softwarejoe.com/embed/work-hours/" title="Hours worked in one shift" width="100%" height="750" style="border:0" loading="lazy" referrerpolicy="no-referrer"></iframe>';
 
 const title='Free Time Card Calculator With Lunch Breaks | Software Joe';
 const description='Paste shifts from notes, Excel or Google Sheets. Check overlaps and lunch breaks. Total weekly or biweekly hours and overtime, then print or save a CSV.';
@@ -19,6 +22,11 @@ const description='Paste shifts from notes, Excel or Google Sheets. Check overla
       <ToolTrail title="Time card calculator" />
       <h1>Time card calculator</h1>
       <p>Total hours after breaks. Print with or without pay.</p>
+      <details id="one-shift" hidden>
+        <summary>One shift with multiple breaks</summary>
+        <OneShift />
+        <p id="shift-notice" role="status"></p>
+      </details>
     </header>
     <noscript>Enable JavaScript to total your time card or use the <a href="/time-to-decimal/#chart">minutes chart</a> by hand.</noscript>
     <ToolLoading href="#instructions">See a sample shift</ToolLoading>
@@ -139,6 +147,16 @@ const description='Paste shifts from notes, Excel or Google Sheets. Check overla
       <p>Billing a client? Download your CSV and <a href="/invoice-generator/#hourly" data-cta="card_invoice">make an hourly invoice</a>. Choose which shifts to bill and enter your client rate separately.</p>
       <h2>How to calculate time worked with a lunch break</h2>
       <p>Clock in at 8:15 AM and out at 4:45 PM. Lunch from noon to 12:45 PM leaves <strong>7 hours and 45 minutes, or 7.75 hours</strong>. Enter 45 break minutes or turn on Lunch times and enter when you left and returned. With punches on, an extra 15 unpaid minutes brings the total to 7.5 hours.</p>
+      <h3>How do I subtract several breaks in one shift?</h3>
+      <p>From 9 PM to 5 AM you have eight hours. A break from 11:45 PM to 12:15 AM and another from 2:30 to 2:45 AM take out 45 minutes. That leaves <strong>7 hours 15 minutes, or 7.25 hours</strong>.</p>
+      <p>Open <a href="#one-shift">one shift</a> and choose <strong>Night example</strong>. Change any punch. The gold gaps show unpaid time. Choose <strong>Review for weekly card</strong> to check the date and combined break minutes before adding the row. The weekly card keeps the total break minutes only.</p>
+      <details class="share-shift">
+        <summary>Download or embed the work hours calculator</summary>
+        <p><a href="/embed/work-hours/" download="work-hours.html" data-cta="shift_offline">Save the offline calculator</a> or <a href="/embed/work-hours/" target="_blank" rel="noopener noreferrer" data-cta="shift_preview">open it in a new tab ↗</a>. It runs in your browser without analytics. The weekly link needs an internet connection.</p>
+        <label>HTML for your website<textarea id="shift-code" rows="4" readonly>{widget}</textarea></label>
+        <button type="button" id="shift-copy" hidden>Copy HTML</button>
+        <span id="shift-copied" role="status"></span>
+      </details>
       <p>Working a split shift? For 8 AM to noon and 3 PM to 7 PM, enter 8 AM, noon, 3 PM and 7 PM in order. The three-hour gap is unpaid and the two shifts total eight hours.</p>
       <p>Planning future shifts? Use the <a href="/business-days-calculator/">business days calculator</a> to get monthly hours after holidays and other closures.</p>
       <p>Schedule in military time? <a href="/military-time-converter/">Convert a list of shifts to AM and PM</a>. If the clocks changed during your shift, <a href="/time-duration-calculator/">check your actual elapsed hours using dates and time zones</a>.</p>
@@ -187,6 +205,11 @@ const description='Paste shifts from notes, Excel or Google Sheets. Check overla
   import '../lib/time-card.js';
 </script>
 <style>
+  #one-shift{margin-top:5px;scroll-margin-top:90px}
+  #one-shift summary,.share-shift summary{font-weight:720;color:var(--accent);cursor:pointer;padding:10px 0}
+  #one-shift[open],.share-shift[open]{max-width:650px;padding:6px clamp(10px,3vw,24px) 16px;background:#fff;border:1px solid var(--border);border-radius:18px;margin:10px auto}
+  #shift-notice:empty{display:none}
+  #shift-code{font:14px/1.4 monospace;margin:6px 0 12px;overflow-wrap:anywhere}
   .layouts span{display:block;scroll-margin-top:110px}
   .settings,.fields{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
   .settings label,.fields label{flex:1 1 138px}

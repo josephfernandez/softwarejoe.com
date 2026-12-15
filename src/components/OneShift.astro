@@ -1,0 +1,29 @@
+---
+const {standalone=false}=Astro.props;
+---
+<section class="one-shift" aria-label="Hours worked in one shift">
+  <div class="os-heading os-intro"><strong>Example shift</strong><button type="button" class="os-clear">Clear example</button></div>
+  <div class="os-times">
+    <label>Clock in<input type="time" value="08:15" autocomplete="off" /></label>
+    <label>Clock out<input type="time" value="16:45" autocomplete="off" /></label>
+  </div>
+  <div class="os-heading"><strong>Unpaid breaks</strong><button type="button" class="os-add">+ Add break</button></div>
+  <div class="os-list"></div>
+  <template>
+    <div class="os-times os-pair">
+      <label><span>Out</span><input type="time" autocomplete="off" /></label>
+      <label><span>Back</span><input type="time" autocomplete="off" /></label>
+      <button type="button" class="os-remove" title="Remove break">×</button>
+    </div>
+  </template>
+  <div class="os-total" role="status" aria-atomic="true">
+    <strong></strong><span></span>
+    <div class="os-bar" aria-hidden="true"></div>
+    <div class="os-math">Enter your times to see the total.</div>
+  </div>
+  <div class="os-controls">
+    {!standalone && <button type="button" class="os-review">Review for weekly card</button>}
+    <button type="button" class="os-night">Night example</button>
+  </div>
+  <small>A clock-out before clock-in means tomorrow. Assumes 24-hour days. Only include unpaid time.</small>
+</section>

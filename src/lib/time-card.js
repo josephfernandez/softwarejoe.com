@@ -1,5 +1,6 @@
 import {draftKey, encodeDraft, decodeDraft} from './shift-draft.mjs';
 import {planPaste,rewriteShift} from './paste-shifts.mjs';
+import {mountShift} from './one-shift-ui.mjs';
 import {clock, decimal, timesheet, compareWeeks} from './time.mjs';
 import {exportCard, importCard, invalidFile, maxBytes, nextPeriod, validStart} from './time-card-file.mjs';
 
@@ -489,6 +490,7 @@ function togglePaste(show){
 }
 el('paste').onclick=()=>togglePaste(panel.hidden);
 el('paste-cancel').onclick=()=>{
+  el('shift-notice').textContent='';
   pasted.value='';
   resetEdits();
   sampleCheck=false;
@@ -680,7 +682,46 @@ window.addEventListener('storage',event=>{
   if(!draftBox.hidden)draftStatus('Draft storage changed in another tab. Your open card is unchanged.');
 });
 window.addEventListener('pageshow',()=>{loadDraft();render()});
+const single=el('one-shift');
+mountShift(single,row=>{
+  if(pasted.value.trim()){
+    el('shift-notice').textContent='You already have a paste preview. Add or cancel those shifts first, then review this one.';
+    return;
+  }
+  el('shift-notice').textContent='';
+  resetEdits();
+  sampleCheck=false;
+  pasted.value=row;
+  togglePaste(true);
+  const available=fields.findIndex((_,i)=>i<count()&&!read(i).some(Boolean));
+  first.value=String(Math.max(0,available));
+  showReview();
+  track('time_card_shift_review');
+});
+single.hidden=false;
+single.addEventListener('toggle',()=>{if(single.open)track('time_card_shift_open')});
+function singleLink(){
+  if(location.hash==='#one-shift'){
+    single.open=true;
+    single.scrollIntoView({block:'start'});
+  }
+}
+window.addEventListener('hashchange',singleLink);
+document.querySelector('a[href="#one-shift"]').onclick=()=>{single.open=true};
+el('shift-copy').hidden=false;
+el('shift-copy').onclick=async()=>{
+  const input=el('shift-code');
+  try{
+    await navigator.clipboard.writeText(input.value);
+    el('shift-copied').textContent='HTML copied.';
+    track('time_card_shift_embed');
+  }catch{
+    input.focus();input.select();
+    el('shift-copied').textContent='Copy the selected HTML.';
+  }
+};
 loadDraft();
 card.removeAttribute('inert');
+singleLink();
 render();
 pasteLink();
