@@ -81,6 +81,8 @@ const cases={
   '5 seconds':'/spot-the-difference/#harbor-short',
   'Spot the difference in 5 seconds. Can you find both?':'/spot-the-difference/#harbor-short',
   'planet ring':'/spot-the-difference/#space-round',
+  'job board demo':'/custom-software-development/#job-board',
+  'internal business app':'/custom-software-development/#job-board',
   'what is custom software':'/custom-software-development/#what-is-custom-software',
   'software development budget excel':'/blog/how-much-does-custom-software-cost/#software-estimate',
   'ai adoption slide':'/blog/ai-usage-statistics/#usage-history',

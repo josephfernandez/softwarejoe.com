@@ -1,0 +1,101 @@
+<section id="job-board" aria-labelledby="board-title">
+  <div class="heading">
+    <span>Internal app demo · Job 1842</span>
+    <button id="board-reset" type="button" hidden>Reset</button>
+  </div>
+  <h2 id="board-title">One job, two open screens</h2>
+  <p class="story">A customer approved a $900 cabinet installation. The office adds a shelf while the installer has the old estimate open. Can the installer still book the $900 job?</p>
+  <div id="board-controls" hidden>
+    <div class="screens">
+      <div class="screen">
+        <div class="who">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></svg>
+          Office
+        </div>
+        <div class="amount"><strong id="office-total">$900</strong> <span id="office-version">Version 3</span></div>
+        <p id="office-state">Customer approved</p>
+        <button id="board-change" type="button">Add $120 shelf</button>
+      </div>
+      <div class="screen">
+        <div class="who">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="1.5" width="14" height="21" rx="3"/><path d="M10 19h4"/></svg>
+          Installer
+        </div>
+        <div class="amount"><strong id="installer-total">$900</strong> <span id="installer-version">Version 3</span></div>
+        <p id="installer-state">Cabinets only</p>
+        <button id="board-book" type="button">Book visit</button>
+      </div>
+    </div>
+    <div class="result" role="status" aria-atomic="true">
+      <strong id="board-status">1 job · No visit booked</strong>
+      <p id="board-message">Try adding the shelf, then book the visit from the installer’s screen.</p>
+    </div>
+    <div class="extra">
+      <button id="board-refresh" type="button" hidden>Refresh installer’s screen</button>
+      <button id="board-approve" type="button" hidden>Approve $1,020 as customer</button>
+      <button id="board-resend" type="button">Resend original order</button>
+    </div>
+    <details id="board-history">
+      <summary>Job history</summary>
+      <ol id="board-entries"></ol>
+    </details>
+  </div>
+  <noscript>
+    <p>The installer’s $900 screen is out of date. Adding a $120 shelf creates a $1,020 version that needs its own approval. The old approval stays with the old price. Only the new, approved version can be booked.</p>
+  </noscript>
+  <p class="explain">This is a simulation with a fictional order. In a real app, I’d check the saved version and approval together when booking. I’d also check for an existing job before creating another one.</p>
+  <div class="links">
+    <a href="/job-tracker-test.csv" download data-cta="board_checklist">Test your own system (CSV)</a>
+    <a href="#project-scope" data-cta="board_cost">See example costs</a>
+    <a href="#book" data-cta="board_consult">Discuss your workflow →</a>
+  </div>
+</section>
+<script>
+  import '../lib/job-board-ui.mjs';
+</script>
+<style>
+  #job-board{max-width:760px;margin:44px auto 0;padding:clamp(16px,3.4vw,32px);border:1px solid var(--border);background:white;border-radius:22px;scroll-margin-top:88px;font-variant-numeric:tabular-nums;line-height:1.45}
+  .heading,.who,.amount,.links,.extra{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+  .heading,.links,.extra{justify-content:space-between}
+  .heading span{font-size:.78rem;font-weight:750;letter-spacing:.065em;text-transform:uppercase}
+  #board-title{font-size:clamp(1.5rem,4vw,2rem);line-height:1.1;letter-spacing:-.045em;margin:6px 0 10px}
+  p{color:var(--text-muted)}
+  .story{font-size:1.05rem}
+  .screens{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+  .screen{background:#f4f6f2;border-radius:15px;padding:18px;display:grid;grid-template-rows:auto auto 1fr auto;min-width:0}
+  svg{stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;fill:none;flex-shrink:0}
+  .who{font-weight:720;gap:8px}
+  .amount{margin:10px 0 6px;line-height:1.12}
+  .amount strong{font-size:clamp(1.65rem,4vw,2.15rem);letter-spacing:-.04em}
+  .amount span,.screen p,.explain{color:var(--text-muted);font-size:.94rem}
+  .screen p{margin-bottom:14px}
+  button,summary,a{min-height:44px;color:var(--accent);font:inherit;font-weight:690;cursor:pointer}
+  button{border:0;background:none;text-align:left;text-decoration:underline;text-underline-offset:4px}
+  .screen button{background:white;padding:10px;border-radius:10px;border:1px solid var(--accent);text-decoration:none;text-align:center;line-height:1.22}
+  .screen button:hover{background:var(--accent-dim)}
+  .screen button[data-next]{color:white;background:var(--accent)}
+  .screen button[data-next]:hover{background:var(--accent-hover)}
+  .screen button:disabled{opacity:.65;cursor:default;background:none;border-color:#a0b0ab}
+  .result{background:#123b32;color:white;border-radius:14px;padding:16px 18px;margin:12px 0 4px}
+  .result strong{font-size:1.12rem;color:#ffdf89}
+  .result p{color:white;margin:3px 0 0}
+  .extra button,.links a{font-size:.95rem}
+  summary{padding:10px 0;border-bottom:1px solid var(--border)}
+  ol{margin:12px 0 8px 24px}
+  li{padding:4px 0;font-size:.96rem}
+  .explain{margin:16px 0 6px}
+  .links a{display:inline-flex;align-items:center;text-underline-offset:4px}
+  @media(max-width:510px){
+    .heading span{font-size:.68rem;letter-spacing:.02em}
+    .screens{gap:7px;margin-top:12px}
+    .screen{padding:12px 9px;grid-template-rows:auto auto 1fr auto}
+    .who{font-size:.92rem;gap:5px}
+    svg{width:18px;height:18px}
+    .amount{display:grid;gap:3px}
+    .screen p,.amount span{font-size:.84rem}
+    .screen p{margin-bottom:9px}
+    .screen button{font-size:.9rem;padding:8px 4px;min-height:54px}
+    .result{padding:12px 14px}
+    .story,.result p{font-size:.96rem}
+  }
+</style>

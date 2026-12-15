@@ -4,6 +4,7 @@ import { getCollection } from 'astro:content';
 import { newestFirst } from '../post-order';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PortalComparison from '../components/PortalComparison.astro';
+import JobBoard from '../components/JobBoard.astro';
 import ProjectScope from '../components/ProjectScope.astro';
 import ServiceIntro from '../components/ServiceIntro.astro';
 import ServiceScopes from '../components/ServiceScopes.astro';
@@ -18,7 +19,7 @@ const clusterPosts = (await getCollection('blog'))
 
 const title = 'Custom Software Development Services | Software Joe';
 const description =
-  'Work directly with Joe Fernandez on a custom app, customer portal or startup MVP. Compare three budgets and get an Excel checklist for testing and handoff.';
+  'Try a custom job board for a small business. Compare example costs for an internal app, customer portal or startup MVP and work directly with Joe Fernandez.';
 
 const faqs = [
   {
@@ -65,12 +66,14 @@ const faqs = [
   <main id="top">
     <ServiceIntro
       heading="Custom software development" accent="for small businesses"
-      summary="I build internal apps, customer portals and first versions of startup products. Show me one customer request and how your team handles it today."
-      experience="I’m Joe, a software engineer with experience at Meta and Dust Labs. At Software Joe, I work directly with you from the first sketch through handoff."
-      action="Scope a project" target="#project-scope" cta="customsw_hero_book" demo="customsw_scope"
+      summary="I build internal tools, customer portals and startup apps. Try changing an order while the installer has it open."
+      experience="I’ve worked at Meta and Dust Labs. Here, you work directly with me from the first sketch through handoff."
+      action="Try the job board" target="#job-board" cta="customsw_hero_book" demo="customsw_board"
     >
       <ProjectScope />
     </ServiceIntro>
+
+    <JobBoard />
 
     <section id="process" class="section">
       <div class="page">

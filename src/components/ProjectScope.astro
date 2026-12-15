@@ -1,6 +1,10 @@
 ---
 import ServiceIcon from './ServiceIcon.astro';
 import { projects, rate } from '../lib/project-costs.mjs';
+const demos = new Map([
+  ['portal', ['/customer-portal-development/#portal-demo', 'Try the customer portal']],
+  ['mvp', ['/software-developer-ventura-county/#shop-example', 'Try the dispatch app']]
+]);
 const usd = (value: number) => '$' + value.toLocaleString('en-US');
 const calculator = '/blog/how-much-does-custom-software-cost/';
 ---
@@ -18,8 +22,8 @@ const calculator = '/blog/how-much-does-custom-software-cost/';
   {projects.map((p,i) => (
     <article data-project={p.id} hidden={i !== 0}>
       <h3>{p.name}</h3>
-      <p>{p.first}</p>
-      <details><summary>What I’d test before launch</summary><p>{p.test}</p></details>
+      <p>{p.first} {demos.has(p.id) && <a href={demos.get(p.id)![0]} data-cta={'scope_demo_' + p.id}>{demos.get(p.id)![1]} →</a>}</p>
+      <details><summary>What I’d test before launch</summary><p>{p.test} {p.id === 'internal' && <a href="#job-board" data-cta="scope_demo_internal">Try resending an order →</a>}</p></details>
       <label class="connect" hidden><input type="checkbox" checked />{p.sync}</label>
       <div aria-live="polite" aria-atomic="true">
         {[true,false].map(sync => {

@@ -36,7 +36,7 @@ const changed = new Map([
   ['/invoice-generator/', '2026-12-14'],
   ['/project-budget-template/', '2026-12-14'],
   ['/contractor-estimate-template/', '2026-12-14'],
-  ['/custom-software-development/', '2026-12-14'],
+  ['/custom-software-development/', '2026-12-15'],
   ['/customer-portal-development/', '2026-12-12'],
   ['/data-entry-automation/', '2026-12-12'],
   ['/final-grade-calculator/', '2026-12-13'],

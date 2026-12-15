@@ -3,6 +3,7 @@ title: "When to Replace Excel With a Web App: A Decision Tool"
 description: "Keep Excel, add a form, try a shared app or build custom software? Answer four questions and test your choice against a sample job tracker."
 focusKeyword: "when to replace Excel with a web app"
 publishDate: 2026-12-12
+updatedDate: 2026-12-15
 relatedHub: "/custom-software-development/#internal-app"
 relatedHubLabel: "Explore an internal business app"
 ---
@@ -86,7 +87,7 @@ The installer clicks “Ready to schedule” on the older version. What should h
 - The customer’s original approval should stay attached to version 3.
 - Scheduling should wait for approval of version 4.
 
-Run that example in your current setup. Then run it in a candidate app. The important observation is whether someone has to remember a separate instruction that the software could enforce.
+[Try both screens on my sample job board](/custom-software-development/#job-board). Add the shelf and book from the installer’s screen. Check the history, then run the same test in your current setup and a candidate app. The important observation is whether someone has to remember a separate instruction that the software could enforce.
 
 [Download the job tracker test (CSV)](/job-tracker-test.csv) and record what actually happened. Use a copy with invented records.
 
