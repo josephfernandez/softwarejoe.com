@@ -1,4 +1,5 @@
 import {seriesFor,quotation,drawSlide} from './usage-slide.mjs';
+import {chartHTML,chartDocument} from './usage-embed.mjs';
 const root=document.getElementById('usage');
 const get=id=>root.querySelector('#usage-'+id);
 const rows=JSON.parse(get('data').textContent);
@@ -44,8 +45,44 @@ subgroup.onchange=()=>{render(true);track('changed');if(subgroup.value)track('na
 let copy;
 let series,reference;
 const seriesPanel=get('history');
+const embedPanel=get('embed'),code=get('code'),status=get('status');
+const preview=get('preview').attachShadow({mode:'open'});
+function updateEmbed(url){
+  const sample=series.samples.find(s=>s.period===period.value);
+  const html=chartHTML(series.heading,sample,url.searchParams);
+  code.value=html;
+  preview.innerHTML=html;
+  get('export').hidden=!html;
+  status.textContent=html?'':'Census withheld both estimates. Choose a different group or period.';
+}
+embedPanel.addEventListener('toggle',()=>{if(embedPanel.open)track('embed_open')});
+get('copy-html').onclick=async()=>{
+  const html=code.value;
+  if(!html)return;
+  try{
+    await navigator.clipboard.writeText(html);
+    if(code.value===html)status.textContent='Chart HTML copied.';
+    track('embed_copy');
+  }catch{
+    if(code.value!==html)return;
+    code.focus();
+    code.select();
+    status.textContent='Copy the selected HTML to use the chart.';
+  }
+};
+get('save-html').onclick=()=>{
+  if(!code.value)return;
+  const file=URL.createObjectURL(new Blob([chartDocument(code.value)],{type:'text/html;charset=utf-8'}));
+  const link=document.createElement('a');
+  link.href=file;
+  link.download=series.file.replace('2026.png',period.value+'.html');
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(file),30000);
+  track('embed_save');
+};
 function updateSeries(key,size,heading,url){
   series=seriesFor(rows,joint,key,size,heading);
+  updateEmbed(url);
   url.hash='usage-history';
   reference=quotation(series,url.href);
   get('subject').textContent=heading;
@@ -156,7 +193,7 @@ function render(sync=false){
     const current=new URL(location.href);
     for(const key of ['group','size','sector','period']) current.searchParams.delete(key);
     for(const [key,value] of url.searchParams) current.searchParams.set(key,value);
-    current.hash=seriesPanel.open?'usage-history':'usage';
+    current.hash=embedPanel.open?'usage-embed':seriesPanel.open?'usage-history':'usage';
     try{window.history.replaceState(window.history.state,'',current);}catch{ /* The copy link still works in restricted frames. */ }
   }
   copy=notes.concat(['US Census Bureau, Business Trends and Outlook Survey. Comparison by Joe Fernandez, Software Joe.',url.href]).join('\n');
@@ -185,7 +222,12 @@ render();
 root.querySelector('.pick').hidden=false;
 get('copy').hidden=false;
 seriesPanel.hidden=false;
+embedPanel.hidden=false;
 function followHistory(){
+  if(location.hash==='#usage-embed'){
+    embedPanel.open=true;
+    embedPanel.scrollIntoView({block:'start',behavior:'instant'});
+  }
   if(location.hash==='#usage-history'){
     seriesPanel.open=true;
     seriesPanel.scrollIntoView({block:'start',behavior:'instant'});

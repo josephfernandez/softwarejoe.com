@@ -107,6 +107,9 @@ assert.deepEqual(cross['72-C-202624'],['14.5','1.49','12.9','2.01']);
 assert(html.includes('id="by-industry-and-size"')&&html.includes('ai-industry-size.py.txt')&&read('research/index.html').includes('ai-industry-size.csv'));
 console.log('AI use across 399 industry and size rows, 98 withheld pairs and 92 complete groups passed.');
 console.log('AI use comparison, all 486 source rows, 21 employer size pairs and sector exception passed.');
+import {chartHTML,chartDocument} from '../src/lib/usage-embed.mjs';
+assert(html.includes('id="usage-embed"'));
+const counts=[0,0,0];
 const seen=new Set();
 const buckets={all:0,some:0,none:0};
 const bySize={A:[],B:[]};
@@ -121,7 +124,26 @@ for(const key of [...Object.keys(pairs).filter(k=>k.endsWith('202624-7')).map(k=
   assert.equal(model.available,count>0);
   buckets[count===6?'all':count?'some':'none']++;
   assert.deepEqual(model.samples.map(r=>r.period),['202622','202623','202624']);
-  for (const {period,pair} of model.samples){
+  for (const sample of model.samples){
+    const {period,pair}=sample;
+    const fields=new URLSearchParams({group,utm_source:'discard'});
+    if(size)fields.set('size',size);
+    const chart=chartHTML('A & <B>',sample,fields);
+    const withheld=pair.filter(p=>!p).length;
+    counts[withheld]++;
+    assert.equal(Boolean(chart),withheld!==2);
+    if(chart){
+      const standalone=chartDocument(chart);
+      assert(standalone.includes('A &amp; &lt;B&gt;') && standalone.includes(sample.date+', 2026'));
+      assert(!/utm_|discard|<script|<iframe|<img|url\(|src=/i.test(standalone));
+      assert(chart.includes('?group='+group+(size?'&amp;size='+size:'')+'&amp;period='+period+'#usage'));
+      assert.equal((chart.match(/Withheld by Census/g)||[]).length,withheld);
+      assert.equal((chart.match(/aria-hidden/g)||[]).length,2-withheld);
+      for(const p of pair.filter(Boolean)){
+        assert(chart.includes('width:'+p.value+'%;'));
+        assert(chart.includes(p.value+'%</strong> · SE '+p.error+'<'));
+      }
+    }
     const expected=size?cross[[group.slice(7),size,period].join('-')]:
       [7,8].flatMap(q=>pairs[[group,period,q].join('-')].slice(0,2));
     assert.deepEqual(pair.flatMap(c=>c?[c.value,c.error]:['S','S']),expected);
@@ -130,6 +152,8 @@ for(const key of [...Object.keys(pairs).filter(k=>k.endsWith('202624-7')).map(k=
   assert.equal((quotation(model,'url').match(/Withheld/g)||[]).length,6-count);
   if(!count)assert.throws(()=>drawSlide({},model),/No estimates/);
 }
+assert.deepEqual(counts,[530,25,87]);
+console.log('Chart export selections by number of suppressed values',counts);
 assert.equal(seen.size,214);
 assert.equal(buckets.none,22);
 assert.deepEqual(Object.values(bySize).map(g=>[g.length,g.filter(Boolean).length]),[[15,13],[15,7]]);

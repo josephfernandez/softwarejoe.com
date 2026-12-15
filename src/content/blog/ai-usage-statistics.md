@@ -3,6 +3,7 @@ title: "AI usage statistics for US businesses in 2026"
 description: "Compare two Census measures of AI use by state, industry and employer size. See why 24.6% and 27.9% answer different questions. Download the data and code."
 focusKeyword: "AI usage statistics"
 publishDate: 2026-12-14
+updatedDate: 2026-12-15
 relatedHub: "/ai-consulting-for-small-business/"
 relatedHubLabel: "Test an AI workflow with Joe"
 ---
