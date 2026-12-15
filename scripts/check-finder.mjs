@@ -75,6 +75,7 @@ const cases={
   'what is an mvp':'/blog/minimum-viable-product/',
   'mvp':'/blog/minimum-viable-product/',
   'mvp development services':'/custom-software-development/#mvp-development',
+  'compare developer quotes':'/blog/custom-software-for-startups/',
   'compare mvp proposals':'/blog/custom-software-for-startups/',
   'custom software development for startups':'/blog/custom-software-for-startups/',
   'customize startup software':'/blog/custom-software-for-startups/',

@@ -1,11 +1,13 @@
 ---
+import ProposalReview from './ProposalReview.astro';
 import {analyze,examples,signals} from '../lib/pickups.mjs';
 const start=analyze('AAB');
 ---
-<p>I help founders build and test a first release. Show me one job your current tools can’t handle on a <a href="#book" data-cta="startup_scope_intro">free 30-minute call</a>.</p>
+<ProposalReview />
+<p>Bring one real task to a <a href="#book" data-cta="startup_scope_intro">free 30-minute call</a>. I’ll help you decide what to build first and how to test it.</p>
 <section class="choices" aria-labelledby="when-startups-actually-need-custom-software">
   <h2 id="when-startups-actually-need-custom-software">When is a custom build worth it?</h2>
-  <p>I’d consider <a href="/custom-software-development/#what-is-custom-software" data-cta="startup_custom_example">custom software</a> when the tools you have keep failing a rule your customers rely on.</p>
+  <p>I’d build <a href="/custom-software-development/#what-is-custom-software" data-cta="startup_custom_example">custom software</a> when an existing app can’t enforce a rule your customers count on.</p>
   <details name="startup-choice" data-route="demand">
     <summary>We’re still looking for repeat buyers</summary>
     <p><strong>Test demand.</strong> Take the next order by hand. Track who comes back without a discount. A <a href="/blog/minimum-viable-product/">manual MVP</a> can show whether a second sale is likely before you pay for a checkout flow.</p>
@@ -24,7 +26,7 @@ const start=analyze('AAB');
     <summary>The software gets our rule wrong</summary>
     <p><strong>Prototype just that rule.</strong> A pickup can span two counters. A second scan at the first counter must never stand in for the other one. Run the <a href="#pickup-lab">pickup test</a> in your current tool. If it fails, ask a developer to show the correct decision alongside the old one before switching on customer alerts.</p>
   </details>
-  <p class="proposals"><a href="#how-to-compare-mvp-development-proposals">Compare two MVP proposals →</a></p>
+  <p class="proposals"><a href="#how-to-compare-mvp-development-proposals">Compare two developer quotes →</a></p>
 </section>
 <p><a href="#startup-example">Check your break-even point</a>. My $7,500 example needs <strong>40 orders a week</strong> to cover costs in year one after an eight-week build.</p>
 <p>A customer has to collect items at two counters. If one counter scans twice, the customer gets a pickup alert while half the order is missing. Try the test or <a href="/startup-mvp-kit.zip" download data-cta="pickup_kit">download the MVP test kit</a>.</p>

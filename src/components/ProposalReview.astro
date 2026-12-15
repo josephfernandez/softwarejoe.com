@@ -1,0 +1,68 @@
+---
+import {labels,checks,choices,letters,sample} from '../lib/proposal-review.mjs';
+---
+<template id="proposal-form">
+  <details class="guide-tool" id="review-quotes">
+    <summary>Compare your own proposals</summary>
+    <p>Enter US dollars. Use 0 if a cost doesn’t apply. Your entries stay in this tab. You can copy questions for each developer below.</p>
+    <div class="modes">
+      <button type="button" id="bid-own" aria-pressed="true">My quotes</button>
+      <button type="button" id="bid-example" aria-pressed="false">Try the example</button>
+    </div>
+    <div class="pair" aria-hidden="true"><b>Proposal A</b><b>Proposal B</b></div>
+    {labels.map((label,i)=><div class="pair field">
+      {letters.map((letter,j)=><label>{label}<span class="sr">, proposal {letter}</span>
+        <input id={'price-'+j+'-'+i} type="text" inputmode="decimal" autocomplete="off" maxlength="24" placeholder={'e.g. '+sample[j].prices[i]}/>
+      </label>)}
+    </div>)}
+    <details id="bid-scope">
+      <summary id="bid-review">Review six requirements</summary>
+      <p>Edit the tests to fit your project. Mark each item <strong>Included</strong> or <strong>Extra</strong> once the developer confirms it. Add up all required extras in the price above. Leave uncertain items open. Changing a test resets both answers for that row.</p>
+      {checks.map((check,i)=><div class="test">
+        <label>Requirement {i+1}
+          <textarea id={'check-'+i} rows="2" maxlength="180" autocomplete="off" placeholder={check}>{check}</textarea>
+        </label>
+        <div class="pair">
+          {letters.map((letter,j)=><label>Proposal {letter}<span class="sr">, requirement {i+1}</span>
+            <select id={'scope-'+j+'-'+i} autocomplete="off">{choices.map(c=><option>{c}</option>)}</select>
+          </label>)}
+        </div>
+      </div>)}
+    </details>
+    <div class="result" role="status" aria-atomic="true">
+      <b id="bid-result"></b>
+      {letters.map((letter,j)=><div class="status"><strong>{letter}</strong><span id={'bid-total-'+j}></span></div>)}
+    </div>
+    <p>First year = build + required extras + 12 monthly payments. This compares bills for the same work. Timing and staff savings are separate.</p>
+    <div class="modes">
+      {letters.map((letter,j)=><button type="button" id={'ask-'+j}>Questions for {letter}</button>)}
+    </div>
+    <div id="ask" hidden>
+      <label><span id="bid-recipient"></span>
+        <textarea readonly id="questions" rows="7"></textarea>
+      </label>
+      <button type="button" id="bid-copy">Copy questions</button>
+      <span id="bid-notice" role="status"></span>
+    </div>
+  </details>
+</template>
+<script>
+  import '../lib/proposal-ui.mjs';
+</script>
+<style>
+  #review-quotes{padding:14px clamp(12px,3vw,22px);border-radius:15px;line-height:1.45}
+  summary{font-weight:750;cursor:pointer;color:var(--accent);padding:8px 0}
+  .modes,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .modes{margin:16px 0}
+  .field{margin-top:12px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #bid-scope{margin:15px 0 8px}
+  .test{border-top:1px solid #a9c8b7;padding-top:16px;margin-block:16px}
+  textarea{resize:vertical;field-sizing:content;min-height:4.2em;font:400 1rem/1.4 'DM Sans',sans-serif;border:1px solid #76998a;padding:9px;border-radius:9px;width:100%;margin-bottom:8px;color:var(--text);background:white}
+  .result{background:#123b32;color:white;border-radius:12px;padding:16px;font-size:1rem;overflow-wrap:anywhere}
+  #bid-result{display:block;color:#ffe29b;font-size:1.18rem;line-height:1.25}
+  .status{display:flex;gap:10px;align-items:baseline;margin-top:10px;font-variant-numeric:tabular-nums}
+  .result .status strong{color:white}
+  #bid-notice{margin-left:5px;font-size:1rem}
+  @media(max-width:400px){.pair,.modes{gap:7px}#review-quotes :is(select,input){font-size:1rem;padding-inline:5px}#review-quotes label{font-size:.9rem}.test textarea{min-height:5.6em}}
+</style>

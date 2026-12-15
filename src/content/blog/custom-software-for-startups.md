@@ -1,6 +1,6 @@
 ---
 title: "Custom Software Development for Startups"
-description: "Decide when to customize an app, connect tools or build custom software for your startup. Try a working MVP and compare two developer proposals in Excel."
+description: "Test a working MVP, see how I’d spend the first week and compare two developer quotes on your phone or in Excel. Check for missing costs and handoff terms."
 focusKeyword: "custom software development for startups"
 publishDate: 2026-06-20
 updatedDate: 2026-12-14
@@ -128,9 +128,11 @@ If the notes still need interpretation, collect a few representative examples wi
 
 ## How to compare MVP development proposals
 
-Suppose one developer quotes **$6,000** for the pickup app and another quotes **$7,500**. Before you choose, show both developers [the duplicate scan](?pickups=AAB#pickup-lab) and [the two shops with order 42](?pickups=BCA#pickup-lab). Ask them to show what their price covers.
+The **$7,500** bid beats the **$6,000** bid by **$1,200** in this example. Ask each developer to show what happens with [a duplicate scan](?pickups=AAB#pickup-lab) and [two shops with order 42](?pickups=BCA#pickup-lab). A charges $2,100 extra to handle both cases. B includes them.
 
-In this fictional example, the first developer charges $2,100 extra to handle both cases. The second includes them. Now compare the first 12 months after launch.
+<div id="proposal-slot"></div>
+
+Here’s what the fictional pickup app costs through the first 12 months after launch.
 
 | Cost | Proposal A | Proposal B |
 | --- | ---: | ---: |
@@ -139,7 +141,7 @@ In this fictional example, the first developer charges $2,100 extra to handle bo
 | Monthly fees | $150 | $100 |
 | **First year** | **$9,900** | **$8,700** |
 
-The higher starting bid costs **$1,200 less** over that year. This compares bills only. The [break-even calculator](#startup-example) above also accounts for launch delays and staff time.
+A costs $600 more up front after extras, then another $50 each month. The [break-even calculator](#startup-example) above also accounts for launch delays and staff time.
 
 <a href="/mvp-proposal-comparison.xlsx" download data-cta="startup_bids">Download the MVP proposal comparison (Excel)</a>. One sheet has the example. The other is yours to edit. Replace the four pickup tests with your own, then ask who can run the tests after handoff and what you’ll do if launch goes wrong. The sheet waits for prices and all six answers before it compares bids.
 
