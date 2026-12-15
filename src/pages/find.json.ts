@@ -24,7 +24,7 @@ const pages = [
   ['/ai-consulting-for-small-business/', 'Service', 'AI consulting for small businesses', 'consultant consultants implementation strategy assessment services small business entrepreneurs hire hiring compare interview questions worksheet word'],
   ['/ai-consulting-for-small-business/#quote-test', 'Research', 'AI order change test', 'qwen qwen3 quote approved quantity shelves prompts paired requests order review test scorecard excel'],
   ['/ai-consulting-for-small-business/#quote-check', 'Tool', 'AI consulting cost calculator', 'compare ai consultant costs fees price pricing quote proposal support minimum commitment assessment audit setup months credit'],
-  ['/ai-prompt-generator/', 'Tool', 'AI prompt generator', 'prompt builder generator maker writer chatgpt claude gemini free create write follow up'],
+  ['/ai-prompt-generator/', 'Tool', 'AI prompt generator', 'prompt builder generator maker writer chatgpt claude gemini free create write follow up compare two ai replies assistants responses answers scorecard'],
   ['/faq-page/', 'Tool', 'FAQ page examples', 'frequently asked questions accordion template free html editor builder website make how to create faq bakery home services photo studio download'],
   ['/chatbot-builder/', 'Tool', 'Free chatbot builder', 'chatbot examples chat widget website download embed html scripts maker FAQ buttons build create conversation'],
   ['/automation-roi-calculator/', 'Tool', 'Calculate automation ROI', 'payback return savings calculator time saved break even workflow automation roi excel worksheet correction cost rework'],

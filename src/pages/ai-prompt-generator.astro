@@ -7,7 +7,7 @@ import { examples, formats, generate } from '../lib/prompt-builder.mjs';
 
 const sample = generate(examples[1])!;
 const title = 'Free AI Prompt Generator for ChatGPT, Claude & Gemini | Software Joe';
-const description = 'Turn an idea into a prompt, then test the answer with a follow-up. Edit seven examples, copy both messages or save a text file. No account needed.';
+const description = 'Build a prompt and a follow-up for ChatGPT, Claude or Gemini. Try eight examples, compare two AI replies and save your results. No account needed.';
 ---
 <BaseLayout title={title} description={description} image="/og/ai-prompt-generator.png">
   <Nav/>
@@ -50,10 +50,34 @@ const description = 'Turn an idea into a prompt, then test the answer with a fol
         <div class="test" hidden>
           <h2>Check the second answer</h2>
           <p id="check"></p>
+          <button id="score-link" type="button">Compare two replies ↓</button>
         </div>
       </section>
     </section>
     <p class="privacy">This tool assembles text in your browser. It doesn’t call an AI model. Keep private details out of anything you paste into another app.</p>
+    <details id="compare-replies" hidden>
+      <summary>Compare two AI replies</summary>
+      <p>Run both messages in order in two fresh chats. Call the final replies A and B. Read each one and mark what it got right. Leave a check blank if you’re unsure.</p>
+      <div class="ratings">
+        <div class="rating-row">
+          <b id="rating-title"></b><b>Reply A</b><b>Reply B</b>
+        </div>
+        {[0,1,2].map(i=><div class="rating-row">
+          <span id={'check-'+i}></span>
+          {['A','B'].map(letter=>
+            <select autocomplete="off" data-reply={letter} aria-label={'Reply '+letter+', check '+(i+1)} aria-describedby={'check-'+i}>
+              <option value="">—</option><option value="yes">Yes</option><option value="no">No</option>
+            </select>
+          )}
+        </div>)}
+      </div>
+      <p id="scores" role="status" aria-atomic="true"></p>
+      <div class="actions">
+        <button id="score-save" type="button">Save comparison (.txt)</button>
+        <button id="score-clear" type="button">Clear ratings</button>
+      </div>
+      <p class="privacy">The file includes both prompts and your ratings. Editing a prompt clears its ratings. One comparison tells you about this task alone.</p>
+    </details>
     <article>
       <h2>How to write a prompt you can test</h2>
       <p>Give the assistant a job, the facts it can use and the format you want back. Start a new chat with the first prompt. Send the follow-up in the same chat so you can check what it remembers. Leave the change blank to ask for a review instead.</p>
@@ -61,8 +85,9 @@ const description = 'Turn an idea into a prompt, then test the answer with a fol
       <p>In the <a href="#stock">supply order example</a>, you need 75 boxes. You have 28 and expect 20 more. The gap is 27, so you buy three packs of 12. You’ll have nine boxes left.</p>
       <p>Now the delivery slips past Friday. The gap jumps to 47. Four packs give you 48 boxes, with <strong>one to spare</strong>. A polished answer that still says three packs leaves you eleven boxes short.</p>
       <p>For a different test, <a href="#picnic">add two friends to a picnic</a> or <a href="#leads">change a customer’s order</a>. I like to write down the answer I expect before I read the reply.</p>
-      <h3>Can I reuse the prompts?</h3>
-      <p>Yes. Save both messages in a text file before you leave. You can paste the same pair into two assistants and compare which one handles the change. Your edits stay in this tab as you switch examples and disappear on reload.</p>
+      <h3>How can I compare two AI assistants?</h3>
+      <p>Give each one the same <a href="#shelves">order change</a>. A customer asks for a third shelf, then repeats the request. Does either assistant invent a second job? Use “Compare two AI replies” to check the result. I use the <a href="/ai-consulting-for-small-business/#compare-consultants">same test when comparing AI consultants</a>.</p>
+      <p>Save both messages or your comparison before you leave. Your edits and ratings stay in this tab as you switch examples and disappear on reload.</p>
       <p>Try <a href="/blog/how-to-use-ai-in-your-business/#business-prompts" data-cta="prompts_guide">five AI prompts for small business with sample answers</a> or <a href="/blog/what-is-a-token-in-ai/">count the tokens in a prompt</a>.</p>
     </article>
   </main>
@@ -70,7 +95,7 @@ const description = 'Turn an idea into a prompt, then test the answer with a fol
 </BaseLayout>
 
 <script>
-  import { examples, generate, saveText } from '../lib/prompt-builder.mjs';
+  import { examples, generate, saveText, questions, tally, scorecard } from '../lib/prompt-builder.mjs';
   const byId = (id:string) => document.getElementById(id)!;
   const picker = byId('example') as HTMLSelectElement;
   const fields = ['goal','facts','format','change'] as const;
@@ -89,12 +114,61 @@ const description = 'Turn an idea into a prompt, then test the answer with a fol
     seen.add(action);
     (window as any).gtag?.('event','prompt_builder_'+action);
   }
+  const compare=byId('compare-replies') as HTMLDetailsElement;
+  const ratings=[...compare.querySelectorAll<HTMLSelectElement>('[data-reply]')];
+  const results=new Map<string,string[]>();
+  const clearRatings=byId('score-clear') as HTMLButtonElement;
+  const exportRatings=byId('score-save') as HTMLButtonElement;
+  const scores=(reply:string)=>ratings.filter(el=>el.dataset.reply===reply).map(el=>el.value);
+  function summarize(){
+    const a=scores('A'), b=scores('B');
+    byId('scores').textContent='A · '+tally(a)+'     B · '+tally(b);
+    clearRatings.disabled=exportRatings.disabled=![...a,...b].some(Boolean);
+  }
+  function showChecks(edited:boolean,valid:boolean){
+    const draft=drafts[current];
+    compare.hidden=!valid;
+    byId('rating-title').textContent=edited?'Your task':draft.label;
+    questions(draft).forEach((q:string,i:number)=>byId('check-'+i).textContent=q);
+    const saved=results.get(draft.id);
+    ratings.forEach((el,i)=>el.value=saved?.[i]||'');
+    summarize();
+  }
+  for(const input of ratings)input.onchange=()=>{
+    const values=ratings.map(el=>el.value);
+    results.set(drafts[current].id,values);
+    summarize();
+    if(values.every(Boolean))track('compared');
+  };
+  clearRatings.onclick=()=>{
+    results.delete(drafts[current].id);
+    ratings.forEach(el=>el.value='');
+    summarize();
+    ratings[0].focus();
+  };
+  byId('score-link').onclick=()=>{
+    compare.open=true;
+    compare.scrollIntoView({block:'start'});
+    compare.querySelector('summary')!.focus({preventScroll:true});
+  };
+  function saveFile(text:string,name:string){
+    const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+    const link=document.createElement('a');
+    link.href=url;link.download=name;
+    document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+  exportRatings.onclick=()=>{
+    saveFile(scorecard(drafts[current],scores('A'),scores('B')),'reply-comparison.txt');
+    track('scorecard');
+  };
   function draw(){
     revision++;
     const draft = drafts[current];
     const pair = generate(draft);
     const original = examples[current];
     const edited = fields.some(key=>original[key]!==draft[key]);
+    showChecks(edited,Boolean(pair));
     byId('first').setAttribute('aria-pressed',String(!second));
     byId('follow').setAttribute('aria-pressed',String(second));
     byId('step').textContent = second ? 'Send this after the first answer in the same chat.' : 'Start a new chat with this message.';
@@ -141,6 +215,7 @@ const description = 'Turn an idea into a prompt, then test the answer with a fol
     track('example');
   };
   for(const name of fields)field(name).oninput=()=>{
+    if(drafts[current][name]!==field(name).value)results.delete(drafts[current].id);
     drafts[current][name]=field(name).value;
     second = name==='change';
     if(name!=='format')fitExamples();
@@ -148,6 +223,7 @@ const description = 'Turn an idea into a prompt, then test the answer with a fol
     track('edit');
   };
   byId('reset').onclick=()=>{
+    results.delete(drafts[current].id);
     drafts[current]={...examples[current]};
     choose(picker.value);
     field('goal').focus();
@@ -174,11 +250,7 @@ const description = 'Turn an idea into a prompt, then test the answer with a fol
   save.onclick=()=>{
     const pair=generate(drafts[current]);
     if(!pair)return;
-    const url=URL.createObjectURL(new Blob([saveText(pair)],{type:'text/plain;charset=utf-8'}));
-    const link=document.createElement('a');
-    link.href=url;link.download='my-prompts.txt';
-    document.body.append(link);link.click();link.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),30000);
+    saveFile(saveText(pair),'my-prompts.txt');
     status.textContent='Both messages are in my-prompts.txt.';
     track('save');
   };
@@ -189,7 +261,7 @@ const description = 'Turn an idea into a prompt, then test the answer with a fol
   new ResizeObserver(()=>{
     if(width===inputs.clientWidth)return;
     width=inputs.clientWidth;
-    fitExamples();
+    requestAnimationFrame(fitExamples);
   }).observe(inputs);
   document.fonts.ready.then(fitExamples);
   linked();
@@ -229,6 +301,24 @@ const description = 'Turn an idea into a prompt, then test the answer with a fol
   .privacy{color:var(--text-muted);font-size:.92rem;max-width:76ch}
   main :focus-visible{outline:3px solid #2462b4;outline-offset:3px}
   #result :focus-visible{outline-color:#fff}
+  #compare-replies{margin:20px 0 0;border-block:1px solid var(--border);scroll-margin-top:88px;max-width:760px}
+  #compare-replies[open]{padding-bottom:18px}
+  summary{cursor:pointer;padding:15px 0;font-weight:750;font-size:1.14rem;color:var(--accent)}
+  #compare-replies p{max-width:68ch;line-height:1.5}
+  .ratings{margin:16px 0;background:white;border:1px solid var(--border);border-radius:14px;overflow:hidden}
+  .rating-row{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,85px);align-items:center;gap:12px;padding:10px 16px;line-height:1.4}
+  .rating-row:first-child{background:#e3f2e6}
+  .rating-row+.rating-row{border-top:1px solid var(--border)}
+  .rating-row b:not(:first-child){text-align:center}
+  .rating-row select{margin:0;padding:6px 8px}
+  #scores{font-weight:750;white-space:pre-wrap;color:#154a3c}
+  #compare-replies .actions{margin:10px 0}
+  #score-save{background:var(--accent);color:white;padding:9px 18px;border-radius:24px;text-decoration:none}
+  @media(max-width:510px){
+    .rating-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px 12px}
+    .rating-row>:first-child{grid-column:1/-1}
+    #scores{font-size:.92rem}
+  }
   article{border-top:1px solid var(--border);margin-top:32px;padding-top:22px;line-height:1.62}
   article h2,article h3{letter-spacing:-.035em;line-height:1.2;margin:15px 0 12px}
   article h2{font-size:1.7rem}

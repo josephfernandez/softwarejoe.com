@@ -145,6 +145,8 @@ const cases={
   'ai prompt generator':'/ai-prompt-generator/',
   'chatgpt prompt builder':'/ai-prompt-generator/',
   'prompt maker':'/ai-prompt-generator/',
+  'compare two AI replies':'/ai-prompt-generator/',
+  'compare ChatGPT Claude Gemini':'/ai-prompt-generator/',
   'ai marketing prompts':'/blog/how-to-use-ai-in-your-business/',
   'ai email prompts':'/blog/how-to-use-ai-in-your-business/',
   'ai prompts for small business':'/blog/how-to-use-ai-in-your-business/',
