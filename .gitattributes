@@ -2,3 +2,4 @@
 *.xlsx binary
 *.pptx binary
 *.ipynb text eol=lf
+public/*.txt text eol=lf
