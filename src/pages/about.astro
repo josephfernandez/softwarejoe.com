@@ -7,6 +7,7 @@ import RepeatedHour from '../components/RepeatedHour.astro';
 import OrderLinks from '../components/OrderLinks.astro';
 import Footer from '../components/Footer.astro';
 
+import {channelUrl} from '../lib/channel.mjs';
 const title = 'Joe Fernandez | Software Joe, Ventura County Software Engineer';
 const description =
   'Work directly with Joe Fernandez in Ventura County or remotely worldwide. Try his software demos and see how he tests a workflow before you invest in it.';
@@ -25,7 +26,7 @@ const description =
     "jobTitle": "Senior Software Engineer & Consultant",
     "knowsAbout": ["Software Development", "Custom Software", "Web Applications", "Artificial Intelligence", "AI Agents", "Workflow Automation", "Systems Integration"],
     "sameAs": ["https://x.com/CryptLFG", "https://www.linkedin.com/in/jfernandez1988/", "https://github.com/josephfernandez"],
-    "worksFor": { "@id": "https://softwarejoe.com/#business", "@type": "Organization", "name": "Software Joe", "url": "https://softwarejoe.com" }
+    "worksFor": { "@id": "https://softwarejoe.com/#business", "@type": "Organization", "name": "Software Joe", "url": "https://softwarejoe.com", "sameAs": [channelUrl] }
   })} />
 
   <Nav />

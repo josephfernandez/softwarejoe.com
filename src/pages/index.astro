@@ -6,6 +6,7 @@ import Booking from '../components/Booking.astro';
 
 import OfferList from '../components/OfferList.astro';
 import { menu } from '../categories';
+import {channelUrl} from '../lib/channel.mjs';
 import { getPortrait } from '../portrait';
 
 const title = 'Software Joe | Explore AI, Free Tools & Custom Software';
@@ -36,6 +37,7 @@ const description =
     "email": "joe@softwarejoe.com",
     "address": { "@type": "PostalAddress", "addressLocality": "Oxnard", "addressRegion": "CA", "addressCountry": "US" },
     "areaServed": "Worldwide",
+    "sameAs": [channelUrl],
     "priceRange": "$$",
     "founder": {
       "@type": "Person",
