@@ -1,4 +1,6 @@
 ---
+import {dateScript} from '../../lib/date-script.mjs';
+const calculator = await dateScript('date-widget.mjs');
 ---
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -60,9 +62,7 @@ input[type=date]{appearance:none;max-width:100%}
 <p id="note">Waiting for dates…</p>
 </div>
 </section>
-<a id="custom" href="/days-from-today/#examples" target="_blank" rel="noopener noreferrer nofollow">See worked examples on Software Joe ↗</a>
+<a id="custom" href="https://softwarejoe.com/days-from-today/#examples" target="_blank" rel="noopener noreferrer nofollow">See worked examples on Software Joe ↗</a>
 </main>
-<script>
-  import '../../lib/date-widget.mjs';
-</script>
+<script is:inline data-date-calculator set:html={calculator} />
 </body></html>

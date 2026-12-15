@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import {parse} from 'parse5';
+import {gzipSync} from 'node:zlib';
 import {readFileSync} from 'node:fs';
 import {compareDates,dateFile,deviceDate,spans} from '../src/lib/date-offset.mjs';
 import {dateLinks,readPlan} from '../src/lib/date-links.mjs';
@@ -88,7 +90,23 @@ assert.deepEqual(readPlan(new URL(sample.link).hash,'2027-02-02'),{start:'2026-1
 for(const hash of ['#days=10,2','#plan=2027-02-29,10,1','#days=-1001,1','#days=0,1','#days=1,1"','#days=3e1,1'])
   assert.equal(readPlan(hash,'2026-12-14'),null);
 assert.equal(dateLinks('2026-12-14','10" onload=',false),null);
+for(const page of ['days-from-today','business-days-calculator','embed/days-from-today']){
+  const html=readFileSync('dist/'+page+'/index.html','utf8');
+  const scripts=[...html.matchAll(/<script data-date-calculator(?:="")?>([\s\S]+?)<\/script>/g)];
+  assert.equal(scripts.length,1,page);
+  const code=scripts[0][1];
+  assert(!/\bimport\s*\(/.test(code),page+' must work without additional scripts');
+  assert(gzipSync(code).length<8192,page+' date script exceeded 8 KiB compressed');
+}
 const frame=readFileSync('dist/embed/days-from-today/index.html','utf8');
+function checkStandalone(node){
+  assert(!node.attrs?.some(a=>a.name==='src'||a.name==='srcset'||(node.tagName==='link'&&a.name==='href')),
+    'Offline calculator needs an external file');
+  if(node.tagName==='style')assert(!/url\(|@import/i.test(node.childNodes[0].value));
+  for(const child of node.childNodes||[])checkStandalone(child);
+}
+checkStandalone(parse(frame));
+assert(readFileSync('dist/days-from-today/index.html','utf8').includes('download="software-joe-date-calculator.html"'));
 assert(frame.includes('noindex')&&frame.includes('no-referrer'));
 assert(!/googletagmanager|gtag\(|google-analytics/.test(frame));
 assert(!readFileSync('dist/sitemap-0.xml','utf8').includes('/embed/days-from-today/'));

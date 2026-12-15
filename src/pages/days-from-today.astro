@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import {dateScript} from '../lib/date-script.mjs';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import DateRange from '../components/DateRange.astro';
@@ -8,6 +9,7 @@ import ToolLoading from '../components/ToolLoading.astro';
 import {widgetOptions} from '../lib/date-links.mjs';
 import {spans} from '../lib/date-offset.mjs';
 import '../styles/hours.css';
+const calculator = await dateScript('date-offset-ui.mjs');
 const heading='Days from today calculator';
 const title='Days From Today & Days Between Dates | Software Joe';
 const description='Find 30, 60 or 90 days from today or count days and weeks between two dates. Compare calendar and business days, check holidays and share the results.';
@@ -73,7 +75,8 @@ const description='Find 30, 60 or 90 days from today or count days and weeks bet
       </div>
     </section>
     <details id="embed">
-      <summary>Share a date or embed this calculator</summary>
+      <summary>Share, download or embed</summary>
+      <p><a href="/embed/days-from-today/" download="software-joe-date-calculator.html" data-cta="date_offline">Download the offline calculator (.html)</a>. Open it in your browser to count calendar and business days. It starts with today’s date each time you open it.</p>
       <p id="share-error" hidden>Choose a valid start date and day count above to share this calculation.</p>
       <div id="sharing">
         <div id="fixed" hidden>
@@ -119,10 +122,8 @@ const description='Find 30, 60 or 90 days from today or count days and weeks bet
     </section>
   </main>
   <Footer />
+  <script is:inline data-date-calculator set:html={calculator} />
 </BaseLayout>
-<script>
-  import '../lib/date-offset-ui.mjs';
-</script>
 <style>
   .hours{max-width:810px}
   .hours header{padding-bottom:18px}
