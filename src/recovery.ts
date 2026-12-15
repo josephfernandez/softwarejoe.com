@@ -1,3 +1,4 @@
+import { joe, business } from './lib/identity.mjs';
 import { readFileSync } from 'node:fs';
 
 export const tests = {
@@ -27,8 +28,8 @@ export function followUpRecord(kind:Kind) {
   return {
     '@context':'https://schema.org','@type':'Dataset','@id':url+'-dataset',url,
     name:item.title,description:item.method+' '+item.result,
-    creator:{'@type':'Person','@id':'https://softwarejoe.com/about/#joe',name:'Joe Fernandez'},
-    publisher:{'@type':'Organization','@id':'https://softwarejoe.com/#business',name:'Software Joe'},
+    creator:joe,
+    publisher:business,
     datePublished:'2026-12-13',measurementTechnique:item.method,
     distribution:{'@type':'DataDownload',encodingFormat:'text/csv',contentUrl:'https://softwarejoe.com/'+item.file+'.csv'}
   };

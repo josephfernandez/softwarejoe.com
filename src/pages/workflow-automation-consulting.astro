@@ -1,4 +1,5 @@
 ---
+import { business } from '../lib/identity.mjs';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ServiceScopes from '../components/ServiceScopes.astro';
 import Nav from '../components/Nav.astro';
@@ -16,7 +17,7 @@ const url = new URL(Astro.url.pathname, Astro.site).href;
     "@type": "Service",
     "name": "Workflow Automation Consulting for Small Business",
     "serviceType": "Workflow automation consulting",
-    "provider": { "@type": "ProfessionalService", "@id": "https://softwarejoe.com/#business", "name": "Software Joe", "url": "https://softwarejoe.com/" },
+    provider: business,
     "areaServed": "Worldwide",
     url, description
   })}/>

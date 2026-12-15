@@ -1,3 +1,4 @@
+import { joe, business } from './lib/identity.mjs';
 const census = 'https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx';
 export const officeStudy = {
   '@context':'https://schema.org','@type':'Dataset','@id':'https://softwarejoe.com/time-zone-converter/#dataset',
@@ -5,8 +6,8 @@ export const officeStudy = {
   name:'2027 working hours overlap across 16 cities',
   description:'Total shared minutes, weekday counts and half-hour meeting starts across 240 ordered city pairs. Both offices work 09:00 to 17:00 Monday through Friday including holidays.',
   measurementTechnique:'Intersection of local office intervals in UTC for each of 261 source weekdays using IANA 2026f.',
-  creator:{'@type':'Person','@id':'https://softwarejoe.com/about/#joe',name:'Joe Fernandez'},
-  publisher:{'@type':'Organization','@id':'https://softwarejoe.com/#business',name:'Software Joe'},
+  creator:joe,
+  publisher:business,
   datePublished:'2026-12-14',temporalCoverage:'2027-01-01/2027-12-31',
   distribution:{'@type':'DataDownload',encodingFormat:'text/csv',contentUrl:'https://softwarejoe.com/office-overlap-2027.csv'}
 };
@@ -16,8 +17,8 @@ export const weekdays = {
   name:'Weekdays per year across a 400-year calendar cycle',
   description:'Annual Monday through Friday counts and hours at eight hours per weekday for 2000 through 2399. Holidays and time off are included in the weekday counts.',
   measurementTechnique:'Enumeration of every date in one Gregorian calendar cycle using Python datetime.',
-  creator:{'@type':'Person','@id':'https://softwarejoe.com/about/#joe',name:'Joe Fernandez'},
-  publisher:{'@type':'Organization','@id':'https://softwarejoe.com/#business',name:'Software Joe'},
+  creator:joe,
+  publisher:business,
   datePublished:'2026-12-13',
   distribution:{'@type':'DataDownload',encodingFormat:'text/csv',contentUrl:'https://softwarejoe.com/weekday-counts.csv'}
 };
@@ -27,8 +28,8 @@ export const rounding = {
   name:'Time card rounding across five shifts',
   description:'Counts of possible shifts where adding rounded decimal hours gives a lower, equal or higher result than converting the total minutes once. Each shift runs from 8 hours to 8 hours and 59 minutes in whole-minute steps.',
   measurementTechnique:'Exact counts of ordered sequences grouped by total minutes and summed hundredths of an hour.',
-  creator:{'@type':'Person','@id':'https://softwarejoe.com/about/#joe',name:'Joe Fernandez'},
-  publisher:{'@type':'Organization','@id':'https://softwarejoe.com/#business',name:'Software Joe'},
+  creator:joe,
+  publisher:business,
   datePublished:'2026-12-13',
   distribution:{'@type':'DataDownload',encodingFormat:'text/csv',contentUrl:'https://softwarejoe.com/time-rounding.csv'}
 };
@@ -166,14 +167,14 @@ export function dataRecord(study: typeof studies[number]) {
   return {
     '@context':'https://schema.org','@type':'Dataset','@id':url+'#dataset',url,
     name:study.heading, description:study.description+' '+study.caveat,
-    creator:{'@type':'Person','@id':site+'/about/#joe',name:'Joe Fernandez',url:site+'/about/'},
-    publisher:{'@type':'Organization','@id':site+'/#business',name:'Software Joe'},
+    creator:joe,
+    publisher:business,
     datePublished:study.published ?? '2026-12-12',temporalCoverage:study.period,
     ...(['voice','document','webhook','pickups','formats','months'].includes(study.id) ? {measurementTechnique:study.source} : {isBasedOn:study.original}), citation:study.source,
     ...(study.id==='usage'?{hasPart:{
       '@type':'Dataset',name:'AI use by industry and employer size',url:url+'#by-industry-and-size',
       description:'Three two-week comparisons for each of 19 sectors and seven employee groups, including standard errors and withheld results.',
-      isBasedOn:study.original,temporalCoverage:study.period,
+      creator:joe,publisher:business,isBasedOn:study.original,temporalCoverage:study.period,
       distribution:{'@type':'DataDownload',encodingFormat:'text/csv',contentUrl:site+'/ai-industry-size.csv'}
     }}:{}),
     distribution:{'@type':'DataDownload',encodingFormat:'text/csv',contentUrl:site+'/'+study.csv}

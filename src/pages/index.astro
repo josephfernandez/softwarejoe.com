@@ -1,4 +1,5 @@
 ---
+import { practice } from '../lib/identity.mjs';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -6,7 +7,6 @@ import Booking from '../components/Booking.astro';
 
 import OfferList from '../components/OfferList.astro';
 import { menu } from '../categories';
-import {channelUrl} from '../lib/channel.mjs';
 import { getPortrait } from '../portrait';
 
 const title = 'Software Joe | Explore AI, Free Tools & Custom Software';
@@ -22,36 +22,18 @@ const description =
     "url": "https://softwarejoe.com/",
     "name": "Software Joe",
     "alternateName": "SoftwareJoe",
-    "publisher": { "@id": "https://softwarejoe.com/#business" }
+    "publisher": { "@id": practice['@id'] }
   })} />
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify({
     "@context": "https://schema.org",
-    "@type": "ProfessionalService",
-    "@id": "https://softwarejoe.com/#business",
-    "name": "Software Joe",
-    "description": description,
-    "telephone": "+16508046179",
-    "url": "https://softwarejoe.com",
+    ...practice,
+    description,
     "image": "https://softwarejoe.com/og/home.png",
-    "logo": "https://softwarejoe.com/apple-touch-icon.png",
-    "email": "joe@softwarejoe.com",
-    "address": { "@type": "PostalAddress", "addressLocality": "Oxnard", "addressRegion": "CA", "addressCountry": "US" },
     "areaServed": "Worldwide",
-    "sameAs": [channelUrl],
-    "priceRange": "$$",
-    "founder": {
-      "@type": "Person",
-      "@id": "https://softwarejoe.com/about/#joe",
-      "name": "Joseph Fernandez",
-      "url": "https://softwarejoe.com/about/",
-      "alternateName": ["Joe Fernandez", "Software Joe"],
-      "jobTitle": "Senior Software Engineer & Consultant",
-      "sameAs": ["https://x.com/CryptLFG", "https://www.linkedin.com/in/jfernandez1988/", "https://github.com/josephfernandez"]
-    },
     "knowsAbout": ["Software Development", "Custom Software", "Web Applications", "Workflow Automation", "Systems Integration", "Artificial Intelligence", "AI Agents", "Business Productivity"],
     "makesOffer": menu.map(([, s]) => ({
       "@type": "Offer", name: s.name,
-      itemOffered: { "@type": "Service", name: s.name, url: new URL(s.hub, Astro.site).href }
+      itemOffered: { "@type": "Service", provider: { "@id": practice['@id'] }, name: s.name, url: new URL(s.hub, Astro.site).href }
     }))
   })} />
   <Nav />

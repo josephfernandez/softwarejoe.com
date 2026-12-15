@@ -1,4 +1,5 @@
 ---
+import { joe, business } from '../lib/identity.mjs';
 import { getPortrait } from '../portrait';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
@@ -15,7 +16,7 @@ const description = 'Compare software developer rates, order processing, invoice
 <BaseLayout title={title} description={description} image="/og/research.png">
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify({
     '@context':'https://schema.org','@type':'DataCatalog',url:'https://softwarejoe.com/research/',
-    name:title,description,dataset:[...[weekdays,rounding,officeStudy,...updates].map(r=>({'@id':r['@id'],'@type':'Dataset',name:r.name,url:r.url})),...studies.map(s=>({'@id':'https://softwarejoe.com/blog/'+s.slug+'/#dataset','@type':'Dataset',name:s.heading,url:'https://softwarejoe.com/blog/'+s.slug+'/'}))]
+    name:title,description,creator:joe,publisher:business,dataset:[...[weekdays,rounding,officeStudy,...updates].map(r=>({'@id':r['@id'],'@type':'Dataset',name:r.name,url:r.url})),...studies.map(s=>({'@id':'https://softwarejoe.com/blog/'+s.slug+'/#dataset','@type':'Dataset',name:s.heading,url:'https://softwarejoe.com/blog/'+s.slug+'/'}))]
   })} />
   <Nav />
   <main>

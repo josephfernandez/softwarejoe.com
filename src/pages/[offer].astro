@@ -1,4 +1,5 @@
 ---
+import { business } from '../lib/identity.mjs';
 import { getPortrait } from '../portrait';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Booking from '../components/Booking.astro';
@@ -19,7 +20,7 @@ const { service: s } = Astro.props;
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify({
     "@context":"https://schema.org","@type":"Service",name:s.name,description:s.description,
     url:new URL(Astro.url.pathname,Astro.site).href,areaServed:"Worldwide",
-    provider:{"@type":"ProfessionalService","@id":"https://softwarejoe.com/#business",name:"Software Joe"}
+    provider: business
   })}/>
   <Nav />
   <main>

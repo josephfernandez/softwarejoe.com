@@ -1,4 +1,5 @@
 ---
+import { joe } from '../lib/identity.mjs';
 interface Props { industries:string[][]; rows:Record<string,string[]> }
 const {industries,rows}=Astro.props;
 const charts=[
@@ -52,7 +53,7 @@ const list=industries.filter(([id])=>id!=='sector-XX').map(([id,label])=>({
 </details>
 <script type="application/ld+json" is:inline set:html={JSON.stringify(charts.map(({file,name,alt})=>({
   '@context':'https://schema.org','@type':'ImageObject',contentUrl:new URL(file,Astro.site).href,
-  creator:{'@type':'Person','@id':'https://softwarejoe.com/about/#joe',name:'Joe Fernandez'},
+  creator:joe,
   width:1800,height:2328,name:'US business AI use by '+name.toLowerCase(),caption:alt+' '+source
 })))} />
 <script>

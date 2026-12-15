@@ -1,4 +1,5 @@
 ---
+import { joe, business } from '../lib/identity.mjs';
 import { guideContents } from '../lib/guide-contents.mjs';
 import { nextSteps } from '../lib/next-steps.mjs';
 import { studies, dataRecord } from '../studies';
@@ -46,10 +47,10 @@ const fmt = (d: Date) =>
     "description": description,
     "datePublished": publishDate.toISOString(),
     "dateModified": (updatedDate ?? publishDate).toISOString(),
-    "author": { "@type": "Person", "@id": "https://softwarejoe.com/about/#joe", "name": "Joseph Fernandez", "alternateName": "Joe Fernandez", "url": "https://softwarejoe.com/about/" },
+    author: joe,
     "image": "https://softwarejoe.com/og/" + slug + ".png",
     "isPartOf": { "@id": "https://softwarejoe.com/#website" },
-    "publisher": { "@type": "Organization", "@id": "https://softwarejoe.com/#business", "name": "Software Joe", "url": "https://softwarejoe.com/", "logo": "https://softwarejoe.com/apple-touch-icon.png" },
+    publisher: business,
     "mainEntityOfPage": url,
     "url": url
   })} />

@@ -1,4 +1,5 @@
 ---
+import { practice } from '../lib/identity.mjs';
 import ServiceIntro from '../components/ServiceIntro.astro';
 import CrewStop from '../components/CrewStop.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -30,17 +31,12 @@ const faqs = [
 <BaseLayout title={title} description={description} image="/og/software-developer-ventura-county.png">
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify({
     "@context": "https://schema.org",
-    "@type": "ProfessionalService",
-    "@id": "https://softwarejoe.com/#business",
-    "name": "Software Joe",
-    "description": description,
-    "url": "https://softwarejoe.com/",
-    "mainEntityOfPage": "https://softwarejoe.com/software-developer-ventura-county/",
-    "email": "joe@softwarejoe.com",
-    "telephone": "+16508046179",
+    "@type": "Service",
+    "name": "Custom Software Development in Ventura County",
+    description,
+    "url": "https://softwarejoe.com/software-developer-ventura-county/",
     "image": "https://softwarejoe.com/og/software-developer-ventura-county.png",
-    "logo": "https://softwarejoe.com/apple-touch-icon.png",
-    "address": { "@type": "PostalAddress", "addressLocality": "Oxnard", "addressRegion": "CA", "addressCountry": "US" },
+    "provider": practice,
     "areaServed": [
       { "@type": "City", "name": "Oxnard" },
       { "@type": "City", "name": "Ventura" },
@@ -48,9 +44,7 @@ const faqs = [
       { "@type": "City", "name": "Thousand Oaks" },
       { "@type": "City", "name": "Simi Valley" },
       { "@type": "AdministrativeArea", "name": "Ventura County, California" }
-    ],
-    "knowsAbout": ["Custom Software Development", "AI Consulting", "Workflow Automation", "Web Applications"],
-    "founder": { "@type": "Person", "@id": "https://softwarejoe.com/about/#joe", "name": "Joseph Fernandez", "alternateName": "Joe Fernandez", "url": "https://softwarejoe.com/about/" }
+    ]
   })} />
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify({
     "@context": "https://schema.org",

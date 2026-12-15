@@ -1,4 +1,5 @@
 ---
+import { joe } from '../lib/identity.mjs';
 import charts from '../reference-charts.json';
 
 interface Props {
@@ -15,7 +16,7 @@ const {width,height} = charts[slug];
   primaryImageOfPage:{
     '@type':'ImageObject',contentUrl:new URL('/'+slug+'.png',Astro.site).href,
     width,height,caption:alt,
-    creator:{'@type':'Person','@id':new URL('/about/#joe',Astro.site).href,name:'Joe Fernandez'}
+    creator:joe
   }
 })} />
 <div class="reference">
