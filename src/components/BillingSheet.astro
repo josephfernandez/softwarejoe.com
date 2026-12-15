@@ -1,4 +1,5 @@
 ---
+import ToolLoading from './ToolLoading.astro';
 import HourlyCharge from './HourlyCharge.astro';
 import {terms} from '../lib/invoice-dates.mjs';
 interface Props { estimate?: boolean }
@@ -6,6 +7,7 @@ const {estimate=false} = Astro.props;
 ---
 <div id="sheet" data-mode={estimate ? 'estimate' : 'invoice'}>
   <div id="editor">
+      <ToolLoading href={estimate?'#example':'#invoice-guide'} label={estimate?'Loading estimate…':'Loading invoice…'}>{estimate?'See the sample estimate':'See how to make a PDF'}</ToolLoading>
       <form hidden autocomplete="off" novalidate>
         <div class="bar">
           <h2 id="heading" tabindex="-1">{estimate ? 'Free estimate maker' : 'Invoice details'}</h2>

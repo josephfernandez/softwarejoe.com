@@ -1,12 +1,13 @@
 ---
 interface Props {
   href: string;
+  label?: string;
 }
-const { href } = Astro.props;
+const { href, label="Loading calculator…" } = Astro.props;
 ---
 <div class="tool-loading">
   <div>
-    <strong>Loading calculator…</strong>
+    <strong>{label}</strong>
     <a href={href}><slot /></a>
   </div>
 </div>
@@ -17,6 +18,13 @@ const { href } = Astro.props;
     .tool-loading:has(+ [inert]){
       display:block;position:relative;z-index:1;height:0;order:-3;
     }
+    /* A hidden tool doesn't occupy any space. Keep its guide below the fold
+       and provide a way to get there even when the module fails. */
+    .tool-loading:has(+ [hidden]){
+      display:block;position:relative;min-height:min(84svh,740px);
+    }
+    .tool-loading:has(+ form[hidden]){margin:22px 0}
+    .tool-loading:has(+ [hidden]) a{color:var(--accent);font-weight:650;text-underline-offset:4px}
     .tool-loading>div{
       position:absolute;top:1rem;left:50%;transform:translateX(-50%);
       width:max-content;max-width:100%;padding:10px 22px 0;text-align:center;

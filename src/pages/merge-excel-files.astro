@@ -1,4 +1,5 @@
 ---
+import ToolLoading from '../components/ToolLoading.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import ToolTrail from '../components/ToolTrail.astro';
@@ -13,6 +14,7 @@ const description='Combine two Excel files in your browser. Stack rows or match 
     <h1>Merge Excel files</h1>
     <p class="lead">Stack two lists or check what changed, row by row. Your files stay on this device.</p>
     <noscript>Enable JavaScript to compare spreadsheets in this browser.</noscript>
+    <ToolLoading href="#merge-guide" label="Loading spreadsheet tool…">See how to merge files</ToolLoading>
     <section id="merger" hidden aria-label="Excel merger">
       <div class="top">
         <input type="file" id="pick" accept=".xlsx" multiple hidden />
@@ -58,7 +60,7 @@ const description='Combine two Excel files in your browser. Stack rows or match 
       </div>
     </section>
     <p class="note">Use the same column names in row 1. Columns can be in any order. Up to 2,000 data rows and 30 columns per sheet. <a href="#limits">File tips</a></p>
-    <article>
+    <article id="merge-guide">
       <h2>How to merge two Excel files</h2>
       <ol>
         <li><strong>Select two .xlsx files together or one at a time.</strong> Choose one sheet from each. Check which file appears first.</li>
@@ -87,6 +89,7 @@ const description='Combine two Excel files in your browser. Stack rows or match 
   import '../lib/merge-ui.mjs';
 </script>
 <style>
+  #merge-guide{scroll-margin-top:94px}
   main{max-width:900px;padding-bottom:64px}
   h1{font-size:clamp(2rem,5.5vw,3.7rem);line-height:1.05;letter-spacing:-.052em;margin:22px 0 10px}
   .lead{font-size:1.12rem;margin-bottom:24px;color:var(--text-muted)}

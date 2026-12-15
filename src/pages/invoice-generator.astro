@@ -19,7 +19,7 @@ const description = 'Make an invoice without signing up. Bill by the minute, ope
     <BillingSheet />
     <noscript><p>Enable JavaScript to fill out the invoice here or print this page for a blank invoice.</p></noscript>
     <section>
-        <h2>How to make a PDF invoice</h2>
+        <h2 id="invoice-guide">How to make a PDF invoice</h2>
         <p>Prefer to write by hand? <a download href="/blank-invoice.pdf" data-cta="invoice_blank_pdf">Download a blank invoice template</a> with ten lines for items.</p>
         <p>Add your details and the customer’s, then give the invoice a number. For a flat fee, use a quantity of 1. For an hourly job, <a href="#hourly">calculate your billable hours</a> or enter an exact decimal quantity like 1.5 for 90 minutes.</p>
         <p>Use positive amounts for credits. Enter any tax you’ve calculated in dollars and put deposits and other payments together under “Already paid.” Check the preview, choose “Print or save PDF” and select “Save as PDF” if your device offers it. Turn off browser headers and footers for a clean copy. Nothing gets emailed.</p>
@@ -39,6 +39,7 @@ const description = 'Make an invoice without signing up. Bill by the minute, ope
   <Footer />
 </BaseLayout>
 <style>
+  #invoice-guide{scroll-margin-top:94px}
   main{max-width:950px;padding:38px 18px 12px;margin:auto;color:#163d33}
   h1{font-size:clamp(2rem,6vw,3.6rem);letter-spacing:-.055em;line-height:1.06;margin:14px 0}
   h2{font-size:1.35rem;letter-spacing:-.035em;line-height:1.2}

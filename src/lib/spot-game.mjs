@@ -4,7 +4,7 @@ import {words,markBoards,createTargets,bindPictures} from './spot-board.mjs';
 import {widgetSource} from './spot-widget.mjs';
 const el=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
-const fromChannel=params.get('utm_source')==='youtube'&&params.get('utm_medium')==='profile'&&params.get('utm_campaign')==='joe_puzzle_profile';
+const fromChannel=document.querySelector('main.spot').hasAttribute('data-channel');
 const boards=Array.from(document.querySelectorAll('.board'));
 const pictures=boards.map(b=>b.querySelector('canvas'));
 const contexts=pictures.map(pic=>pic.getContext('2d'));

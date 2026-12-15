@@ -1,4 +1,5 @@
 ---
+import ToolLoading from '../components/ToolLoading.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ToolTrail from '../components/ToolTrail.astro';
 import Nav from '../components/Nav.astro';
@@ -13,6 +14,7 @@ const description='Try three chatbot examples, edit the replies and add a button
     <ToolTrail title="Free chatbot builder" />
     <h1>Free chatbot builder</h1>
     <p class="intro">Pick a conversation, write the answers and take the chat widget to your website. Visitors choose buttons. Every reply comes from you.</p>
+    <ToolLoading href="#bot-guide" label="Loading chatbot builder…">Read the sample replies</ToolLoading>
     <div class="workspace" hidden>
       <div class="chooser">
         <label for="starter">Start with an example</label>
@@ -50,7 +52,7 @@ const description='Try three chatbot examples, edit the replies and add a button
       </form>
     </div>
     <noscript>Enable JavaScript to edit and download a widget. You can read the sample scripts below.</noscript>
-    <section class="guide">
+    <section class="guide" id="bot-guide">
       <h2>Three website chatbot examples</h2>
       <p>Try “Is my bike ready?” The shop can tell you what to have handy when you call. Only someone with the repair ticket can confirm that the bike is ready.</p>
       {examples.map(e=><details id={e.id}>
@@ -194,6 +196,7 @@ const description='Try three chatbot examples, edit the replies and add a button
   document.querySelector<HTMLElement>('.workspace')!.hidden=false;
 </script>
 <style>
+  #bot-guide{scroll-margin-top:94px}
   main{max-width:1040px;margin:24px auto 60px;padding-inline:24px}
   h1{font-size:clamp(2.1rem,5vw,3.3rem);line-height:1.07;letter-spacing:-.055em;margin:18px 0 10px}
   .intro{font-size:1.14rem;line-height:1.5;max-width:660px;color:var(--text-muted)}

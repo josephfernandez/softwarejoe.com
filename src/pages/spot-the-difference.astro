@@ -11,6 +11,15 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
 <BaseLayout title="Spot the Difference Game | Daily Puzzle & Printables" description="Find five changes in Bill’s daily picture puzzle. Play free with hints, challenge a friend or print three scenes with answers. No timer or login." image="/og/spot-the-difference.png">
   <Nav/>
   <main class="spot">
+    <script is:inline>
+      // Reserve the extra row for visits from the channel before the game loads.
+      {
+        const params=new URLSearchParams(location.search);
+        if(params.get('utm_source')==='youtube'&&params.get('utm_medium')==='profile'&&params.get('utm_campaign')==='joe_puzzle_profile'){
+          document.currentScript.parentElement.dataset.channel='';
+        }
+      }
+    </script>
     <header id="daily">
       <span id="harbor-short"></span><span id="space-round"></span><span id="donut-shop"></span>
       <h1>Spot the difference</h1>
@@ -125,6 +134,13 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
 <style>
   .spot{max-width:1200px;margin:auto;padding:23px clamp(12px,3vw,34px) 64px;line-height:1.45}
   .spot [hidden]{display:none!important}
+  /* Reserve the space used by the buttons while leaving the pictures
+     accessible via their fallback links if the game cannot load. */
+  @media screen and (scripting:enabled){
+    .spot #controls[hidden]{display:block!important;visibility:hidden}
+    .spot :is(.chooser,.under)[hidden]{display:flex!important;visibility:hidden}
+    .spot[data-channel] #video-rounds[hidden]{display:flex!important;visibility:hidden}
+  }
   .tools,.under,.chooser{display:flex;align-items:center;gap:12px}
   #daily{scroll-margin-top:86px;text-align:center}
   #daily span{display:block;scroll-margin-top:86px}
@@ -137,7 +153,7 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
   #video-rounds a{display:flex;align-items:center;min-height:44px;padding:0;font-size:clamp(.875rem,4vw,1rem)}
   #video-rounds a[aria-current]{color:var(--text);text-decoration:none}
   @media (max-width:760px) and (orientation:portrait){
-    .spot:has(#video-rounds:not([hidden])) .boards{width:min(100%,max(279px,calc((100svh - 242px)*.75)))}
+    .spot[data-channel] .boards{width:min(100%,max(279px,calc((100svh - 242px)*.75)))}
   }
   .more h2{font-size:1.27rem;letter-spacing:-.035em;line-height:1.2;margin:22px 0 8px}
   h1{font-size:clamp(2rem,4vw,3.25rem);line-height:1.06;letter-spacing:-.055em;margin:8px 0}

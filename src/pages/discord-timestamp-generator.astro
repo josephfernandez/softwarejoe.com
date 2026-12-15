@@ -1,4 +1,5 @@
 ---
+import ToolLoading from '../components/ToolLoading.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -19,6 +20,7 @@ const description='Make a Discord timestamp, countdown or weekly schedule. Previ
     <noscript>Enable JavaScript to change the time or see the worked example below.</noscript>
     <div id="livestream"></div>
     <div id="repeat"></div>
+    <ToolLoading href="#stamp-guide" label="Loading timestamp generator…">See the Discord example</ToolLoading>
     <section id="maker" class="desk" aria-label="Discord time converter" hidden>
       <div class="fields">
         <label>Date<input id="stamp-date" type="date" min="1970-01-01" max="2099-12-31" required/></label>
@@ -70,7 +72,7 @@ const description='Make a Discord timestamp, countdown or weekly schedule. Previ
         <p role="alert" id="decode-error" class="warning"></p>
       </details>
     </section>
-    <section class="notes" aria-label="Timestamp instructions">
+    <section id="stamp-guide" class="notes" aria-label="Timestamp instructions">
       <h2>How to put a local time in Discord</h2>
       <p>For a Saturday livestream, I’d send <strong>“We go live <code>&lt;t:1804980600:F&gt;</code>”</strong>. Paste the tag as plain text, including the angle brackets. Skip the backticks. The number is Unix time in seconds.</p>
       <p>That one message gives London <strong>Saturday, March 13, 2027 at 11:30 PM</strong> and Tokyo <strong>Sunday, March 14 at 8:30 AM</strong>. A time by itself would hide the change of day. <a href="#livestream" id="try-stream">Try the livestream example</a>.</p>
@@ -91,6 +93,7 @@ const description='Make a Discord timestamp, countdown or weekly schedule. Previ
   import '../lib/discord-ui.mjs';
 </script>
 <style>
+  #stamp-guide{scroll-margin-top:94px}
   #livestream,#repeat{scroll-margin-top:94px}
   .hours{max-width:890px}
   .hours header{padding-block:24px 18px}
