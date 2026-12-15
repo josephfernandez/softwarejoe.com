@@ -1,0 +1,34 @@
+import {strict as assert} from 'node:assert';
+import {clockMinutes,formats,convertSchedule,convertLine,plainText} from '../src/lib/clock-format.mjs';
+import {readFileSync} from 'node:fs';
+for(let m=0;m<1440;m++){
+  const ref=new Date(Date.UTC(2026,0,1,0,m));
+  const fmt=formats(m);
+  assert.equal(fmt.clock,ref.toISOString().slice(11,16));
+  assert.equal(fmt.military,fmt.clock.replace(':',''));
+  assert.equal(fmt.regular,ref.toLocaleTimeString('en-US',{timeZone:'UTC',hour:'numeric',minute:'2-digit'}));
+  for(const s of Object.values(fmt))assert.equal(clockMinutes(s),m,s);
+  for(const span of [0,1,29,59,60,75,510,720,1439]){
+    const end=formats((m+span)%1440);
+    const item=convertLine(fmt.regular+'–'+end.military);
+    assert(item.note.endsWith(Math.floor(span/60)+' hr '+span%60+' min'));
+    assert.equal(item.note.startsWith('Ends next day'),m+span>=1440);
+  }
+}
+for(const s of ['24:01','0001 AM','12:60','1300 PM','12:0','24','2','25:10','noon x','8-5','1730-','-0900','8 am to 9 pm to 11 pm','<img>','2400–0800','999999','0000pm']){
+  assert(convertLine(s).error,s);
+}
+for(const [s,t] of [['2400','12:00 AM'],['0000','12:00 AM'],['noon','12:00 PM'],['midnight','12:00 AM'],['815','8:15 AM'],['1205 p.m.','12:05 PM'],['5pm','5:00 PM']])assert.equal(convertLine(s).regular,t);
+assert.equal(convertLine('0000-2400').note,'Ends next day · 24 hr 0 min');
+assert.equal(convertLine('0000-0000').note,'0 hr 0 min');
+assert.equal(convertLine('1730-2400').note,convertLine('1730-0000').note);
+const result=convertSchedule('1730\t0200\r\n\n7 am to 12:30 PM');
+assert.equal(result.rows[1].line,3);
+assert.equal(plainText(result.rows),'1730 – 0200\t17:30 – 02:00\t5:30 PM – 2:00 AM\tEnds next day · 8 hr 30 min\n0700 – 1230\t07:00 – 12:30\t7:00 AM – 12:30 PM\t5 hr 30 min');
+assert.equal(convertSchedule('1730\n'.repeat(100)).rows.length,100);
+assert(convertSchedule('1730\n'.repeat(101)).error);
+assert(convertSchedule(' '.repeat(8001)).error);
+const html=readFileSync('dist/military-time-converter/index.html','utf8');
+assert.equal((html.match(/data-hour="/g)||[]).length,48);
+assert(html.includes('>1700</td>')&&html.includes('>5:00 PM</td>'));
+console.log('1,440 clock readings, 12,960 shifts, boundary cases, pasted columns and static chart passed.');

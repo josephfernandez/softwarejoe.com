@@ -1,0 +1,149 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import ToolTrail from '../components/ToolTrail.astro';
+import ToolLoading from '../components/ToolLoading.astro';
+import { formats } from '../lib/clock-format.mjs';
+import { dateScript } from '../lib/date-script.mjs';
+import '../styles/hours.css';
+const title = 'Military Time Converter & Printable 24-Hour Chart | Software Joe';
+const description = 'Convert military time to regular time or back. Paste a whole shift schedule, see which shifts end tomorrow and print a chart for any minute of the hour.';
+const calculator = await dateScript('clock-format-ui.mjs');
+---
+<BaseLayout title={title} description={description} image="/og/military-time-converter.png">
+  <Nav />
+  <main class="hours">
+    <header>
+      <ToolTrail title="Military time converter" />
+      <h1>Military time converter</h1>
+      <p>Convert a time or a whole schedule. Just looking one up? <a href="#chart">See the 24-hour chart</a>.</p>
+    </header>
+    <ToolLoading href="#chart">Look up a time</ToolLoading>
+    <section id="convert" class="desk" aria-label="Convert between military and regular time" inert>
+      <div class="entry">
+        <label for="times">Time or shift</label>
+        <button data-clock-example="clear">Clear</button>
+        <textarea id="times" rows="2" spellcheck="false" autocomplete="off" placeholder="1730, 17:30 or 5:30 PM" aria-describedby="hint times-error">1730</textarea>
+        <p id="hint">Use one time or shift per line. Paste up to 100 lines.</p>
+        <div class="examples">
+          <button data-clock-example="now">Now</button>
+          <button data-clock-example="night">1730–0200</button>
+          <button data-clock-example="list">Try 3 shifts</button>
+        </div>
+      </div>
+      <div class="output">
+        <p id="times-error" role="alert"></p>
+        <div id="readings" role="status" aria-label="Converted times" aria-live="polite"></div>
+        <template id="reading-template">
+          <div class="reading">
+            <div><span>Regular time</span><strong class="regular"></strong></div>
+            <div><span>Military</span><b class="military"></b></div>
+            <div><span>24-hour</span><b class="clock"></b></div>
+            <small class="note"></small>
+          </div>
+        </template>
+        <p id="rule" hidden>Earlier ends roll into tomorrow. Equal times give zero. Totals assume 24-hour days. No breaks are deducted.</p>
+        <div class="copy">
+          <button id="copy-times" class="primary">Copy result</button>
+          <span id="copy-status" role="status"></span>
+        </div>
+        <textarea id="manual-copy" aria-label="Converted times for manual copying" readonly hidden></textarea>
+      </div>
+    </section>
+    <noscript><style is:inline>#convert{display:none}</style>Use the chart to look up the hour and keep your minutes. Enable JavaScript to paste shifts.</noscript>
+    <section id="chart">
+      <div class="chart-top">
+        <h2>Military time chart</h2>
+        <div id="adjust-chart" hidden>
+          <label for="chart-minute">Minutes</label>
+          <select id="chart-minute">
+            {Array.from({length:60},(_,m)=><option value={m}>{':'+String(m).padStart(2,'0')}</option>)}
+          </select>
+          <button id="print-chart">Print chart</button>
+        </div>
+      </div>
+      <p class="chart-tip">Read down the left for AM and the right for PM. <a href="/military-time-chart.pdf" download data-cta="clock_chart_pdf">Download the hourly chart (PDF)</a></p>
+      <table aria-label="Military time and regular time by hour">
+        <thead>
+          <tr><th scope="col">Military</th><th scope="col">AM</th><th scope="col">Military</th><th scope="col">PM</th></tr>
+        </thead>
+        <tbody>
+          {Array.from({length:12},(_,i)=><tr>{[i,i+12].map(h=><>
+            <td data-hour={h} data-format="military">{formats(h*60).military}</td>
+            <td data-hour={h} data-format="regular">{formats(h*60).regular}</td>
+          </>)}</tr>)}
+        </tbody>
+      </table>
+      <p class="key"><b>0000</b> is midnight at the start of a day. <b>1200</b> is noon. A shift ending at <b>2400</b> finishes at midnight as the next day begins.</p>
+      <p class="print-only">Convert a schedule at <a href="https://softwarejoe.com/military-time-converter/">SoftwareJoe.com/military-time-converter/</a></p>
+    </section>
+    <script is:inline set:html={calculator} />
+    <section class="notes">
+      <h2>How to convert military time to regular time</h2>
+      <p>Split the four digits in half. In <strong>1730</strong>, the hour is 17 and the minutes are 30. Subtract 12 from the hour to get <strong>5:30 PM</strong>. That trick works for hours 13 through 23.</p>
+      <p>For hours 01 through 11, keep the hour and use AM. The two exceptions are 00 and 12. For example, 0015 is 12:15 AM and 1215 is 12:15 PM.</p>
+      <h2>What’s 8 PM in military time?</h2>
+      <p><strong>8 PM is 2000.</strong> Add 12 to the hour for 1 PM through 11 PM. Keep the minutes, even when they’re both zeros. For 8 AM, put a zero in front instead and write 0800.</p>
+      <h2>How long is a 1730–0200 shift?</h2>
+      <p>From 5:30 PM to midnight is 6 hours 30 minutes. Add two hours after midnight for <strong>8 hours 30 minutes</strong>. For an overnight shift ending at midnight, both 1730–0000 and 1730–2400 give 6 hours 30 minutes.</p>
+      <p>Paste the two columns from a spreadsheet or type one range per line. Include AM or PM on each 12-hour reading. Your entries stay in your browser. Copying gives you tab-separated results.</p>
+      <p>Did the clocks change during the shift? <a href="/time-duration-calculator/">Check elapsed hours using the actual dates and time zones</a>. To subtract lunch or total a week, use the <a href="/time-card-calculator/">time card calculator</a>.</p>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+<style>
+  .hours{max-width:900px}
+  .desk{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(20px,4vw,36px);align-items:center}
+  .entry{display:grid;grid-template-columns:1fr auto;align-items:center}
+  .entry>button{border:0;text-decoration:underline;text-underline-offset:4px;padding:6px;min-height:40px}
+  .entry>*:nth-child(n+3){grid-column:1/-1}
+  #times{font-size:1.32rem;resize:vertical;min-height:68px}
+  #times[aria-invalid=true]{border-color:#9c3019}
+  #hint,#rule,.copy{font-size:.94rem;line-height:1.4;margin:9px 0}
+  .examples,.copy,.chart-top,#adjust-chart{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .examples button,#print-chart{font-size:.94rem;padding:8px 12px;min-height:44px}
+  .output,.entry{min-width:0}
+  #times-error{color:#992b17;margin:0}
+  #readings{max-height:27rem;overflow:auto;background:#123b32;color:white;border-radius:16px}
+  .reading{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:18px 22px}
+  .reading+.reading{border-top:1px solid #76998d}
+  .reading div:first-child,.note{grid-column:1/-1}
+  .reading span,.note{color:#d5ede3;font-size:.94rem}
+  .reading strong,.reading b{display:block;line-height:1.15;margin-top:3px;letter-spacing:-.035em}
+  .regular{font-size:clamp(1.55rem,3.2vw,2rem);color:#ffda78}
+  .reading b{font-size:1.12rem}
+  .copy{margin:14px 0 0}
+  #chart{margin-top:42px;scroll-margin-top:92px}
+  .chart-top{justify-content:space-between}
+  .chart-top h2{margin:0}
+  #chart-minute{width:auto;margin:0}
+  .chart-tip,.key{margin:12px 0 18px}
+  table{width:100%;border-collapse:collapse;background:white;font-size:1.07rem}
+  th,td{text-align:center;padding:10px 0;border-bottom:1px solid var(--border)}
+  th{background:#e1eee6}
+  td:nth-child(odd){font-weight:750}
+  :is(th,td):nth-child(2){border-right:2px solid var(--border)}
+  .notes{max-width:68ch;margin:40px auto}
+  .notes h2{margin-top:28px}
+  .notes p{margin-bottom:12px}
+  .print-only{display:none}
+  @media(max-width:700px){
+    .desk{grid-template-columns:1fr;gap:18px}
+    .hours header{padding-bottom:16px}
+    .examples{gap:5px}
+    .examples button{font-size:.88rem;padding-inline:8px}
+    .reading{padding:16px}
+    table{font-size:clamp(.83rem,3.7vw,1rem)}
+  }
+  @media print{
+    #convert,.chart-tip,#adjust-chart,.hours header,.hours noscript{display:none!important}
+    #chart{margin:0}
+    .chart-top h2{font-size:24pt;margin-bottom:14pt}
+    .print-only{display:block}
+    #chart p{font-size:11pt;color:black}
+    th,td{border-bottom:1px solid #bbb;padding:8pt 0}
+    table{font-size:13pt}
+  }
+</style>
