@@ -26,7 +26,7 @@ const pages = [
   ['/chatbot-builder/', 'Tool', 'Free chatbot builder', 'chatbot examples chat widget website download embed html scripts maker FAQ buttons build create conversation'],
   ['/automation-roi-calculator/', 'Tool', 'Calculate automation ROI', 'payback return savings calculator time saved break even workflow automation roi excel worksheet correction cost rework'],
   ['/#book', 'Service', 'Talk to Joe about a project', 'hire developer engineer joe fernandez book call contact email meeting consultation help get quote'],
-  ['/time-card-calculator/#check-shifts', 'Tool', 'Check overlapping shifts', 'time card checker duplicate hours overnight next day shifts missing blank unpaid break time card calculator paste notes'],
+  ['/time-card-calculator/#check-shifts', 'Tool', 'Check overlapping shifts', 'time card checker duplicate hours overnight next day shifts missing blank unpaid break time card calculator paste notes double shift extra hour bill worked 16 hours in 15 hours sixteen fifteen puzzle clock punch night morning'],
   ['/time-card-calculator/', 'Tool', 'Add up my work hours', 'time card calculator timecard weekday names shift notes work schedule clock shift lunch break breaks overtime overnight weekly biweekly total hours worked timesheet add up paste shifts from excel google sheets print printable signature without pay'],
   ['/final-grade-calculator/', 'Tool', 'What do I need on my final?', 'grade calculator weighted grades exam score pass passing percentage class marks assignment miss questions'],
   ['/python-quiz/', 'Lesson', 'Practice Python debugging', 'quiz exercises challenges beginner programming coding tests code notebook colab jupyter problems puzzles learn'],

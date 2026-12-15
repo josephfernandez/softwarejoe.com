@@ -72,6 +72,7 @@ export function searchDirectory(index, input) {
     ['how many business days in a month','/blog/how-many-hours-in-a-month/#how-many-business-days-are-in-a-month'],
     ['business days in a month','/blog/how-many-hours-in-a-month/#how-many-business-days-are-in-a-month'],
     ['time clock calculator','/time-card-calculator/'],
+    ['time card calculator','/time-card-calculator/'],
     ['how many hours did i work','/time-card-calculator/'],
     ['how many hours did i work today','/time-card-calculator/'],
     ['how much is software','/blog/how-much-does-custom-software-cost/'],
