@@ -52,9 +52,12 @@ function render(){
     const when=part('p',dateLine(b));
     const shift=dayShift(a,b);
     if(shift!=='Same day')when.append(' ',part('b',shift));
-    const link=part('a','Plan a meeting →');
+    const link=part('a','Plan a meeting ');
+    const arrow=part('span','→');
+    arrow.setAttribute('aria-hidden','true');
+    link.append(arrow);
     link.href=href;
-    link.setAttribute('aria-label','Plan meeting '+(i+1)+' at '+stamp(b)+' on '+dateLine(b));
+    link.setAttribute('aria-label','Plan a meeting, option '+(i+1)+' at '+stamp(b)+' on '+dateLine(b));
     link.onclick=()=>track('plan');
     item.append(from,value,when,link);
     output.append(item);

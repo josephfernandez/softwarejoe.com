@@ -37,7 +37,7 @@ function render(){
     const result=withheld?'Withheld':pct+'%';
     tile.dataset.band=withheld?'4':String(bands.filter(n=>Number(pct)>=n).length);
     tile.title=name+' · '+result+(withheld?'':' · SE '+se);
-    tile.setAttribute('aria-label',tile.title);
+    tile.setAttribute('aria-label',id+' · '+tile.title);
     tile.setAttribute('aria-pressed',String(code===id));
     if(code===id){
       quote=withheld

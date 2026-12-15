@@ -26,7 +26,7 @@ const first=trial(initial);
     <div class="line"><b>Friday 2</b><span>6 boxes · $48</span></div>
     <p id="mvp-hint" hidden>Tap a name to switch between new and returning.</p>
     <div id="buyers" class="names" role="group" aria-label="Who bought again on Friday two?">
-      {first.later.map((name,i)=><button type="button" disabled aria-pressed={initial[i]?'true':'false'} aria-label={customers[i]+' returned'}><span>{name}</span><small>{initial[i]?'Back':'New'}</small></button>)}
+      {first.later.map((name,i)=><button type="button" disabled aria-pressed={initial[i]?'true':'false'}><span>{name}</span>{' '}<small>{initial[i]?'Back':'New'}</small></button>)}
     </div>
     <div class="line total"><b>Two Fridays</b><strong>12 boxes · $96</strong></div>
   </div>
@@ -58,7 +58,7 @@ const first=trial(initial);
     buyers.forEach((button,i)=>{
       button.disabled=false;
       button.setAttribute('aria-pressed',String(flags[i]));
-      button.setAttribute('aria-label',later[i]+' · '+(flags[i]?'Returning, replace with a new buyer':'New, replace with '+customers[i]));
+      button.setAttribute('aria-description',flags[i]?'Replace with a new buyer':'Replace with '+customers[i]);
       button.querySelector('span')!.textContent=later[i];
       button.querySelector('small')!.textContent=flags[i]?'Back':'New';
     });

@@ -80,7 +80,7 @@ const calculator = '/blog/how-much-does-custom-software-cost/';
     const brief=root.querySelector<HTMLAnchorElement>('[data-cta="customsw_word"]')!;
     brief.href='/brief-'+version+'.docx';
     brief.setAttribute('aria-label','Project brief (Word) for '+choice.name);
-    download.setAttribute('aria-label','Project brief (plain text) for '+choice.name);
+    download.setAttribute('aria-label','Text file of the project brief for '+choice.name);
     launch.href = '/launch-' + version + '.xlsx';
     launch.setAttribute('aria-label', 'Launch checklist (.xlsx) for ' + choice.name + (toggles[index].checked ? ' with integration' : ' with manual entry'));
     panels.forEach((panel,i) => {

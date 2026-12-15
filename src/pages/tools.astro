@@ -65,7 +65,7 @@ const groups = [...new Set(sheets.map(s=>s.group))];
             <h4><a href={'/blog/'+s.guide+'/'} data-cta={'tools_guide_'+s.id}>{s.title} →</a></h4>
             <p>{s.summary}</p>
           </div>
-          <a class="file" download href={'/'+s.id+'.csv'} aria-label={'Download '+s.title+' (CSV)'} data-cta={'tools_csv_'+s.id}>CSV ↓</a>
+          <a class="file" download href={'/'+s.id+'.csv'} aria-label={'CSV download for '+s.title} data-cta={'tools_csv_'+s.id}>CSV <span aria-hidden="true">↓</span></a>
         </div>)}
       </section>)}
     </section>
