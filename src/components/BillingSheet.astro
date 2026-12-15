@@ -77,7 +77,12 @@ const {estimate=false} = Astro.props;
       </form>
   </div>
     <div id="preview" hidden>
-      <div class="bar"><button type="button" id="edit">← Edit invoice</button><button class="primary" id="print" data-cta={estimate ? "estimate_print":"invoice_print"}>Print or save PDF</button></div>
+      <div class="bar" id="document-actions">
+        <button type="button" id="edit">← Edit invoice</button>
+        <button type="button" id="print" data-cta={estimate ? "estimate_print":"invoice_print"}>Print</button>
+        <button type="button" class="primary" id="download-pdf">Download PDF</button>
+      </div>
+      <small id="pdf-status" role="status"></small>
       {estimate && <div id="next">
         <p>Keep the editable file for yourself. It contains customer details. Give your customer the PDF.</p>
         <div class="bar">
@@ -350,6 +355,7 @@ const {estimate=false} = Astro.props;
     if (!render()) { form.reportValidity(); return; }
     record(estimating ? 'estimate_preview' : 'invoice_preview');
     get('main').setAttribute('data-reviewing','');
+    pdfStatus.textContent = '';
     get('#preview').hidden = false;
     get('#editor').hidden = true;
     get('#edit').focus();
@@ -362,6 +368,40 @@ const {estimate=false} = Astro.props;
     get('#review').focus();
   };
   get('#print').onclick = () => { record(estimating ? 'estimate_print_requested' : 'invoice_print_requested'); window.print(); };
+  const pdfButton = field('download-pdf');
+  const pdfStatus = get('#pdf-status');
+  pdfButton.onclick = async () => {
+    if (paper.hidden || get('#preview').hidden || pdfButton.disabled) return;
+    const current = revision;
+    const valid = () => revision===current && !get('#preview').hidden;
+    pdfButton.disabled = true;
+    pdfStatus.textContent = 'Preparing PDF…';
+    try {
+      const content = (selector:string) => paper.querySelector(selector)!.textContent!;
+      const rows = (selector:string) => Array.from(paper.querySelectorAll(selector),
+        row=>Array.from(row.children,cell=>cell.textContent!));
+      const data = {
+        title: content('h2'), reference: content('#reference'), from: content('#from'),
+        recipient: content('#paper-recipient'), to: content('#to'), items: rows('tbody tr'),
+        totals: rows('#totals div'), memo: content('#memo')
+      };
+      const {billingPdf} = await import('../lib/billing-pdf.mjs');
+      if (!valid()) return;
+      const bytes = await billingPdf(data);
+      if (!valid()) return;
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([new Uint8Array(bytes)],{type:'application/pdf'}));
+      link.download = estimating ? 'estimate.pdf' : 'invoice.pdf';
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+      pdfStatus.textContent = 'PDF ready. Check the file before sending it.';
+      record(estimating ? 'estimate_pdf_generated' : 'invoice_pdf_generated');
+    } catch {
+      if (valid()) pdfStatus.textContent = 'Couldn’t make the PDF. Choose Print and select Save as PDF if available.';
+    } finally {
+      pdfButton.disabled = false;
+    }
+  };
   function invoiceInputs() {
     return {
       format:draftFormat, sender:field('sender').value, customer:field('customer').value,
@@ -527,6 +567,10 @@ const {estimate=false} = Astro.props;
   #sheet [hidden]{display:none!important}
   :global(main[data-reviewing] > :not(#sheet)){display:none!important}
   #preview{scroll-margin-top:85px}
+  #document-actions button{margin:0}
+  #document-actions #print{margin-left:auto}
+  #pdf-status:not(:empty){display:block;text-align:right;margin-top:6px}
+  @media(max-width:480px){#download-pdf{width:100%}}
   #next,#converted{background:#e6f2e9;padding:14px 18px;border-radius:12px;margin-top:10px;overflow-wrap:anywhere}
   #files summary{cursor:pointer;color:#176b50;font-weight:650;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
   #files{margin:-10px 0}
