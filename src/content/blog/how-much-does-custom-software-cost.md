@@ -1,6 +1,6 @@
 ---
 title: "How Much Does Custom Software Cost? Free Calculator"
-description: "Estimate custom software costs, download your budget in Excel and compare two quotes. See how hourly rates from 222 federal listings change the price."
+description: "Compare per-user software pricing with a custom build. Estimate your first year, download an Excel budget and see rates from 222 federal listings."
 focusKeyword: "custom software cost"
 publishDate: 2026-06-20
 updatedDate: 2026-12-15
@@ -8,7 +8,23 @@ relatedHub: "/custom-software-development/"
 relatedHubLabel: "Explore custom software projects"
 ---
 
-At $125 an hour, my sample builds cost **$9,000 for an internal tool, $25,000 for an MVP and $50,000 for a customer portal**. If you only need to connect two apps, [compare a $1,500 import with a $4,000 two-way sync](#integration-cost).
+At $25 per user per month, a team of 10 pays **$3,000 a year**. My sample custom tool costs **$10,500 in year one** ($9,000 upfront plus $125 a month).
+
+<details id="per-user" class="guide-tool">
+  <summary>Compare per-user pricing</summary>
+  <div class="budget-fields" hidden>
+    <label>Paid users<input id="seat-count" type="number" value="10" required min="1" max="100000" step="1" inputmode="numeric"></label>
+    <label>Monthly price per user ($)<input id="seat-price" type="number" value="25" required min="0" max="100000" step="0.01" inputmode="decimal"></label>
+  </div>
+  <div role="status" aria-atomic="true">
+    <p id="seat-bill">The subscription costs $250 a month or $3,000 a year.</p>
+    <p id="seat-gap">Over three years the subscription costs $9,000 and the build costs $13,500. The subscription costs $4,500 less.</p>
+    <p id="seat-threshold">At 15 users the costs tie. From 16 users, the build costs less over three years.</p>
+  </div>
+  <p>I’m assuming both do the same job. Prices and team size stay flat, the subscription has no setup fee and the build supports extra users for free. Staff time is excluded. <a href="#software-estimate">Edit the build estimate</a> or <a href="#compare-quotes">include setup and staff time</a>.</p>
+</details>
+
+Connecting two apps? [Compare a $1,500 import with a $4,000 two-way sync](#integration-cost).
 
 <span id="what-actually-drives-custom-software-cost"></span>
 
@@ -45,7 +61,7 @@ At $125 an hour, my sample builds cost **$9,000 for an internal tool, $25,000 fo
 </section>
 <script src="/software-estimate.js" defer></script>
 
-Choose a sample and adjust the numbers. The Word brief pairs your budget with the sample workflow and acceptance test. Edit both before sharing it. Include planning and design in core hours. For the hourly rate, use your quote or [try rates from 222 federal listings](#developer-rates).
+My [sample builds](#three-sample-software-budgets) run from $9,000 for an internal tool to $25,000 for an MVP and $50,000 for a portal at $125 an hour. Choose one and adjust the numbers. The Word brief pairs your budget with the sample workflow and acceptance test. Edit both before sharing it. Include planning and design in core hours. For the hourly rate, use your quote or [try rates from 222 federal listings](#developer-rates).
 
 Monthly costs include hosting, support and any new subscriptions. If you pay by the seat, [calculate your subscription costs](/google-workspace-pricing/) or [see how hiring dates change the bill](/google-workspace-annual-vs-flexible/).
 

@@ -1,10 +1,59 @@
 <script>
+  import { seatCost } from '../lib/seat-cost.mjs';
   const form=document.getElementById('software-estimate')!;
   const button=form.querySelector<HTMLButtonElement>('#budget-excel')!;
   const sample=form.querySelector<HTMLAnchorElement>('#budget-example')!;
   const feedback=form.querySelector<HTMLElement>('#budget-message')!;
   const fields=Array.from(form.querySelectorAll('input'));
   const brief=form.querySelector<HTMLButtonElement>('#budget-brief')!;
+  const seats = document.querySelector<HTMLDetailsElement>('#per-user')!;
+  const users = seats.querySelector<HTMLInputElement>('#seat-count')!;
+  const price = seats.querySelector<HTMLInputElement>('#seat-price')!;
+  const bill = seats.querySelector('#seat-bill')!;
+  const gap = seats.querySelector('#seat-gap')!;
+  const threshold = seats.querySelector('#seat-threshold')!;
+  const dollars = (c: number) => (c/100).toLocaleString('en-US', {style:'currency',currency:'USD',maximumFractionDigits:c%100 ? 2 : 0});
+  const people = (n: number) => n.toLocaleString('en-US') + (n === 1 ? ' user' : ' users');
+  let tracked = false;
+  function compareSeats(edited = false) {
+    gap.textContent = threshold.textContent = '';
+    for (const f of [users,price]) f.setAttribute('aria-invalid',String(!f.validity.valid));
+    if (!users.validity.valid || !price.validity.valid) {
+      bill.textContent = !users.validity.valid ? 'Enter 1 to 100,000 whole users.' : 'Enter $0 to $100,000 with up to two decimal places.';
+      return;
+    }
+    const {setupCents, monthlyCents} = form.dataset;
+    const totals = seatCost(users.valueAsNumber, Math.round(price.valueAsNumber * 100),
+      setupCents === undefined ? undefined : Number(setupCents),
+      monthlyCents === undefined ? undefined : Number(monthlyCents));
+    bill.textContent = 'The subscription costs ' + dollars(totals.monthly) + ' a month or ' + dollars(totals.annual) + ' a year.';
+    if (edited && !tracked) {
+      tracked = true;
+      window.gtag?.('event','software_subscription_used');
+    }
+    if (!('build' in totals)) {
+      gap.textContent = 'Check the build estimate below to compare three-year costs.';
+      return;
+    }
+    const {subscription,build,tie,first} = totals;
+    const diff = build - subscription;
+    gap.textContent = diff === 0 ? 'Both cost ' + dollars(build) + ' over three years.'
+      : 'Over three years the subscription costs ' + dollars(subscription) + ' and the build costs ' + dollars(build) + '. '
+        + (diff > 0 ? 'The subscription' : 'The build') + ' costs ' + dollars(Math.abs(diff)) + ' less.';
+    threshold.textContent = first === null
+      ? (build ? 'A free subscription costs less at any team size.' : 'Both are free at any team size.')
+      : first === 1 ? 'The build costs less even for one user over three years.'
+      : (tie ? 'At ' + people(tie) + ' the costs tie. ' : '') + 'From ' + people(first) + ', the build costs less over three years.';
+  }
+  const openComparison = () => { if (location.hash === '#per-user') seats.open = true; };
+  openComparison();
+  window.addEventListener('hashchange', openComparison);
+  seats.querySelector<HTMLElement>('.budget-fields')!.hidden = false;
+  seats.addEventListener('input', () => compareSeats(true));
+  form.addEventListener('budgetchange', () => compareSeats());
+  window.addEventListener('pageshow', () => compareSeats());
+  compareSeats();
+
   let working=false;
   brief.addEventListener('click',async()=>{
     const values=fields.map(f=>f.valueAsNumber);
