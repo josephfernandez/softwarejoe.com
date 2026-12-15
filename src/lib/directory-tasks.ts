@@ -20,6 +20,7 @@ const groups:Record<string,[string, Record<string,string>]> = {
   }],
   'pricing-and-costs':['More ways to compare costs',{
     '/invoice-generator/#hourly':'Turn hours and minutes into an invoice line or import shifts from a time card.',
+    '/blog/custom-software-for-startups/#startup-example':'See how many orders pay for a build. Compare 53 launch options in Excel.',
     '/hourly-rate-calculator/#salary':'Compare annual and hourly pay using your own schedule.',
     '/weighted-average-calculator/#lines':'Change the order mix to explain why the average wait got longer.',
     '/markup-calculator/#sales-mix':'Check how a change in the number of units sold affects your margin.',

@@ -76,6 +76,7 @@ With an immediate launch, the custom option costs $8,700 in year one. The existi
 <section class="startup-example" id="startup-example" aria-labelledby="startup-question">
   <h3 id="startup-question">Will the build pay for itself in year one?</h3>
   <div class="startup-controls" hidden>
+    <p id="startup-dispatch" hidden>Dispatch app example from the cost guide. A $25,000 build and $200 a month replace a $150 monthly app. Each order saves six minutes at $40 an hour.</p>
     <details id="startup-prices">
       <summary>Change costs and time saved</summary>
       <p>Use whole US dollars and minutes. Set the hourly rate to zero to count cash costs alone.</p>
@@ -88,9 +89,9 @@ With an immediate launch, the custom option costs $8,700 in year one. The existi
       </div>
     </details>
     <div role="alert" id="startup-error"></div>
-    <label for="weekly-orders">Orders per week <output id="order-count" for="weekly-orders">20</output></label>
-    <input type="range" id="weekly-orders" min="0" max="100" step="1" value="20" />
-    <div class="startup-scale" aria-hidden="true"><span>0</span><span>50</span><span>100</span></div>
+    <label for="order-count"><span id="order-label">Orders per week</span> <input id="order-count" inputmode="numeric" value="20" aria-describedby="startup-error" /></label>
+    <input type="range" id="weekly-orders" aria-labelledby="order-label" min="0" max="100" step="1" value="20" />
+    <div class="startup-scale" aria-hidden="true"><span>0</span><span id="volume-mid">50</span><span id="volume-max">100</span></div>
     <label for="launch-weeks">Weeks until launch <output id="delay-count" for="launch-weeks">0</output></label>
     <input type="range" id="launch-weeks" min="0" max="52" step="1" value="0" />
     <div class="startup-scale" aria-hidden="true"><span>Today</span><span>26</span><span>52</span></div>
@@ -103,9 +104,11 @@ With an immediate launch, the custom option costs $8,700 in year one. The existi
   <p id="order-threshold">With an immediate launch, it takes at least <b>34 orders a week</b> to cover the extra cost in year one.</p>
   <p id="launch-plan"><span id="launch-start">Have a date in mind?</span> <a id="launch-countdown" href="/days-until-calculator/">Plan a launch countdown →</a></p>
   <div class="launch-presets" hidden>
+    <button type="button" id="save-startup" hidden>Save my plan in Excel</button>
     <button type="button" id="launch-eight">Try the 8-week example</button>
     <button type="button" id="launch-reset">Reset all</button>
   </div>
+  <p id="plan-status" role="status"></p>
 </section>
 <script src="/startup-example.js" defer></script>
 
@@ -115,7 +118,7 @@ At **40 orders a week**, an eight-week build leaves 44 weeks to save time. That�
 
 The latest launch is the last full week you can wait and still recover the extra cost in year one. The clock starts when you commit to the build. The team pays for the existing app until launch, then switches to the custom tool. I spread each subscription’s annual cost evenly over 52 weeks. The full build fee is due in year one. The example assumes steady orders, an immediate time saving after launch and no overlap between subscriptions.
 
-<a href="/startup-break-even.xlsx" data-cta="startup_workbook" download>Download the Excel break-even calculator</a> to change the build price, fees, staff rate and minutes saved. The second sheet compares all 53 launch dates from today through the end of week 52. Set the hourly value to zero to compare cash costs alone.
+<a href="/startup-break-even.xlsx" data-cta="startup_workbook" download>Download the eight-week example in Excel</a> or, with JavaScript enabled, choose **Save my plan in Excel** to keep your own figures. The second sheet compares all 53 launch options from today through week 52. Set the hourly value to zero to compare cash costs alone.
 
 At 20 orders per week, I’d keep the existing app and try a simpler duplicate check. At 50, I’d test the proposed tool on a batch of past orders and [measure the review time](/time-duration-calculator/). If a batch of ten orders takes 50 minutes by hand and 20 with the tool, that saves only three minutes per order. At 50 orders a week, the annual value drops to $5,200 and the build falls short again.
 

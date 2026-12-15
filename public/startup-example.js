@@ -17,6 +17,14 @@
         ['new', 'New tool cost', 999999],
         ['saved', 'Minutes saved', 1440]
     ].map(([id, label, max]) => ({field: get('startup-' + id), label, max}));
+    const volumeField = get('order-count');
+    const save = get('save-startup');
+    function scale(count) {
+        const max = [100, 1000, 10000, 100000, 1000000].find(n => n >= count);
+        orders.max = String(max);
+        get('volume-max').textContent = max.toLocaleString('en-US');
+        get('volume-mid').textContent = (max / 2).toLocaleString('en-US');
+    }
     const summary = example.querySelector('.startup-summary');
     const threshold = get('order-threshold');
     const countdown = get('launch-countdown');
@@ -45,9 +53,11 @@
     function update() {
         const count = orders.valueAsNumber;
         const weeks = year - delay.valueAsNumber;
-        get('order-count').value = count;
         get('delay-count').value = delay.value;
-        let error = '';
+        const rawVolume = volumeField.value.trim();
+        const invalidVolume = !/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(rawVolume) || Number(rawVolume.replaceAll(',', '')) > 1000000;
+        volumeField.setAttribute('aria-invalid', String(invalidVolume));
+        let error = invalidVolume ? 'Enter 0 to 1,000,000 whole orders per week.' : '';
         const values = inputs.map(({field, label, max}) => {
             const raw = field.value.trim();
             const valid = /^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(raw);
@@ -60,16 +70,26 @@
         get('startup-error').textContent = error;
         summary.hidden = threshold.hidden = !!error;
         showLaunchDate(!error);
+        save.disabled = !!error;
         if (error) return;
         const [build, rate, current, newFee, minutes] = values;
         // Work in 1/(52 * 60) dollars so fee and minute prorations stay exact.
         const unit = year * 60;
-        const money = amount => format(Math.round(Math.abs(amount) * 100 / unit));
+        const money = amount => {
+            const raw = BigInt(amount);
+            return format(Number(((raw < 0n ? -raw : raw) * 100n + 1560n) / 3120n));
+        };
         const feeSaving = (current - newFee) * 12 * 60;
         const perOrder = rate * minutes * year;
         const extra = build * unit - feeSaving * weeks;
-        const value = count * weeks * perOrder;
-        const gap = value - extra;
+        const value = BigInt(count * weeks) * BigInt(perOrder);
+        const gap = value - BigInt(extra);
+        save.onclick = () => {
+            if (save.disabled) return;
+            save.dispatchEvent(new CustomEvent('export-plan', {
+                detail: [count, year - weeks, build, current, newFee, minutes, rate]
+            }));
+        };
         const totalMinutes = count * weeks * minutes;
         const saved = [Math.floor(totalMinutes / 60).toLocaleString('en-US') + 'h', totalMinutes % 60 + 'm'].join(' ');
         get('startup-balance').textContent = !gap ? 'Break-even' :
@@ -89,7 +109,7 @@
         }
         const weekly = count * perOrder + feeSaving;
         const latest = get('startup-latest');
-        const volume = count + (count === 1 ? ' order' : ' orders') + ' a week';
+        const volume = count.toLocaleString('en-US') + (count === 1 ? ' order' : ' orders') + ' a week';
         if (weekly < 0 && !build) {
             latest.textContent = 'Only a full year of waiting avoids a loss at ' + volume + '.';
         } else if (!build) {
@@ -109,29 +129,53 @@
         if (!once.has(name)) window.gtag?.('event', name);
         once.add(name);
     }
+    function setVolume(n) {
+        scale(n);
+        orders.value = String(n);
+        volumeField.value = String(n);
+    }
+    function typedVolume() {
+        const n = Number(volumeField.value.replaceAll(',', ''));
+        if (Number.isInteger(n) && n >= 0 && n <= 1000000) {
+            scale(n);
+            orders.value = String(n);
+        }
+        update();
+    }
+    volumeField.addEventListener('input', typedVolume);
+    volumeField.addEventListener('change', () => { if (!summary.hidden) track('startup_example_used'); });
+    example.addEventListener('input', () => { get('plan-status').textContent = ''; });
     for (const input of [orders, delay]) {
-        input.addEventListener('input', update);
+        input.addEventListener('input', () => {
+            if (input === orders) volumeField.value = orders.value;
+            update();
+        });
         input.addEventListener('change', () => {
             track('startup_example_used');
             if (input === delay) track('startup_delay_used');
         });
     }
     for (const {field} of inputs) {
-        field.addEventListener('input', update);
+        field.addEventListener('input', () => {
+            get('startup-dispatch').hidden = true;
+            update();
+        });
         field.addEventListener('change', () => { if (!summary.hidden) track('startup_costs_used'); });
     }
     function resetPrices() {
+        get('plan-status').textContent = '';
+        get('startup-dispatch').hidden = true;
         for (const {field} of inputs) field.value = field.defaultValue;
     }
     // Open the worked case on the first visit, preserving a reader’s own figures.
     document.querySelector('[data-cta="startup_cost_intro"]')?.addEventListener('click', event => {
         if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        if ([orders, delay, ...inputs.map(item => item.field)].some(field => field.value !== field.defaultValue)) return;
+        if ([orders, volumeField, delay, ...inputs.map(item => item.field)].some(field => field.value !== field.defaultValue)) return;
         loadEightWeeks();
     }, {once:true});
     function loadEightWeeks() {
         resetPrices();
-        orders.value = '40';
+        setVolume(40);
         delay.value = '8';
         update();
     }
@@ -142,13 +186,20 @@
     };
     get('launch-reset').onclick = () => {
         resetPrices();
-        orders.value = orders.defaultValue;
+        setVolume(Number(orders.defaultValue));
         delay.value = delay.defaultValue;
         update();
     };
     document.querySelector('[data-cta="startup_workbook"]').onclick = () => track('startup_workbook_requested');
-    update();
-    window.addEventListener('pageshow', update);
+    if (window.location && new URLSearchParams(window.location.search).get('plan') === 'dispatch') {
+        get('startup-build').value = '25000';
+        get('startup-new').value = '200';
+        setVolume(124);
+        delay.value = '0';
+        get('startup-dispatch').hidden = false;
+    }
+    typedVolume();
+    window.addEventListener('pageshow', typedVolume);
     window.addEventListener('focus', update);
     // A tab left open overnight should still show dates relative to today.
     if (window.setInterval) {

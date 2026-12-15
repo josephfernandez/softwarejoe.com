@@ -132,7 +132,7 @@ const extras: Record<string,string> = {
   'minimum-viable-product': 'what is an MVP examples startup minimum viable product template manual test repeat customers bakery validation prototype',
   'prd-template': 'product requirements document PRD template example markdown word software specification founder MVP',
   'given-when-then-examples': 'acceptance criteria template user story examples BDD behavior driven development Gherkin Cucumber product requirements test cases',
-  'custom-software-for-startups': 'startup customize existing app customization prototype scope python order pickup tests mvp break even calculator excel build launch delay compare proposals bids worksheet developer quotes bid comparison handoff requirements',
+  'custom-software-for-startups': 'startup customize existing app customization prototype scope python order pickup tests mvp build compare proposals bids worksheet developer quotes bid comparison handoff requirements',
   'ai-chatbot-for-small-business': 'chatbots affordably affordable chatbot pricing plans conversation resolution ROI cost excel audit monthly',
   'ai-receptionist-vs-answering-service': 'answering service pricing plans calls per minute live receptionist comparison telephone',
   'webhook-retries': 'queue retry duplicate delivery idempotency',
@@ -147,6 +147,7 @@ export async function searchEntries() {
     const title = id==='custom-software-for-startups' ? 'Custom software development for startups and MVP planning' : data.title;
     const entries = [[path, 'Guide', title, [data.description, extras[id]].join(' ')]];
     if (id==='custom-software-for-startups') {
+      entries.push([path+'#startup-example', 'Tool', 'Startup break-even calculator', 'custom software MVP launch delay cost break even weekly orders build payback Excel plan spreadsheet weeks saved']);
       entries.push([path+'#order-tracker', 'Tool', 'Order tracker template for Excel', 'customer order tracking spreadsheet pickup log download shop orders check in repeat scans']);
       entries.push([path+'#hiring-a-developer', 'Guide', 'Hiring a developer', 'startup software developer interview questions sheet hire freelancer agency independent compare candidates PDF checklist team support handoff']);
     }

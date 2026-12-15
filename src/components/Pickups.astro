@@ -126,6 +126,35 @@ const start=analyze('AAB');
     el.textContent=text;
     return el;
   };
+  const planButton=get('save-startup') as HTMLButtonElement;
+  const planStatus=get('plan-status');
+  let planRequested=false;
+  planButton.addEventListener('export-plan',async event=>{
+    if(planButton.hasAttribute('aria-busy'))return;
+    const values=(event as CustomEvent<number[]>).detail;
+    planButton.setAttribute('aria-busy','true');
+    planStatus.textContent='Preparing all 53 launch options…';
+    try{
+      const [response,{startupWorkbook}]=await Promise.all([
+        fetch('/startup-break-even.xlsx'),import('../lib/startup-sheet.mjs')
+      ]);
+      if(!response.ok)throw Error();
+      const bytes=startupWorkbook(new Uint8Array(await response.arrayBuffer()),values);
+      const link=document.createElement('a');
+      const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+      link.href=url;
+      link.download='my-startup-plan.xlsx';
+      link.click();
+      window.setTimeout(()=>URL.revokeObjectURL(url),30000);
+      planStatus.textContent='Check your downloads for my-startup-plan.xlsx with '+values[0].toLocaleString('en-US')+' orders per week and a '+values[1]+'-week wait.';
+      if(!planRequested){planRequested=true;track('startup_plan_requested')}
+    }catch{
+      planStatus.textContent='Couldn’t create your file. Try again or use the eight-week example below and enter your figures in the yellow cells.';
+    }finally{
+      planButton.removeAttribute('aria-busy');
+    }
+  });
+  planButton.hidden=false;
   const excel=get('pickup-excel') as HTMLAnchorElement;
   const excelStatus=get('excel-status');
   let requested=false;
@@ -274,6 +303,12 @@ const start=analyze('AAB');
   #pickup-lab ~ :global(#startup-example input[type=range]){height:44px}
   #pickup-lab ~ :global(#startup-example .launch-presets:not([hidden])){display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
   #pickup-lab ~ :global(#startup-example button){font:inherit;font-weight:650;font-size:.95rem;cursor:pointer;color:var(--accent);border:1px solid currentColor;border-radius:24px;padding:8px 14px;min-height:44px;background:#fff}
+  #pickup-lab ~ :global(#startup-example #startup-prices[open]){margin-bottom:16px}
+  #pickup-lab ~ :global(#startup-example #order-count){flex:none;width:6.6rem;min-height:44px;font:inherit;border:1px solid #839d91;border-radius:10px;background:white;color:var(--text);text-align:right;padding:6px;cursor:text}
+  #pickup-lab ~ :global(#startup-example #order-count[aria-invalid=true]){border-color:#a12e0f}
+  #pickup-lab ~ :global(#startup-example #save-startup){background:var(--accent);color:white}
+  #pickup-lab ~ :global(#startup-example #save-startup:disabled){opacity:.55;cursor:default}
+  #pickup-lab ~ :global(#startup-example #plan-status:not(:empty)){margin-top:10px;overflow-wrap:anywhere}
   #pickup-lab ~ :global(#startup-example #launch-reset){background:none;border:0;text-decoration:underline;text-underline-offset:4px}
   #pickup-lab ~ :global(#startup-example button:hover){background:var(--accent-dim)}
 

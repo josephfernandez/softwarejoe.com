@@ -55,6 +55,7 @@ function control(selector){
 }
 const orders=control('#weekly-orders'),delay=control('#launch-weeks');
 orders.value=orders.defaultValue='20';
+control('#order-count').value=control('#order-count').defaultValue='20';
 delay.value=delay.defaultValue='0';
 for(const [key,n] of Object.entries({build:7500,rate:40,current:150,new:100,saved:6})){
   const el=control('#startup-'+key);
@@ -62,7 +63,7 @@ for(const [key,n] of Object.entries({build:7500,rate:40,current:150,new:100,save
 }
 const sent=[];
 runInNewContext(readFileSync('public/startup-example.js','utf8'),{
-  document:{getElementById:()=>({querySelector:control}),querySelector:control},
+  document:{getElementById:()=>({querySelector:control,addEventListener(){}}),querySelector:control},
   window:{addEventListener(){},gtag:(...a)=>sent.push(a)}
 });
 assert.equal(sent.length,0);
