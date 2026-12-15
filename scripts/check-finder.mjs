@@ -160,6 +160,8 @@ const cases={
   'invoice automation':'/invoice-automation/',
   'duplicate invoice':'/invoice-automation/',
   '3 way matching in accounts payable':'/invoice-automation/#three-way-match',
+  'same total':'/invoice-automation/#same-total',
+  'which bill is wrong':'/invoice-automation/#same-total',
   'three way match':'/invoice-automation/#three-way-match',
   'workflow automation services':'/workflow-automation-consulting/',
   'how many hours did I work today':'/time-card-calculator/',

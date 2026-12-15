@@ -11,7 +11,7 @@ const labels = ['Ordered','Received to date','Billed earlier','Billed now','Orde
 <p>Now all 14 bins have arrived. A different invoice already covered two. That leaves 12 to bill. If the new bill lists all 14, the order and delivery look right, yet two bins appear on both bills.</p>
 <section id="match-tool" aria-label="Three-way matching calculator">
   <div id="match-editor" hidden>
-    <div class="cases">
+    <div class="cases" id="same-total">
       {cases.map(([name,...values])=><button type="button" data-case={values.join(',')}>{name}</button>)}
     </div>
     <p class="hint" id="match-help">Use whole units and US dollars for one item. Include all deliveries to date. Count earlier bills separately from this one.</p>
@@ -81,10 +81,13 @@ const labels = ['Ordered','Received to date','Billed earlier','Billed now','Orde
       buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===active)));
       show();
     }
-    for(const btn of buttons)btn.onclick=()=>{
+    function applyCase(btn:HTMLButtonElement){
       const preset=btn.dataset.case!.split(',');
       inputs.forEach((input,i)=>input.value=i<4?preset[i]:Number(preset[i]).toFixed(2));
       select(btn);
+    }
+    for(const btn of buttons)btn.onclick=()=>{
+      applyCase(btn);
       track('example');
     };
     editor.oninput=()=>{select();track('edit')};
@@ -105,12 +108,15 @@ const labels = ['Ordered','Received to date','Billed earlier','Billed now','Orde
         fallback.hidden=false;
       }
     };
-    select(buttons[0]);
     editor.hidden=false;
+    // The video link is a starting state. Only explicit example clicks count as interactions.
+    const puzzle=()=>location.hash==='#same-total';
+    applyCase(buttons[puzzle()?1:0]);
+    window.addEventListener('hashchange',()=>{if(puzzle())applyCase(buttons[1])});
   }
 </script>
 <style>
-  #three-way-match{scroll-margin-top:92px}
+  #three-way-match,#same-total{scroll-margin-top:92px}
   #match-tool{padding:clamp(14px,3vw,26px);border:1px solid var(--border);border-radius:22px;background:white;margin:20px 0;color:var(--text)}
   .cases{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
   button{border-radius:24px;font:inherit;font-weight:700;font-size:.91rem;padding:8px 15px;min-height:44px;border:1px solid #aec7bd;cursor:pointer;background:white;color:var(--accent)}
