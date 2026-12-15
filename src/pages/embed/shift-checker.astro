@@ -1,0 +1,21 @@
+---
+import css from '../../lib/shift-checker.css?raw';
+import form from '../../lib/shift-checker.html?raw';
+import {dateScript as inlineBundle} from '../../lib/date-script.mjs';
+const js=await inlineBundle('shift-checker-offline.mjs');
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Check overlapping shifts | Software Joe</title>
+  <style is:inline set:html={css}></style>
+</head>
+<body>
+  <Fragment set:html={form} />
+  <script is:inline set:html={js} />
+</body>
+</html>

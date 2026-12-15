@@ -163,8 +163,9 @@ const description='Paste shifts from notes, Excel or Google Sheets. Check overla
       <p>For a shift from 10 PM to 6 AM, enter both times on the day the shift starts. The card counts eight hours before breaks and flags a second shift that overlaps it. It assigns all hours to the starting day, even across a week boundary.</p>
       <h2 id="check-shifts">How do I check overlapping shifts on a time card?</h2>
       <p>A shift from 9 PM to 5 AM and a second from 4 AM to noon the next day each last eight hours. Adding them gives 16 hours, but 4 AM to 5 AM appears twice. If you worked continuously from 9 PM to noon, that’s 15 hours before breaks. A 30-minute unpaid break leaves 14 hours and 30 minutes.</p>
-      <p>Check the original times before choosing which one to correct. Enter unpaid minutes or confirm zero for a shift without a break. Review the dates, then choose <strong>Add shifts</strong>. Edits stay in the preview until you add them.</p>
+      <p>Check your records first. If one shift ended and the next began at 4:30 AM, enter that handoff time to preview both changes at once. Enter unpaid minutes or confirm zero for a shift without a break. Review the dates, then choose <strong>Add shifts</strong>. Edits stay in the preview until you add them.</p>
       <button id="check-example" type="button" hidden>Try the overlapping shifts</button>
+      <p><a href="/embed/shift-checker/" download="shift-checker.html" data-cta="handoff_offline">Save the two-shift checker for offline use</a>. Open the saved file to check your times, then copy the two rows into the weekly card.</p>
       <h2 id="spreadsheet">Can I paste a timesheet from Excel or Google Sheets?</h2>
       <p>Yes. Choose the first day of your week and select <a href="#paste">Paste shifts</a>. Copy Date, In, Out and unpaid minutes. Use dates like 2026-12-14 or choose the order for dates like 12/14/2026. Tabs and commas work. Leave out total rows.</p>
       <p>For a one-week card, you can also paste a message like <strong>Monday 9 AM to 5 PM with a 30-minute unpaid break</strong> and <strong>Wed 8 AM to noon, 0</strong> on separate lines. You’ll see 11 hours and 30 minutes. Check the dates before adding them. For two weeks, include the dates so it’s clear which Monday you mean.</p>
@@ -254,6 +255,10 @@ const description='Paste shifts from notes, Excel or Google Sheets. Check overla
   #paste-dates{margin:0 0 14px}
   #spreadsheet,#check-shifts,#paste-msg{scroll-margin-top:100px}
   #paste-check{padding:12px;background:white;border:1px solid #c6d8ce;border-radius:12px;margin-top:12px}
+  #paste-check :global(#handoff){margin-top:10px;border-top:1px solid #d2e1d8}
+  #paste-check :global(#handoff summary){padding:11px 0;color:var(--accent);cursor:pointer;font-weight:720}
+  #paste-check :global(#handoff input){max-width:180px;display:block;margin:5px 0}
+  #paste-check :global(#handoff button){width:auto;max-width:100%;white-space:normal}
   #paste-check :global(.overlap){display:grid;gap:5px;margin:12px 0;color:var(--text);font-size:.9rem;font-variant-numeric:tabular-nums}
   #paste-check :global(.track){display:block;position:relative;height:13px;background:#edf1ee;border-radius:3px;overflow:hidden}
   #paste-check :global(.track i){position:absolute;inset-block:0;background:#177762}

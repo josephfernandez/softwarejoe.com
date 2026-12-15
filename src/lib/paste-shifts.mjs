@@ -125,7 +125,11 @@ function overlapReview(rows,days,index,additions){
   }
   // Put both ranges on the same axis with midnight at zero, before breaks.
   const ranges=[[prev.start-1440,prev.end],[day.start,day.end+(day.overnight?1440:0)]];
-  return {index,minutes,ranges,start:rows[index][0],end:day.overnight||day.end>=prev.end?rows[index-1][1]:rows[index][1],edits};
+  // A shared boundary must not rewrite a row already on the time card
+  // or remove the tail of a shift that entirely contains the next one.
+  const pair=additions.filter(row=>row.i===index-1||row.i===index);
+  const handoff=pair.length===2 && ranges[0][1]<ranges[1][1] && minutes>1 ? pair : null;
+  return {index,minutes,ranges,handoff,start:rows[index][0],end:day.overnight||day.end>=prev.end?rows[index-1][1]:rows[index][1],edits};
 }
 
 // Accept complete short notes only. Never pull isolated times out of prose.

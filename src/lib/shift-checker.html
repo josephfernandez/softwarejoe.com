@@ -1,0 +1,31 @@
+
+<noscript>Enable JavaScript to compare the shifts.</noscript>
+<main hidden>
+<header><span>Software <i>Joe</i></span><button id="reset">Reset</button></header>
+<h1>Did the same hour count twice?</h1>
+<p>One person, two shifts starting on consecutive days.</p>
+<section id="card" aria-live="polite">
+<b id="headline"></b><p id="detail"></p>
+<div id="plot" aria-hidden="true">
+<div class="track"><i></i><i></i></div><div class="track"><i></i><i></i></div>
+<div class="edge"><span id="left"></span><span id="right"></span></div>
+</div></section>
+<div id="inputs"><span></span><span>Start</span><span>End</span><span>Unpaid</span>
+<span>Day 1</span><input aria-label="First start" type="time"><input aria-label="First end" type="time"><input aria-label="First unpaid minutes" type="text" inputmode="numeric" placeholder="min">
+<span>Day 2</span><input aria-label="Second start" type="time"><input aria-label="Second end" type="time"><input aria-label="Second unpaid minutes" type="text" inputmode="numeric" placeholder="min">
+</div>
+<p>Enter unpaid minutes for each shift. Use 0 for none.</p>
+<div id="choose">
+<label for="boundary">When did the shifts change over?</label>
+<div class="split"><button id="early"></button><input type="time" id="boundary"><button id="late"></button></div>
+</div>
+<p id="status" role="status"></p>
+<section id="done" hidden>
+<b id="total"></b>
+<p id="explain"></p>
+<textarea rows="2" readonly id="rows" aria-label="Reviewed shifts in 24-hour time"></textarea>
+<div class="actions"><button id="copy">Copy shifts</button><a id="weekly" href="https://softwarejoe.com/time-card-calculator/?utm_source=shift_checker&amp;utm_medium=referral&amp;utm_campaign=two_shifts#paste" target="_blank" rel="noreferrer nofollow">Open weekly card ↗</a></div>
+<p id="next" role="status">Paste the two lines on the card. Check the starting day before you add them.</p>
+</section>
+<footer>Earlier end times mean the next day. Use local clock times with no clock change. Check original records before editing. Opening the card sends no shift details.</footer>
+</main>

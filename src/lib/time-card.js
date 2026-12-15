@@ -1,4 +1,5 @@
 import {draftKey, encodeDraft, decodeDraft} from './shift-draft.mjs';
+import {reviewPair} from './shift-pair.mjs';
 import {planPaste,rewriteShift} from './paste-shifts.mjs';
 import {mountShift} from './one-shift-ui.mjs';
 import {clock, decimal, timesheet, compareWeeks} from './time.mjs';
@@ -364,7 +365,47 @@ function explain(message){
   note.textContent=message;
   checks.append(note);
 }
-function reviewConflict({index,start,end,minutes,ranges,edits:choices},list,source){
+function reviewHandoff(pair,start,end,source){
+  const section=document.createElement('details');
+  section.id='handoff';
+  const title=document.createElement('summary');
+  title.textContent='Did the shifts change over between '+start+' and '+end+'?';
+  const label=document.createElement('label');
+  label.textContent='Confirmed handoff time';
+  const input=document.createElement('input');
+  input.type='time';
+  input.min=start;
+  input.max=end;
+  input.required=true;
+  input.autocomplete='off';
+  input.setAttribute('aria-describedby','handoff-result');
+  label.append(input);
+  const result=document.createElement('p');
+  result.id='handoff-result';
+  result.setAttribute('role','status');
+  const apply=document.createElement('button');
+  apply.type='button';
+  apply.textContent='Update both times in preview';
+  const review=()=>reviewPair(pair.map(row=>row.values),input.value);
+  input.oninput=()=>{
+    const r=review();
+    apply.disabled=!r.adjusted;
+    result.textContent=r.adjusted?
+      'First shift ends at '+input.value+'. Second shift starts at '+input.value+'. '+(r.issue||clock(r.minutes)+' after breaks.'):
+      r.issue||r.error;
+  };
+  input.oninput();
+  apply.onclick=()=>{
+    const r=review();
+    if(!r.adjusted)return;
+    const next=pair.reduce((text,row,i)=>rewriteShift(text,row.line,r.adjusted[i]),source);
+    updateNote(next);
+    track('time_card_handoff');
+  };
+  section.append(title,label,result,apply);
+  checks.append(section);
+}
+function reviewConflict({index,start,end,minutes,ranges,handoff,edits:choices},list,source){
   const day=i=>dayLabel.format(list[i]);
   const left=ranges[0][0], right=Math.max(ranges[0][1],ranges[1][1]);
   const span=right-left, pct=n=>100*n/span+'%';
@@ -397,7 +438,8 @@ function reviewConflict({index,start,end,minutes,ranges,edits:choices},list,sour
     });
   }
   if(choices.length)checks.append(actions);
-  else explain('Edit the source times above or check the existing card. No entries have changed.');
+  else if(!handoff)explain('Edit the source times above or check the existing card. No entries have changed.');
+  if(handoff)reviewHandoff(handoff,start,end,source);
 }
 function reviewBreaks(missing,list,source){
   explain('Enter unpaid minutes for each blank break. Use 0 if you took no unpaid break.');

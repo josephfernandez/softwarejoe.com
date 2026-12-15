@@ -1,4 +1,11 @@
 import assert from 'node:assert/strict';
+import {readFileSync as readPairFile} from 'node:fs';
+const widgetPage=readPairFile('dist/embed/shift-checker/index.html','utf8');
+assert(widgetPage.includes('content="noindex"')&&widgetPage.includes('utm_campaign=two_shifts#paste'));
+assert(!/<script[^>]+src=|<link[^>]+stylesheet|gtag\(|localStorage|fetch\(/i.test(widgetPage));
+assert(!readPairFile('dist/sitemap-0.xml','utf8').includes('embed/shift-checker'));
+assert(readPairFile('dist/time-card-calculator/index.html','utf8').includes('download="shift-checker.html"'));
+import {reviewPair,describePair} from '../src/lib/shift-pair.mjs';
 import {planPaste,rewriteShift} from '../src/lib/paste-shifts.mjs';
 
 const empty=Array.from({length:14},()=>['','','']);
@@ -6,6 +13,30 @@ const plan=(text,rows=empty,offset=0)=>planPaste(text,rows,offset);
 const note='9 PM to 5 AM\n4 AM to noon';
 const issue=plan(note).conflict;
 assert.deepEqual([issue.start,issue.end,issue.minutes],['04:00','05:00',60]);
+const pair=issue.handoff.map(item=>item.values);
+const adjusted=reviewPair(pair,'04:30');
+assert.equal(adjusted.minutes,null);
+assert.equal(adjusted.gross,900);
+assert.deepEqual(adjusted.missing,[1,2]);
+assert.equal(adjusted.adjusted[0][1],'04:30');
+assert.equal(adjusted.adjusted[1][0],'04:30');
+assert.match(describePair(reviewPair(pair)),/04:00 to 05:00 appears twice/);
+for(const bad of ['03:59','05:01','17:00','25:00','4:30'])assert(!reviewPair(pair,bad).adjusted);
+assert.equal(plan('21:00,05:00\n02:00,03:30').conflict.handoff,null);
+assert.equal(plan('21:00,05:00\n04:59,12:00').conflict.handoff,null);
+const onCard=empty.slice();
+onCard[0]=['21:00','05:00','30'];
+assert.equal(plan('04:00,12:00',onCard,1).conflict.handoff,null);
+const lunchPair=[['21:00','05:00','','04:00','04:15'],['04:00','12:00','','04:50','05:00']];
+assert.equal(reviewPair(lunchPair,'04:30').minutes,875);
+assert(!reviewPair(lunchPair,'04:10').adjusted);
+assert(!reviewPair(lunchPair,'04:51').adjusted);
+for(let i=0;i<=60;i++){
+  const t=i===60?'05:00':'04:'+String(i).padStart(2,'0');
+  const test=reviewPair([['21:00','05:00','30'],['04:00','12:00','0']],t);
+  assert.equal(test.minutes,870);
+  assert.equal(plan(test.adjusted.map(r=>r.join(',')).join('\n')).minutes,870);
+}
 for(const edit of issue.edits){
   const fixed=rewriteShift(note,edit.line,edit.values);
   const checked=plan(fixed);
