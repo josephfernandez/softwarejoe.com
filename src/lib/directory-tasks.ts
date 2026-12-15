@@ -7,6 +7,9 @@ const groups:Record<string,[string, Record<string,string>]> = {
     '/time-card-calculator/#one-shift':'Subtract several breaks from one shift.',
     '/time-card-calculator/#check-shifts':'See whether two entries count the same time twice.',
     '/blog/how-many-hours-in-a-month/#month-plan':'Set your workweek and download the remaining schedule.',
+    '/time-zone-converter/#instructions':'Check which Mondays change the time of a New York call in London.',
+    '/days-from-today/#delivery':'Race 20 business days against 30 calendar days with holidays.',
+    '/time-to-decimal/#pizza':'Convert part of an hour into minutes before Bill eats your slice.',
     '/time-zone-converter/#overlap':'Find a meeting time that works for more than one office.',
     '/time-zone-converter/#event-time':'Send one link so guests see the start in their own time zone.',
     '/discord-timestamp-generator/#weekly':'Copy a series of stream times that display in each viewer’s time zone.',
@@ -17,6 +20,7 @@ const groups:Record<string,[string, Record<string,string>]> = {
   }],
   'pricing-and-costs':['More ways to compare costs',{
     '/markup-calculator/#sales-mix':'Check how a change in the number of units sold affects your margin.',
+    '/google-workspace-pricing/#seasonal':'Compare the cost of keeping five unused seats through the slow season.',
     '/google-workspace-pricing/#plan-check':'Check your team’s storage and meeting requirements.',
     '/ai-consulting-for-small-business/#quote-check':'Compare setup fees and ongoing support.',
     '/api-integration-services/#connection-cost':'Compare a daily file import, a connector and a custom API.',

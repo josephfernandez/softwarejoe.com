@@ -83,6 +83,7 @@ const pages = [
   ['/markup-calculator/#sales-mix', 'Tool', 'Sales mix calculator for two products', 'weighted gross profit margin blended combined margins product mix units price'],
   ['/automation-quiz/', 'Lesson', 'Test five AI and automation examples', 'quiz practice failures workshop slides'],
   ['/learn/', 'Lesson', 'Learn software engineering', 'practice code programming interactive examples quiz student beginners lessons'],
+  ['/tools/#joe-and-bill', 'Tool', 'Play along with Joe & Bill', 'joe and bill videos from youtube shorts channel softwarejoe tv games episodes'],
   ['/tools/#widgets', 'Tool', 'Free calculator widgets for your website', 'embeddable widgets copy HTML code iframe offline download calculators preview'],
   ['/tools/#widget-days-from-today', 'Tool', 'Date calculator widget', 'embed date calendar planner days delivery business website HTML code'],
   ['/tools/#widget-work-hours', 'Tool', 'Work hours calculator widget', 'embed shift hours with multiple breaks website HTML code'],

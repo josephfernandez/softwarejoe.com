@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Directory from '../components/Directory.astro';
+import PlayAlong from '../components/PlayAlong.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Booking from '../components/Booking.astro';
@@ -30,6 +31,7 @@ const groups = [...new Set(sheets.map(s=>s.group))];
         <input type="search" id="task-input" aria-label="Find a tool or worksheet" placeholder="Find a tool" maxlength="220" autocomplete="off" spellcheck="false" aria-controls="tool-results" />
       </div>
     </Directory>
+    <PlayAlong />
     <div id="tool-results" hidden>
       <div class="matches"><p role="status" id="task-count"></p><button type="button" id="reset-tools">Show all</button></div>
       <div class="grid" id="task-list"></div>

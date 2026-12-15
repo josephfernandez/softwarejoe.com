@@ -67,6 +67,7 @@ export function searchDirectory(index, input) {
     index=readers.get(index);
   }
   const preferred = new Map([
+    ['two calls','/ai-assistant-setup/#booking-test'],
     ['hire joe','/#book'], ['get a quote','/#book'], ['about','/about/'], ['about joe','/about/'],
     ['mvp','/blog/minimum-viable-product/'], ['what is an mvp','/blog/minimum-viable-product/'],
     ['mvp examples','/blog/minimum-viable-product/'],

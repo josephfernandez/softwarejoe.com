@@ -6,6 +6,7 @@ const input=node('task-input') as HTMLInputElement;
 const topics=node('topic-filter') as HTMLSelectElement;
 const sections=Array.from(document.querySelectorAll<HTMLElement>('[data-topic]'));
 const list=node('task-list');
+const play=node('joe-and-bill');
 const index:string[][]=[];
 const originals=new Map<string,{link?:HTMLAnchorElement,note:string}>();
 for(const a of document.querySelectorAll<HTMLAnchorElement>('.catalog a, #sheets .file, #sheets .cta-button, #startup-kit a')){
@@ -33,6 +34,7 @@ function log(action:string){
   (window as Window & {gtag?:(...args:string[])=>void}).gtag?.('event','tools_search_'+action);
 }
 function reset(){
+  play.hidden=false;
   input.value='';
   node('tool-results').hidden=true;
   list.replaceChildren();
@@ -48,6 +50,7 @@ function show(){
   topics.value='';
   if(location.hash)history.replaceState(history.state,'',location.pathname+location.search);
   sections.forEach(group=>group.hidden=!!query);
+  play.hidden=!!query;
   node('tool-results').hidden=!query;
   list.replaceChildren();
   if(!query)return;
@@ -77,7 +80,30 @@ for(const panel of document.querySelectorAll<HTMLDetailsElement>('.more-tools'))
     if((event.target as Element).closest('a'))log('browse');
   });
 }
-topics.addEventListener('topicreset',reset);
+// The directory dispatches topicreset immediately before applying a filter.
+topics.addEventListener('topicreset',()=>{
+  reset();
+  queueMicrotask(()=>{play.hidden=!!topics.value});
+});
+if(play.hasAttribute('data-channel')){
+  const record=(name:string)=>(window as Window & {gtag?:(...args:string[])=>void}).gtag?.('event',name);
+  record('channel_tools_arrival');
+  const select=(event:MouseEvent)=>{
+    const name=(event.target as Element).closest<HTMLAnchorElement>('a[data-cta]')?.dataset.cta;
+    if(!name)return;
+    record('channel_'+name);
+    play.removeEventListener('click',select);
+  };
+  play.addEventListener('click',select);
+}
+window.addEventListener('hashchange',()=>{
+  if(location.hash==='#joe-and-bill'){
+    reset();
+    topics.value='';
+    sections.forEach(group=>group.hidden=false);
+    play.scrollIntoView({block:'start'});
+  }
+});
 node('reset-tools').onclick=browse;
 input.addEventListener('input',show);
 input.addEventListener('keydown',event=>{
