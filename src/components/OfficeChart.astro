@@ -1,0 +1,49 @@
+---
+import {city,locations} from '../lib/office-year.mjs';
+import {comparisons} from '../lib/office-comparison.mjs';
+const initial='America/New_York';
+const sorted=[...locations].sort((a,b)=>city(a).localeCompare(city(b),'en'));
+---
+<details id="office-chart">
+  <summary>2027 working hours overlap chart · 16 cities</summary>
+  <div class="options">
+    <label hidden>Compare from
+      <select id="year-rank-city">{sorted.map(zone=><option value={zone} selected={zone===initial}>{city(zone)}</option>)}</select>
+    </label>
+    <a id="year-pdf" href="/working-hours-overlap-2027.pdf" download>Download chart (PDF) ↓</a>
+  </div>
+  <p>Both offices work 9 AM to 5 PM, Monday to Friday, including holidays. Choose a city below to see the first weekday with the most time together.</p>
+  <table>
+    <caption>Shared hours in 2027 from <span id="year-base">New York</span></caption>
+    <thead><tr><th scope="col">Other city</th><th scope="col">Hours</th><th scope="col">Daily start</th></tr></thead>
+    <tbody id="year-ranking" data-from={initial}>
+      {comparisons(initial).map(row=><tr>
+        <th scope="row"><a href={row.href} data-zone={row.to} data-best={row.best}>{row.name}</a></th>
+        <td style={'--share:'+100*row.total/(261*480)+'%'}>{row.hours}</td>
+        <td>{row.start}</td>
+      </tr>)}
+    </tbody>
+  </table>
+  <p><strong>Daily start</strong> shows when a 30-minute call can start every weekday on the first city’s clock. “Varies” means some hours overlap but no single time works all year. “None” means the offices never overlap.</p>
+  <a class="chart" href="/working-hours-overlap-2027.png">
+    <img width="2880" height="2240" loading="lazy" src="/working-hours-overlap-2027.png" alt="2027 working hours overlap chart for 16 cities, with each row measured from the first city’s calendar." />
+    Open full-size chart (PNG) ↗
+  </a>
+  <p>The chart rounds to the nearest hour. The list above gives exact totals. Select a number in the PDF to check that pair’s dates.</p>
+</details>
+<style>
+  details{scroll-margin-top:88px}
+  summary{cursor:pointer;font-weight:700;color:var(--accent);padding:12px 0}
+  .options{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:6px 18px}
+  .options label{width:min(100%,260px)}
+  .options a,tbody a{display:inline-block;padding:10px 0}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:clamp(.83rem,3.6vw,1rem)}
+  caption,th{text-align:left}
+  caption{font-weight:750;padding:12px 0}
+  th,td{border-bottom:1px solid #d9e5df;padding:0 3px}
+  thead th{padding-block:8px;color:var(--muted)}
+  th:nth-child(n+2),td{text-align:right}
+  td:nth-child(2){background:linear-gradient(to right,#9fdcca var(--share),#edf4f0 var(--share)) left bottom 5px/100% 4px no-repeat}
+  .chart{display:block;margin:20px 0 0}
+  img{display:block;width:100%;height:auto;margin-bottom:8px;border-radius:10px}
+</style>

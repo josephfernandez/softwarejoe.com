@@ -1,5 +1,7 @@
 import {included,city,locations,officeYear,describeDay,hours,csvText} from './office-year.mjs';
 
+import {comparisons,pairUrl} from './office-comparison.mjs';
+
 const el=id=>document.getElementById('year-'+id);
 const from=el('from'),to=el('to'),date=el('date'),start=el('start');
 const slug=zone=>zone.split('/')[1].toLowerCase();
@@ -37,6 +39,52 @@ function render(){
     return item;
   }));
   readDay();
+  if(chart.open)rankCities();
+}
+const chart=document.getElementById('office-chart');
+const ranking=el('ranking'),baseCity=el('rank-city');
+function rankCities(){
+  baseCity.value=from.value;
+  if(ranking.dataset.from===from.value)return;
+  el('base').textContent=city(from.value);
+  comparisons(from.value).forEach((item,i)=>{
+    const cells=ranking.rows[i].cells;
+    const link=cells[0].querySelector('a');
+    link.textContent=item.name;
+    link.href=item.href;
+    link.dataset.zone=item.to;
+    link.dataset.best=item.best;
+    cells[1].textContent=item.hours;
+    cells[1].style.setProperty('--share',100*item.total/(261*480)+'%');
+    cells[2].textContent=item.start;
+  });
+  ranking.dataset.from=from.value;
+}
+baseCity.closest('label').hidden=false;
+baseCity.onchange=()=>{
+  from.value=baseCity.value;
+  from.dispatchEvent(new Event('change'));
+};
+ranking.onclick=e=>{
+  const link=e.target.closest('a');
+  if(!link||e.button||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+  e.preventDefault();
+  to.value=link.dataset.zone;
+  date.value=link.dataset.best;
+  render();
+  track('pick');
+  document.getElementById('year').scrollIntoView();
+  from.focus({preventScroll:true});
+};
+chart.ontoggle=()=>{
+  if(chart.open){rankCities();track('chart')}
+};
+el('pdf').onclick=()=>track('pdf');
+function showChart(){
+  if(location.hash!=='#office-chart')return;
+  chart.open=true;
+  rankCities();
+  chart.scrollIntoView();
 }
 for(const input of [from,to])input.onchange=()=>{
   if(from.value===to.value){
@@ -72,7 +120,7 @@ el('file').onclick=()=>{
   track('csv');
 };
 function share(){
-  return 'https://softwarejoe.com/time-zone-converter/?offices='+[slug(from.value),slug(to.value),date.value].join(',')+'#year';
+  return pairUrl(from.value,to.value,date.value);
 }
 el('copy').onclick=async()=>{
   const url=share();
@@ -102,3 +150,5 @@ if(find(a)&&find(b)&&a!==b&&included(day)){
 }
 render();
 for(const node of document.querySelectorAll('#year .pick,#year .actions,#year-example,#single-day label'))node.hidden=false;
+window.addEventListener('hashchange',showChart);
+showChart();

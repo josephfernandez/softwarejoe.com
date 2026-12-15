@@ -33,6 +33,7 @@ const pages = [
   ['/sql-join-visualizer/', 'Lesson', 'See how SQL joins work', 'join visualizer sql joins cheat sheet diagram pdf examples duplicates tables database left right inner outer learn practice exercises answers sum distinct double counting notebook sqlite colab'],
   ['/sql-practice/', 'Lesson', 'SQL practice problems', 'online editor playground exercises questions answers beginner beginners learn database sqlite group by window functions coding query queries challenges debugging joins'],
   ['/discord-timestamp-generator/', 'Tool', 'Discord timestamp generator', 'discord time converter countdown unix seconds timestamp format code relative local time stream event'],
+  ['/time-zone-converter/#office-chart', 'Research', 'Working hours overlap chart', '2027 shared hours by city 16 offices printable PDF time zone matrix daily call times'],
   ['/time-zone-converter/#year', 'Research', '2027 office hours across 16 cities', 'annual shared working hours office schedules overlap time zone comparison weekday data csv meetings London New York Auckland'],
   ['/time-zone-converter/#team-example', 'Guide', 'Plan a meeting across three time zones', 'latest recurring shared time office hours New York London Berlin Mondays calendar save weekly'],
   ['/time-zone-converter/#overlap', 'Tool', 'Find shared working hours', 'office work overlap cities remote teams time zones recurring weekly meeting daylight savings meeting calendar download ics multiple cities schedule three six'],

@@ -1,5 +1,6 @@
 ---
 import {city,locations,officeYear,describeDay,hours} from '../lib/office-year.mjs';
+import OfficeChart from './OfficeChart.astro';
 const sorted=[...locations].sort((a,b)=>city(a).localeCompare(city(b),'en'));
 const sample=officeYear('America/New_York','Europe/London');
 const when='2027-03-15';
@@ -39,7 +40,8 @@ const example=describeDay(sample,when);
     <input aria-label="Comparison link" type="text" id="year-manual" hidden readonly />
   </div>
   <p>New York and London share three hours on 246 weekdays and four hours on 15. The extra hour falls on March 15–26 and November 1–5, when the two countries are on different clock schedules.</p>
-  <p>Los Angeles and Auckland have a different problem. When the offices overlap, Auckland is already a day ahead. All 53 Los Angeles Fridays in 2027 miss Auckland’s workweek. <button id="year-example" hidden>Try those cities</button></p>
+  <p>Los Angeles shares 804 hours with Auckland in 2027. Count from Auckland and it’s 809. The first five shared hours of January 1 in Auckland fall on December 31, 2026 in Los Angeles. All 53 Los Angeles Fridays in 2027 miss Auckland’s workweek. <button id="year-example" hidden>Try those cities</button></p>
+  <OfficeChart />
   <details>
     <summary>How I compared 16 cities · Data and code</summary>
     <p>I took each of the first city’s 261 weekdays and compared its office hours in UTC with the other office on the previous, same and next local dates. I counted only minutes when both offices were open. A call can end exactly at closing time.</p>

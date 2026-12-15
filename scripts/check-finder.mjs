@@ -273,6 +273,7 @@ for(const path of sitemap){
 assert.deepEqual(findPages(index,'missingzz'),[]);
 for(const [query,url] of [
   ['Can I add up overnight shifts with a lunch break?', '/time-card-calculator/'],
+  ['working hours overlap chart', '/time-zone-converter/#office-chart'],
   ['Can I combine schedules for my London and New York offices?', '/time-zone-converter/#year'],
   ['Work out the profit on a job after a discount', '/markup-calculator/'],
   ['Compare adoption of AI between large and small US companies', '/blog/ai-usage-statistics/'],
