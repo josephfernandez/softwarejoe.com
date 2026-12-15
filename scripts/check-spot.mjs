@@ -10,6 +10,23 @@ assert.equal(vanity.permanent,false);
 assert(JSON.parse(readFileSync('vercel.json','utf8')).redirects.some(r=>r.source===vanity.source+'/'&&r.destination===vanity.destination&&r.permanent===false));
 assert.equal(puzzle(3).name,'The donut shop');
 assert.equal(count,378);
+import {lineup,describe,portrait} from '../src/lib/bill-lineup.mjs';
+for(let seed=1;seed<=5000;seed++){
+ const rounds=lineup(seed);
+ assert.deepEqual(lineup(seed),rounds);
+ assert.deepEqual(rounds.map(r=>r.count),[3,4,6,6,9]);
+ const traits=new Set();
+ for(const {answer,count,normal,odd} of rounds){
+  assert(Number.isInteger(answer)&&answer>=0&&answer<count);
+  const bit=normal^odd;
+  assert(bit>0&&(bit&(bit-1))===0);
+  traits.add(bit);
+  assert.notEqual(describe(normal),describe(odd));
+ }
+ assert.equal(traits.size,5);
+}
+assert.equal(new Set(Array.from({length:256},(_,i)=>portrait(i))).size,256);
+console.log('Checked 25,000 robot rounds with one change each and 256 portraits.');
 import {memoryId,memoryRound} from '../src/lib/spot-memory.mjs';
 assert.equal(memoryId('#hard'),3);
 for(const hash of ['#hard-0','#hard-379','#hard-1.1','#hard-09','#daily','#hard-1?answer=1'])assert.equal(memoryId(hash),null);

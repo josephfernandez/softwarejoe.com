@@ -1,3 +1,4 @@
+import {setupLineup} from './lineup-ui.mjs';
 import {setupMemory} from './spot-memory-ui.mjs';
 import {dailyRound,resume,resultText} from './spot-daily.mjs';
 import {puzzle,draw,count,scenes,harborShort} from './spot-scenes.mjs';
@@ -7,6 +8,7 @@ const el=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const fromChannel=document.querySelector('main.spot').hasAttribute('data-channel');
 const boards=Array.from(document.querySelectorAll('.board'));
+const lineupRoute=setupLineup(track);
 const memoryRoute=setupMemory(track);
 const pictures=boards.map(b=>b.querySelector('canvas'));
 const contexts=pictures.map(pic=>pic.getContext('2d'));
@@ -38,9 +40,9 @@ function intro(){
  el('next-hard').href=el('try-hard').href=harder;
  const desk=document.querySelector('.desk-round');
  if(fromChannel){
-  desk.textContent='Joe’s desk';
+  desk.textContent='Desk';
   for(const link of el('video-rounds').querySelectorAll('a[href^="#"]')){
-   const current=link.hash==='#harbor-short'?game.short:game.id===3&&!round;
+   const current=link.hash==='#harbor-short'?game.short:link.hash==='#donut-shop'&&game.id===3&&!round;
    if(current)link.setAttribute('aria-current','true');
    else link.removeAttribute('aria-current');
   }
@@ -199,7 +201,8 @@ function openDaily(){
  track('daily');
 }
 function enter(){
- if(memoryRoute())return;
+ const handled=memoryRoute();
+ if(lineupRoute()||handled)return;
  if(location.hash==='#puzzle-embed'){
   if(!game)load(fromURL());
   panel.open=true;

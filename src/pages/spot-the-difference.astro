@@ -20,6 +20,23 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
         }
       }
     </script>
+    <section id="lineup" hidden aria-labelledby="lineup-title">
+      <div class="memory-heading">
+        <strong id="lineup-progress"></strong>
+        <span id="lineup-score"></span>
+        <a id="lineup-back" href="#daily">Two pictures</a>
+      </div>
+      <h2 id="lineup-title" tabindex="-1">Find the Fake</h2>
+      <p>Tap the one robot that’s different.</p>
+      <div id="robots" role="group" aria-label="Which Bill is different?"></div>
+      <p id="lineup-answer" role="status" aria-atomic="true"></p>
+      <div class="memory-options">
+        <button id="lineup-next" type="button" hidden>Next round →</button>
+        <button id="lineup-share" type="button">Copy challenge link</button>
+      </div>
+      <input id="lineup-copy" hidden readonly aria-label="Challenge link"/>
+      <p id="lineup-message" role="status"></p>
+    </section>
     <section id="hard" aria-labelledby="hard-title" hidden>
       <div class="memory-heading">
         <strong>Bill’s hard mode</strong>
@@ -54,8 +71,9 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
       <span id="harbor-short"></span><span id="space-round"></span><span id="donut-shop"></span>
       <h1>Spot the difference</h1>
       <nav id="video-rounds" aria-label="Puzzles from Joe and Bill" hidden>
-        <a href="#harbor-short">Harbor Short</a>
-        <a href="#donut-shop">Donut shop</a>
+        <a href="#harbor-short">Harbor<span> Short</span></a>
+        <a href="#donut-shop">Donut<span> shop</span></a>
+        <a href="#lineup">Find the Fake</a>
       </nav>
       <p id="directions">Bill hid five changes. Tap either picture.</p>
     </header>
@@ -149,6 +167,7 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
         <p>Move the camera by six pixels and even a stationary object can light up. <a href="/combine-images/">Check your own pictures for differences</a>.</p>
       </details>
       <h2>How do I play hard mode?</h2>
+      <p><a href="#lineup">Play Find the Fake</a>. Bill made copies of himself for free donuts. Pick the odd robot out in five rounds, then send a friend the same challenge.</p>
       <p><a href="#hard" id="try-hard">Try spot the difference from memory</a>. Study the scene, then let Bill change five things. Can you catch him without looking back? Send a friend the same round to compare misses and peeks. This mode requires JavaScript.</p>
       <h2>How does the daily puzzle work?</h2>
       <p>Bill changes five things at the harbor, <a href="#space-round">in space</a> or <a href="#donut-shop">at the donut shop</a>. <a href="#daily" id="daily-link">Today’s puzzle</a> follows your device’s date. Everyone on the same date gets the same five changes. There are 378 combinations and no time limit.</p>
@@ -216,6 +235,33 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
   :is(.board,.memory-board) :global(.target){position:absolute;transform:translate(-50%,-50%);min-height:0;padding:0;border:0;background:none;pointer-events:none;aspect-ratio:1;border-radius:50%}
   :is(.board,.memory-board) :global(.target:focus-visible){outline:4px dashed white;box-shadow:0 0 0 8px #142f2b}
   #next-hard{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:7px;text-align:center}
+  #lineup{max-width:600px;margin:auto;scroll-margin-top:80px}
+  #lineup-back{margin-left:auto}
+  #lineup-title{margin:6px 0;letter-spacing:-.045em;font-size:clamp(1.75rem,5vw,2.6rem)}
+  #lineup-score{font-weight:700}
+  #robots{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:clamp(6px,1vw,12px);margin:14px auto;width:min(100%,max(280px,55svh))}
+  #robots[data-size="3"]{width:100%}
+  #robots :global(button){font:inherit;position:relative;cursor:pointer;aspect-ratio:1;min-width:0;border-radius:15%;background:#d9f2e9;border:2px solid #75ac9d;padding:5%;touch-action:manipulation}
+  #robots :global(button:focus-visible){outline:3px solid #1757a5;outline-offset:2px}
+  #robots :global(img){width:100%;height:auto;display:block;pointer-events:none}
+  #robots :global([data-state]){cursor:default}
+  #robots :global([data-state="correct"]){background:#fff3c7;border-color:#19604b}
+  #robots :global([data-state="other"]){opacity:.56}
+  #robots :global([data-state="miss"]){border-color:#ae3526;background:#fff0ef}
+  #robots :global([data-state="correct"]::after),#robots :global([data-state="miss"]::after){content:'✓';position:absolute;right:-2px;bottom:-2px;font-size:1.05rem;font-weight:800;border-radius:100%;width:1.6em;height:1.6em;background:#125b45;color:white}
+  #robots :global([data-state="miss"]::after){content:'×';background:#a22b1d}
+  #lineup-answer:not(:empty),#lineup-message:not(:empty){margin:12px 0;color:#103f33;font-weight:650}
+  #lineup-next{background:#103f33;color:white}
+  #lineup-copy{width:100%;margin-top:10px}
+  @media(max-width:460px){
+    #lineup button,#lineup .memory-heading,#lineup-progress{font-size:.9rem}
+    #lineup button{padding-inline:9px}
+    #video-rounds{gap:0 11px}
+    #video-rounds a{font-size:.89rem}
+    #daily #video-rounds span{display:none}
+  }
+  #daily #video-rounds a{white-space:nowrap}
+  @media(min-width:461px){#daily #video-rounds span{display:inline}}
   #hard{max-width:670px;margin:auto;scroll-margin-top:88px}
   .memory-heading,.memory-controls,.memory-options{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .memory-heading{justify-content:space-between;min-height:44px}
