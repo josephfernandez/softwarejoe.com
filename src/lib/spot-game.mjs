@@ -1,5 +1,5 @@
 import {dailyRound,resume,resultText} from './spot-daily.mjs';
-import {puzzle,draw,count,scenes} from './spot-scenes.mjs';
+import {puzzle,draw,count,scenes,harborShort} from './spot-scenes.mjs';
 const words=[
  [['Sun with rays','Sun without rays'],['Cloud','Clear sky'],['Red','Yellow stripes'],['Points left','Points right'],['Solid door','Round window'],['Both eyes open','One eye closed'],['Three portholes','Two portholes'],['Empty','Shovel inside'],['No mustache','Mustache']],
  [['Ring','No ring'],['Tail','No tail'],['Full','Crescent'],['Empty','Passenger'],['Five lights','Four lights'],['Smile','Round mouth'],['Bare','Flower'],['Red ribbon','No ribbon'],['Star','Heart']],
@@ -11,23 +11,27 @@ const pictures=boards.map(b=>b.querySelector('canvas'));
 const contexts=pictures.map(pic=>pic.getContext('2d'));
 const found=new Set();
 let game,clue,assisted,round,finishedWithHelp;
+const goal=()=>game.short?2:5;
+const solved=()=>found.size===goal();
+const shareURL=()=>location.origin+location.pathname+(game.short?'#harbor-short':'?p='+game.id);
 const key='sj-spot-daily';
 function remember(){
  if(!round||dailyRound().day!==round.day)return;
  try{
-  localStorage.setItem(key,JSON.stringify({day:round.day,id:game.id,found:[...found],assisted:found.size===5?finishedWithHelp:assisted}));
+  localStorage.setItem(key,JSON.stringify({day:round.day,id:game.id,found:[...found],assisted:solved()?finishedWithHelp:assisted}));
  }catch{}
 }
 function assist(){
- if(!assisted&&found.size<5){assisted=true;remember()}
+ if(!assisted&&!solved()){assisted=true;remember()}
 }
 function intro(){
- const solved=found.size===5;
- el('directions').textContent=solved?(finishedWithHelp?'All five found with help!':'All five found without hints!'):
+ const completion=game.short?'Both found':'All five found';
+ el('directions').textContent=solved()?completion+(finishedWithHelp?' with help!':' without hints!'):
+  game.short?'Find two changes. Tap either picture.':
   round?round.label+' · Find five changes.':'Bill hid five changes. Tap either picture.';
  el('today').textContent=round?'Daily · '+round.label:'Daily puzzle';
  el('today').setAttribute('aria-pressed',String(!!round));
- el('result-share').hidden=!solved;
+ el('result-share').hidden=!solved();
 }
 const msg=s=>el('response').textContent=s;
 const events=new Set();
@@ -46,10 +50,12 @@ function position(node,[x,y,r],pad=0){
  return node;
 }
 function update(){
- const done=found.size===5;
- el('points').textContent=found.size+' of 5';
- Array.from(el('dots').children).forEach((dot,i)=>dot.classList.toggle('on',i<found.size));
- el('hint').hidden=done;
+ el('points').textContent=found.size+' of '+goal();
+ Array.from(el('dots').children).forEach((dot,i)=>{
+  dot.hidden=i>=goal();
+  dot.classList.toggle('on',i<found.size);
+ });
+ el('hint').hidden=solved();
  intro();
  for(const board of boards){
   const rings=board.querySelector('.rings');
@@ -64,24 +70,25 @@ function update(){
  document.querySelectorAll('.target,#pairs button').forEach((b,i)=>b.setAttribute('aria-pressed',String(found.has(i%9))));
 }
 function choose(i){
- if(found.size===5)return;
+ if(solved())return;
  if(found.has(i))return msg('You already found that one.');
  if(i<0||!(game.mask&(1<<i)))return msg('That part matches. Keep looking.');
  found.add(i);
  if(i===clue)clue=null;
  track('found');
- if(found.size===5)finishedWithHelp=assisted;
+ if(solved())finishedWithHelp=assisted;
  remember();
  update();
  const answer=game.spots[i][4];
- if(found.size===5){
-  msg(answer+' All five found! Try the next puzzle.');
-  track(assisted?'assisted':'solved');
+ if(solved()){
+  msg(answer+(game.short?' Both found! Try the donut shop next.':' All five found! Try the next puzzle.'));
+  track((game.short?'short_':'')+(assisted?'assisted':'solved'));
   if(round)track('daily_solved');
  }else msg(answer)
 }
 function load(id,daily=null){
- game=puzzle(id);
+ game=id==='short'?harborShort():puzzle(id);
+ el('next').textContent=game.short?'Donut shop →':'Next puzzle →';
  clue=null;assisted=false;found.clear();
  round=daily;
  if(round){
@@ -119,7 +126,7 @@ function load(id,daily=null){
   pair.onclick=()=>{assist();choose(i)};
   el('pairs').append(pair);
  });
- msg(round?(found.size===5?'Daily puzzle complete. Come back tomorrow.':round.label+' · '+game.name):'Puzzle '+game.id+' · '+game.name);
+ msg(game.short?'Harbor challenge · Two changes':round?(solved()?'Daily puzzle complete. Come back tomorrow.':round.label+' · '+game.name):'Puzzle '+game.id+' · '+game.name);
  update();
 }
 function go(id){
@@ -150,7 +157,11 @@ function enter(){
   const today=dailyRound();
   load(today.id,today);
   track('daily');
- }else load(fromURL());
+ }else if(location.hash==='#harbor-short'){
+  load('short');track('short_open');
+ }else if(location.hash==='#donut-shop')load(3);
+ else if(location.hash==='#space-round')load(2);
+ else load(fromURL());
 }
 function fromURL(){
  const value=new URLSearchParams(location.search).get('p');
@@ -189,9 +200,9 @@ if(contexts.every(Boolean)){
  el('today').onclick=openDaily;
  el('daily-link').onclick=e=>{e.preventDefault();openDaily()};
  el('result-share').onclick=async()=>{
-  if(found.size!==5)return;
+  if(!solved())return;
   const text=resultText(game,finishedWithHelp,round);
-  const url=location.origin+location.pathname+'?p='+game.id;
+  const url=shareURL();
   const original=game;
   if(navigator.share){
    try{
@@ -220,7 +231,7 @@ if(contexts.every(Boolean)){
   choose(game.spots.findIndex(([cx,cy,radius])=>Math.hypot(x-cx,y-cy)<=Math.max(radius,Math.min(57,22*720/r.width))))
  };
  el('scene').onchange=()=>go(game.id-game.index+el('scene').selectedIndex);
- el('next').onclick=()=>go(game.id%count+1);
+ el('next').onclick=()=>go(game.short?3:game.id%count+1);
  el('shuffle').onclick=()=>go((game.id-1+scenes.length*(1+Math.floor(Math.random()*(count/scenes.length-1))))%count+1);
  el('hint').onclick=()=>{
   const remaining=game.spots.map((_,i)=>i).filter(i=>!found.has(i)&&(game.mask&(1<<i)));
@@ -233,10 +244,10 @@ if(contexts.every(Boolean)){
  el('words').ontoggle=()=>{if(el('words').open)assist()};
  el('reveal').onclick=showMap;
  el('share').onclick=async()=>{
-  const link=location.origin+location.pathname+'?p='+game.id;
+  const link=shareURL();
   try{
    await navigator.clipboard.writeText(link);
-   msg('Copied! Your friend starts with the same five changes.');
+   if(link===shareURL())msg(game.short?'Copied! Your friend gets the same two changes.':'Copied! Your friend starts with the same five changes.');
    track('shared');
   }catch{
    const input=el('copy-link');

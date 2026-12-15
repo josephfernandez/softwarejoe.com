@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {cards} from '../src/lib/spot-cards.mjs';
-import {scenes,puzzle,count} from '../src/lib/spot-scenes.mjs';
+import {scenes,puzzle,count,harborShort} from '../src/lib/spot-scenes.mjs';
 assert.equal(scenes.length,3);
 const vanity=JSON.parse(readFileSync('vercel.json','utf8')).redirects.find(r=>r.source==='/:bill([bB][iI][lL][lL])');
 assert.equal(vanity.destination,'/spot-the-difference/?p=3&utm_source=youtube&utm_medium=video&utm_campaign=bill_spoken');
@@ -10,6 +10,10 @@ assert(JSON.parse(readFileSync('vercel.json','utf8')).redirects.some(r=>r.source
 assert.equal(puzzle(3).name,'The donut shop');
 assert.equal(count,378);
 import {dailyRound,resume,resultText} from '../src/lib/spot-daily.mjs';
+const short=harborShort();
+assert.deepEqual(short.spots.filter((_,i)=>short.mask&(1<<i)).map(s=>s[3]),['Sailboat flag','Crab']);
+assert.match(resultText(short,false,null),/2 of 2 without hints/);
+assert(!/crab|flag|mustache/i.test(resultText(short,true,null)));
 const rounds=new Set();
 for(let day=1;day<=count;day++){
  const first=dailyRound(new Date(2027,0,day,0,1)),last=dailyRound(new Date(2027,0,day,23,59));

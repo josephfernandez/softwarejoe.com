@@ -249,6 +249,8 @@ function render(interacted=false){
   }else choice.value='';
   text('error',result.error||'');
   el('output').hidden=!!result.error;
+  el('march-call').hidden=!!result.error||from.value!==east||to.value!=='Europe/London'||
+    time.value!=='09:00'||!['2027-03-08','2027-03-15'].includes(date.value)||el('format').checked;
   el('swap').disabled=!!result.error||result.target.year<1970||result.target.year>2099||!!result.target.second;
   if(result.error){updateEvent(null);return;}
   const {source,target,difference}=result;

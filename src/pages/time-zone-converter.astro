@@ -30,6 +30,7 @@ const examples = [
     </header>
     <ToolLoading href="#instructions">See a meeting example</ToolLoading>
     <section id="converter" class="desk" aria-label="Convert a local time" inert>
+      <p id="march-call" hidden>At <strong>9 AM in New York</strong>, London reads <strong>2 PM on March 8</strong> and <strong>1 PM on March 15</strong>. <a href="#instructions">Why does it change?</a></p>
       <div class="places">
         <div class="place">
           <label for="origin">From</label>
@@ -341,6 +342,7 @@ const examples = [
   @media(max-width:450px){.preferences{grid-template-columns:1fr}}
   #fixed{font-size:.98rem;margin-top:8px}
   #cities{border:none;text-decoration:underline;text-underline-offset:4px;padding:0 2px}
+  #march-call{padding:12px 14px;margin-bottom:16px;color:var(--text);background:#e1f2e9;border-radius:12px}
   #device{font-weight:650;color:var(--accent);margin-top:14px}
   #converter,#zone-chart,#hours{scroll-margin-top:94px}
   #zone-chart{margin-top:28px;font-size:1.3rem;line-height:1.25}

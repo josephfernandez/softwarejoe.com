@@ -44,6 +44,11 @@ export function puzzle(id){
  const mask=combinations[(Math.floor(n/scenes.length)*53+74+17*index)%combinations.length];
  return {id:n+1,index,mask,...scenes[index]};
 }
+// The harbor Short uses two changes from the original art. Keep its share
+// link separate from the numbered five-change puzzles and daily rotation.
+export function harborShort(){
+ return {...puzzle(1),short:true,mask:(1<<3)|(1<<8)};
+}
 export function draw(c,index,mask=0){
  const ink='#122b3c',milk='#fff6d7',gold='#ffc543',tomato='#fa6345',mint='#59dfbd',sea='#0c938e',blue='#286491',pink='#ff7791';
  const changed=i=>!!(mask&(1<<i));

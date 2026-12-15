@@ -5,7 +5,12 @@ import type { APIRoute } from 'astro';
 const pages = [
   ['/merge-excel-files/', 'Tool', 'Merge Excel files', 'combine compare two excel spreadsheets sheets xlsx match ID stack rows duplicate conflicting price supplier lists without losing either version conflicts'],
   ['/combine-images/', 'Tool', 'Combine two images', 'image combiner side by side photos pictures put two stack vertically horizontal join merge png jpg before after photo maker pixel comparison compare images change checker difference diff'],
-  ['/spot-the-difference/', 'Tool', 'Spot the difference game with Joe and Bill', 'find five differences between two pictures robot puzzle harbor scenes changes donut shop game play games printable puzzles pdf answers key'],
+  ['/spot-the-difference/', 'Tool', 'Spot the difference game with Joe and Bill', 'find five differences between two pictures robot puzzle harbor scenes changes game play games printable puzzles pdf answers key'],
+  ['/spot-the-difference/#donut-shop', 'Tool', 'Find five changes in the donut shop', 'bill robot game doughnut doughnuts donuts shop puzzle softwarejoe com bill youtube five changes'],
+  ['/spot-the-difference/#harbor-short', 'Tool', 'Crab game from the Short', 'crab flag harbor game moustache mustache two changes both 5 seconds five seconds youtube short spot the difference can you find both'],
+  ['/spot-the-difference/#space-round', 'Tool', 'The missing ring in space', 'planet ring puzzle 5 differences midnight delivery game said wrong youtube'],
+  ['/time-zone-converter/#instructions', 'Guide', '9 AM in New York, what time in London?', 'big ben clock trial hour late alibi bill meeting monday 9 am 1 pm 2 pm march 15 2027 time change'],
+  ['/google-workspace-pricing/#seasonal', 'Guide', 'Why five empty chairs cost $315', 'five 5 chairs seats empty workspace google email bill unused licenses 315'],
   ['/spot-the-difference/#daily', 'Tool', 'Daily spot the difference puzzle', 'today daily picture challenge five hidden changes'],
   ['/explore/#desk', 'Tool', 'What did Bill steal from Joe’s desk?', 'compare two images find changed pixels donut desk picture difference challenge image comparison code robot video missing object youtube'],
   ['/how-image-comparison-works/', 'Guide', 'How image comparison works', 'video watch pixel difference image subtraction RGB color camera slip Joe Bill desk experiment offline lab'],

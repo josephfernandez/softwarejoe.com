@@ -18,6 +18,7 @@ export function resume(text,round){
  }catch{return empty}
 }
 export function resultText(game,assisted,round){
+ if(game.short)return 'Bill’s harbor challenge\nI found 2 of 2 '+(assisted?'with help':'without hints')+'. Can you find both?';
  const name=round?'Bill’s daily puzzle · '+round.label:'Bill’s puzzle #'+game.id;
  return name+' · '+game.name+'\nI found 5 of 5 '+(assisted?'with help':'without hints')+'. Can you find them?';
 }

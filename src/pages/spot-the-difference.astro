@@ -11,6 +11,7 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
   <Nav/>
   <main class="spot">
     <header id="daily">
+      <span id="harbor-short"></span><span id="space-round"></span><span id="donut-shop"></span>
       <h1>Spot the difference</h1>
       <p id="directions">Bill hid five changes. Tap either picture.</p>
     </header>
@@ -80,8 +81,9 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
         <p>Try <a href="/explore/#desk">the mystery on Joe’s desk</a> to see how moving a camera just six pixels can fool the same technique. You can also <a href="/combine-images/">check your own pictures for differences</a>.</p>
       </details>
       <h2>How does the daily puzzle work?</h2>
-      <p>Bill changes five things at the harbor, in space or at the donut shop. <a href="#daily" id="daily-link">Today’s puzzle</a> follows your device’s date. Everyone on the same date gets the same five changes. There are 378 combinations and no time limit.</p>
+      <p>Bill changes five things at the harbor, <a href="#space-round">in space</a> or <a href="#donut-shop">at the donut shop</a>. <a href="#daily" id="daily-link">Today’s puzzle</a> follows your device’s date. Everyone on the same date gets the same five changes. There are 378 combinations and no time limit.</p>
       <p>The daily round saves your progress in this browser when storage is available. Share a result to let a friend play the same round, even tomorrow. Your marks and the answers stay off their screen.</p>
+      <p>Want a quick round? <a href="#harbor-short">Find the two changes from the harbor Short</a>.</p>
       <p><a href="https://www.youtube.com/watch?v=m_L4s0bJjEg">Watch Joe catch Bill on camera ↗</a></p>
     </div>
   </main>
@@ -95,6 +97,7 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
   .spot [hidden]{display:none!important}
   .tools,.under,.chooser{display:flex;align-items:center;gap:12px}
   #daily{scroll-margin-top:86px;text-align:center}
+  #daily span{display:block;scroll-margin-top:86px}
   .chooser{margin-top:14px;justify-content:center;flex-wrap:wrap}
   .chooser select{min-width:0}
   #today[aria-pressed=true],#result-share{background:#ffda77;color:#173e34;border-color:#e3bf62}
