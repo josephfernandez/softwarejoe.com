@@ -7,7 +7,7 @@ const topics=node('topic-filter') as HTMLSelectElement;
 const sections=Array.from(document.querySelectorAll<HTMLElement>('[data-topic]'));
 const list=node('task-list');
 const index:string[][]=[];
-const originals=new Map<string,{link:HTMLAnchorElement,note:string}>();
+const originals=new Map<string,{link?:HTMLAnchorElement,note:string}>();
 for(const a of document.querySelectorAll<HTMLAnchorElement>('.catalog a, #sheets .file, #sheets .cta-button, #startup-kit a')){
   const href=a.getAttribute('href')!;
   const row=a.closest('.item');
@@ -18,6 +18,13 @@ for(const a of document.querySelectorAll<HTMLAnchorElement>('.catalog a, #sheets
     'Get the Excel workbook with all eight small business templates.';
   index.push([href,'Tool',title,note+' '+(a.dataset.hint||'')+(row?' spreadsheet worksheet template':'')]);
   originals.set(href,{link:a,note});
+}
+for(const panel of document.querySelectorAll<HTMLDetailsElement>('#widgets details')){
+  const href='#'+panel.id;
+  const title=panel.querySelector('summary')!.textContent!;
+  const note=panel.querySelector('p')!.textContent!;
+  index.push([href,'Tool',title,note+' '+panel.dataset.hint+' free website embed HTML preview code offline widgets calculator']);
+  originals.set(href,{note});
 }
 const logged=new Set<string>();
 function log(action:string){
@@ -52,7 +59,7 @@ function show(){
     const {link:original,note}=originals.get(url)!;
     const link=document.createElement('a');
     link.href=url;
-    if(original.hasAttribute('download'))link.download=original.download;
+    if(original?.hasAttribute('download'))link.download=original.download;
     const heading=document.createElement('strong');
     heading.textContent=title;
     const description=document.createElement('span');

@@ -1,0 +1,121 @@
+---
+import {widgetOptions} from '../lib/date-links.mjs';
+const dates=widgetOptions();
+const items=[
+  {slug:'days-from-today',label:'Date calculator',title:'Calendar and business day calculator',height:500,
+   note:'Give customers a delivery estimate in calendar or business days. Starts 30 days from today.',
+   hint:'days from today delivery deadline calendar date planner',custom:'/days-from-today/#embed',action:'Change the starting day count'},
+  {slug:'work-hours',label:'Work hours calculator',title:'Hours worked in one shift',height:750,
+   note:'Let a team subtract several breaks from one shift, even across midnight.',
+   hint:'time card overnight lunch breaks multiple breaks',custom:'/time-card-calculator/#one-shift',action:'See a full weekly card'},
+  {slug:'shift-checker',label:'Shift overlap checker',title:'Check two shifts for overlapping time',height:800,
+   note:'Check whether two shifts count the same minutes twice. Try a different handoff time.',
+   hint:'double counted time two shifts handoff',custom:'/time-card-calculator/#check-shifts',action:'See the worked example'}
+];
+---
+<section id="widgets" data-topic="Widgets">
+  <h2>Free calculator widgets for your website</h2>
+  <p>Choose a calculator and paste its code into an HTML block that accepts iframes. You can also save a copy to use offline.</p>
+  {items.map(({slug,label,title,height,note,hint,custom,action})=>{
+    const path='/embed/'+slug+'/';
+    const src=slug==='days-from-today'?dates.preview:'https://softwarejoe.com'+path;
+    const code=slug==='days-from-today'?dates.code:'<iframe src="'+src+'" title="'+title+'" width="100%" height="'+height+'" style="border:0" loading="lazy" referrerpolicy="no-referrer"></iframe>';
+    return <details id={'widget-'+slug} name="calculator-widget" data-hint={hint}>
+      <summary>{label} widget</summary>
+      <p>{note}</p>
+      <div class="layout">
+        <div>
+          <label>HTML for your site<textarea rows="5" readonly spellcheck="false">{code}</textarea></label>
+          <div class="actions">
+            <button type="button" class="copy" hidden>Copy HTML</button>
+            <a href={path} download={slug+'.html'}>Save offline</a>
+          </div>
+          <p role="status"></p>
+          <p><a href={custom}>{action} →</a></p>
+          <small>Only the calculator is embedded. Changes you try in the preview stay in that preview. The download needs a browser with JavaScript.</small>
+        </div>
+        <div class="preview">
+          <div class="actions">
+            <button type="button" class="view" hidden aria-expanded="false" aria-controls={'frame-'+slug}>Try a live preview</button>
+            <a href={path} target="_blank" rel="noopener noreferrer">Open in a tab ↗</a>
+          </div>
+          <div class="frame" id={'frame-'+slug} hidden>
+            <label><input type="checkbox"/> Try a narrow column (320 px)</label>
+            <iframe data-src={path} title={title} width="100%" height={height} referrerpolicy="no-referrer"></iframe>
+          </div>
+        </div>
+      </div>
+    </details>
+  })}
+  <p>Hosting an event? <a href="/time-zone-converter/#event-time">Show the start in each guest’s time zone</a>.</p>
+</section>
+<script>
+  const widgets=document.getElementById('widgets')!;
+  const sent=new Set<string>();
+  function log(action:string){
+    if(sent.has(action))return;
+    sent.add(action);
+    (window as Window & {gtag?:(...args:string[])=>void}).gtag?.('event','tools_widget_'+action);
+  }
+  for(const item of widgets.querySelectorAll('details')){
+    const status=item.querySelector<HTMLElement>('[role=status]')!;
+    const copy=item.querySelector<HTMLButtonElement>('.copy')!;
+    const view=item.querySelector<HTMLButtonElement>('.view')!;
+    const frame=item.querySelector<HTMLElement>('.frame')!;
+    const preview=item.querySelector('iframe')!;
+    const snippet=item.querySelector('textarea')!;
+    view.hidden=copy.hidden=false;
+    view.onclick=()=>{
+      frame.hidden=!frame.hidden;
+      view.setAttribute('aria-expanded',String(!frame.hidden));
+      view.textContent=frame.hidden?'Try a live preview':'Hide preview';
+      if(!frame.hidden&&!preview.hasAttribute('src')){
+        preview.src=preview.dataset.src!;
+        log('preview');
+      }
+    };
+    copy.onclick=async()=>{
+      try{
+        await navigator.clipboard.writeText(snippet.value);
+        status.textContent='Copied. Paste into an HTML block on your site.';
+        log('copy');
+      }catch{
+        snippet.focus();snippet.select();
+        status.textContent='Use Copy on the selected HTML above.';
+      }
+    };
+    item.querySelector('a[download]')!.addEventListener('click',()=>log('offline'));
+  }
+  function reveal(){
+    const target=document.getElementById(location.hash.slice(1));
+    if(target instanceof HTMLDetailsElement&&widgets.contains(target)){
+      target.open=true;
+      target.scrollIntoView({block:'start'});
+    }
+  }
+  reveal();
+  window.addEventListener('hashchange',reveal);
+</script>
+<style>
+  #widgets{border-top:1px solid var(--border);padding:24px 0;scroll-margin-top:94px}
+  #widgets [hidden],#widgets[hidden],p:empty{display:none}
+  h2{font-size:1.48rem;letter-spacing:-.036em}
+  p,small{line-height:1.5;color:var(--text-muted);max-width:72ch}
+  p{margin:8px 0 14px}
+  details{border-top:1px solid var(--border);scroll-margin-top:88px}
+  summary{font-weight:750;color:var(--accent);cursor:pointer;padding-block:14px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;margin-bottom:20px}
+  .layout>*{min-width:0}
+  textarea{display:block;font: .9rem/1.5 monospace;width:100%;padding:12px;border-radius:12px;border:1px solid #8ca299;resize:vertical;background:white;color:var(--text);margin:8px 0}
+  .actions{display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap}
+  button,a{color:var(--accent);text-underline-offset:4px;font-weight:700}
+  .actions a{display:inline-flex;align-items:center;min-height:44px}
+  button{cursor:pointer;min-height:44px;font:inherit;font-weight:700;border-radius:40px;border:1px solid var(--accent);padding:8px 15px;background:white}
+  .copy{background:var(--accent);color:white}
+  label{font-size:.95rem;font-weight:650}
+  .frame label{display:flex;align-items:center;gap:8px;padding:12px 0;cursor:pointer;min-height:44px}
+  input{accent-color:var(--accent);width:18px;height:18px}
+  iframe{display:block;margin:auto;background:white;border:0;outline:1px solid var(--border);border-radius:12px}
+  .frame:has(input:checked) iframe{max-width:320px}
+  @media(max-width:750px){.layout{grid-template-columns:minmax(0,1fr)}.frame label{display:none}iframe{margin-top:12px}}
+</style>

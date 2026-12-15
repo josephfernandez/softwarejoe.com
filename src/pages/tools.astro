@@ -4,6 +4,7 @@ import Directory from '../components/Directory.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Booking from '../components/Booking.astro';
+import CalculatorWidgets from '../components/CalculatorWidgets.astro';
 import sheets from '../worksheets.json';
 import { toolGroups } from '../lib/tool-directory.mjs';
 import { tools } from '../lib/tool-releases.mjs';
@@ -68,6 +69,7 @@ const groups = [...new Set(sheets.map(s=>s.group))];
       <p>Give the crew a <a href="/timesheet-template/">weekly or biweekly timesheet</a>. Both fillable PDFs print on one page. The Excel versions calculate hours and flag overlapping shifts.</p>
       <p>Print a <a href="/contractor-estimate-template/">blank contractor estimate</a> for a job walk. For a team meeting, try the <a href="/research/#worksheet">automation test worksheet</a> with three examples and an answer key.</p>
     </section>
+    <CalculatorWidgets />
     <section id="updates" data-topic="What’s new">
       <h2>New tools</h2>
       <div class="latest">

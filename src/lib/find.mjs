@@ -57,9 +57,15 @@ function related(index,all){
 export function findPages(index,input){
   return searchDirectory(index,input).pages;
 }
+// Keep the publisher versions out of results when someone only wants to use a calculator.
+const readers = new WeakMap();
 export function searchDirectory(index, input) {
   if (!input.trim()) return {pages:[],related:false};
   const all = words(input);
+  if(!all.some(w=>/^(widgets?|embeds?|embeddable|embedding|iframes?|html|offline|websites?)$/.test(w))){
+    if(!readers.has(index))readers.set(index,index.filter(([url])=>!/^([/]tools[/])?#widget(s|-)/.test(url)));
+    index=readers.get(index);
+  }
   const preferred = new Map([
     ['hire joe','/#book'], ['get a quote','/#book'], ['about','/about/'], ['about joe','/about/'],
     ['mvp','/blog/minimum-viable-product/'], ['what is an mvp','/blog/minimum-viable-product/'],
