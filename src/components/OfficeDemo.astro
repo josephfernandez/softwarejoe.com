@@ -54,7 +54,7 @@ const action = {order:'Read the first email',sync:'Send order 1842',invoice:'Che
       <button type="button" id="reset-example" hidden>Reset</button>
     </div>
     <noscript>Read the worked example below. Enable JavaScript to try different outcomes.</noscript>
-    <span class="fine">Fictional records · Nothing is sent or paid</span>
+    {mode==='invoice' ? <a class="fine" href="#three-way-match">Try your own numbers or get the Excel worksheet</a> : <span class="fine">Fictional records · Nothing is sent or paid</span>}
   </div>
 </section>
 <script>

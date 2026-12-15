@@ -54,6 +54,7 @@ const pages = [
   ['/api-integration-services/', 'Service', 'Connect apps with an API', 'integration services sync data systems integrations'],
   ['/customer-portal-development/', 'Service', 'Build a customer portal', 'development client login approvals'],
   ['/data-entry-automation/', 'Service', 'Automate data entry', 'automation services orders imports'],
+  ['/invoice-automation/#three-way-match', 'Tool', 'Three-way invoice matching calculator', '3 way match matching in accounts payable receipt purchase order excel worksheet price quantity reconciliation bills'],
   ['/invoice-automation/', 'Service', 'Invoice automation demo', 'automate automated invoices bills accounts payable duplicate processing check bill receipt'],
   ['/quote-automation/', 'Service', 'Automate quotes and estimates', 'quote automation services bids pricing'],
 ];

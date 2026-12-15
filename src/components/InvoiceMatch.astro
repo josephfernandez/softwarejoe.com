@@ -1,0 +1,137 @@
+---
+const cases = [
+  ['Earlier bill',14,14,2,14,18,18],
+  ['Same total',14,14,2,16,18,13.50],
+  ['Final bill',14,14,2,12,18,18],
+];
+const labels = ['Ordered','Received to date','Billed earlier','Billed now','Order unit price','Bill unit price'];
+---
+<h2 id="three-way-match">Three-way matching in accounts payable</h2>
+<p>A three-way match checks a supplier’s invoice against the purchase order and the receiving record. A two-way match skips the receipt, so it can miss a short shipment.</p>
+<p>Now all 14 bins have arrived. A different invoice already covered two. That leaves 12 to bill. If the new bill lists all 14, the order and delivery look right, yet two bins appear on both bills.</p>
+<section id="match-tool" aria-label="Three-way matching calculator">
+  <div id="match-editor" hidden>
+    <div class="cases">
+      {cases.map(([name,...values])=><button type="button" data-case={values.join(',')}>{name}</button>)}
+    </div>
+    <p class="hint" id="match-help">Use whole units and US dollars for one item. Include all deliveries to date. Count earlier bills separately from this one.</p>
+    <div class="inputs">
+      {labels.map((label,i)=><label>{label}<input type="text" inputmode={i<4?'numeric':'decimal'} autocomplete="off" value={i<4?cases[0][i+1]:Number(cases[0][i+1]).toFixed(2)} aria-describedby="match-help" /></label>)}
+    </div>
+    <div class="readout" role="status" aria-atomic="true">
+      <b id="match-status"></b>
+      <span id="match-detail"></span>
+      <div id="match-values">
+        <div>Extra units billed<strong id="match-extra"></strong></div>
+        <div>Price difference<strong id="match-price"></strong></div>
+      </div>
+    </div>
+    <button type="button" id="match-download">Save my example in Excel</button>
+    <span id="match-fallback" role="alert" hidden>Couldn’t save those figures. <a href="/three-way-match.xlsx" download>Download the example file</a> and replace the sample in column B.</span>
+  </div>
+  <noscript><a download href="/three-way-match.xlsx">Download the Excel worksheet with three examples</a></noscript>
+  <p class="hint">Figures stay in your browser. Exclude tax and freight. This check assumes exact prices, no returns or credits and a separate approval step.</p>
+</section>
+<p><strong>Can the total be right and the bill still be wrong?</strong> Try “Same total.” You expected 12 bins at $18. The bill lists 16 at $13.50. Both come to $216. The four extra bins cost $54, exactly what the lower price saves on the first 12.</p>
+<script>
+  import {matchLine} from '../lib/invoice-match.mjs';
+  const editor=document.querySelector<HTMLElement>('#match-editor');
+  if(editor){
+    const inputs=Array.from(editor.querySelectorAll('input'));
+    const get=(id:string)=>document.getElementById('match-'+id)!;
+    const save=get('download') as HTMLButtonElement;
+    const fallback=get('fallback');
+    const currency=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+    const sent=new Set<string>();
+    function track(key:string){
+      if(sent.has(key))return;
+      sent.add(key);
+      (window as Window & {gtag?:(...args:string[])=>void}).gtag?.('event','invoice_match_'+key);
+    }
+    function show(){
+      fallback.hidden=true;
+      inputs.forEach(f=>{
+        f.removeAttribute('aria-invalid');
+        f.setAttribute('aria-describedby','match-help');
+      });
+      try{
+        const line=matchLine(inputs.map(input=>input.value));
+        get('status').textContent=line.status;
+        get('detail').textContent=line.received+' received − '+line.prior+' billed earlier = '+line.available+' available for this bill.';
+        get('extra').textContent=line.extra+' × '+currency.format(line.billPrice/100)+' = '+currency.format(line.excessCost/100);
+        get('price').textContent=(line.difference>0?'+':'')+currency.format(line.difference/100)+' on '+line.matched+(line.matched===1?' unit':' units');
+        get('values').hidden=false;
+        get('status').parentElement!.classList.toggle('flag',!!(line.extra||line.difference));
+        save.disabled=false;
+        return line;
+      }catch(error){
+        if(!(error instanceof RangeError)||!('field' in error))throw error;
+        const field=inputs[Number(error.field)];
+        field.setAttribute('aria-invalid','true');
+        field.setAttribute('aria-describedby','match-detail');
+        get('status').textContent='Check “'+field.parentElement!.textContent?.trim()+'”';
+        get('status').parentElement!.classList.add('flag');
+        get('detail').textContent=error.message;
+        get('values').hidden=true;
+        save.disabled=true;
+      }
+    }
+    const buttons=Array.from(editor.querySelectorAll<HTMLButtonElement>('[data-case]'));
+    function select(active?:HTMLButtonElement){
+      buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===active)));
+      show();
+    }
+    for(const btn of buttons)btn.onclick=()=>{
+      const preset=btn.dataset.case!.split(',');
+      inputs.forEach((input,i)=>input.value=i<4?preset[i]:Number(preset[i]).toFixed(2));
+      select(btn);
+      track('example');
+    };
+    editor.oninput=()=>{select();track('edit')};
+    save.onclick=async()=>{
+      const line=show();
+      if(!line)return;
+      try{
+        const [{invoiceSheet},response]=await Promise.all([import('../lib/invoice-sheet.mjs'),fetch('/three-way-match.xlsx')]);
+        if(!response.ok)throw Error();
+        const bytes=invoiceSheet(new Uint8Array(await response.arrayBuffer()),line);
+        const link=document.createElement('a');
+        link.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+        link.download='three-way-match.xlsx';
+        link.click();
+        setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+        track('export');
+      }catch{
+        fallback.hidden=false;
+      }
+    };
+    select(buttons[0]);
+    editor.hidden=false;
+  }
+</script>
+<style>
+  #three-way-match{scroll-margin-top:92px}
+  #match-tool{padding:clamp(14px,3vw,26px);border:1px solid var(--border);border-radius:22px;background:white;margin:20px 0;color:var(--text)}
+  .cases{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  button{border-radius:24px;font:inherit;font-weight:700;font-size:.91rem;padding:8px 15px;min-height:44px;border:1px solid #aec7bd;cursor:pointer;background:white;color:var(--accent)}
+  button[aria-pressed=true],#match-download{background:var(--accent);color:white;border-color:var(--accent)}
+  button:hover{box-shadow:0 0 0 2px #99c8b5}
+  button:disabled{opacity:.6;cursor:default}
+  .inputs,#match-values:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+  label,#match-values{font-size:.89rem;font-weight:640;line-height:1.35}
+  input{font:inherit;font-size:1.05rem;display:block;width:100%;min-height:44px;padding:8px 12px;margin-top:5px;background:#fffaf1;color:inherit;border:1px solid #839d92;border-radius:9px}
+  input[aria-invalid]{border:2px solid #a32d13}
+  .readout{margin:18px 0 14px;padding:16px;background:#e1f2e8;border-radius:14px;font-variant-numeric:tabular-nums}
+  .flag{background:#fff0c6}
+  #match-status{display:block;font-size:1.2rem}
+  #match-detail{display:block;margin-top:3px;font-size:.94rem}
+  #match-values{margin-top:12px;padding-top:10px;border-top:1px solid #18453133;align-items:start}
+  #match-values strong{display:block;margin-top:5px;font-size:1.05rem;font-weight:760;overflow-wrap:anywhere}
+  #match-tool .hint{font-size:.9rem;line-height:1.55}
+  #match-tool > .hint{margin:12px 0 0}
+  @media(max-width:540px){
+    #match-values:not([hidden]){grid-template-columns:1fr}
+    .cases button{padding:6px 9px;font-size:.82rem;flex:1}
+    #match-download{width:100%}
+  }
+</style>

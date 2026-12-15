@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import ServiceIntro from '../components/ServiceIntro.astro';
+import InvoiceMatch from '../components/InvoiceMatch.astro';
 import OfficeDemo from '../components/OfficeDemo.astro';
 import ConnectionCost from '../components/ConnectionCost.astro';
 import Booking from '../components/Booking.astro';
@@ -18,7 +19,7 @@ const { mode } = Astro.props;
 const billing = mode === 'invoice';
 const heading = billing ? 'Invoice automation' : 'API integration services';
 const description = billing ?
-  'Try a three-way invoice match with a short delivery and a duplicate bill. Work with Joe Fernandez to automate invoice entry and route exceptions to your team.' :
+  'Try three-way matching with your own quantities and prices and download the Excel worksheet. See how Joe can automate invoice entry and flag discrepancies.' :
   'Connect the apps you already use. See how an order can survive a lost confirmation without creating a duplicate, then plan your integration with Joe Fernandez.';
 ---
 <BaseLayout title={heading+' for Small Businesses | Software Joe'} description={description} image={'/og/'+Astro.params.office+'.png'}>
@@ -43,14 +44,15 @@ const description = billing ?
       <div class="page">
         {billing ? <>
           <h2>How does automated invoice processing work?</h2>
-          <p>What if the bill matches the order but the shipment is short? <a href="/blog/invoice-ocr-accuracy/#follow-up">Try reviewing an invoice against its receipt.</a></p>
-          <p>Take the buyer’s side of a sample order. North Yard sends a purchase order for 14 blue bins. When the supplier’s invoice arrives, we can use the supplier name, invoice number and order reference to find the right records. A three-way match compares what you ordered, what arrived and what you were billed.</p>
+          <p>Automated invoice processing reads a bill, finds the matching order and delivery records, then routes discrepancies to a reviewer. <a href="/blog/invoice-ocr-accuracy/#follow-up">Try reviewing an invoice against its receipt.</a></p>
+          <p>For North Yard, I’d start with the supplier name and invoice number to catch repeat bills. Then I’d use the order number to pull up three records.</p>
           <ol>
             <li><strong>Purchase order 1842.</strong> North Yard agreed to pay $18 per bin. Fourteen bins come to $252.</li>
             <li><strong>Receiving record.</strong> The warehouse counted 12 bins. At the agreed price, that accounts for $216.</li>
             <li><strong>Invoice 708.</strong> The supplier billed $252. The order total looks right, but $36 of goods have yet to arrive.</li>
           </ol>
-          <p>In this example, the reviewer holds the bill and checks with the warehouse. A partial delivery might be normal for your suppliers. We’ll agree on how your team handles split shipments, freight and credits before automating a decision.</p>
+          <p>The reviewer checks with the warehouse. But what if the missing bins arrive and the next invoice has a new number?</p>
+          <InvoiceMatch />
           <h2>What I’d build for your accounts payable team</h2>
           <p>We’ll start with one supplier and one inbox. I’ll map a sample PDF or export to your accounting fields and show the original beside the draft. If the supplier sends the same invoice twice, the second copy goes to review. Your team keeps control of approvals.</p>
           <p>If you rarely issue purchase orders, we can instead route a bill to the person who requested the work. Where your accounting app already supports that step, I’ll check its settings with you before we plan custom software.</p>

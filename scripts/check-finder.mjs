@@ -152,6 +152,8 @@ const cases={
   'contractor invoice template':'/invoice-generator/',
   'invoice automation':'/invoice-automation/',
   'duplicate invoice':'/invoice-automation/',
+  '3 way matching in accounts payable':'/invoice-automation/#three-way-match',
+  'three way match':'/invoice-automation/#three-way-match',
   'workflow automation services':'/workflow-automation-consulting/',
   'api meaning':'/blog/what-is-an-api/',
   'api examples':'/blog/what-is-an-api/',
