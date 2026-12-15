@@ -13,7 +13,8 @@ const dates = new Map([...read('sitemap-0.xml').matchAll(/<loc>([^<]+)<\/loc>\s*
   .map(([,url,date])=>[url,date]));
 const names = new Set();
 const index=read('sitemap-index.xml');
-assert(!index.includes('<lastmod>'),'page dates do not describe sitemap file edits');
+import {checkIndex} from './check-sitemap-index.mjs';
+checkIndex(index,read('sitemap-0.xml'));
 assert.equal(new Set(sitemap).size,sitemap.length,'duplicate sitemap URL');
 assert(dates.size>0,'missing editorial dates');
 assert.equal(dates.size,(read('sitemap-0.xml').match(/<lastmod>/g)||[]).length,'unexpected modification dates');

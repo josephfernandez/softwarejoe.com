@@ -2,6 +2,7 @@
 import { billingVideo } from './src/lib/workspace-video.mjs';
 import { deskVideo } from './src/lib/desk-video.mjs';
 const videos = new Map([billingVideo,deskVideo].map(film=>[film.path,film]));
+import {indexFor,readRecord} from './scripts/sitemap-index.mjs';
 import { sitemapImages } from './scripts/sitemap-images.mjs';
 import { guideStyles } from './scripts/guide-styles.mjs';
 import { defineConfig } from 'astro/config';
@@ -130,18 +131,18 @@ export default defineConfig({
       hooks: {
         'astro:build:done': ({dir}) => {
           const index = new URL('sitemap-index.xml', dir);
-          // The integration expands date-only values to midnight UTC and uses
-          // the newest page date as the child file's edit time. Only the page
-          // dates are known. Keep the index valid without guessing file times.
-          const xml = readFileSync(index, 'utf8').replace(/<lastmod>[^<]+<\/lastmod>/g, '');
-          writeFileSync(index, xml);
+          // Keep the editorial dates separate from the recorded file times.
+          const files=new Map();
           for (const name of readdirSync(dir).filter(n => /^sitemap-\d+\.xml$/.test(n))) {
             const file = new URL(name, dir);
             const pages = readFileSync(file, 'utf8').replace(
               /<lastmod>(\d{4}-\d{2}-\d{2})T00:00:00\.000Z<\/lastmod>/g, '<lastmod>$1</lastmod>'
             );
             writeFileSync(file, pages);
+            files.set(name,Buffer.from(pages));
           }
+          const xml=indexFor(readFileSync(index,'utf8'),files,readRecord());
+          writeFileSync(index,xml);
           const single = (xml.match(/<loc>/g) || []).length === 1;
           copyFileSync(single ? new URL('sitemap-0.xml', dir) : index, new URL('sitemap.xml', dir));
         },
