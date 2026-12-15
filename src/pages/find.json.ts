@@ -125,6 +125,9 @@ export const GET: APIRoute = async () => {
     const path = '/blog/' + id + '/';
     const title = id==='custom-software-for-startups' ? 'Custom software development for startups and MVP planning' : data.title;
     const entries = [[path, 'Guide', title, [data.description, extras[id]].join(' ')]];
+    if (id==='custom-software-for-startups') {
+      entries.push([path+'#hiring-a-developer', 'Guide', 'Hiring a developer', 'startup software developer interview questions sheet hire freelancer agency independent compare candidates PDF checklist team support handoff']);
+    }
     if (id==='ai-chatbot-for-small-business') {
       entries.push([path+'#chatbot-test', 'Tool', 'Test a chatbot with 10 customer questions', 'chatbot tests checklist example scripts handoff service inbox support bot evaluation sheet small business AI launch before test cases']);
     }

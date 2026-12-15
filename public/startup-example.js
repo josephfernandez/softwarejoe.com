@@ -96,11 +96,20 @@
     function resetPrices() {
         for (const {field} of inputs) field.value = field.defaultValue;
     }
-    get('launch-eight').onclick = () => {
+    // Open the worked case on the first visit, preserving a reader’s own figures.
+    document.querySelector('[data-cta="startup_cost_intro"]')?.addEventListener('click', event => {
+        if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        if ([orders, delay, ...inputs.map(item => item.field)].some(field => field.value !== field.defaultValue)) return;
+        loadEightWeeks();
+    }, {once:true});
+    function loadEightWeeks() {
         resetPrices();
         orders.value = '40';
         delay.value = '8';
         update();
+    }
+    get('launch-eight').onclick = () => {
+        loadEightWeeks();
         track('startup_delay_sample');
     };
     get('launch-reset').onclick = () => {

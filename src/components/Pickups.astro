@@ -4,7 +4,33 @@ import {analyze,examples,signals} from '../lib/pickups.mjs';
 const start=analyze('AAB');
 ---
 <ProposalReview />
-<p class="rule"><a href="/custom-software-development/#what-is-custom-software" data-cta="startup_custom_example">Custom software</a> is a program built around your business’s rules. Here’s one I’d test before paying for a build.</p>
+<p class="rule">I’d pay for <a href="/custom-software-development/#what-is-custom-software" data-cta="startup_custom_example">custom software</a> once repeat orders expose a problem my current app can’t solve. My <a href="#startup-example" data-cta="startup_cost_intro">$7,500 example</a> needs <strong>40 orders a week</strong> after an eight-week build to break even in year one.</p>
+<section class="choices" aria-labelledby="when-startups-actually-need-custom-software">
+  <h2 id="when-startups-actually-need-custom-software">Should I build or buy?</h2>
+  <details name="startup-choice" data-route="demand">
+    <summary>We need repeat buyers</summary>
+    <p><strong>Test demand.</strong> Take the next order by hand. Track who comes back without a discount. A <a href="/blog/minimum-viable-product/">manual MVP</a> can show whether a second sale is likely before you pay for a checkout flow.</p>
+  </details>
+  <details name="startup-choice" data-route="configure">
+    <summary>Our app is missing one step</summary>
+    <p><strong>Customize the app first.</strong> Suppose a customer can approve an old price. Ask the vendor to make the latest revision the only one open for approval on your current plan.</p>
+    <p>Open the old link yourself. Can you see what changed? Can you still approve the old amount? <a href="/customer-portal-development/#portal-demo">Try the approval test.</a> If the setting works, check the renewal price and who can change it later.</p>
+  </details>
+  <details name="startup-choice" data-route="connect">
+    <summary>We retype orders</summary>
+    <p><strong>Try a connector.</strong> Send a fictional order twice. Check that the second copy leaves one job on the schedule. Then edit the address. Can the dispatcher see the update without retyping it?</p>
+    <p><a href="/api-integration-services/#office-demo">Replay a missing confirmation</a> and <a href="/blog/build-vs-buy-software/">compare the cost of connecting your apps</a> with a build.</p>
+  </details>
+  <details name="startup-choice" data-route="build">
+    <summary>Our app gets a rule wrong</summary>
+    <p><strong>Prototype just that rule.</strong> Run the <a href="#pickup-lab">pickup test</a> in your current tool. If it fails, ask a developer to show the correct decision alongside the old one before switching on customer alerts.</p>
+    <p>Bring one tricky order to a <a href="#book" data-cta="startup_scope_intro">free 30-minute call</a>. Remove customer details first. I’ll help you turn it into a test a developer can run.</p>
+  </details>
+  <p class="proposals">
+    <a href="#how-to-compare-mvp-development-proposals" data-cta="startup_quotes_intro">Compare quotes</a>
+    <a href="#hiring-a-developer" data-cta="startup_hiring_intro">Hiring checklist</a>
+  </p>
+</section>
 <div class="alert-test">
   <p id="alert-prompt">An order needs both counters. North scans it twice. South hasn’t scanned it yet. <strong>Is it ready?</strong></p>
   <div class="alert-choices" role="group" aria-labelledby="alert-prompt" hidden>
@@ -16,30 +42,6 @@ const start=analyze('AAB');
   </div>
   <noscript>Wait for South. <a href="#pickup-lab">See why.</a></noscript>
 </div>
-<section class="choices" aria-labelledby="when-startups-actually-need-custom-software">
-  <h2 id="when-startups-actually-need-custom-software">When is a custom build worth it?</h2>
-  <details name="startup-choice" data-route="demand">
-    <summary>We’re still looking for repeat buyers</summary>
-    <p><strong>Test demand.</strong> Take the next order by hand. Track who comes back without a discount. A <a href="/blog/minimum-viable-product/">manual MVP</a> can show whether a second sale is likely before you pay for a checkout flow.</p>
-  </details>
-  <details name="startup-choice" data-route="configure">
-    <summary>Our app is missing one step</summary>
-    <p><strong>Customize the app first.</strong> Suppose a customer can approve an old price. Ask the vendor to make the latest revision the only one open for approval on your current plan.</p>
-    <p>Open the old link yourself. Can you see what changed? Can you still approve the old amount? <a href="/customer-portal-development/#portal-demo">Try the approval test.</a> If the setting works, check the renewal price and who can change it later.</p>
-  </details>
-  <details name="startup-choice" data-route="connect">
-    <summary>We retype orders between apps</summary>
-    <p><strong>Try a connector.</strong> Send a fictional order twice. Check that the second copy leaves one job on the schedule. Then edit the address. Can the dispatcher see the update without retyping it?</p>
-    <p><a href="/api-integration-services/#office-demo">Replay a missing confirmation</a> and <a href="/blog/build-vs-buy-software/">compare the cost of connecting your apps</a> with a build.</p>
-  </details>
-  <details name="startup-choice" data-route="build">
-    <summary>The software gets our rule wrong</summary>
-    <p><strong>Prototype just that rule.</strong> Run the <a href="#pickup-lab">pickup test</a> in your current tool. If it fails, ask a developer to show the correct decision alongside the old one before switching on customer alerts.</p>
-    <p>Bring one tricky order to a <a href="#book" data-cta="startup_scope_intro">free 30-minute call</a>. Remove customer details first. I’ll help you turn it into a test a developer can run.</p>
-  </details>
-  <p class="proposals"><a href="#how-to-compare-mvp-development-proposals">Compare two developer quotes →</a></p>
-</section>
-<p><a href="#startup-example">Check your break-even point</a>. My $7,500 example needs <strong>40 orders a week</strong> to cover costs in year one after an eight-week build.</p>
 <p>I tried 1,364 sequences of pickup updates. Counting scans gave the wrong answer in <strong>522 test cases</strong>. Try a case below or <a href="/startup-mvp-kit.zip" download data-cta="pickup_kit">download the MVP test kit</a>.</p>
 <section id="pickup-lab" class="guide-tool" aria-labelledby="pickup-title">
   <span class="kicker">Working prototype · Fictional orders</span>
@@ -187,6 +189,9 @@ const start=analyze('AAB');
     }
   };
   document.querySelectorAll('a[href="/startup-mvp-kit.zip"]').forEach(a=>a.addEventListener('click',()=>track('pickup_kit_click')));
+  for(const action of ['startup_cost_intro','startup_quotes_intro','startup_hiring_intro','startup_interview_pdf']){
+    document.querySelector('[data-cta="'+action+'"]')?.addEventListener('click',()=>track(action),{once:true});
+  }
   document.querySelector('[data-cta="startup_bids"]')?.addEventListener('click',()=>track('startup_bids_requested'),{once:true});
   render(code,false);
   root.querySelectorAll<HTMLElement>('.inputs,.export').forEach(div=>div.hidden=false);
@@ -211,7 +216,9 @@ const start=analyze('AAB');
   .choices details[open] summary::after{content:'−'}
   .choices details[open] summary,.choices summary:hover{color:var(--accent)}
   .choices details p{margin:.1rem 0 .85rem;color:var(--text-muted)}
-  .choices .proposals{border-top:1px solid var(--border);padding-top:.9rem}
+  .choices .proposals{border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:0 1.2rem;margin:0 0 1rem}
+  .choices .proposals a{display:inline-flex;align-items:center;min-height:44px;font-size:1rem}
+  @media(max-width:360px){.choices .proposals{gap:0 12px}.choices .proposals a{font-size:.95rem}}
   #pickup-lab ~ :global(#startup-example summary){font-weight:700;color:var(--accent);cursor:pointer;min-height:44px;padding:8px 0}
   #pickup-lab ~ :global(#startup-example .startup-fields){display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
   #pickup-lab ~ :global(#startup-example .startup-fields label){display:flex;flex-direction:column;align-items:stretch;justify-content:end;min-width:0;font-size:.95rem;line-height:1.3}

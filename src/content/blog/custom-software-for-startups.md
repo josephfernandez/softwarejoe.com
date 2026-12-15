@@ -145,6 +145,16 @@ A costs $600 more up front after extras, then another $50 each month. The [break
 
 <a href="/mvp-proposal-comparison.xlsx" download data-cta="startup_bids">Download the MVP proposal comparison (Excel)</a>. One sheet has the example. The other is yours to edit. Replace the four pickup tests with your own, then ask who can run the tests after handoff and what you’ll do if launch goes wrong. The sheet waits for prices and all six answers before it compares bids.
 
+## Hiring a developer
+
+**Freelancer or agency?** I’d try a solo developer for a single pickup rule if my team can run the fallback by hand. If three stores depend on alerts every weekend, I’d ask to meet the person who covers Saturday when the lead is away. An agency might have that backup. Check that the quoted fee includes it.
+
+<a href="/startup-developer-interview.pdf" download data-cta="startup_interview_pdf">Download my developer interview sheet (fillable PDF)</a>. Take notes on two candidates side by side. Save a separate copy in a PDF reader or print one page.
+
+Halfway through the interview, change the order. **“We just added a third counter. What happens to orders already in progress?”**
+
+I’d listen for a question about which orders need that third scan. If old orders still need only two, ask the developer to show one old order finishing while a new one waits. Then ask what the change costs and who approves it. You’ve tested how the developer handles an unclear request before giving them the work.
+
 ## The startup checklist
 
 Before you ask a developer for a quote, give each candidate the same one-page brief. Use the [PRD template and filled pickup example](/blog/prd-template/) to write down the first release and the behavior you’ll test.

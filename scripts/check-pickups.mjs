@@ -133,6 +133,12 @@ console.log(comparisons+' custom quote balances and latest launch dates passed.'
 import {unzipSync,strFromU8} from 'fflate';
 const html=readFileSync('dist/blog/custom-software-for-startups/index.html','utf8');
 assert(html.includes('href="/mvp-proposal-comparison.xlsx"'));
+assert(html.includes('id="hiring-a-developer"')&&html.includes('href="#hiring-a-developer"'));
+const pdf=readFileSync('dist/startup-developer-interview.pdf','latin1');
+assert(html.includes('href="/startup-developer-interview.pdf"')&&pdf.startsWith('%PDF-'));
+assert.equal((pdf.match(/\/FT \/Tx\b/g)||[]).length,15);
+assert(pdf.includes('/blog/custom-software-for-startups/#hiring-a-developer'));
+assert(readFileSync('dist/blog/how-much-does-custom-software-cost/index.html','utf8').includes('href="/blog/custom-software-for-startups/#hiring-a-developer"'));
 const workbook=unzipSync(readFileSync('dist/mvp-proposal-comparison.xlsx'));
 assert(strFromU8(workbook['xl/workbook.xml']).includes('Worked example'));
 for(const sheet of [1,2]){

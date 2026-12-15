@@ -260,7 +260,7 @@ Ask what the monthly fee covers when a connected app changes. Does the developer
 
 [Download the two-quote comparison sheet (CSV)](/software-quote-comparison.csv). Give each developer the same ordinary job and one tricky exception. Ask each to describe what happens, who takes over if it fails and which parts are included in the price.
 
-When comparing an agency with an independent developer, ask who will actually design, build, test and support the tool. A lower hourly rate can still cost more if the estimate leaves out testing or requires your staff to migrate every record.
+Use my [developer interview sheet](/blog/custom-software-for-startups/#hiring-a-developer) to ask an agency and an independent developer who will build, test and support the tool. A lower hourly rate can still cost more if the estimate leaves out testing or requires your staff to migrate every record.
 
 <span id="how-to-keep-the-cost-down"></span>
 
