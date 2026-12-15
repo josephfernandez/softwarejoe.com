@@ -21,7 +21,7 @@ const groups = [...new Set(sheets.map(s=>s.group))];
 <BaseLayout title={title} description={description} image="/og/tools.png">
   <Nav />
   <main>
-    <Directory title="Free tools" subtitle="Calculate hours, compare prices or download a worksheet." kind="tools" />
+    <Directory title="Free tools" subtitle="Calculate hours, compare prices, combine images or download a worksheet." kind="tools" />
     <div id="calculators">
       {toolGroups.map(section=><section class="catalog" id={section.id} data-topic={section.name}>
         <h2>{section.name}</h2>

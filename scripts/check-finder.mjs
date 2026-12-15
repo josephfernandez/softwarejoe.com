@@ -19,6 +19,10 @@ for (const [url,kind,title,tags] of index) {
   if (fragment) assert(html.includes('id="'+fragment+'"'));
 }
 const cases={
+  'image combiner':'/combine-images/',
+  'put two pictures side by side':'/combine-images/',
+  'before and after photo':'/combine-images/',
+  'combine images':'/combine-images/',
   'spot the difference':'/spot-the-difference/',
   'spot the difference games':'/spot-the-difference/',
   'spot the difference printable':'/spot-the-difference/',
@@ -217,6 +221,7 @@ assert.equal(searchDirectory(index,'Work out the profit on a job after a discoun
 const topics={
   'time-and-dates':['days-from-today','time-zone-converter','time-card-calculator','time-duration-calculator','time-to-decimal','timesheet-template','business-days-calculator','clock-out-calculator'],
   'pricing-and-costs':['markup-calculator','google-workspace-pricing','ebay-fee-calculator','project-budget-template','invoice-generator','contractor-estimate-template'],
+  'pictures':['combine-images'],
   'automation':['automation-roi-calculator','chatbot-builder']
 };
 const directory=read('tools/index.html');

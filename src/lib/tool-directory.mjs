@@ -24,6 +24,10 @@ export const toolGroups = [
     ["/blog/ai-receptionist-vs-answering-service/#answering-cost", "Answering service costs", "Price the same calls by minute, per call or by distinct caller.", "tools_calc_1"],
     ["/blog/ai-chatbot-for-small-business/#chatbot-cost", "Chatbot cost calculator", "Compare per-chat and per-resolution prices on 100 chats. Download the Excel worksheet.", "tools_calc_8"],
   ]},
+  {id: 'pictures', name: 'Pictures', items: [
+    ["/combine-images/", "Combine two images", "Put pictures side by side, add before and after labels or highlight changed pixels.", "tools_combine"],
+    ["/explore/#desk", "Image comparison challenge", "Find what disappeared from Joe’s desk, then move the camera six pixels.", "tools_desk"],
+  ]},
   {id: 'automation', name: 'Automation', items: [
     ["/blog/data-mapping/", "Data mapping template", "Fix a shipment and use a blank Excel map to plan the fields in your own app.", "tools_mapping"],
     ["/chatbot-builder/", "Free chatbot builder", "Customize three replies and a handoff. Copy the widget or save the HTML.", "tools_chat_builder"],

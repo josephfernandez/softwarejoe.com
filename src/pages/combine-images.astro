@@ -1,0 +1,146 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import ToolTrail from '../components/ToolTrail.astro';
+import Footer from '../components/Footer.astro';
+const title='Combine Images Side by Side or Vertically | Software Joe';
+const description='Put two pictures side by side, stack them or highlight pixel changes. Add before and after labels and save one PNG or JPG. Free, with no uploads or watermark.';
+---
+<BaseLayout title={title} description={description} image="/desk/first.png">
+  <Nav/>
+  <main>
+    <ToolTrail title="Combine two images" />
+    <h1>Combine two images</h1>
+    <p class="lead">Put pictures side by side or stack them. Your photos stay on this device.</p>
+    <noscript>Enable JavaScript to combine pictures in your browser.</noscript>
+    <section id="studio" hidden aria-label="Image combiner">
+      <div class="toolbar">
+        <input type="file" multiple accept="image/jpeg,image/png,image/webp" hidden id="files" />
+        <button class="primary" id="choose">Choose two pictures</button>
+        <span id="limits">JPG, PNG or WebP · 20 MB each</span>
+        <button class="plain" id="clear" hidden>Clear</button>
+      </div>
+      <div class="board">
+        <div class="preview">
+          <div id="stage">
+            <canvas id="combined" role="img" aria-label="Combined preview"></canvas>
+            <p id="empty" hidden>Choose or drop two pictures here.</p>
+          </div>
+          <div class="meta">
+            <span id="source">Demo · What vanished?</span>
+            <span id="size"></span>
+          </div>
+        </div>
+        <div class="options">
+          <div class="modes" role="group" aria-label="View">
+            <button data-mode="across" aria-pressed="true"><svg viewBox="0 0 28 20" aria-hidden="true"><rect x="2" y="2" width="10" height="16" rx="2"/><rect x="16" y="2" width="10" height="16" rx="2"/></svg>Side by side</button>
+            <button data-mode="stack" aria-pressed="false"><svg viewBox="0 0 28 20" aria-hidden="true"><rect x="3" y="1" width="22" height="7" rx="2"/><rect x="3" y="12" width="22" height="7" rx="2"/></svg>Stack</button>
+            <button data-mode="diff" aria-pressed="false"><svg viewBox="0 0 28 20" aria-hidden="true"><circle cx="11" cy="9" r="7"/><path d="m16 14 6 5M8 9h6m-3-3v6"/></svg>Changes</button>
+          </div>
+          <div id="options">
+            <label><input id="labels" type="checkbox"/> Before and after labels</label>
+            <label><input id="gap" type="checkbox"/> White divider</label>
+          </div>
+          <div id="difference" hidden>
+            <label for="tolerance">Ignore changes up to <output id="amount" for="tolerance">0</output></label>
+            <input type="range" id="tolerance" min="0" max="255" value="0" />
+            <p>Gold marks changed pixels. Set to 0 for every difference.</p>
+          </div>
+          <p id="result" role="status"></p>
+          <p id="problem" role="alert"></p>
+          <div class="edits">
+            <button id="swap">Swap order</button>
+            <button id="first">Replace 1</button>
+            <button id="second">Replace 2</button>
+          </div>
+          <div class="save">
+            <select id="format" aria-label="File type"><option>PNG</option><option>JPG</option></select>
+            <button class="primary" id="save">Download PNG</button>
+          </div>
+        </div>
+      </div>
+      <button id="example" class="plain" hidden>Try Joe’s desk again</button>
+    </section>
+    <div class="guide">
+      <h2>How to put two pictures side by side</h2>
+      <ol>
+        <li>Choose two photos together, or select one and then add the second. On a computer, you can also drag files onto the preview.</li>
+        <li>Choose <strong>Side by side</strong> for a wide image or <strong>Stack</strong> for a tall one. Swap the order if needed. Labels sit outside the photos so they won’t cover your work.</li>
+        <li>Download a PNG for crisp screenshots or transparent backgrounds. JPG gives transparent areas a white background. On a phone, look in your browser’s downloads.</li>
+      </ol>
+      <details>
+        <summary>What if the photos are different sizes?</summary>
+        <p>Side by side, the taller photo shrinks to match the shorter one. Stacking matches widths instead. For example, a 1200 × 800 photo next to a 600 × 400 photo makes a 1200 × 400 image without labels or a divider. Neither photo is cropped.</p>
+        <p>Use still photos up to 20 MB and 24 million pixels each. Large combinations scale down to fit within 4096 pixels on each side and 8 million pixels total. Check the preview dimensions before saving.</p>
+      </details>
+      <details>
+        <summary>How can I compare two versions of a screenshot?</summary>
+        <p>Choose two pictures with the same width and height, then select <strong>Changes</strong>. I compare the red, green, blue and opacity values the browser decodes at each position. If any channel changes by more than the slider setting, that pixel turns gold.</p>
+        <p>The comparison uses the original dimensions, up to 4096 pixels per side and 8 million pixels. One small shift can light up every edge. Try <a href="/explore/#desk">moving Joe’s camera six pixels</a> or <a href="/spot-the-difference/">find five differences with Bill</a>.</p>
+      </details>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
+<script>
+  import '../lib/image-studio';
+</script>
+<style>
+ main{max-width:1050px;padding-bottom:60px}
+ h1{font-size:clamp(2.15rem,5.5vw,3.7rem);line-height:1.04;letter-spacing:-.052em;margin:22px 0 10px}
+ .lead{color:var(--text-muted);font-size:1.12rem;margin-bottom:26px}
+ #studio{padding:clamp(14px,2.6vw,26px);background:white;border:1px solid var(--border);border-radius:25px;box-shadow:0 8px 25px #14362c09}
+ #studio.drag{outline:3px dashed var(--accent)}
+ button,select{font:inherit;font-size:.95rem;font-weight:700;color:var(--accent);border:1px solid #b9ccc2;border-radius:12px;background:white;padding:9px 12px;cursor:pointer;min-height:44px;line-height:1.2}
+ button:hover,select:hover{border-color:var(--accent)}
+ button.primary{background:var(--accent);color:white;border-color:var(--accent);border-radius:30px;padding:12px 20px}
+ .primary:hover{background:var(--accent-hover)}
+ .plain{border:0;text-decoration:underline;text-underline-offset:3px}
+ button:disabled{opacity:.55;cursor:default}
+ .toolbar,.meta,.edits,.save,.modes{display:flex;align-items:center;gap:8px}
+ .toolbar{gap:15px;margin-bottom:18px;flex-wrap:wrap}
+ #clear{margin-left:auto}
+ #limits,.meta,#difference p{font-size:.88rem;color:var(--text-muted)}
+ .board{display:grid;grid-template-columns:minmax(0,1fr) 325px;gap:26px;align-items:start}
+ .preview{min-width:0}
+ #stage{display:grid;place-items:center;background-color:#f2f4ef;background-image:radial-gradient(#c5d0c8 1px,transparent 1px);background-size:11px 11px;border-radius:16px;overflow:hidden;height:clamp(270px,32vw,400px)}
+ #combined{width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}
+ .meta{justify-content:space-between;flex-wrap:wrap;margin:10px 2px 0;font-variant-numeric:tabular-nums}
+ .modes{align-items:stretch}
+ .modes button{flex:1;display:grid;justify-items:center;gap:6px;padding:12px 3px;font-size:.86rem;align-content:start}
+ svg{width:26px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+ [aria-pressed=true]{background:#def4e9;border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+ #options,#difference{margin:13px 0}
+ label{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;min-height:42px}
+ input{accent-color:var(--accent)}
+ input[type=checkbox]{width:20px;height:20px}
+ input[type=range]{width:100%;height:30px;display:block}
+ output{margin-left:auto}
+ #problem:not(:empty),#result:not(:empty){margin:12px 0;font-weight:650;line-height:1.45;font-size:.95rem}
+ #problem{color:#952f16}
+ .edits button{flex:1;font-size:.88rem;padding:8px 3px}
+ .save{border-top:1px solid var(--border);padding-top:16px;margin-top:16px}
+ .save button{flex:1;padding:12px 6px}
+ .guide{max-width:730px;margin:42px auto 0}
+ h2{letter-spacing:-.035em;font-size:1.65rem;line-height:1.2}
+ ol{padding-left:22px;margin:15px 0 22px}
+ li,.guide p{margin:10px 0;color:var(--text-muted)}
+ details{border-top:1px solid var(--border)}
+ summary{font-weight:700;cursor:pointer;padding:14px 0}
+ .guide a{color:var(--accent);text-underline-offset:3px}
+ @media(max-width:800px){
+   main{max-width:620px}
+   .board{grid-template-columns:minmax(0,1fr);gap:14px}
+   #stage{height:clamp(154px,46vw,255px)}
+   .toolbar{gap:5px 8px;margin-bottom:12px}
+   #limits{order:3;flex-basis:100%;font-size:.8rem;margin-left:4px}
+   .meta{font-size:.79rem;margin:6px 0 0}
+   #options:not([hidden]){display:flex;flex-wrap:wrap;gap:0 15px;margin:8px 0}
+   label{font-size:.9rem;min-height:36px}
+   h1{margin-top:15px}
+   .lead{font-size:1rem;margin-bottom:16px}
+   .modes button{font-size:.8rem}
+   .save{padding-top:12px;margin-top:12px}
+ }
+ @media(max-width:400px){main{padding-inline:14px}button.primary{font-size:.9rem;padding:12px}#clear{padding-inline:3px}}
+</style>
