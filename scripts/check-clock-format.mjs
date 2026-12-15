@@ -1,6 +1,24 @@
 import {strict as assert} from 'node:assert';
 import {clockMinutes,formats,convertSchedule,convertLine,plainText} from '../src/lib/clock-format.mjs';
 import {readFileSync} from 'node:fs';
+import {chartRows} from '../src/lib/clock-chart.mjs';
+import {createHash} from 'node:crypto';
+for(const invalid of [-1,60,2.5,'0',NaN,Infinity])assert.throws(()=>chartRows(invalid),RangeError);
+for(let minute=0;minute<60;minute++){
+  const rows=chartRows(minute);
+  assert.equal(rows.length,12);
+  for(const [hour,row] of rows.entries()){
+    const suffix=String(minute).padStart(2,'0');
+    assert.equal(row.clock,(hour||12)+':'+suffix);
+    assert.equal(row.am,String(hour).padStart(2,'0')+suffix);
+    assert.equal(row.pm,String(hour+12)+suffix);
+    assert(Math.abs(row.short*360-(30*hour+minute/2))<1e-10);
+    assert(Math.abs(row.long*360-6*minute)<1e-10);
+  }
+}
+assert.equal(createHash('sha256').update(readFileSync('dist/military-time-chart.png')).digest('hex'),
+  '1d7042efd67d2f19e3e3f161ec58693262bc431f500510b6cd472417d0a22d17');
+console.log('Checked 720 dial positions, 1,440 chart labels and the reviewed hourly image.');
 for(let m=0;m<1440;m++){
   const ref=new Date(Date.UTC(2026,0,1,0,m));
   const fmt=formats(m);

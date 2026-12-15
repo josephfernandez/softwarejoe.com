@@ -10,6 +10,7 @@ export const sitemapImages = new Map([
   ['/blog/ai-usage-statistics/', ['/ai-use-by-company-size.png','/ai-use-by-industry.png']],
   ['/blog/ai-adoption-business-tasks/', comparisons().map(row=>row.chart)],
   ['/time-zone-converter/', ['/pacific-eastern-india-time-chart.png','/working-hours-overlap-2027.png']],
+  ['/military-time-converter/', ['/military-time-chart.png']],
   ['/time-to-decimal/', ['/minutes-to-decimal-chart.png']],
   ['/markup-calculator/', ['/markup-vs-margin-chart.png']],
   ['/sql-join-visualizer/', ['/sql-joins-cheat-sheet.png']],

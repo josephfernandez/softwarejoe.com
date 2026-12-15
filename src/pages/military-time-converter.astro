@@ -8,7 +8,7 @@ import { formats } from '../lib/clock-format.mjs';
 import { dateScript } from '../lib/date-script.mjs';
 import '../styles/hours.css';
 const title = 'Military Time Converter & Printable 24-Hour Chart | Software Joe';
-const description = 'Convert military time to regular time or back. Paste a whole shift schedule, see which shifts end tomorrow and print a chart for any minute of the hour.';
+const description = 'Convert military time to regular time or paste a shift schedule. Pick any minute to save a chart with clock faces, or download the hourly PDF.';
 const calculator = await dateScript('clock-format-ui.mjs');
 ---
 <BaseLayout title={title} description={description} image="/og/military-time-converter.png">
@@ -17,7 +17,7 @@ const calculator = await dateScript('clock-format-ui.mjs');
     <header>
       <ToolTrail title="Military time converter" />
       <h1>Military time converter</h1>
-      <p>Convert a time or a whole schedule. Just looking one up? <a href="#chart">See the 24-hour chart</a>.</p>
+      <p>Convert a time or a whole schedule. <a href="#chart">Get the 24-hour chart</a>.</p>
     </header>
     <ToolLoading href="#chart">Look up a time</ToolLoading>
     <section id="convert" class="desk" aria-label="Convert between military and regular time" inert>
@@ -63,7 +63,16 @@ const calculator = await dateScript('clock-format-ui.mjs');
           <button id="print-chart">Print chart</button>
         </div>
       </div>
-      <p class="chart-tip">Read down the left for AM and the right for PM. <a href="/military-time-chart.pdf" download data-cta="clock_chart_pdf">Download the hourly chart (PDF)</a></p>
+      <div class="chart-links">
+        <a id="save-clock" href="/military-time-chart.png" download="military-time-chart.png">Save PNG</a>
+        <a href="/military-time-chart.pdf" download data-cta="clock_chart_pdf">Hourly PDF</a>
+      </div>
+      <p id="image-error" role="status"></p>
+      <details id="clock-faces">
+        <summary><span>Show clock faces</span><span>Show table</span></summary>
+        <img id="clock-image" src="/military-time-chart.png" width="1200" height="1920" loading="lazy" decoding="async"
+          alt="Military time chart with 12 clock faces, from midnight and noon to 11 AM and 11 PM."/>
+      </details>
       <table aria-label="Military time and regular time by hour">
         <thead>
           <tr><th scope="col">Military</th><th scope="col">AM</th><th scope="col">Military</th><th scope="col">PM</th></tr>
@@ -119,7 +128,22 @@ const calculator = await dateScript('clock-format-ui.mjs');
   .chart-top{justify-content:space-between}
   .chart-top h2{margin:0}
   #chart-minute{width:auto;margin:0}
-  .chart-tip,.key{margin:12px 0 18px}
+  #chart .key{margin:14px 0 18px}
+  .chart-links{display:flex;gap:16px;float:right;align-items:center}
+  .chart-links a,#clock-faces summary{display:inline-flex;align-items:center;min-height:46px;font-size:.96rem;font-weight:700;cursor:pointer;color:var(--accent);text-underline-offset:4px}
+  #clock-faces summary{list-style:none;text-decoration:underline;gap:6px}
+  #clock-faces summary::-webkit-details-marker{display:none}
+  #clock-faces:not([open]) summary span+span,#clock-faces[open] summary span:first-child{display:none}
+  #clock-image{width:min(100%,450px);height:auto;display:block;clear:both;margin:5px auto 0;border-radius:15px;box-shadow:0 3px 10px #0c302417}
+  #image-error:empty{display:none}
+  #image-error{clear:both;font-size:1rem;color:#8c351f}
+  @media screen{#clock-faces[open]~table{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+  @media(max-width:430px){
+    .chart-links{gap:12px}
+    .chart-links a,#clock-faces summary{font-size:.91rem}
+  }
+  @media(max-width:350px){.chart-links{float:none;gap:22px}}
+  #chart table{clear:both}
   table{width:100%;border-collapse:collapse;background:white;font-size:1.07rem}
   th,td{text-align:center;padding:10px 0;border-bottom:1px solid var(--border)}
   th{background:#e1eee6}
@@ -138,7 +162,7 @@ const calculator = await dateScript('clock-format-ui.mjs');
     table{font-size:clamp(.83rem,3.7vw,1rem)}
   }
   @media print{
-    #convert,.chart-tip,#adjust-chart,.hours header,.hours noscript{display:none!important}
+    #convert,.chart-links,#clock-faces,#image-error,#adjust-chart,.hours header,.hours noscript{display:none!important}
     #chart{margin:0}
     .chart-top h2{font-size:24pt;margin-bottom:14pt}
     .print-only{display:block}

@@ -210,6 +210,8 @@ const cases={
   'time zone meeting planner':'/time-zone-converter/',
   'military time converter':'/military-time-converter/',
   'military time chart':'/military-time-converter/#chart',
+  'military time chart png':'/military-time-converter/#chart',
+  'military clock faces':'/military-time-converter/#chart',
   '24 hour clock converter':'/military-time-converter/',
   'military time to regular time':'/military-time-converter/',
   'elapsed time':'/time-duration-calculator/',

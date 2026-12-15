@@ -82,6 +82,7 @@ export function searchDirectory(index, input) {
     ['business days in a month','/blog/how-many-hours-in-a-month/#how-many-business-days-are-in-a-month'],
     ['what is an ai','/blog/how-does-ai-work/'],
     ['time clock calculator','/time-card-calculator/'],
+    ['time clock conversion chart','/time-to-decimal/'],
     ['time card calculator','/time-card-calculator/'],
     ['how many hours did i work','/time-card-calculator/'],
     ['how many hours did i work today','/time-card-calculator/'],

@@ -1,3 +1,4 @@
+import { drawChart } from './clock-chart.mjs';
 import { convertSchedule, formats, plainText } from './clock-format.mjs';
 
 const el = id => document.getElementById(id);
@@ -76,14 +77,39 @@ copy.addEventListener('click', async () => {
     el('copy-status').textContent = 'Select and copy the text below.';
   }
 });
-el('chart-minute').addEventListener('change', e => {
-  const m = Number(e.target.value);
+const faces=el('clock-faces'), image=el('clock-image'), save=el('save-clock');
+const hourly=image.getAttribute('src'), description=image.alt;
+function updateChart(){
+  const m = Number(el('chart-minute').value);
   for (const cell of document.querySelectorAll('[data-hour]')) {
     const row = formats(Number(cell.dataset.hour) * 60 + m);
     cell.textContent = row[cell.dataset.format];
   }
-  event('chart');
-});
+  const label=String(m).padStart(2,'0');
+  el('image-error').textContent='';
+  try {
+    let url=hourly;
+    if(m){
+      const canvas=document.createElement('canvas');
+      drawChart(canvas,m);
+      url=canvas.toDataURL('image/png');
+      if(!url.startsWith('data:image/png'))throw new Error('Image unavailable');
+    }
+    image.alt=m?'Military time at '+m+' minutes past each hour. For example, 5:'+label+' PM is 17'+label+'.':description;
+    if(image.getAttribute('src')!==url)image.src=url;
+    save.href=url;
+    save.download='military-time-chart'+(m?'-'+label:'')+'.png';
+    save.hidden=faces.hidden=false;
+  } catch {
+    faces.open=false;
+    save.hidden=faces.hidden=true;
+    el('image-error').textContent='Image unavailable. You can still print the table or choose :00 for the hourly image.';
+  }
+}
+el('chart-minute').addEventListener('change',()=>{updateChart();event('chart')});
+window.addEventListener('pageshow',updateChart);
+save.addEventListener('click',()=>event('png'));
+faces.addEventListener('toggle',()=>{if(faces.open)event('faces')});
 el('print-chart').addEventListener('click', () => {event('print'); window.print();});
 show(input.value);
 el('convert').inert = false;
