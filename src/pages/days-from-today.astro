@@ -93,6 +93,13 @@ const description='Find the date 30, 60 or 90 days from today. Count days betwee
       <p><a href="/embed/days-from-today/" download="software-joe-date-calculator.html" data-cta="date_offline">Download the offline calculator (.html)</a>. Open it in your browser to count calendar and business days. It starts with today’s date each time you open it. <a href="/tools/#widgets">Browse all calculator widgets</a>.</p>
       <p id="share-error" hidden>Choose a valid start date and day count above to share this calculation.</p>
       <div id="sharing">
+        <div id="countdowns" hidden>
+          <strong>Open a countdown</strong>
+          <div class="actions">
+            <a id="calendar-until" href="/days-until-calculator/">Calendar date</a>
+            <a id="business-until" href="/days-until-calculator/">Business date</a>
+          </div>
+        </div>
         <div id="fixed" hidden>
           <label>Link with your start date and settings<input id="plan-url" type="text" readonly /></label>
           <button id="copy-plan">Copy link</button>
@@ -191,6 +198,9 @@ const description='Find the date 30, 60 or 90 days from today. Count days betwee
   #embed p{font-size:1rem;margin:12px 0}
   #embed :is(textarea,input){font-weight:450;margin-bottom:10px}
   #embed textarea{resize:vertical;font: .9rem/1.45 monospace;overflow-wrap:anywhere}
+  #countdowns{margin-bottom:14px}
+  #countdowns .actions{gap:0 18px;flex-wrap:wrap}
+  #countdowns a{display:inline-flex;align-items:center;min-height:44px}
   #embed #copy-status:empty{display:none}
   @media print{#embed{display:none}}
   .hours ul{padding-left:1.25rem;line-height:1.7}

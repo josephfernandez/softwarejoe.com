@@ -19,7 +19,7 @@ const deliveries=document.querySelectorAll('[data-delivery]');
 const span=byId('see-span');
 const campaign=new URLSearchParams(location.search).get('utm_campaign');
 let racing=false;
-let automatic=true;
+let automatic=true, displayedDay;
 let used=false;
 
 function lead(result){
@@ -70,6 +70,23 @@ function show(){
   byId('copy-status').textContent='';
   byId('race-status').textContent='';
   lead(result);
+  // Share a fixed finish date without carrying over the start date or work schedule.
+  const today=deviceDate();
+  displayedDay=today;
+  let available=false;
+  for(const [kind,target] of [['calendar',result.date],['business',result.business]]){
+    const link=byId(kind+'-until');
+    link.hidden=!target||target<=today||(kind==='business'&&target===result.date);
+    link.removeAttribute('href');
+    if(link.hidden)continue;
+    const same=result.date===result.business;
+    link.dataset.count=same?'both':kind;
+    const label=same?'Both counts':kind==='calendar'?'Calendar':'Business';
+    link.textContent=label+' · '+format(target)+' →';
+    link.href='/days-until-calculator/#until='+target;
+    available=true;
+  }
+  byId('countdowns').hidden=!available;
   if(result.error)return;
   const links=dateLinks(start.value,result.days,federal.checked);
   byId('plan-url').value=race.hidden?links.link:links.link.replace('#plan=','#race=');
@@ -119,12 +136,17 @@ function show(){
   return result;
 }
 
+for(const kind of ['calendar','business']){
+  const link=byId(kind+'-until');
+  link.onclick=()=>track('countdown_'+link.dataset.count);
+}
 function change(){
   if(show()&&!used){used=true;track('used')}
 }
 function rollover(){
-  if(automatic&&start.value!==deviceDate()){
-    start.value=deviceDate();
+  const current=deviceDate();
+  if(displayedDay!==current){
+    if(automatic)start.value=current;
     show();
   }
 }

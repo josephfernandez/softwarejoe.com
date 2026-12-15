@@ -68,6 +68,8 @@ runInNewContext(readFileSync('public/startup-example.js','utf8'),{
 assert.equal(sent.length,0);
 control('#launch-eight').onclick();
 assert.equal(control('#startup-balance').textContent,'$47.69 above break-even');
+assert.equal(control('#launch-plan').hidden,false);
+assert.match(control('#launch-countdown').href,/^\/days-until-calculator\/#until=\d{4}-\d{2}-\d{2}$/);
 delay.value='9';
 delay.input();
 assert.equal(control('#startup-balance').textContent,'$123.85 short of break-even');
@@ -81,6 +83,7 @@ for(let wait=0;wait<=52;wait++){
     const staff=count*(52-wait)*6/60*40;
     const expense=7500+12*(wait*150+(52-wait)*100)/52;
     const delta=staff+1800-expense;
+    assert.equal(control('#launch-plan').hidden,wait===0);
     const label=control('#startup-balance').textContent;
     const sign=label.includes('short')?-1:1;
     assert.equal(sign*Math.round(Number(label.replace(/[^0-9.]/g,''))*100),Math.round(delta*100));
@@ -181,6 +184,7 @@ for(const sheet of [1,2]){
   }
 }
 console.log('Startup proposal prices, cached totals, scope checks and workbook links passed.');
+assert(html.includes('id="launch-countdown" href="/days-until-calculator/"'));
 assert(html.includes('id="launch-weeks"')&&html.includes('href="/startup-break-even.xlsx"'));
 assert.equal(readFileSync('dist/startup-break-even.xlsx').subarray(0,2).toString(),'PK');
 console.log('5,353 startup launch dates and volumes, thresholds, example and workbook link passed.');

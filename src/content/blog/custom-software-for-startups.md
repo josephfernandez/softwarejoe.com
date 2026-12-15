@@ -101,6 +101,7 @@ With an immediate launch, the custom option costs $8,700 in year one. The existi
     <span id="startup-latest">At 20 orders a week, even an immediate launch falls short.</span>
   </div>
   <p id="order-threshold">With an immediate launch, it takes at least <b>34 orders a week</b> to cover the extra cost in year one.</p>
+  <p id="launch-plan"><span id="launch-start">Have a date in mind?</span> <a id="launch-countdown" href="/days-until-calculator/">Plan a launch countdown →</a></p>
   <div class="launch-presets" hidden>
     <button type="button" id="launch-eight">Try the 8-week example</button>
     <button type="button" id="launch-reset">Reset all</button>

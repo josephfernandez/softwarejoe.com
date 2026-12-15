@@ -19,6 +19,29 @@
     ].map(([id, label, max]) => ({field: get('startup-' + id), label, max}));
     const summary = example.querySelector('.startup-summary');
     const threshold = get('order-threshold');
+    const countdown = get('launch-countdown');
+    const calendarLabel = new Intl.DateTimeFormat('en-US', {
+        month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC'
+    });
+    // Use the reader's calendar date. A launch week is seven dates across clock changes.
+    function launchDate(start, weeks) {
+        return new Date(Date.UTC(start.getFullYear(), start.getMonth(), start.getDate() + weeks * 7));
+    }
+    function showLaunchDate(valid) {
+        if (!countdown) return;
+        const now = new Date();
+        const target = launchDate(now, delay.valueAsNumber);
+        const show = valid && delay.valueAsNumber > 0 && target.getUTCFullYear() <= 2200;
+        get('launch-plan').hidden = !show;
+        countdown.href = '/days-until-calculator/';
+        if (!show) {
+            get('launch-start').textContent = '';
+            return;
+        }
+        get('launch-start').textContent = 'If you start today, you’d launch on ' + calendarLabel.format(target) + '.';
+        countdown.href = '/days-until-calculator/#until=' + target.toISOString().slice(0, 10);
+        countdown.textContent = 'Open launch countdown →';
+    }
     function update() {
         const count = orders.valueAsNumber;
         const weeks = year - delay.valueAsNumber;
@@ -36,6 +59,7 @@
         });
         get('startup-error').textContent = error;
         summary.hidden = threshold.hidden = !!error;
+        showLaunchDate(!error);
         if (error) return;
         const [build, rate, current, newFee, minutes] = values;
         // Work in 1/(52 * 60) dollars so fee and minute prorations stay exact.
@@ -74,7 +98,10 @@
             latest.textContent = 'At ' + volume + ', even an immediate launch falls short.';
         } else {
             const wait = year - Math.ceil(build * unit / weekly);
-            latest.textContent = 'At ' + volume + ', ' + (wait ? 'launch within ' + wait + (wait === 1 ? ' week.' : ' weeks.') : 'only an immediate launch covers costs.');
+            const limit = calendarLabel.format(launchDate(new Date(), wait));
+            latest.textContent = wait ?
+                'To break even at ' + volume + ', launch within ' + wait + (wait === 1 ? ' week' : ' weeks') + ' (by ' + limit + ').' :
+                'At ' + volume + ', only an immediate launch covers costs.';
         }
     }
     const once = new Set();
@@ -108,6 +135,7 @@
         delay.value = '8';
         update();
     }
+    if (countdown) countdown.onclick = () => track('startup_countdown');
     get('launch-eight').onclick = () => {
         loadEightWeeks();
         track('startup_delay_sample');
@@ -121,6 +149,18 @@
     document.querySelector('[data-cta="startup_workbook"]').onclick = () => track('startup_workbook_requested');
     update();
     window.addEventListener('pageshow', update);
+    window.addEventListener('focus', update);
+    // A tab left open overnight should still show dates relative to today.
+    if (window.setInterval) {
+        let last = new Date().toDateString();
+        window.setInterval(() => {
+            const day = new Date().toDateString();
+            if (last !== day) {
+                last = day;
+                update();
+            }
+        }, 30000);
+    }
     example.querySelector('.startup-controls').hidden = false;
     example.querySelector('.launch-presets').hidden = false;
 })();
