@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gzipSync} from 'node:zlib';
-import {calendarFile,checkpoints,countTo,embedCode,nextDate,readTarget,squares} from '../src/lib/countdown.mjs';
+import {milestoneFile,milestones,readMilestone,suggestedGoal,calendarFile,checkpoints,countTo,embedCode,nextDate,readTarget,squares} from '../src/lib/countdown.mjs';
 
 const day=86400000;
 const iso=ms=>new Date(ms).toISOString().slice(0,10);
@@ -55,6 +55,42 @@ for(const start of ['1901-01-01','2000-02-28','2026-12-15','2027-03-14','2027-11
     tests++;
   }
 }
+assert.deepEqual(milestones(countTo('2027-04-10','2027-01-01'),100),[
+  {label:'Day 100',date:'2027-04-10',relative:'Today'},
+  {label:'100 days later',date:'2027-04-11',relative:'In 1 day'}
+]);
+for(const bad of ['0','-1','001','1.5',' 4','1e3','999999','4,1','1&start=today','']){
+  assert.equal(readMilestone('#since=2024-02-29,'+bad,today),null);
+}
+assert.equal(readMilestone('#since=2100-02-29,100',today),null);
+assert.equal(readMilestone('#since=2200-12-31,1',today),null);
+assert.equal(milestoneFile(countTo(today,today),0,0,now),null);
+let goals=0;
+for(let yr=1900;yr<=2100;yr++){
+  for(const md of ['01-01','02-28','03-01','12-31']){
+    const target=yr+'-'+md;
+    const result=countTo(today,target);
+    const next=suggestedGoal(result.days);
+    assert(next>result.days);
+    for(const goal of [1,2,7,30,100,365,366,1000,10000,next]){
+      const dates=milestones(result,goal);
+      const [y,m,d]=target.split('-').map(Number);
+      for(let index=0;index<2;index++){
+        const expected=iso(Date.UTC(y,m-1,d+goal-1+index));
+        const end=iso(Date.UTC(y,m-1,d+goal+index));
+        assert.equal(dates[index].date,expected);
+        if(md==='02-28'){
+          const file=milestoneFile(result,goal,index,now);
+          assert(file.includes('DTSTART;VALUE=DATE:'+compact(expected)+'\r\nDTEND;VALUE=DATE:'+compact(end)));
+          assert(file.split('\r\n').every(line=>Buffer.byteLength(line)<=75));
+        }
+      }
+      assert.deepEqual(readMilestone('#since='+target+','+goal,today),{target,goal:String(goal)});
+      goals++;
+    }
+  }
+}
+console.log(goals+' milestone pairs and both counting conventions verified.');
 const read=path=>readFileSync('dist/'+path,'utf8');
 const frame=read('embed/countdown/index.html');
 assert(frame.includes('noindex')&&frame.includes('no-referrer'));

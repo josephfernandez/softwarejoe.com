@@ -1,5 +1,5 @@
 import {deviceDate} from './date-offset.mjs';
-import {countTo,readTarget,nextDate,squares,checkpoints,longDate,embedCode,calendarFile} from './countdown.mjs';
+import {suggestedGoal,milestones,milestoneFile,readMilestone,countTo,readTarget,nextDate,squares,checkpoints,longDate,embedCode,calendarFile} from './countdown.mjs';
 
 const get=id=>document.getElementById(id);
 const field=get('target'),output=get('count-output');
@@ -8,6 +8,52 @@ const short=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZon
 const month=new Intl.DateTimeFormat('en-US',{month:'short',timeZone:'UTC'});
 const presets=[...document.querySelectorAll('[data-date]')];
 let day,active,used=false;
+
+const goal=get('goal');
+const rows=[...document.querySelectorAll('.goal-row')];
+let custom=false,suggestedFor;
+function drawGoal(){
+  const visible=active.direction!=='until'||custom;
+  get('milestone').hidden=!visible;
+  get('year-start').setAttribute('aria-pressed',String(active.target===day.slice(0,4)+'-01-01'));
+  document.querySelector('main h1').textContent=active.direction==='since'?'Days since calculator':'Days until calculator';
+  get('share').textContent=visible?'Copy day counter link':'Copy countdown link';
+  get('embed-title').textContent=visible?'Embed the day count only':'Put this countdown on your website';
+  if(!visible)return;
+  if(!custom&&suggestedFor!==active.target){
+    goal.value=String(suggestedGoal(active.days));
+    suggestedFor=active.target;
+  }
+  const dates=milestones(active,goal.value);
+  goal.setAttribute('aria-invalid',String(!dates));
+  get('goal-error').textContent=dates?'':'Enter a whole number from 1 to '+Math.floor((Date.parse('2200-12-31')-Date.parse(active.target))/86400000).toLocaleString('en-US')+'.';
+  get('goal-dates').hidden=!dates;
+  get('share').disabled=!dates;
+  if(!dates)return;
+  get('link').value=active.url.split('#')[0]+'#since='+active.target+','+goal.value;
+  dates.forEach(({date,label,relative},i)=>{
+    const time=rows[i].querySelector('time');
+    rows[i].querySelector('strong').textContent=label+' · '+relative;
+    time.dateTime=date;
+    time.textContent=longDate(date);
+    rows[i].querySelector('button').setAttribute('aria-label','Save '+label+' on '+longDate(date)+' to calendar');
+  });
+}
+
+function download(file,name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([file],{type:'text/calendar;charset=utf-8'}));
+  a.download=name+'.ics';
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+}
+rows.forEach((row,i)=>row.querySelector('button').onclick=()=>{
+  refresh();
+  if(!active||get('milestone').hidden)return;
+  const file=milestoneFile(active,goal.value,i);
+  if(!file)return;
+  download(file,'milestone-'+row.querySelector('time').dateTime);
+  track(i?'elapsed_save':'day_one_save');
+});
 
 function draw(){
   day=deviceDate();
@@ -20,7 +66,7 @@ function draw(){
   get('sheet').hidden=!result;
   get('date-error').textContent=result?'':'Choose a valid date from 1900 through 2200.';
   for(const button of presets)button.setAttribute('aria-pressed',String(nextDate(day,button.dataset.date)===field.value));
-  if(!result)return;
+  if(!result){get('year-start').setAttribute('aria-pressed','false');return;}
   const {target,direction,days}=result;
   get('headline').textContent=result.headline;
   get('when').textContent=result.label;
@@ -28,6 +74,8 @@ function draw(){
   get('month').textContent=month.format(new Date(target));
   get('number').textContent=String(+target.slice(8));
   get('link').value=result.url;
+  get('share').disabled=false;
+  drawGoal();
   get('snippet').value=embedCode(result);
   get('preview').href=result.frame;
   get('print').hidden=direction!=='until';
@@ -59,27 +107,52 @@ function draw(){
 }
 function load(){
   const today=deviceDate();
-  const target=readTarget(location.hash,today);
-  const invalid=location.hash.startsWith('#until=')&&!target;
+  const saved=readMilestone(location.hash,today);
+  const target=saved?.target||readTarget(location.hash,today)||(location.hash==='#since'?today.slice(0,4)+'-01-01':null);
+  const invalid=/^#(until|since)=/.test(location.hash)&&!target;
+  suggestedFor=null;
+  custom=!!saved;
+  if(saved)goal.value=saved.goal;
   field.value=target||(invalid?'':nextDate(today,'01-01'));
   draw();
-  if(invalid)get('date-error').textContent='This countdown link has an invalid date. Pick another date above.';
-  if(target)track(new URLSearchParams(location.search).get('via')==='widget'?'widget_visit':'link_open');
+  if(invalid)get('date-error').textContent='This link has an invalid date or milestone. Pick another date above.';
+  if(saved){
+    if(!get('tool').hidden){
+      get('since').scrollIntoView();
+      field.focus({preventScroll:true});
+    }
+    track('milestone_open');
+  }
+  else if(location.hash==='#since')track('since');
+  else if(target)track(new URLSearchParams(location.search).get('via')==='widget'?'widget_visit':'link_open');
 }
 function update(){
   draw();
   if(active){
-    history.replaceState(history.state,'','#until='+active.target);
+    const hash=new URL(get('link').value).hash;
+    history.replaceState(history.state,'',hash);
     if(!used){used=true;track('used')}
-  }else if(location.hash.startsWith('#until=')){
+  }else if(/^#(until|since)/.test(location.hash)){
     history.replaceState(history.state,'',location.pathname+location.search);
   }
 }
 function refresh(){
   if(day!==deviceDate())draw();
 }
-field.oninput=update;
+field.oninput=()=>{
+  if(field.value>deviceDate())custom=false;
+  update();
+};
+goal.oninput=()=>{custom=true;suggestedFor=null;update()};
+get('year-start').onclick=()=>{
+  suggestedFor=null;
+  custom=false;
+  field.value=deviceDate().slice(0,4)+'-01-01';
+  update();
+  track('since');
+};
 for(const button of presets)button.onclick=()=>{
+  custom=false;
   field.value=nextDate(deviceDate(),button.dataset.date);
   update();
 };
@@ -90,8 +163,8 @@ for(const [button,id,message] of [['share','link','status'],['embed-copy','snipp
     const input=get(id),value=input.value;
     try{
       await navigator.clipboard.writeText(value);
-      track(id==='link'?'copied':'widget_copy');
-      if(input.value===value&&active)get(message).textContent=id==='link'?'Countdown link copied.':'Embed code copied.';
+      track(id==='link'?(value.includes('#since=')?'milestone_copy':'copied'):'widget_copy');
+      if(input.value===value&&active)get(message).textContent=id==='link'?'Link copied.':'Embed code copied.';
     }catch{
       if(input.value!==value||!active)return;
       if(id==='link')get('manual').hidden=false;
@@ -109,13 +182,10 @@ for(const id of ['single','bundle'])get(id).onclick=()=>{
   if(!active)return;
   const file=calendarFile(active,id==='bundle');
   if(!file)return;
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([file],{type:'text/calendar;charset=utf-8'}));
-  a.download='countdown-'+active.target+(id==='bundle'?'-checkpoints':'')+'.ics';
-  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+  download(file,'countdown-'+active.target+(id==='bundle'?'-checkpoints':''));
   track(id);
 };
-window.addEventListener('hashchange',()=>{if(!location.hash||location.hash.startsWith('#until='))load()});
+window.addEventListener('hashchange',()=>{if(!location.hash||/^#(until=|since(?:=|$))/.test(location.hash))load()});
 window.addEventListener('pageshow',refresh);
 window.addEventListener('beforeprint',refresh);
 document.addEventListener('visibilitychange',refresh);

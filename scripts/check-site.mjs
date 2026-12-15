@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {readMilestone} from '../src/lib/countdown.mjs';
 import {readPlan} from '../src/lib/date-links.mjs';
 import {fromDateLink} from '../src/lib/invoice-dates.mjs';
 import {eventPath,readEvent} from '../src/lib/event-time.mjs';
@@ -94,6 +95,7 @@ for (const file of fs.readdirSync('dist', {recursive:true}).filter(x=>x.endsWith
     assert(fs.existsSync(path.join('dist',file)),'missing link '+target+' from '+url);
     if(target.pathname===eventPath) assert(readEvent(target.hash),'invalid event time link from '+url);
     else if(target.pathname==='/days-from-today/'&&target.hash.startsWith('#plan=')) assert(readPlan(target.hash),'invalid date plan '+target);
+    else if(target.pathname==='/days-until-calculator/'&&target.hash.startsWith('#since=')) assert(readMilestone(target.hash),'invalid milestone '+target);
     else if(target.pathname==='/invoice-generator/'&&target.hash.startsWith('#net=')) assert(fromDateLink(target.hash),'invalid invoice term '+target);
     else if(target.hash) assert(read(file).includes('id="'+target.hash.slice(1)+'"'),'broken fragment '+target+' from '+url);
     edges.push(target.pathname);

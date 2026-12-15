@@ -56,6 +56,37 @@ export function calendarFile(result,all,now=new Date()){
   }).join('');
 }
 
+// Day one includes the start date. Elapsed days count each midnight after it.
+export function suggestedGoal(days){
+  return [7,30,60,90,100,365,500].find(n=>n>days)||1000*(1+Math.floor(days/1000));
+}
+
+export function milestones(result,goal){
+  if(!/^[1-9]\d{0,5}$/.test(String(goal)))return null;
+  const n=Number(goal);
+  const dates=[earlier(result.target,1-n),earlier(result.target,-n)];
+  if(dates[1]>'2200-12-31')return null;
+  return dates.map((date,index)=>{
+    const label=index?units(n,'day')+' later':'Day '+number(n);
+    const delta=(Date.parse(date)-Date.parse(result.today))/day;
+    return {date,label,relative:delta===0?'Today':delta<0?units(-delta,'day')+' ago':'In '+units(delta,'day')};
+  });
+}
+
+export function readMilestone(hash,today){
+  const match=/^#since=(\d{4}-\d\d-\d\d),([1-9]\d{0,5})$/.exec(hash);
+  const result=match&&countTo(today??match[1],match[1]);
+  return result&&milestones(result,match[2])?{target:result.target,goal:match[2]}:null;
+}
+
+export function milestoneFile(result,goal,index,now=new Date()){
+  const row=milestones(result,goal)?.[index];
+  if(!row)return null;
+  return allDayFile(row.date,'since-'+result.target+'-'+goal+'-'+index,
+    row.label.replaceAll(',','')+' (start '+result.target+')',
+    index?'Start date counts as day zero.':'Start date counts as day one.',now);
+}
+
 export function embedCode(result){
   return '<iframe src="'+result.frame+'" title="Day count for '+result.target+'" width="100%" height="220" style="border:0" loading="lazy" referrerpolicy="no-referrer"></iframe>';
 }

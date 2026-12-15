@@ -8,16 +8,16 @@ import '../styles/hours.css';
 
 const calculator=await dateScript('countdown-ui.mjs');
 const heading='Days until calculator';
-const title='Days Until Calculator | Live Countdown & Printable Tracker';
-const description='How many days until your date? See weeks, nights and weekdays left, share a live countdown, print a tracker or save the dates to your calendar.';
+const title='Days Until & Days Since Calculator | Live Day Counter';
+const description='Count days until or since a date. Share a live countdown, print a tracker or see when you’ll hit day 100 and save the milestone to your calendar.';
 ---
 <BaseLayout title={title} description={description} image="/og/days-until.png">
   <Nav/>
   <main class="hours">
-    <header>
+    <header id="since">
       <ToolTrail title={heading}/>
       <h1>{heading}</h1>
-      <p>Pick a date to count down to it or see how many days have passed.</p>
+      <p>Pick a date to count down or see how many days have passed.</p>
     </header>
     <noscript>Turn on JavaScript for the live count. You can also use the worked example below.</noscript>
     <section id="tool" hidden aria-label="Event countdown">
@@ -26,6 +26,7 @@ const description='How many days until your date? See weeks, nights and weekdays
         <div class="presets">
           <button data-date="01-01">New Year’s Day</button>
           <button data-date="12-25">Christmas</button>
+          <button id="year-start">Since Jan 1</button>
         </div>
       </div>
       <p id="date-error" class="warning" role="alert"></p>
@@ -38,11 +39,25 @@ const description='How many days until your date? See weeks, nights and weekdays
           </div>
           <div class="leaf" aria-hidden="true"><span id="month"></span><b id="number"></b></div>
         </div>
+        <section id="milestone" hidden aria-labelledby="goal-title">
+          <div class="goal-line">
+            <h2 id="goal-title">Your milestone</h2>
+            <label>Days<input id="goal" type="text" inputmode="numeric" autocomplete="off" maxlength="6" aria-describedby="goal-error"/></label>
+          </div>
+          <p id="goal-error" class="warning" role="alert"></p>
+          <div id="goal-dates" aria-live="polite" aria-atomic="true">
+            {['first','elapsed'].map(id=><div class="goal-row">
+              <div><strong></strong><time></time></div>
+              <button type="button" id={'save-'+id}>Save ↓</button>
+            </div>)}
+          </div>
+          <p class="fine">Count the start as day one for the first date or day zero for the second. Save downloads one calendar event (.ics).</p>
+        </section>
         <div class="actions">
           <button id="share" class="primary">Copy countdown link</button>
           <button id="print">Print tracker</button>
         </div>
-        <label id="manual" hidden>Countdown link<input id="link" type="text" readonly/></label>
+        <label id="manual" hidden>Day counter link<input id="link" type="text" readonly/></label>
         <p id="status" role="status"></p>
         <p class="fine"><span id="today-label"></span> Your link keeps the event date. Each viewer’s count changes at local midnight.</p>
         <details id="calendar">
@@ -55,7 +70,7 @@ const description='How many days until your date? See weeks, nights and weekdays
           <p class="fine">Open the .ics file in your calendar to add all-day events. The full set includes the event day. No alerts are set in the file.</p>
         </details>
         <details>
-          <summary>Put this countdown on your website</summary>
+          <summary id="embed-title">Put this countdown on your website</summary>
           <p class="fine">Copy the HTML into your page. Each visitor sees the count for their local date. The widget has no tracking script.</p>
           <label>Embed code<textarea id="snippet" rows="4" readonly></textarea></label>
           <div class="actions"><button id="embed-copy">Copy code</button><a id="preview" target="_blank" rel="noopener noreferrer">Preview widget ↗</a></div>
@@ -68,6 +83,10 @@ const description='How many days until your date? See weeks, nights and weekdays
       <h2>How many days until a date?</h2>
       <p>Count tomorrow as day one and stop on the event date. For example, on December 15 there are <strong>17 days until January 1</strong>. That’s 16 days left in December plus one in January, or two weeks and three days.</p>
       <p>If your trip starts tomorrow, you have one night left. When you wake up on departure day, the count is zero. The next day, the calculator shows one day since you left.</p>
+      <h2>How many days since a date?</h2>
+      <p>Enter the date you started or try <a href="#since">days since January 1</a>. The counter starts at zero. Each midnight adds a day. The link keeps your start date and milestone so you can bookmark the count and come back tomorrow.</p>
+      <h3>Is day 100 the same as 100 days later?</h3>
+      <p>Imagine you opened a shop on January 1, 2026. If opening day is day one, your <strong>100th day is April 10</strong>. Wait for 100 days to pass and you’ll reach <strong>April 11</strong>. <a href="#since=2026-01-01,100">Try the shop’s first 100 days</a> or enter your own start date and milestone.</p>
       <h2>Why does the day count change at midnight?</h2>
       <p>I count changes of date. At 11 p.m. on Friday, Saturday is still one day away on the calendar. For the exact number of hours, including a clock change, use the <a href="/time-duration-calculator/">time duration calculator</a>.</p>
       <p>Weekdays count Mondays through Fridays after the earlier date through the later one. They include holidays. For a work deadline, <a href="/business-days-calculator/">choose your working days and closures</a>.</p>
@@ -88,7 +107,7 @@ const description='How many days until your date? See weeks, nights and weekdays
 <style>
   .hours{max-width:786px}
   h1{font-size:clamp(1.9rem,6vw,3.3rem);letter-spacing:-.055em;line-height:1.08;margin:13px 0 10px}
-  header{padding-bottom:20px}
+  header{padding-bottom:20px;scroll-margin-top:76px}
   .choose,.presets{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
   .choose label{flex:1;min-width:min(200px,100%)}
   .presets{gap:8px}
@@ -104,6 +123,14 @@ const description='How many days until your date? See weeks, nights and weekdays
   .leaf span{display:block;background:#ff9269;padding:.48em 0 .16em;line-height:1.15;text-transform:uppercase;font-size:.4em;letter-spacing:.07em;border-radius:.52em .52em 0 0}
   .leaf b{display:block;line-height:1.28}
   .fine,#status,#embed-status{font-size:.94rem;line-height:1.5;margin:12px 0}
+  #milestone{margin-bottom:20px}
+  .goal-line,.goal-line label,.goal-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .goal-line{flex-wrap:wrap;margin-bottom:10px}
+  #goal-title{font-size:1.27rem;margin:0}
+  #goal{width:6.3rem;margin:0}
+  .goal-row{border-top:1px solid var(--border);padding:10px 0;line-height:1.4}
+  .goal-row time{display:block;font-size:.96rem;color:var(--text-muted)}
+  .goal-row button{flex:none;padding-inline:14px}
   #status:empty,#embed-status:empty,#sheet{display:none}
   details{border-bottom:1px solid var(--border);padding:4px 0}
   details[open]{padding-bottom:16px}
@@ -115,7 +142,12 @@ const description='How many days until your date? See weeks, nights and weekdays
   textarea{display:block;width:100%;padding:9px;border:1px solid #819b8f;background:white;color:var(--text);border-radius:10px;resize:vertical;margin:4px 0 12px}
   @media(max-width:530px){
     .presets{width:100%}
-    .presets button{flex:auto;min-height:44px;padding:6px}
+    .presets button{flex:auto;min-height:44px;padding:6px;font-size:.9rem}
+    .presets{gap:5px}
+    #goal-title{font-size:1.08rem}
+    #goal{width:5.3rem;padding:6px}
+    .goal-row strong{font-size:.96rem;text-wrap:balance}
+    .goal-line label{gap:5px}
     .actions{gap:9px}
     .actions button{padding-inline:12px;flex:auto;font-size:.95rem}
     .answer{margin-top:14px;padding:20px 16px}
@@ -123,7 +155,7 @@ const description='How many days until your date? See weeks, nights and weekdays
     #headline{font-size:clamp(1.6rem,7.5vw,2rem)}
     .notes{margin-top:20px}
   }
-  @media(max-width:355px){#moments{font-size:.9rem}.actions button{padding-inline:8px;font-size:.86rem}.leaf{font-size:1.65rem}}
+  @media(max-width:355px){.presets button{font-size:.8rem;padding:4px}#moments{font-size:.9rem}.actions button{padding-inline:8px;font-size:.86rem}.leaf{font-size:1.65rem}}
   @media print{
     .hours:has(#sheet:not([hidden])) :is(header,#tool){display:none}
     #sheet:not([hidden]){display:block}
