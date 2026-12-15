@@ -144,6 +144,8 @@ const cases={
   'google workspace business starter':'/google-workspace-pricing/',
   'event time announcer':'/time-zone-converter/#event-time',
   'time zone widget':'/time-zone-converter/#event-time',
+  'image subtraction':'/how-image-comparison-works/',
+  'how image comparison works':'/how-image-comparison-works/',
   'workspace video':'/google-workspace-annual-vs-flexible/',
   'annual vs flexible':'/google-workspace-annual-vs-flexible/',
   'google workspace cost per user':'/google-workspace-pricing/',

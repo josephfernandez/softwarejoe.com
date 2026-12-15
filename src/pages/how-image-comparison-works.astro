@@ -1,0 +1,45 @@
+---
+import Watch from '../components/Watch.astro';
+import {deskVideo as film} from '../lib/desk-video.mjs';
+---
+<Watch film={film} heading="How does code spot the difference?" label={film.title}
+  format="Joe &amp; Bill · Image comparison · 1:32" prefix="desk_video">
+  <section>
+    <div>
+      <h2>Think you caught Bill?</h2>
+      <p>Switch between the pictures, then reveal what my code found.</p>
+    </div>
+    <a class="play" href="/explore/#desk" data-watch-action="try">Try the three rounds →</a>
+  </section>
+  <details id="equivalent">
+    <summary>Read the story and check the math</summary>
+    <p><strong>0:00 · What disappeared?</strong> Bill gives you a few seconds to memorize my desk. The keyboard, mug and phone are still there in the second picture. The plate is empty. Bill insists he wore gloves.</p>
+    <p><strong>0:16 · Image subtraction.</strong> I compare the red, green and blue values at the same position in both pictures. For each color I subtract one value from the other and keep its distance from zero. A pixel on the desk has 200 red in both pictures, so the red difference is zero. Where all three differences are zero, the result is black.</p>
+    <p>On a pink sprinkle, the red value goes from 240 to 80. That leaves 160. In the <a href="/desk/first.png">first picture</a> and <a href="/desk/second.png">second picture</a>, try pixel (547, 63), counting from zero at the top left. Its color goes from (240, 111, 153) to (80, 102, 122). The difference is (160, 9, 31).</p>
+    <p><strong>1:00 · The camera slips.</strong> A small bump lights up the edges of the keyboard and the mug. The code can tell that a pixel changed. It takes more information to know why.</p>
+    <p><strong>1:08 · The pencil moves.</strong> Two outlines show where the pencil sat and where it ended up. To tell it moved right, check the pictures in order. As for the donut, Bill is covered in sprinkles. He says he was framed.</p>
+  </details>
+  <details>
+    <summary>Move the camera yourself</summary>
+    <p>I ran two tests on the same 640 × 640 desk. Removing just the donut changed <strong>10,772 pixels</strong>. Leaving everything in place and shifting the view six pixels right changed <strong>184,055</strong>. I counted any change to red, green or blue and ignored the six columns without a matching view.</p>
+    <p>Open the saved HTML file in a browser. Slide back to zero, then let Bill take the donut. The pictures and code are inside the file, so you can repeat the experiment offline.</p>
+    <a href="/desk-lab.html" download="Joe-and-Bill-camera.html" data-watch-action="lab">Download the camera experiment (HTML)</a>
+    <p>Have your own pictures? <a href="/combine-images/" data-watch-action="compare">Compare two images</a> using the Changes option.</p>
+  </details>
+  <p class="credit">By <a href="/about/">Joe Fernandez</a> · Synthetic narration · <a href="https://www.youtube.com/watch?v=m_L4s0bJjEg" data-watch-action="youtube">Watch on YouTube ↗</a></p>
+</Watch>
+<style>
+  section{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;border-top:1px solid #c8d6ce;padding:20px 0}
+  h2{font-size:1.2rem;letter-spacing:-.03em;line-height:1.25}
+  p{margin:5px 0 0}
+  a,summary{color:var(--accent);font-weight:700;cursor:pointer;text-underline-offset:4px}
+  .play{display:inline-block;background:#103c32;border-radius:40px;color:white;padding:12px 18px;text-decoration:none}
+  .play:hover,summary:hover{text-decoration:underline}
+  details{border-top:1px solid #c8d6ce}
+  details[open]{padding-bottom:14px}
+  details p{max-width:68ch;margin:0 0 14px;line-height:1.65}
+  details>a{display:inline-block;padding:10px 0 16px}
+  summary{padding:14px 0}
+  .credit{font-size:.93rem;color:var(--text-muted);padding:14px 0;border-top:1px solid #c8d6ce}
+  :focus-visible{outline:3px solid #2266a4;outline-offset:3px}
+</style>

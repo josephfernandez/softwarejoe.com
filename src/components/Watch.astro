@@ -1,0 +1,113 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import type {billingVideo} from '../lib/workspace-video.mjs';
+interface Props {
+  film:typeof billingVideo;
+  heading:string;
+  label:string;
+  format:string;
+  prefix:string;
+}
+const {film,heading,label,format,prefix}=Astro.props;
+const stamp=(start:number)=>Math.floor(start/60)+':'+String(start%60).padStart(2,'0');
+const absolute=(path:string)=>new URL(path,Astro.site).href;
+const video={
+  '@context':'https://schema.org','@type':'VideoObject',name:film.title,
+  description:film.description,thumbnailUrl:absolute(film.poster),uploadDate:film.published,
+  duration:'PT'+film.duration+'S',contentUrl:absolute(film.file),url:absolute(film.path),
+  inLanguage:'en-US',author:{'@type':'Person',name:'Joe Fernandez',url:absolute('/about/')},
+  hasPart:film.chapters.map(({start,label},i)=>({
+    '@type':'Clip',name:label,startOffset:start,endOffset:film.chapters[i+1]?.start??film.duration,
+    url:absolute(film.path+'?t='+start)
+  }))
+};
+---
+<BaseLayout title={film.title+' | Software Joe'} description={film.description} image={film.poster}>
+  <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify(video)} />
+  <Nav/>
+  <main>
+    <p class="format">{format}</p>
+    <h1>{heading}</h1>
+    <video width="1280" height="720" controls playsinline preload="metadata" poster={film.poster}
+      src={film.file} aria-label={label} data-events={prefix} aria-describedby="equivalent">
+      <track kind="captions" srclang="en" label="English" src={film.captions}/>
+      <a href={film.file}>Download the MP4</a>
+    </video>
+    <div class="chapters" aria-label="Video chapters" role="group" hidden>
+      {film.chapters.map(({start,label})=><a href={film.path+'?t='+start} data-second={start}><span>{stamp(start)}</span> {label}</a>)}
+    </div>
+    <slot/>
+  </main>
+  <Footer/>
+</BaseLayout>
+<script>
+  const player=document.querySelector('main video') as HTMLVideoElement;
+  const chapters=document.querySelector('.chapters') as HTMLElement;
+  const sent=new Set<string>();
+  function count(action:string){
+    if(sent.has(action))return;
+    sent.add(action);
+    (window as any).gtag?.('event',player.dataset.events+'_'+action);
+  }
+  player.addEventListener('playing',()=>count('play'));
+  player.addEventListener('ended',()=>count('end'));
+  document.querySelectorAll('.examples a, [data-watch-action]').forEach(a=>a.addEventListener('click',()=>count(a.getAttribute('data-watch-action')||'try')));
+  const time=new URLSearchParams(location.search).get('t');
+  // Some browsers discard an early seek while loading the first frame.
+  const start=Number(time);
+  let selected=false;
+  function openChapter(){
+    if(selected||start<=0||start>=player.duration||player.currentTime>=0.1)return;
+    // WebKit can report a completed initial seek while still on frame zero.
+    player.addEventListener('seeked',()=>{
+      if(!selected&&player.paused&&player.currentTime<0.1)player.currentTime=start;
+    },{once:true});
+    player.currentTime=start;
+  }
+  if(time && /^\d+$/.test(time)&&start>0){
+    if(player.readyState>=2)openChapter();
+    else{
+      player.preload='auto';
+      player.addEventListener('loadeddata',openChapter,{once:true});
+    }
+  }
+  chapters.hidden=false;
+  chapters.querySelectorAll('a').forEach(button=>button.onclick=e=>{
+    if(e.metaKey||e.altKey||e.ctrlKey||e.shiftKey||e.button!==0)return;
+    e.preventDefault();
+    const url=new URL(location.href);
+    url.searchParams.set('t',button.dataset.second!);
+    history.replaceState(history.state,'',url);
+    selected=true;
+    player.removeEventListener('loadeddata',openChapter);
+    player.currentTime=Number(button.dataset.second);
+    player.play().catch(()=>player.focus());
+    count('chapter');
+  });
+</script>
+<style>
+  main{max-width:870px;margin:0 auto;padding:25px 20px 32px;color:var(--text);line-height:1.5}
+  .format{font-size:.94rem;color:var(--text-muted);margin:0}
+  h1{font-size:clamp(1.8rem,4vw,2.48rem);letter-spacing:-.05em;margin:6px 0 18px;line-height:1.12}
+  video{display:block;width:100%;height:auto;aspect-ratio:16/9;border:1px solid #ccd7cd;border-radius:14px;background:#fffaf0}
+  .chapters:not([hidden]){display:flex;flex-wrap:wrap;align-items:center}
+  .chapters{gap:0 26px;margin:6px 0}
+  @media(max-width:720px){
+    .chapters:not([hidden]):has(a:nth-child(4)){display:grid;grid-template-columns:1fr 1fr;gap:0 6px}
+  }
+  a{font:inherit;font-weight:700;color:#10614e;cursor:pointer}
+  .chapters a{display:block;min-height:44px;padding:10px 0;text-decoration:none}
+  .chapters a:hover{text-decoration:underline}
+  span{font-variant-numeric:tabular-nums;color:var(--text-muted);font-weight:500;margin-right:3px}
+  :focus-visible{outline:3px solid #2266a4;outline-offset:3px}
+  @media(max-width:570px){
+    main{padding:20px 14px}.chapters{gap:0 15px;font-size:.91rem}
+    .format{font-size:.84rem}
+    .chapters:not([hidden]){align-items:start}
+    .chapters:not([hidden]){display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+    .chapters a{font-size:clamp(.76rem,3.5vw,1rem);padding:6px 0}
+    .chapters span{display:block;font-size:.87rem}
+  }
+</style>

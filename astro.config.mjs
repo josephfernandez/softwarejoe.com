@@ -1,5 +1,7 @@
 // @ts-check
-import { billingVideo as film } from './src/lib/workspace-video.mjs';
+import { billingVideo } from './src/lib/workspace-video.mjs';
+import { deskVideo } from './src/lib/desk-video.mjs';
+const videos = new Map([billingVideo,deskVideo].map(film=>[film.path,film]));
 import { sitemapImages } from './scripts/sitemap-images.mjs';
 import { guideStyles } from './scripts/guide-styles.mjs';
 import { defineConfig } from 'astro/config';
@@ -39,7 +41,7 @@ const changed = new Map([
   ['/sql-practice/', '2026-12-13'],
   ['/sql-join-visualizer/', '2026-12-13'],
   ['/markup-calculator/', '2026-12-14'],
-  [film.path, film.published.slice(0,10)],
+  ...Array.from(videos.values(),film=>[film.path,film.published.slice(0,10)]),
   ['/google-workspace-pricing/', '2026-12-14'],
   ['/ebay-fee-calculator/', '2026-12-14'],
   ['/quote-automation/', '2026-12-12'],
@@ -101,9 +103,10 @@ export default defineConfig({
         const path = new URL(entry.url).pathname;
         const lastmod = changed.get(path);
         const images = sitemapImages.get(path);
+        const film = videos.get(path);
         return {
           ...entry,
-          ...(path===film.path ? {video:[{
+          ...(film ? {video:[{
             title:film.title, description:film.description, duration:film.duration,
             publication_date:film.published, thumbnail_loc:new URL(film.poster,entry.url).href,
             content_loc:new URL(film.file,entry.url).href
@@ -113,7 +116,7 @@ export default defineConfig({
         };
       },
       // Exclude noindex pages (thank-you, etc.) from the sitemap.
-      filter: (page) => !/^\/(?:embed\/|(?:hi|thanks|404)\/?$)/.test(new URL(page).pathname),
+      filter: (page) => !/^\/(?:desk-lab\.html$|embed\/|(?:hi|thanks|404)\/?$)/.test(new URL(page).pathname),
     }),
     {
       // The pre-Astro robots.txt advertised /sitemap.xml. Serve crawlers the
