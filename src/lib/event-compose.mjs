@@ -10,6 +10,7 @@ export function eventComposer(track){
     manual.hidden=true;
     manual.value='';
     message.textContent='';
+    el('event-discord').href='/discord-timestamp-generator/'+(selected?'#unix='+selected.seconds:'');
     link.removeAttribute('href');
     hash=null;
     if(details.open&&selected){

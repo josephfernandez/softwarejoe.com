@@ -1,0 +1,104 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import ToolTrail from '../components/ToolTrail.astro';
+import {styles} from '../lib/discord-time.mjs';
+import '../styles/hours.css';
+const title='Discord Timestamp Generator & Time Converter | Software Joe';
+const description='Make a Discord timestamp, copy a countdown or decode a tag. Preview the same message in two time zones and check which day your guests will see.';
+---
+<BaseLayout title={title} description={description} image="/og/discord-timestamp-generator.png">
+  <Nav/>
+  <main class="hours">
+    <header>
+      <ToolTrail title="Discord timestamp generator"/>
+      <h1>Discord timestamp generator</h1>
+      <p>Pick a time. Copy the code into Discord. Each reader sees it in their local time.</p>
+    </header>
+    <noscript>Enable JavaScript to change the time or see the worked example below.</noscript>
+    <div id="livestream"></div>
+    <section id="maker" class="desk" aria-label="Discord time converter" hidden>
+      <div class="fields">
+        <label>Date<input id="stamp-date" type="date" min="1970-01-01" max="2099-12-31" required/></label>
+        <label>Time<input id="stamp-time" type="time" step="1" required/></label>
+        <label>Time zone<select id="stamp-zone"></select></label>
+        <label>Format<select id="stamp-style">{Object.entries(styles).map(([key,name])=>
+          <option value={key}>{name}{key==='both'?'':' · '+key}</option>)}</select></label>
+      </div>
+      <label id="repeated" hidden>This time happens twice<select id="occurrence"></select></label>
+      <p id="stamp-error" role="alert" class="warning"></p>
+      <div id="answer" hidden>
+        <div class="result">
+          <div><small>Paste into Discord</small><code id="stamp-code"></code></div>
+          <button id="stamp-copy">Copy code</button>
+          <span id="stamp-saved" role="status"></span>
+          <textarea id="stamp-manual" rows="2" readonly hidden aria-label="Select and copy this code"></textarea>
+        </div>
+        <div class="compare">
+          <div><strong id="first-zone"></strong><p id="first-preview"></p></div>
+          <div><label>Compare with<select id="guest-zone"></select></label><p id="guest-preview"></p></div>
+        </div>
+        <small id="universal"></small>
+        <small>English previews are approximate. Discord uses each reader’s settings.</small>
+      </div>
+      <details id="decoder">
+        <summary>Convert an existing Discord timestamp</summary>
+        <label>Paste a tag or Unix seconds<input id="tag" type="text" maxlength="80" placeholder="&lt;t:1804980600:F&gt;" autocomplete="off" spellcheck="false"/></label>
+        <button id="decode">Load timestamp</button>
+        <p role="alert" id="decode-error" class="warning"></p>
+      </details>
+    </section>
+    <section class="notes" aria-label="Timestamp instructions">
+      <h2>How to put a local time in Discord</h2>
+      <p>For a Saturday livestream, I’d send <strong>“We go live <code>&lt;t:1804980600:F&gt;</code>”</strong>. Paste the tag as plain text, including the angle brackets. Skip the backticks. The number is Unix time in seconds.</p>
+      <p>That one message gives London <strong>Saturday, March 13, 2027 at 11:30 PM</strong> and Tokyo <strong>Sunday, March 14 at 8:30 AM</strong>. A time by itself would hide the change of day. <a href="#livestream" id="try-stream">Try the livestream example</a>.</p>
+      <h2>How do I add a countdown?</h2>
+      <p>Use an uppercase <code>R</code> for relative time, as in <code>&lt;t:1804980600:R&gt;</code>. Someone might see “in 2 hours” before the stream and “1 hour ago” afterward. Choose <strong>Full date + countdown</strong> for both tags in one message.</p>
+      <p>For a time alone choose <code>t</code>, or <code>T</code> to show seconds. The format menu includes all nine <a href="https://docs.discord.com/developers/reference#timestamp-styles">Discord timestamp styles</a>.</p>
+      <h2>What happens when the clocks change?</h2>
+      <p>Some local times happen twice. If you pick one, the generator asks which UTC offset you mean. If a clock skips your time entirely, choose another start. For a weekly event, <a href="/time-zone-converter/#overlap">check the next 12 meetings</a> and generate a new timestamp for each date.</p>
+    </section>
+  </main>
+  <Footer/>
+</BaseLayout>
+<script>
+  import '../lib/discord-ui.mjs';
+</script>
+<style>
+  #livestream{scroll-margin-top:94px}
+  .hours{max-width:890px}
+  .hours header{padding-block:24px 18px}
+  .hours h1{font-size:clamp(2rem,5vw,3.25rem);text-wrap:balance}
+  .fields,.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+  #maker input,#maker select{max-width:100%;text-overflow:ellipsis}
+  .result{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;background:#123b32;color:white;border-radius:16px;padding:18px 20px;margin:18px 0}
+  .result div{flex:1 1 280px;min-width:0}
+  .result small{color:#dceee7;margin:0}
+  .result code{display:block;margin-top:6px;font-size:clamp(.94rem,2vw,1.15rem);overflow-wrap:anywhere;user-select:all;line-height:1.6}
+  #stamp-copy{background:#ffe39b;color:#14362e;border:0}
+  #stamp-copy:hover{background:#fff0c5}
+  #stamp-saved:not(:empty){width:100%;font-weight:650}
+  #stamp-saved:empty{display:none}
+  .compare{align-items:start;margin-bottom:12px}
+  .compare strong,.compare label{display:flex;gap:8px;align-items:center;min-height:46px;font-weight:700;color:var(--accent);flex-wrap:wrap;font-size:.94rem}
+  #guest-zone{flex:1 1 140px;margin:0;padding:6px}
+  .compare p{margin:6px 0;color:var(--text);font-weight:600;line-height:1.4}
+  #universal{font-variant-numeric:tabular-nums}
+  small{display:block;color:var(--text-muted);margin-top:4px;font-size:.9rem}
+  #decoder{border-top:1px solid var(--border);margin-top:16px}
+  summary{font-weight:700;cursor:pointer;padding:15px 0 4px;color:var(--accent)}
+  #decode,#decoder label,#repeated{margin-top:12px}
+  .notes code{background:var(--accent-dim);color:var(--accent);border-radius:5px;padding:2px 4px;overflow-wrap:anywhere}
+  @media(max-width:640px){
+    .fields{gap:10px}
+    .fields label:nth-child(n+3){grid-column:1/-1}
+    #maker input{padding:7px}
+    .compare{grid-template-columns:1fr;gap:12px}
+    .compare strong{min-height:0}
+    .result{margin:14px 0;padding:14px}
+    #stamp-copy{width:100%}
+    .hours header{padding-block:16px 14px}
+  }
+  @media(max-width:385px){.fields{grid-template-columns:1fr}}
+</style>
