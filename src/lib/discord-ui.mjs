@@ -101,10 +101,22 @@ el('try-stream').onclick=e=>{
   if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey)return;
   e.preventDefault();example();track('example');
 };
+function repeated(minutes){
+  guest.value='America/New_York';
+  load(Date.UTC(2026,10,1,8,30+minutes)/1000,'F','America/Los_Angeles');
+  el('maker').scrollIntoView();
+  which.focus({preventScroll:true});
+}
+el('try-repeat').onclick=e=>{
+  if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey)return;
+  e.preventDefault();repeated(0);track('repeat');
+};
 function start(){
   if(location.hash==='#livestream'){example();return}
-  if(location.hash.startsWith('#unix=')){
-    const item=parseStamp(location.hash.slice(6));
+  const match=/^#repeat(?:=(0|[1-9]|[1-5]\d|60))?$/.exec(location.hash);
+  if(match){repeated(Number(match[1]||0));return}
+  if(/^#(unix=|repeat=)/.test(location.hash)){
+    const item=location.hash.startsWith('#unix=')&&parseStamp(location.hash.slice(6));
     if(item){load(item.seconds,'both');return}
     current=null;
     version++;
@@ -116,6 +128,6 @@ function start(){
 }
 el('maker').hidden=false;
 start();
-window.addEventListener('hashchange',()=>{if(/^#(unix=|livestream$)/.test(location.hash))start()});
+window.addEventListener('hashchange',()=>{if(/^#(unix=|livestream$|repeat(?:=|$))/.test(location.hash))start()});
 setInterval(()=>{if(!document.hidden&&['both','R'].includes(style.value))paint()},10000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)paint()});

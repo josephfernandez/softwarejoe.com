@@ -86,6 +86,8 @@ Pick the step that costs your team the most time. Try that one first with the fi
 
 **Try it with an online sale.** Open the [eBay profit spreadsheet](/ebay-fee-calculator/#spreadsheet-example) and ask an assistant to find the most you can spend on postage for offer B while keeping a 30% margin. Check its answer by changing D10. At $7.81 you hit the target. At $7.82 you miss it. Clear the cell and make sure the formula flags the missing cost.
 
+What if the price appears twice? [Compare two sample Excel price lists](/merge-excel-files/). Both list glazed doughnuts under code 0072. One says $18 a box and the other says $21. Ask the assistant what it needs to settle the $300 difference on 100 boxes. Look for a request to see the supplier’s quote.
+
 Reuse a formula once you trust it. If several people keep overwriting it, try the [spreadsheet decision tool](/blog/when-to-replace-excel-with-a-web-app/).
 
 ### 4. ChatGPT Projects for repeatable customer replies

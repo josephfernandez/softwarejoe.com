@@ -2,7 +2,7 @@
   <div class="story">
     <h2 id="repeat-title">Clock in at 1:30&nbsp;AM. <br />Clock out at 1:30&nbsp;AM.</h2>
     <p>How long did you work? In Los Angeles on November 1, 2026, the minute after 1:59 AM was 1:00 AM. An entire hour fits between those two punches.</p>
-    <p>I built a <a href="/time-duration-calculator/#changes" data-cta="about_duration">time duration calculator</a> that asks which 1:30 you mean. That question can keep an hour from disappearing.</p>
+    <p>I built a <a href="/time-duration-calculator/#changes" data-cta="about_duration">time duration calculator</a> that asks which 1:30 you mean. Move the clock and <a href="/discord-timestamp-generator/#repeat" class="stamp" data-cta="about_discord">make a Discord timestamp for that minute</a>.</p>
   </div>
   <div class="dial">
     <div class="display">
@@ -40,6 +40,7 @@
   function showTime(){
     const elapsed=range.valueAsNumber;
     const instant=new Date(start+elapsed*60000);
+    example.querySelector<HTMLAnchorElement>('.stamp')!.hash=elapsed?'repeat='+elapsed:'repeat';
     example.querySelector<HTMLAnchorElement>('.compare')!.hash=meetingHash(instant,'America/Los_Angeles','America/New_York');
     const time=clock.format(instant).replace(/\s+/g,' ');
     const utc=instant.toISOString().slice(11,16)+' UTC';
