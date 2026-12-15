@@ -13,6 +13,20 @@ assert(html.includes('data-total="60"')&&html.includes('data-review="40"')&&html
 const data=read('invoice-review.csv').trim().split(/\r?\n/).slice(1);
 assert.equal(data.length,60);
 const decisions=data.map(row=>row.split(',').slice(12,15));
+assert(html.includes('id="show-pilot" href="#pilot-example"'));
+for(const [id,delta] of [[3,1245],[4,3050],[2,0]]){
+  const record=data.map(row=>row.split(',')).find(r=>Number(r[0])===id && r[1]==='Print');
+  const [,,,ordered,received,cents,ref,units,bill,readRef,readUnits,readBill]=record;
+  assert.deepEqual([readRef,readUnits,readBill],[ref,units,bill]);
+  const due=Number(received)*Number(cents);
+  assert.equal(Math.round(Number(bill)*100)-due,delta);
+  const example=html.split('id="scan-'+id+'"')[1].split('class="outcome')[0].replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+  for(const token of ['Ordered '+ordered,'Billed '+units,'Arrived '+received,ref,'$'+bill,'$'+(due/100).toFixed(2)])assert(example.includes(token),token);
+  assert(html.includes(delta?'Billed $'+(delta/100).toFixed(2)+' too much':'The amount matches'));
+}
+assert(decisions.filter(d=>d[0]==='Wrong pass').every(d=>d[2]==='Needed review'));
+assert(html.includes('20 fictional invoices three ways'));
+
 for(const [i,correct,wrong,review] of [[0,20,24,16],[1,10,12,38],[2,20,0,40]]){
   const count=choice=>decisions.filter(d=>d[i]===choice).length;
   assert.deepEqual([count('Correct pass'),count('Wrong pass'),count('Needed review')+count('Extra review')],[correct,wrong,review]);

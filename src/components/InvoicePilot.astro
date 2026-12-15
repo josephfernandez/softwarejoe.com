@@ -6,15 +6,63 @@ const cases=results(trial.file+'.csv',trial.count);
 const reviews=cases.filter(r=>r.Receipt.endsWith('review')).length;
 const formatMisses=cases.filter(r=>r.Format==='Wrong pass').length;
 const misses=cases.filter(r=>r.Receipt==='Wrong pass').length;
+const ids=new Set(cases.map(r=>r.Case));
+const usd=(cents:number)=>'$'+(cents/100).toFixed(2);
+const examples=[
+  ['3','Delivery','Short receipt'],
+  ['4','Price','Price mismatch'],
+  ['2','Split','Split shipment']
+].map(([id,label,scenario])=>{
+  const r=cases.find(row=>row.Case===id&&row.Condition==='Print');
+  if(!r||r.Shipment!==scenario||r['Read units']!==r.Units||r['Read total']!==r.Total||
+     r['Read reference']!==r.Reference)throw Error('Check the printed invoice example.');
+  const rate=Number(r['Cents per unit']);
+  const expected=Number(r.Received)*rate;
+  const billed=Math.round(Number(r.Total)*100);
+  const difference=billed-expected;
+  if(!Number.isSafeInteger(expected)||!Number.isSafeInteger(billed)||difference<0||
+      (difference===0)!==(r.Receipt==='Correct pass'))throw Error('Check the invoice amounts.');
+  const note=label==='Delivery'?'The bill matches the order. The delivery record shows '+(Number(r.Units)-Number(r.Received))+' units missing.':
+    label==='Price'?'Every unit arrived. The supplier billed '+usd(billed/Number(r.Units))+' each instead of '+usd(rate)+'.':
+    'The supplier billed only for the '+r.Received+' units that arrived. The other '+(Number(r.Ordered)-Number(r.Received))+' are still due.';
+  return {label,id,row:r,rate,expected,billed,difference,note};
+});
+if(ids.size!==20||Array.from(ids).some(id=>new Set(cases.filter(r=>r.Case===id).map(r=>r.Condition)).size!==3))throw Error('Check the three scans per invoice.');
 const seconds=90;
 const initial=pilotTime(cases.length,reviews,seconds,20);
 if(cases.length!==60||reviews!==40||misses!==0||formatMisses!==24)throw Error('Review the AI consulting report against the new data.');
 ---
 <section id="pilot-example" aria-labelledby="pilot-title" data-total={cases.length} data-review={reviews} data-seconds={seconds}>
-  <div class="label">Sample assessment · Invoice review</div>
-  <h3 id="pilot-title">The order said 33. Only 30 arrived.</h3>
-  <p>A scanner read the invoice correctly. It matched the purchase order, too. Without the delivery record the shop could have paid for three missing items.</p>
-  <p>In my <a href="/blog/invoice-ocr-accuracy/#review" data-cta="consult_ocr">test of {cases.length} fictional invoices</a>, a format check let {formatMisses} errors through. Checking the receipt and price caught all {formatMisses}. That still left <strong>{reviews} invoices for a person to check.</strong></p>
+  <div class="label">Sample assessment · Fictional shop</div>
+  <h3 id="pilot-title">Would you pay this invoice?</h3>
+  <p>The scanner read these three bills correctly. Only one charges the agreed price for what arrived.</p>
+  <fieldset id="pilot-cases">
+    <legend>Choose a sample invoice</legend>
+    <div class="switch">
+      {examples.map(({label,id},i)=><label>
+        <input type="radio" name="invoice-case" value={id} checked={i===0} aria-controls={'scan-'+id}/>
+        <span>{label}</span>
+      </label>)}
+    </div>
+    <div class="receipts" aria-live="polite" aria-atomic="true">
+      {examples.map(({id,row,expected,billed,difference,rate,note})=>
+        <div id={'scan-'+id} class="receipt">
+          <dl>
+            <div><dt>Ordered</dt><dd>{row.Ordered}</dd></div>
+            <div><dt>Billed</dt><dd>{row.Units}</dd></div>
+            <div><dt>Arrived</dt><dd>{row.Received}</dd></div>
+          </dl>
+          <div class="amount"><span>Invoice {row.Reference}</span><b>{usd(billed)}</b></div>
+          <div class="amount"><span>{row.Received} received × {usd(rate)}</span><b>{usd(expected)}</b></div>
+          <div class:list={['outcome',{matched:!difference}]}>
+            <strong>{difference?'Billed '+usd(difference)+' too much':'The amount matches'}</strong>
+            <span>{note}</span>
+          </div>
+        </div>
+      )}
+    </div>
+  </fieldset>
+  <p>I scanned <a href="/blog/invoice-ocr-accuracy/#review" data-cta="consult_ocr">{ids.size} fictional invoices three ways</a>. A format check let {formatMisses} errors through in {cases.length} scans. Checking receipts and prices caught all {formatMisses} and left <strong>{reviews} scans for a person to review.</strong></p>
   <div class="test">
     <h4>Would the shop save time?</h4>
     <p>Assume each manual review takes 90 seconds. Preparing every scan has to take less than {initial.limit} seconds on average to save time on this batch.</p>
@@ -34,6 +82,9 @@ if(cases.length!==60||reviews!==40||misses!==0||formatMisses!==24)throw Error('R
 <script>
   import {pilotTime} from '../lib/invoice-pilot.mjs';
   const area=document.getElementById('pilot-example')!;
+  const track=(name:string)=>(window as Window & {gtag?:(...args:string[])=>void}).gtag?.('event',name);
+  document.getElementById('show-pilot')?.addEventListener('click',()=>track('consult_sample_opened'),{once:true});
+  document.getElementById('pilot-cases')!.addEventListener('change',()=>track('consult_invoice_compared'),{once:true});
   const input=document.querySelector<HTMLInputElement>('#prep')!;
   const {total,review,seconds}=area.dataset;
   const minutes=(n:number)=>n===1?'1 minute':n+' minutes';
@@ -60,6 +111,29 @@ if(cases.length!==60||reviews!==40||misses!==0||formatMisses!==24)throw Error('R
   #pilot-example p{line-height:1.52;font-size:1.06rem;margin:10px 0}
   a{color:var(--accent);font-weight:700;text-underline-offset:3px}
   .report{display:inline-flex;align-items:center;min-height:44px}
+  #pilot-cases{border:0;padding:0;margin:16px 0;min-width:0}
+  legend,.switch input{position:absolute;clip-path:inset(50%);width:1px;height:1px;margin:0;padding:0;overflow:hidden;white-space:nowrap}
+  .switch{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:4px;border-radius:15px;background:#e6f1eb}
+  .switch label{display:block;cursor:pointer}
+  .switch span{display:grid;place-items:center;min-height:44px;font-size:.98rem;color:#215546;border-radius:12px}
+  .switch input:checked+span{background:#134637;color:white}
+  .switch input:focus-visible+span{outline:3px solid #2362a0;outline-offset:2px}
+  #pilot-cases:has(input:checked) .receipt{display:none}
+  #pilot-cases:has([value="3"]:checked) #scan-3,
+  #pilot-cases:has([value="4"]:checked) #scan-4,
+  #pilot-cases:has([value="2"]:checked) #scan-2{display:block}
+  .receipt{font-variant-numeric:tabular-nums}
+  .receipt dl{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin:18px 0 12px}
+  .receipt dl div+div{border-left:1px solid var(--border)}
+  .receipt dt{color:var(--text-muted);font-size:.94rem;line-height:1.4}
+  .receipt dd{margin:2px 0 0;font-size:1.7rem;line-height:1.2;font-weight:700;letter-spacing:-.03em}
+  .amount{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;line-height:1.45;padding:6px 0;color:var(--text-muted);font-size:.98rem}
+  .amount b{color:var(--text)}
+  .amount+.amount{border-top:1px dashed #c7d5ce}
+  .outcome{background:#fff2dc;color:#633918;border-radius:13px;line-height:1.44;padding:12px 15px;margin-top:9px}
+  .outcome.matched{color:#124a39;background:#e6f4eb}
+  .outcome strong{display:block;margin-bottom:3px}
+  @media(max-width:400px){.amount,.receipt dt,.switch span{font-size:.91rem}}
   .test{background:#123e34;color:#fff;padding:clamp(16px,3vw,24px);border-radius:16px;margin:20px 0}
   .test h4{font-size:1.26rem;letter-spacing:-.02em;line-height:1.2}
   #pilot-example .test p{font-size:1rem;color:#edf7f1}
