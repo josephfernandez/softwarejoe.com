@@ -1,4 +1,5 @@
 import {terms} from './invoice-dates.mjs';
+import {betweenDates} from './date-range.mjs';
 import {setupRange} from './date-range-ui.mjs';
 import {compareDates,deviceDate,dateFile} from './date-offset.mjs';
 
@@ -11,8 +12,51 @@ const dateFormat=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',ye
 const weekday=new Intl.DateTimeFormat('en-US',{weekday:'long',timeZone:'UTC'});
 const format=(date,fmt=dateFormat)=>date?fmt.format(new Date(date+'T00:00:00Z')):'—';
 const track=name=>window.gtag?.('event','date_'+name);
+const fullDate=new Intl.DateTimeFormat('en-US',{dateStyle:'full',timeZone:'UTC'});
+const intro=byId('date-intro'),answer=byId('date-answer'),race=byId('race'),rematch=byId('rematch');
+const deliveries=document.querySelectorAll('[data-delivery]');
+const span=byId('see-span');
+const campaign=new URLSearchParams(location.search).get('utm_campaign');
+let racing=false;
 let automatic=true;
 let used=false;
+
+function lead(result){
+  const {start,days,date}=result;
+  const count=Math.abs(days),relative=start===deviceDate();
+  const delivery=racing&&(days===30||days===20)&&compareDates(start,20,federal.checked).business;
+  const free=delivery&&compareDates(start,30).date;
+  race.hidden=!free;
+  intro.hidden=!!date;
+  answer.hidden=!date||!!free;
+  if(free){
+    const gap=(Date.parse(delivery)-Date.parse(free))/86400000;
+    const margin=Math.abs(gap);
+    byId('winner').textContent=gap===0?'Both boxes arrive together.':
+      (gap>0?'Free shipping':'The $12 box')+' wins by '+margin+' day'+(margin===1?'':'s')+'.';
+    for(const option of deliveries){
+      const n=Number(option.dataset.delivery);
+      option.setAttribute('aria-pressed',String(n===days));
+      option.firstElementChild.textContent=format(n===30?free:delivery);
+    }
+    rematch.textContent=start==='2026-12-18'?'Try March 1, 2027':'Replay December 18, 2026';
+  }else if(date){
+    const origin=relative?'today':format(start);
+    const direction=days<0?' before ':relative?' from ':' after ';
+    const verb=relative&&days<0?' was':' is';
+    answer.firstElementChild.textContent=count+' day'+(count===1?'':'s')+direction+origin+verb;
+    answer.lastElementChild.textContent=format(date,fullDate)+'.';
+  }
+  span.hidden=true;
+  if(days>0&&days<=93){
+    const period=betweenDates(start,date,false,federal.checked);
+    if(period.business!==null){
+      const n=period.business;
+      span.textContent='See '+n+(federal.checked?' business day':' weekday')+(n===1?'':'s')+' in '+count+' calendar day'+(count===1?'':'s');
+      span.hidden=false;
+    }
+  }
+}
 
 function show(){
   const result=compareDates(start.value,offset.value,federal.checked);
@@ -22,6 +66,7 @@ function show(){
   byId('sharing').hidden=!!result.error;
   byId('share-error').hidden=!result.error;
   byId('copy-status').textContent='';
+  lead(result);
   if(result.error)return;
   const links=dateLinks(start.value,result.days,federal.checked);
   byId('plan-url').value=links.link;
@@ -121,7 +166,8 @@ for(const button of document.querySelectorAll('[data-save]')){
 function loadPlan(){
   const hash=location.hash;
   const today=deviceDate();
-  const plan=readPlan(hash,today);
+  racing=hash==='#delivery'||(['bill_parcel','bill_rush'].includes(campaign)&&/^#plan=2026-12-18,(20|30),1$/.test(hash));
+  const plan=readPlan(hash==='#delivery'?'#plan=2026-12-18,30,1':hash,today);
   if(plan||hash==='#review'||!hash||hash.startsWith('#plan=')||hash.startsWith('#days=')){
     automatic=plan?.automatic??true;
     start.value=plan?.start??today;
@@ -153,8 +199,44 @@ byId('preview').onclick=()=>track('widget_preview');
 byId('fixed').hidden=byId('copy-code').hidden=false;
 start.value=deviceDate();
 loadPlan();
-setupRange();
+const openRange=setupRange();
+span.onclick=()=>{
+  const result=show();
+  if(!result||span.hidden)return;
+  openRange({start:result.start,end:result.date,include:false,federal:federal.checked});
+  track('span');
+};
+for(const option of deliveries)option.onclick=()=>{
+  offset.value=option.dataset.delivery;
+  change();
+  track('delivery_select');
+};
+rematch.onclick=()=>{
+  automatic=false;
+  start.value=start.value==='2026-12-18'?'2027-03-01':'2026-12-18';
+  federal.checked=true;
+  change();
+  track('rematch');
+};
+byId('replay').hidden=false;
+byId('replay').onclick=e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  if(location.hash==='#delivery'){
+    e.preventDefault();
+    loadPlan();
+    byId('add-days').click();
+    focusRace();
+  }
+  track('delivery');
+};
+function focusRace(){
+  if(location.hash==='#delivery'){
+    rematch.focus({preventScroll:true});
+    race.scrollIntoView({block:'center'});
+  }
+}
 window.addEventListener('hashchange',loadPlan);
+window.addEventListener('hashchange',focusRace);
 for(const link of document.querySelectorAll('a[href^="#plan="]')){
   link.addEventListener('click',event=>{
     if(event.button||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;

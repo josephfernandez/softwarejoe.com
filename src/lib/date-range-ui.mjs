@@ -131,7 +131,7 @@ export function setupRange(){
       end.value='';
       draw();
       set('range-error','This date link is invalid. Check the dates and enter them again.');
-    }else if(!hash||['#review','#embed'].includes(hash)||/^#(days|plan)=/.test(hash)){
+    }else if(!hash||['#review','#embed','#delivery'].includes(hash)||/^#(days|plan)=/.test(hash)){
       mode(false);
     }
   }
@@ -150,4 +150,10 @@ export function setupRange(){
     }),{once:true});
   }
   window.addEventListener('hashchange',load);
+  return plan=>{
+    mode(true,plan);
+    details.open=true;
+    details.querySelector('summary').focus({preventScroll:true});
+    details.scrollIntoView({block:'center'});
+  };
 }

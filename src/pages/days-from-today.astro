@@ -11,16 +11,25 @@ import {spans} from '../lib/date-offset.mjs';
 import '../styles/hours.css';
 const calculator = await dateScript('date-offset-ui.mjs');
 const heading='Days from today calculator';
-const title='Days From Today & Days Between Dates | Software Joe';
-const description='Find 30, 60 or 90 days from today or count days and weeks between two dates. Compare calendar and business days, check holidays and share the results.';
+const title='30, 60 & 90 Days From Today Calculator | Software Joe';
+const description='Find the date 30, 60 or 90 days from today. Count days between dates, check weekdays and holidays on a calendar or save the result.';
 ---
 <BaseLayout title={title} description={description} image="/og/days-from-today.png">
   <Nav />
   <main class="hours">
-    <header>
+    <header id="delivery">
       <ToolTrail title={heading} />
       <h1>{heading}</h1>
-      <p>Add or subtract days, or count the days between two dates.</p>
+      <p id="date-intro">Add or subtract days, or count the days between two dates.</p>
+      <p id="date-answer" hidden><span></span> <strong></strong></p>
+      <div id="race" hidden>
+        <p role="status"><strong id="winner"></strong></p>
+        <div id="finish" role="group" aria-label="Choose a delivery to check its day count">
+          <button type="button" data-delivery="30">Free · 30 calendar days<strong></strong></button>
+          <button type="button" data-delivery="20">$12 · 20 business days<strong></strong></button>
+        </div>
+        <button type="button" id="rematch"></button>
+      </div>
     </header>
     <ToolLoading href="#examples">See the date examples</ToolLoading>
     <section class="desk" id="review" inert aria-label="Date calculator">
@@ -58,6 +67,7 @@ const description='Find 30, 60 or 90 days from today or count days and weeks bet
         </div>
         <p id="notice" class="warning"></p>
         <p id="count"></p>
+        <button id="see-span" type="button" hidden></button>
         <details id="holidays" hidden><summary>Which holidays did I skip?</summary><ul></ul></details>
         <p class="fine">Save date downloads one all-day calendar event (.ics).</p>
         <a id="invoice-date" hidden href="/invoice-generator/" data-cta="date_invoice">Use this calendar date on an invoice →</a>
@@ -113,6 +123,8 @@ const description='Find 30, 60 or 90 days from today or count days and weeks bet
       <h2>What is 10 business days from today?</h2>
       <p>Pick 10 in the table. If a team gets a draft on <strong>Monday, December 14, 2026</strong>, the first review day is Tuesday the 15th. The tenth calendar day is Thursday the 24th. The tenth weekday is Monday the 28th. If the office closes for Christmas, the tenth business day moves to <strong>Tuesday the 29th</strong>.</p>
       <p>The optional holiday calendar uses <a href="https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/">US federal observed dates</a>. A workplace can follow different rules. Check which days count before relying on a due date.</p>
+      <h2>Which comes first, 20 business days or 30 calendar days?</h2>
+      <p>Order on Friday, December 18, 2026 and start counting the next day. A shop that delivers every day reaches day 30 on <strong>Sunday, January 17</strong>. A weekday service that skips Christmas, New Year’s Day and Martin Luther King Jr. Day reaches business day 20 on <strong>Wednesday, January 20</strong>. Starting March 1 reverses the result. <a href="#delivery" id="replay" hidden>Race the two deliveries</a></p>
       <h2>When is a Net 30 invoice due?</h2>
       <p>If the agreed term is 30 calendar days from the invoice date, treat the issue date as day zero. An invoice dated December 14, 2026 is due January 13, 2027. Use the calendar column even if you skip holidays in the business column.</p>
       <p><a href="#plan=2026-12-14,30,0">Check the 30 days</a> or <a href="/invoice-generator/#net=2026-12-14,30">start an invoice with those dates</a>. Check the agreed start date and weekend rules before sending it.</p>
@@ -126,7 +138,16 @@ const description='Find 30, 60 or 90 days from today or count days and weeks bet
 </BaseLayout>
 <style>
   .hours{max-width:810px}
-  .hours header{padding-bottom:18px}
+  .hours header{padding-bottom:18px;scroll-margin-top:84px}
+  #date-answer strong,#winner{color:var(--accent);font-weight:750}
+  #finish{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px;max-width:510px}
+  #finish button{padding:10px 4px;border-radius:12px;font-size:clamp(.88rem,3.7vw,1rem);font-weight:600;text-wrap:balance}
+  #finish strong{display:block;font-size:1.08rem;letter-spacing:-.02em;margin-top:4px}
+  #finish [aria-pressed=true]{background:var(--accent);color:white}
+  #rematch,#see-span{display:block;min-height:44px;padding:6px 0;border:0;background:transparent;text-decoration:underline;text-underline-offset:4px;text-align:left}
+  .hours:has(#between[aria-pressed=true]) header :is(#race,#date-answer){display:none}
+  .hours:has(#between[aria-pressed=true]) header #date-intro[hidden]{display:block!important}
+  @media print{#see-span,#rematch{display:none}}
   .hours h1{font-size:clamp(2rem,5vw,3.3rem)}
   .modes{display:grid;grid-template-columns:1fr 1fr;background:#eff5f2;border-radius:14px;padding:4px;margin-bottom:17px}
   .modes button{background:transparent;border:0;border-radius:11px;padding:6px 4px;font-size:clamp(.86rem,3.6vw,1rem)}
@@ -150,6 +171,8 @@ const description='Find 30, 60 or 90 days from today or count days and weeks bet
   #answers span{display:block;color:#deeee6;font-size:.96rem}
   #answers strong{display:block;font-size:clamp(1.25rem,4vw,2.15rem);letter-spacing:-.045em;line-height:1.15;margin:7px 3px;min-height:1.15em}
   #calendar-date{color:#ffdc7a}
+  .hours:has(#race:not([hidden]) [data-delivery="20"][aria-pressed=true]) #calendar-date{color:white}
+  .hours:has(#race:not([hidden]) [data-delivery="20"][aria-pressed=true]) #business-date{color:#ffdc7a}
   .save button{color:#fff;background:transparent;border:none;text-decoration:underline;text-underline-offset:4px;padding:3px;font-size:.96rem}
   .save button:hover:not(:disabled){background:#ffffff14}
   .desk p{font-size:1rem;margin-top:14px}
