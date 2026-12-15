@@ -12,6 +12,7 @@ const pages = [
   ['/spot-the-difference/#harbor-short', 'Tool', 'Crab game from the Short', 'crab flag harbor game moustache mustache two changes both 5 seconds five seconds youtube short spot the difference can you find both'],
   ['/spot-the-difference/#space-round', 'Tool', 'The missing ring in space', 'planet ring puzzle 5 differences midnight delivery game said wrong youtube'],
   ['/time-zone-converter/#instructions', 'Guide', '9 AM in New York, what time in London?', 'big ben clock trial hour late alibi bill meeting monday 9 am 1 pm 2 pm march 15 2027 time change'],
+  ['/google-workspace-pricing/#plan-check', 'Tool', 'Which Workspace edition fits?', 'google workspace plan finder pooled storage calculator gmail meet participants recording calls limit'],
   ['/google-workspace-pricing/#seasonal', 'Guide', 'Why five empty chairs cost $315', 'five 5 chairs seats empty workspace google email bill unused licenses 315'],
   ['/spot-the-difference/#daily', 'Tool', 'Daily spot the difference puzzle', 'today daily picture challenge five hidden changes'],
   ['/explore/#desk', 'Tool', 'What did Bill steal from Joe’s desk?', 'compare two images find changed pixels donut doughnut desk picture difference challenge image comparison code robot video take missing object youtube shorts watch disappeared stole stolen game beat was framed sprinkles spot before mystery mysteries covered prove ate'],

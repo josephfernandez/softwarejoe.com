@@ -1,4 +1,4 @@
-import {editions,team,money,compare,scheduleCSV,initialSeason,seasonalTeam} from './workspace-cost.mjs';
+import {editions,team,money,compare,matchEdition,scheduleCSV,initialSeason,seasonalTeam} from './workspace-cost.mjs';
 const get=id=>document.getElementById(id);
 const inputs=Array.from(get('months').querySelectorAll('input'));
 const picker=get('edition');
@@ -22,9 +22,54 @@ function track(event){
   sent.add(event);
   window.gtag?.('event','workspace_'+event);
 }
+const storage=get('storage'), guests=get('guests'), record=get('record'), apply=get('use-plan');
+const names=new Intl.ListFormat('en-US');
+function checkEdition(){
+  const name=get('match-name'), why=get('match-why'), price=get('match-price');
+  apply.hidden=true;
+  name.textContent=why.textContent=price.textContent='';
+  const users=current?.rows.map(row=>row.users);
+  const small=users&&Math.min(...users), large=users&&Math.max(...users);
+  get('team-basis').textContent=!users?'Check the team size in the calculator above.':
+    (small===large?small+' user'+(small===1?'':'s')+' all year':small+' to '+large+' users · counting storage for '+small)
+    +' · '+(small*editions[0].gb).toLocaleString('en-US')+' GB on Starter';
+  for(const field of [storage,guests])field.setAttribute('aria-invalid',String(!field.validity.valid));
+  if(!users)return;
+  let match;
+  try{
+    match=matchEdition(users,storage.valueAsNumber,guests.valueAsNumber,record.checked);
+  }catch(err){
+    name.textContent=err.message;
+    return;
+  }
+  const {index,previous,budget,delta}=match;
+  const plan=editions[index];
+  name.textContent=plan?plan.name+' fits':'Check options beyond these three plans';
+  const remaining=small*editions[0].gb-storage.valueAsNumber;
+  why.textContent=previous?previous.plan.name+' has '+names.format(previous.reasons)+'.'
+    :(storage.valueAsNumber?(remaining?remaining.toLocaleString('en-US')+' GB left after your files. ':'You’d use all your storage. '):'')
+      +'Calls can include up to '+plan.meet+' people without recording.';
+  if(!budget)return;
+  const best=budget.annual===budget.flexible?'either schedule':budget.annual<budget.flexible?'Annual':'Flexible';
+  price.textContent=money(Math.min(budget.annual,budget.flexible))+' for 12 months on '+best+
+    (delta?' · '+money(delta)+' more than Starter.':'.');
+  apply.textContent=picker.selectedIndex===index?'Back to calculator ↑':'Use '+plan.name+' ↑';
+  apply.onclick=()=>{
+    picker.selectedIndex=index;
+    render();
+    picker.focus({preventScroll:true});
+    get('calculator').scrollIntoView({block:'start'});
+    track('plan_apply');
+  };
+  apply.hidden=false;
+}
+for(const el of [storage,guests,record])el.oninput=()=>{
+  checkEdition();
+  if(current&&storage.validity.valid&&guests.validity.valid)track('plan_check');
+};
 function render(){
   const plan=editions[picker.selectedIndex];
-  get('rates').textContent=money(plan.annual)+' annual or '+money(plan.flexible)+' flexible per user per month.';
+  get('unit-cost').textContent=money(plan.annual)+' annual or '+money(plan.flexible)+' flexible per user per month.';
   if(get('all-users').getAttribute('aria-invalid')==='true')return;
   const users=inputs.map(el=>{
     const n=el.valueAsNumber;
@@ -38,8 +83,10 @@ function render(){
   }catch(e){
     get('summary').hidden=true;
     error.textContent=e.message;
+    checkEdition();
     return;
   }
+  checkEdition();
   error.textContent='';
   get('summary').hidden=false;
   get('verdict').textContent=current.summary;
@@ -82,6 +129,7 @@ get('all-users').oninput=()=>{
     get('issue').textContent='Enter 1 to 300 users or edit individual months.';
     get('summary').hidden=true;
     current=null;
+    checkEdition();
     return;
   }
   get('all-users').setAttribute('aria-invalid','false');
@@ -120,6 +168,9 @@ get('start-month').oninput=()=>{
 get('reset').onclick=()=>{
   demo(0);
   picker.selectedIndex=0;
+  storage.value=storage.defaultValue;
+  guests.value=guests.defaultValue;
+  record.checked=false;
   get('all-users').value='5';
   get('all-users').setAttribute('aria-invalid','false');
   fill(team(5));
@@ -135,6 +186,7 @@ get('save').onclick=()=>{
   track('csv');
 };
 get('inputs').hidden=false;
+get('match').hidden=false;
 get('monthly').hidden=false;
 get('save').hidden=false;
 get('schedule').ontoggle=()=>{if(get('schedule').open)track('schedule')};

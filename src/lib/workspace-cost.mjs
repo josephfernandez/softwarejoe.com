@@ -1,9 +1,9 @@
 // Google Workspace Business list prices in US cents per user per month.
-// Verified 2026-12-14. The calculator page links to the rate and billing tables.
+// Verified 2026-12-15. The calculator page links to the rate and billing tables.
 export const editions=[
-  {name:'Business Starter',annual:700,flexible:840,storage:'30 GB',meet:100},
-  {name:'Business Standard',annual:1400,flexible:1680,storage:'2 TB',meet:150},
-  {name:'Business Plus',annual:2200,flexible:2640,storage:'5 TB',meet:500}
+  {name:'Business Starter',annual:700,flexible:840,storage:'30 GB',gb:30,meet:100,record:false},
+  {name:'Business Standard',annual:1400,flexible:1680,storage:'2 TB',gb:2000,meet:150,record:true},
+  {name:'Business Plus',annual:2200,flexible:2640,storage:'5 TB',gb:5000,meet:500,record:true}
 ];
 export const money=cents=>(cents/100).toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:cents%100?2:0});
 
@@ -43,6 +43,30 @@ export function compare(users,edition){
   const summary=diff===0?'Both plans cost the same':
     (diff>0?'Annual':'Flexible')+' saves '+money(Math.abs(diff));
   return {rows,annual,flexible,unused,needed,peak,summary};
+}
+
+// Count only active users, so seasonal accounts never mask a storage gap.
+export function matchEdition(users,storage,guests,record){
+  if(!Number.isInteger(storage)||storage<0||storage>9999999)
+    throw RangeError('Enter 0 to 9,999,999 whole GB for the team.');
+  if(!Number.isInteger(guests)||guests<0||guests>99999)
+    throw RangeError('Enter 0 to 99,999 people for the largest call.');
+  if(typeof record!=='boolean')throw TypeError('Choose whether to record.');
+  const starter=compare(users,editions[0]);
+  const smallest=Math.min(...users);
+  const checks=editions.map(plan=>{
+    const capacity=smallest*plan.gb;
+    const reasons=[];
+    if(capacity<storage)reasons.push('only '+capacity.toLocaleString('en-US')+' GB pooled');
+    if(plan.meet<guests)reasons.push('a '+plan.meet+'-person call limit');
+    if(record&&!plan.record)reasons.push('no Meet recording');
+    return {plan,capacity,reasons};
+  });
+  const index=checks.findIndex(row=>row.reasons.length===0);
+  const previous=checks[index<0?checks.length-1:index-1];
+  const budget=index<0?null:compare(users,editions[index]);
+  const delta=budget?Math.min(budget.annual,budget.flexible)-Math.min(starter.annual,starter.flexible):null;
+  return {smallest,index,previous,budget,delta};
 }
 
 export function scheduleCSV(budget,edition){

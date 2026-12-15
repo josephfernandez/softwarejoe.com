@@ -6,7 +6,7 @@ import ToolTrail from '../components/ToolTrail.astro';
 import Footer from '../components/Footer.astro';
 import {editions,compare,team,money} from '../lib/workspace-cost.mjs';
 const title='Google Workspace Pricing Calculator | Business Starter to Plus';
-const description='Compare Google Workspace Business Starter, Standard and Plus prices in US dollars. Change team size by month to see when a flexible plan costs less.';
+const description='Compare Google Workspace Business Starter, Standard and Plus. Check storage and Meet limits, then price annual and flexible plans for your team in US dollars.';
 const example=compare(team(5),editions[0]);
 ---
 <BaseLayout title={title} description={description} image="/og/google-workspace-pricing.png">
@@ -21,7 +21,7 @@ const example=compare(team(5),editions[0]);
           <label>Edition<select id="edition">{editions.map(p=><option>{p.name}</option>)}</select></label>
           <label>Users all year<input id="all-users" type="number" value="5" min="1" max="300" step="1" inputmode="numeric"/></label>
         </div>
-        <p id="rates"></p>
+        <p id="rates"><span id="unit-cost"></span> <a href="#plan-check">Which edition fits?</a></p>
         <details id="schedule">
           <summary>Edit team size by month</summary>
           <p>Month 1 starts a new contract. Enter the number of people who need accounts each month. Changing “Users all year” replaces all 12 entries.</p>
@@ -70,10 +70,31 @@ const example=compare(team(5),editions[0]);
         <button id="save" hidden>Download 12 months (CSV) ↓</button>
       </div>
     </section>
-    <p class="fine">Independent US estimate by Joe Fernandez. Prices checked December 14, 2026. Excludes taxes and promotions. <a href="#assumptions">How I calculate it</a></p>
+    <p class="fine">Independent US estimate by Joe Fernandez. Prices checked December 15, 2026. Excludes taxes and promotions. <a href="#assumptions">How I calculate it</a></p>
     <article>
       <h2 id="plans">Business Starter vs Standard vs Plus</h2>
-      <p>For five people, Business Starter costs $420 a year on an annual commitment. Standard costs $840 and Plus costs $1,320. Here’s what changes for each person.</p>
+      <p>Five people get 150 GB together on Business Starter for $420 a year with an annual commitment. If they need to record a single Google Meet call, the first edition here with recording is Standard at $840 a year.</p>
+      <h3 id="plan-check">Is Google Workspace Business Starter enough?</h3>
+      <section id="match" aria-labelledby="plan-check" hidden>
+        <p id="team-basis"></p>
+        <div class="needs">
+          <label>Team storage (GB)<input id="storage" type="number" required min="0" max="9999999" step="1" inputmode="numeric" value="120"/></label>
+          <label>People on largest call<input id="guests" type="number" required min="0" max="99999" step="1" inputmode="numeric" value="10"/></label>
+        </div>
+        <label class="record"><input type="checkbox" id="record"/> Record Google Meet calls</label>
+        <div class="choice" role="status" aria-atomic="true">
+          <strong id="match-name"></strong>
+          <p id="match-why"></p>
+          <p id="match-price"></p>
+        </div>
+        <button id="use-plan" type="button"></button>
+        <details>
+          <summary>What counts toward these limits?</summary>
+          <p>Enter storage for the whole team across Gmail, Drive and Photos, rounded up to the next GB. Count everyone on the call, including the host. Use zero to skip either test.</p>
+          <p>I use the smallest active team in your schedule, count 1 TB as 1,000 GB and leave out unused licenses and add-ons. That gives you a conservative estimate if your team shrinks. Check your actual storage before upgrading.</p>
+        </details>
+      </section>
+      <p>Starter covers calls with up to 100 people. Standard supports 150 and Plus supports 500. Recording on Standard and Plus also depends on your administrator’s settings. Check <a href="https://knowledge.workspace.google.com/admin/getting-started/editions/compare-business-editions">Google’s edition comparison</a> for other requirements.</p>
       <div class="scroll" role="region" aria-label="Business edition prices" tabindex="0">
         <table>
           <caption>US list price per user per month</caption>
@@ -81,8 +102,7 @@ const example=compare(team(5),editions[0]);
           <tbody>{editions.map(p=><tr><th scope="row">{p.name.slice(9)}</th><td>{money(p.annual)}</td><td>{money(p.flexible)}</td><td>{p.storage}</td><td>{p.meet}</td></tr>)}</tbody>
         </table>
       </div>
-      <p>Storage is pooled across the organization. Five Starter licenses contribute 150 GB in total. The Meet limit is the maximum number of participants in a video call.</p>
-      <p>I’d start with Starter for a small team that needs company email and shared documents. If you need to record meetings or host a 120-person call, check Standard first. For 200 people on a call, look at Plus. Compare the <a href="https://workspace.google.com/pricing.html">current features and offers from Google</a> before signing up.</p>
+      <p>Storage is pooled across the organization. One person on a five-person Starter team could use 70 GB if the other four use 80 GB combined. Check <a href="https://workspace.google.com/pricing/">Google’s current offers</a> before signing up.</p>
       <p>Starter includes Gemini in Gmail. Before upgrading for AI, <a href="/blog/how-to-use-ai-in-your-business/#1-gemini-in-gmail-for-long-email-threads">try a customer email with a last-minute change</a>. Can the assistant update the quantity and leave the price open?</p>
       <h3 id="one-person">Do I pay for every email address?</h3>
       <p>Suppose you run the shop alone. You want mail for <strong>hello@</strong> and <strong>orders@</strong> to arrive in your own inbox. With a verified business domain, you can add both as aliases. Enter <strong>1 user</strong> in the calculator. Google Workspace Business Starter costs $84 for a year on the annual plan, or $100.80 for 12 full months on Flexible.</p>

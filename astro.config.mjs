@@ -49,7 +49,7 @@ const changed = new Map([
   ['/sql-join-visualizer/', '2026-12-13'],
   ['/markup-calculator/', '2026-12-15'],
   ...Array.from(videos.values(),film=>[film.path,film.published.slice(0,10)]),
-  ['/google-workspace-pricing/', '2026-12-14'],
+  ['/google-workspace-pricing/', '2026-12-15'],
   ['/ebay-fee-calculator/', '2026-12-14'],
   ['/quote-automation/', '2026-12-12'],
   ['/python-quiz/', '2026-12-13'],

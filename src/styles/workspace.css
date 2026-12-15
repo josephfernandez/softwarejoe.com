@@ -55,6 +55,24 @@ main caption{text-align:left;font-weight:700;margin:6px 0 10px}
 main :is(td,th){padding:10px;border-bottom:1px solid #d1dfd6;text-align:right}
 main th:first-child{text-align:left}
 main thead{background:#e2f0e7}
+#match{padding:clamp(14px,3vw,22px);border:1px solid #bfcec4;background:white;border-radius:16px;margin:14px 0}
+#match p{font-size:1rem}
+#match #team-basis{margin:0 0 14px;font-weight:650}
+#match label{font-size:.98rem;font-weight:650}
+#match .needs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#match input[type=number]{width:100%;display:block;min-width:0;cursor:text;background:#fffdf7;border:1px solid #81978e;border-radius:9px;padding:10px;margin-top:6px;color:var(--text)}
+#match [aria-invalid=true]{outline:2px solid #a43319}
+#match .record{display:flex;gap:10px;align-items:center;min-height:48px;margin:8px 0;cursor:pointer}
+#match #record{min-height:0;flex:none;width:20px;height:20px;accent-color:var(--accent);margin:0}
+#match .choice{background:#e2f0e7;border-radius:12px;padding:14px}
+#match .choice:has(strong:empty){display:none}
+#match strong{font-size:1.2rem;line-height:1.2;display:block}
+#match .choice p{margin:6px 0 0}
+#match #match-price{font-weight:700;color:#103c32}
+#match #use-plan{text-align:left;margin:5px 0}
+#match summary{padding:10px 0;line-height:1.4}
+@media(max-width:390px){#match .needs{grid-template-columns:1fr}}
+@media print{#match button,#match details{display:none}}
 @media(max-width:610px){
   #months{grid-template-columns:repeat(3,minmax(0,1fr))}
   main{padding:20px 14px 42px}

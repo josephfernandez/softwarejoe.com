@@ -1,7 +1,34 @@
 import assert from 'node:assert/strict';
-import {team,compare,editions,scheduleCSV,initialSeason,seasonalTeam} from '../src/lib/workspace-cost.mjs';
+import {team,compare,matchEdition,editions,scheduleCSV,initialSeason,seasonalTeam} from '../src/lib/workspace-cost.mjs';
 
 const [starter]=editions;
+let cases=0;
+for(let n=1;n<=300;n++){
+  const users=team(n).fill(300,0,3);
+  for(const gb of [30*n,30*n+1,2000*n,2000*n+1,5000*n,5000*n+1]){
+    for(const [people,record] of [[100,false],[101,false],[150,true],[151,false],[500,true],[501,true],[0,true]]){
+      const expected=people>500||gb>5000*n?-1:people>150||gb>2000*n?2:people>100||record||gb>30*n?1:0;
+      const answer=matchEdition(users,gb,people,record);
+      assert.equal(answer.index,expected);
+      if(expected>=0){
+        const licenses=300*3+9*n;
+        const annual=300*12*[700,1400,2200][expected];
+        const flexible=licenses*[840,1680,2640][expected];
+        assert.equal(answer.budget.annual,annual);
+        assert.equal(answer.budget.flexible,flexible);
+        assert.equal(answer.delta,Math.min(annual,flexible)-Math.min(300*12*700,licenses*840));
+      }else assert.equal(answer.budget,null);
+      cases++;
+    }
+  }
+}
+for(const v of [-1,0.1,Infinity,NaN,10000000,'0']){
+  assert.throws(()=>matchEdition(team(1),v,0,false));
+  assert.throws(()=>matchEdition(team(1),1,v,false));
+}
+assert.throws(()=>matchEdition(team(5),1,1,'no'));
+assert.throws(()=>matchEdition(team(5).slice(1),1,1,true));
+console.log('Verified '+cases+' Workspace plans across storage and call boundaries.');
 const fromSearch=s=>initialSeason(new URLSearchParams(s));
 for(const id of ['workspace_billing','chairs_short']){
   const q='utm_medium=video&utm_source=youtube&utm_campaign='+id;
