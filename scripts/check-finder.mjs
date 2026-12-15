@@ -36,6 +36,19 @@ const cases={
   'joe and bill':'/spot-the-difference/',
   'bill robot puzzle':'/spot-the-difference/',
   'missing donut':'/explore/#desk',
+  'visual memory test':'/visual-memory-test/',
+  'memory game':'/visual-memory-test/',
+  'what disappeared':'/explore/#desk',
+  'watch the desk':'/explore/#desk',
+  'can you beat my code':'/explore/#desk',
+  'missing doughnut':'/explore/#desk',
+  'bill stole my donut':'/explore/#desk',
+  'what did the robot steal':'/explore/#desk',
+  'desk game':'/explore/#desk',
+  'I was framed':'/explore/#desk',
+  'Can you spot what disappeared before my code does?':'/explore/#desk',
+  'Watch the desk. What did the robot steal? #Shorts':'/explore/#desk',
+  'how many chats pay for a $140 bot':'/blog/ai-chatbot-for-small-business/',
   'big ben':'/time-zone-converter/#instructions',
   'clock trial':'/time-zone-converter/#instructions',
   '9 am in New York':'/time-zone-converter/#instructions',
@@ -281,7 +294,7 @@ assert.equal(searchDirectory(index,'Work out the profit on a job after a discoun
 const topics={
   'time-and-dates':['discord-timestamp-generator','birthday-calculator','days-from-today','time-zone-converter','time-card-calculator','time-duration-calculator','time-to-decimal','timesheet-template','business-days-calculator','clock-out-calculator'],
   'pricing-and-costs':['markup-calculator','google-workspace-pricing','ebay-fee-calculator','project-budget-template','invoice-generator','contractor-estimate-template'],
-  'pictures':['combine-images'],
+  'pictures':['combine-images','visual-memory-test'],
   'automation':['automation-roi-calculator','chatbot-builder','merge-excel-files','faq-page']
 };
 const directory=read('tools/index.html');

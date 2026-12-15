@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {boards,dayKey,items,options,sizes} from '../src/lib/memory.mjs';
+import {icon} from '../src/lib/memory-art.mjs';
+import {readFileSync} from 'node:fs';
+const leap=new Date(2028,1,29,23,59);
+assert.equal(dayKey(leap),20280229);
+for(const bad of ['','#play-0','#play-18-free!','#play--123','#play-4294967296','#play-12-not-free']){
+  assert.deepEqual(options(bad,leap),{seed:20280229,free:false,shared:false});
+}
+assert.deepEqual(options('#play-4294967295-free'),{seed:4294967295,free:true,shared:true});
+for(const bad of [-1,0,null,1.5,4294967296])assert.throws(()=>boards(bad),RangeError);
+const html=readFileSync('dist/visual-memory-test/index.html','utf8');
+items.forEach((name,i)=>{
+  assert(html.includes('id="piece-'+i+'"')&&icon(i).length>100,name);
+});
+const combinations=new Set();
+for(let seed=1;seed<=4096;seed++){
+  const game=boards(seed);
+  assert.deepEqual(game,boards(options('#play-'+seed).seed));
+  assert.equal(game.length,5);
+  assert.equal(new Set(game.map(s=>s.target)).size,5);
+  assert.equal(new Set(game.map(s=>s.answer)).size,5);
+  for(const [n,{cells,answer,target}] of game.entries()){
+    const used=cells.filter(id=>id!==null);
+    assert.equal(used.length,sizes[n]);
+    assert.equal(new Set(used).size,used.length);
+    assert.equal(cells.length,9);
+    assert(used.every(id=>items[id]));
+    assert.equal(cells[answer],target);
+  }
+  combinations.add(JSON.stringify(game));
+}
+assert.equal(combinations.size,4096);
+console.log('4,096 five-round games, matching links, invalid seeds, distinct objects and all nine icons passed.');

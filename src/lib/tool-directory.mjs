@@ -28,8 +28,9 @@ export const toolGroups = [
     ["/blog/ai-chatbot-for-small-business/#chatbot-cost", "Chatbot cost calculator", "Compare per-chat and per-resolution prices on 100 chats. Download the Excel worksheet.", "tools_calc_8"],
   ]},
   {id: 'pictures', name: 'Pictures', items: [
+    ["/visual-memory-test/", "Visual memory test", "Remember the objects before Bill covers them. Play five rounds and send a friend the same boards.", "tools_memory", "memory game pictures recall desk daily"],
     ["/combine-images/", "Combine two images", "Put pictures side by side, add before and after labels or highlight changed pixels.", "tools_combine", "merge pictures photos image combiner PNG JPG before after stacked vertically"],
-    ["/explore/#desk", "Image comparison challenge", "Find what disappeared from Joe’s desk, then move the camera six pixels.", "tools_desk"],
+    ["/explore/#desk", "Image comparison challenge", "Find what disappeared from Joe’s desk, then move the camera six pixels.", "tools_desk", "robot donut missing doughnut Bill steal watch desk disappeared beat code"],
   ]},
   {id: 'automation', name: 'Automation', items: [
     ["/merge-excel-files/", "Merge Excel files", "Stack two lists or compare prices by ID. Keep both versions of disputed rows.", "tools_merge", "combine supplier lists match duplicate conflicts spreadsheet xlsx sheets compare two files"],

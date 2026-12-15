@@ -1,0 +1,108 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import ToolTrail from '../components/ToolTrail.astro';
+import {items} from '../lib/memory.mjs';
+import {bill,icon} from '../lib/memory-art.mjs';
+const heading='Visual memory test';
+const preview=[0,1,2,3,4,5,6,7,8];
+---
+<BaseLayout title="Visual Memory Test | Free Daily Picture Game with Bill" description="Remember the objects on Joe’s desk, then find the one Bill asks for. Try five rounds in five-second or untimed mode and challenge a friend on the same boards." image="/og/visual-memory-test.png">
+  <Nav />
+  <main>
+    <ToolTrail title={heading} />
+    <h1>{heading}</h1>
+    <section id="game" aria-label="Bill’s desk memory game">
+      <header>
+        <svg viewBox="0 0 100 100" width="58" height="58" aria-hidden="true" set:html={bill} />
+        <div>
+          <div class="stats"><span id="round">Daily game</span><span id="score">5 rounds</span></div>
+          <h2 id="prompt" role="status" aria-atomic="true">Remember where things are.</h2>
+        </div>
+      </header>
+      <div id="track" aria-hidden="true"><div></div></div>
+      <div id="board" role="group" aria-label="Desk, three rows of three">
+        {preview.map((id,i)=>
+          <button type="button" tabindex="-1" aria-disabled="true" aria-label={`${i+1}. ${items[id]}`}>
+            <svg viewBox="0 0 100 100" aria-hidden="true"><use href={'#piece-'+id}/></svg>
+            <span aria-hidden="true" hidden>{i+1}</span>
+          </button>
+        )}
+      </div>
+      <svg class="sprites" aria-hidden="true" width="0" height="0"><defs>
+        {items.map((_,i)=><g id={'piece-'+i} set:html={icon(i)} />)}
+      </defs></svg>
+      <p id="note" role="status">Bill will cover the objects and ask you to find one.</p>
+      <div id="moves" hidden>
+        <label id="pace"><span>Study time</span>
+          <select id="limit" aria-label="Study time"><option value="5">5 seconds</option><option value="free">Untimed</option></select>
+        </label>
+        <button id="play" type="button">Start game</button>
+        <button id="copy" type="button" hidden>Copy challenge</button>
+      </div>
+      <div id="fallback">
+        <p>Cover the grid with your hand. Which object was right above the key?</p>
+        <details><summary>Check the answer</summary><p>The yellow pencil in the middle. Enable JavaScript for five new rounds.</p></details>
+      </div>
+      <label id="manual" hidden>Copy this challenge link<input type="text" readonly /></label>
+      <p id="copied" role="status"></p>
+    </section>
+    <article>
+      <h2>How to play</h2>
+      <p>You start with three objects on a nine-square desk. After five seconds, Bill covers them. He might ask where the mug was. Tap its square or press the number on it. You get one guess and one point for a correct answer. There’s no time limit on your guess.</p>
+      <p>The desk fills up over five rounds. Choose <strong>Untimed</strong> before you start to study each desk for as long as you like. You can also read the objects in order using a screen reader. The numbers run from 1 at the top left to 9 at the bottom right.</p>
+      <h2>Can a friend beat your score?</h2>
+      <p>After the last round, copy the challenge link. It recreates the objects, their locations and the study time. Your guesses and score stay out of the link. For a fair comparison, both play once before you discuss the answers.</p>
+      <details>
+        <summary>How do two devices get the same game?</summary>
+        <p>I use the date on your device as a starting number. Each shuffle follows the same steps from that number. A challenge link carries its own starting number, so you can play a friend’s game even after midnight. The score just counts correct guesses in this game.</p>
+      </details>
+      <p>Try another puzzle with Joe and Bill. <a href="/explore/#desk">Find what vanished from the desk</a> or <a href="/spot-the-difference/#daily">spot five changes in today’s pictures</a>.</p>
+    </article>
+  </main>
+  <Footer />
+</BaseLayout>
+<script>
+  import '../lib/memory-ui.mjs';
+</script>
+<style>
+  main{max-width:650px;padding-top:16px;padding-bottom:60px}
+  h1{text-align:center;font-size:clamp(1.85rem,5vw,2.65rem);line-height:1.05;letter-spacing:-.055em;margin:10px auto 23px}
+  #game{margin:auto;max-width:430px;scroll-margin-top:75px}
+  #game [hidden]{display:none!important}
+  header{display:flex;gap:12px;align-items:center}
+  header div{flex:1;min-width:0}
+  header svg{flex:none;width:clamp(42px,13vw,60px)}
+  .stats{display:flex;justify-content:space-between;font-size:.91rem;font-weight:700;color:var(--accent)}
+  h2{margin:28px 0 8px;font-size:1.55rem;letter-spacing:-.038em;line-height:1.19}
+  header h2{margin:3px 0 0;font-size:clamp(1.02rem,4.4vw,1.35rem);text-wrap:balance}
+  #track{margin:9px auto 13px;height:5px;border-radius:5px;background:#e5e6db;overflow:hidden}
+  #track div{height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+  #board{width:min(100%,max(228px,48svh));margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:10px;background:#143e35;border-radius:23px;box-shadow:0 4px 0 #0a2b26}
+  button,select,input{font:700 1rem 'DM Sans',sans-serif;cursor:pointer;color:var(--accent);min-height:46px;border:1px solid #92b3a7;background:white;border-radius:12px}
+  #board button{background:#fff9eb;border:0;position:relative;aspect-ratio:1;padding:0;min-width:0;cursor:default}
+  #board .empty{background:#285549}
+  #board .covered{background:#d1f2df;border-bottom:4px solid #80c0a8;cursor:pointer;font-size:1.65rem;color:#125344}
+  #board .covered:hover{background:white}
+  #board .correct{background:#adf3be;box-shadow:inset 0 0 0 4px #00835c}
+  #board .miss{background:#ffdacc;box-shadow:inset 0 0 0 4px #b03f23}
+  #board button:focus-visible{outline:4px solid #ffca35;outline-offset:1px}
+  #board svg{position:absolute;inset:12%;height:76%;width:76%;filter:drop-shadow(0 3px 0 #12393423)}
+  .sprites{position:absolute;pointer-events:none}
+  #note,#copied{text-align:center;color:var(--text-muted);font-size:1rem;line-height:1.35;margin:16px 0 10px;text-wrap:balance}
+  #copied:empty{display:none}
+  #moves{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+  #moves button,#moves select{padding:8px 15px}
+  #play{color:white;background:var(--accent);border-color:var(--accent);min-width:45%}
+  #moves:has(#copy:not([hidden])) #play{min-width:0}
+  #play:hover{background:var(--accent-hover)}
+  #pace span{position:absolute;clip-path:inset(50%);width:1px;height:1px}
+  #manual{display:block;font-size:.93rem;margin-top:12px}
+  input{display:block;width:100%;cursor:text;font-weight:500;padding:6px}
+  article{margin:36px auto 0;padding-top:2px;border-top:1px solid var(--border)}
+  p{font-size:1.06rem;line-height:1.6;margin:10px 0}
+  summary,a{font-weight:700;color:var(--accent);cursor:pointer;text-underline-offset:4px}
+  summary{padding:12px 0}
+  @media(max-width:480px){h1{margin:7px auto 12px}#moves{gap:8px}#moves button,#moves select{padding:7px 10px}header{gap:8px}#note{font-size:.94rem}}
+</style>

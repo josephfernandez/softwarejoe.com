@@ -13,7 +13,8 @@ const pages = [
   ['/time-zone-converter/#instructions', 'Guide', '9 AM in New York, what time in London?', 'big ben clock trial hour late alibi bill meeting monday 9 am 1 pm 2 pm march 15 2027 time change'],
   ['/google-workspace-pricing/#seasonal', 'Guide', 'Why five empty chairs cost $315', 'five 5 chairs seats empty workspace google email bill unused licenses 315'],
   ['/spot-the-difference/#daily', 'Tool', 'Daily spot the difference puzzle', 'today daily picture challenge five hidden changes'],
-  ['/explore/#desk', 'Tool', 'What did Bill steal from Joe’s desk?', 'compare two images find changed pixels donut desk picture difference challenge image comparison code robot video missing object youtube'],
+  ['/explore/#desk', 'Tool', 'What did Bill steal from Joe’s desk?', 'compare two images find changed pixels donut doughnut desk picture difference challenge image comparison code robot video missing object youtube shorts watch disappeared stole stolen game beat was framed sprinkles spot before'],
+  ['/visual-memory-test/', 'Tool', 'Visual memory test', 'memory games remember objects desk pictures daily challenge five seconds untimed Bill'],
   ['/how-image-comparison-works/', 'Guide', 'How image comparison works', 'video watch pixel difference image subtraction RGB color camera slip Joe Bill desk experiment offline lab'],
   ['/custom-software-development/', 'Service', 'Build a custom app with Joe', 'custom software development services hire developer app project scope web application internal small business worth'],
   ['/custom-software-development/#what-is-custom-software', 'Guide', 'What is custom software?', 'example configure connect build customer portal integration manual revisions'],
@@ -96,7 +97,7 @@ const extras: Record<string,string> = {
   'prd-template': 'product requirements document PRD template example markdown word software specification founder MVP',
   'given-when-then-examples': 'acceptance criteria template user story examples BDD behavior driven development Gherkin Cucumber product requirements test cases',
   'custom-software-for-startups': 'startup customize existing app customization prototype scope python order pickup tests mvp break even calculator excel build launch delay compare proposals bids worksheet',
-  'ai-chatbot-for-small-business': 'chatbots affordably affordable chatbot pricing plans conversation resolution calculator ROI cost break even excel audit monthly',
+  'ai-chatbot-for-small-business': 'chatbots affordably affordable chatbot pricing plans conversation resolution calculator ROI cost break even excel audit monthly 140 50 bot chats pay receipt scarf',
   'ai-receptionist-vs-answering-service': 'answering service pricing plans calls per minute live receptionist comparison telephone',
   'webhook-retries': 'queue retry duplicate delivery idempotency',
 };
