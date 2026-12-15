@@ -384,6 +384,14 @@ const cases={
   'estimate maker':'/contractor-estimate-template/',
   'free estimate generator':'/contractor-estimate-template/',
   'project budget template':'/project-budget-template/',
+  'hourly rate calculator':'/hourly-rate-calculator/',
+  'contractor hourly rate':'/hourly-rate-calculator/',
+  'billable rate calculator':'/hourly-rate-calculator/',
+  'freelance rate calculator':'/hourly-rate-calculator/',
+  'how much should I charge per hour':'/hourly-rate-calculator/',
+  'salary to hourly':'/hourly-rate-calculator/#salary',
+  'hourly to salary':'/hourly-rate-calculator/#salary',
+  'billable hours calculator':'/invoice-generator/#hourly',
   'hourly invoice':'/invoice-generator/',
   'freelance invoice generator':'/invoice-generator/',
   'ebay fees':'/ebay-fee-calculator/',
@@ -473,7 +481,7 @@ assert.equal(searchDirectory(index,'Work out the profit on a job after a discoun
 // visible links and structured data point back to. Validate the rendered HTML.
 const topics={
   'time-and-dates':['days-until-calculator','military-time-converter','discord-timestamp-generator','birthday-calculator','days-from-today','time-zone-converter','ist-to-est','pst-to-est','time-card-calculator','time-calculator','time-duration-calculator','time-to-decimal','timesheet-template','business-days-calculator','clock-out-calculator'],
-  'pricing-and-costs':['markup-calculator','weighted-average-calculator','google-workspace-pricing','ebay-fee-calculator','project-budget-template','invoice-generator','contractor-estimate-template'],
+  'pricing-and-costs':['markup-calculator','hourly-rate-calculator','weighted-average-calculator','google-workspace-pricing','ebay-fee-calculator','project-budget-template','invoice-generator','contractor-estimate-template'],
   'pictures':['spot-the-difference','combine-images','visual-memory-test','memory-card-game'],
   'automation':['automation-roi-calculator','chatbot-builder','merge-excel-files','faq-page','ai-prompt-generator']
 };

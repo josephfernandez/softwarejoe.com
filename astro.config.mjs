@@ -62,6 +62,7 @@ const changed = new Map([
   ['/time-calculator/', '2026-12-15'],
   ['/ist-to-est/', '2026-12-15'],
   ['/pst-to-est/', '2026-12-15'],
+  ['/hourly-rate-calculator/', '2026-12-15'],
   ['/weighted-average-calculator/', '2026-12-15'],
   ['/time-duration-calculator/', '2026-12-15'],
   ['/time-to-decimal/', '2026-12-15'],

@@ -1,0 +1,147 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import ToolLoading from '../components/ToolLoading.astro';
+import ToolTrail from '../components/ToolTrail.astro';
+import '../styles/hours.css';
+const title='Hourly Rate Calculator | Freelance Rates & Salary to Hourly';
+const description='Calculate a freelance hourly rate from your income goal, expenses and billable hours. Test a fixed quote with extra work or convert salary to hourly pay.';
+---
+<BaseLayout title={title} description={description} image="/og/hourly-rate-calculator.png">
+  <Nav/>
+  <main class="hours rates">
+    <header>
+      <ToolTrail title="Hourly rate calculator"/>
+      <h1>Hourly rate calculator</h1>
+      <p>Set a client rate or compare an hourly wage with a salary. All amounts are in US dollars.</p>
+    </header>
+    <ToolLoading href="#formula">See how to calculate your rate</ToolLoading>
+    <section class="desk" id="rates" aria-label="Hourly rates" inert>
+      <div id="mode" role="group" aria-label="Calculation">
+        <button id="freelance" aria-pressed="true">Freelance rate</button>
+        <button id="salary" aria-pressed="false">Salary ↔ hourly</button>
+      </div>
+      <div class="plan">
+        <div id="independent">
+          <div class="fields">
+            <label>Annual income goal ($)<input id="goal" inputmode="decimal" value="78000"/></label>
+            <label>Monthly costs ($)<input id="monthly" inputmode="decimal" value="1000"/></label>
+            <label>Billable hours/week<input id="bill-hours" inputmode="decimal" value="25"/></label>
+            <label>Weeks billing/year<input id="bill-weeks" inputmode="numeric" value="48"/></label>
+          </div>
+          <p>Use income before personal taxes. Exclude unpaid admin and sales time from billable hours.</p>
+        </div>
+        <div id="employee" hidden>
+          <div class="fields">
+            <label>Convert from<select id="direction"><option value="annual">Annual salary</option><option value="hourly">Hourly wage</option></select></label>
+            <label><span id="amount-label">Annual pay ($)</span><input id="amount" inputmode="decimal" value="78000"/></label>
+            <label>Paid hours/week<input id="paid-hours" inputmode="decimal" value="40"/></label>
+            <label>Paid weeks/year<input id="paid-weeks" inputmode="numeric" value="52"/></label>
+          </div>
+          <p>Use regular pay before deductions. Count paid time off. Leave out bonuses and overtime premiums.</p>
+        </div>
+        <div class="summary" role="status" aria-atomic="true">
+          <h2 id="result-label">Client rate per hour</h2>
+          <strong id="answer">$75.00</strong>
+          <p id="equation">$90,000.00 ÷ 1,200 billable hours</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="take" class="primary" hidden>Use pay as income goal</button>
+        <button id="download">Save CSV</button>
+        <button id="reset">Reset example</button>
+      </div>
+      <p id="transfer" role="status"></p>
+      <details id="quote">
+        <summary>Will a fixed fee cover the work?</summary>
+        <p><a href="#rates">Check your target rate above</a>, then enter the labor fee. Leave out materials you pass through at cost.</p>
+        <div class="fields">
+          <label>Labor fee ($)<input id="fee" inputmode="decimal" value="1200"/></label>
+          <label>Planned hours<input id="planned" inputmode="decimal" value="14"/></label>
+          <label>Extra hours<input id="extra" inputmode="decimal" value="0"/></label>
+        </div>
+        <div id="bid" role="status" aria-atomic="true">
+          <strong id="budget"></strong>
+          <p id="effective"></p>
+          <p id="gap"></p>
+        </div>
+        <div class="actions">
+          <button id="revision">Add 3 hours</button>
+          <button id="no-extra">No extra hours</button>
+        </div>
+        <p>Leave this section open to include the quote when you <a href="#download">save the CSV</a>. Your numbers stay in this tab unless you save the file.</p>
+      </details>
+    </section>
+    <noscript><style is:inline>#rates,.rates .trial{display:none}</style>Enable JavaScript to enter your own figures. The worked examples below use the same calculations.</noscript>
+    <article class="notes">
+      <h2 id="formula">How much should I charge per hour?</h2>
+      <p>Start with the annual income you want before personal taxes. Add a year of business expenses. Divide by the hours you expect to bill and collect payment for.</p>
+      <p>Imagine you want <strong>$78,000</strong> and spend $1,000 a month on running your business. You need $90,000 in sales. At 25 billable hours for 48 weeks, that works out to <strong>$75 an hour</strong>.</p>
+      <table>
+        <caption>Same $90,000 goal over 48 weeks</caption>
+        <thead><tr><th scope="col">Billable hours a week</th><th scope="col">Rate per hour</th></tr></thead>
+        <tbody>{[[15,'125.00'],[20,'93.75'],[25,'75.00'],[30,'62.50']].map(([n,rate])=>
+          <tr><th scope="row">{n}</th><td>{'$'+rate}</td></tr>)}</tbody>
+      </table>
+      <p>I round the client rate up to the next cent when needed. The result assumes the same costs over 12 months. Include what you plan to spend on software, insurance and other overhead. There’s no automatic allowance for taxes, benefits, payment fees or unpaid invoices. Check your plan against real client budgets and your <a href="/time-card-calculator/">recorded hours</a>.</p>
+      <h2>What if the client wants a fixed price?</h2>
+      <p>At $75 an hour a <strong>$1,200 fee covers 16 hours</strong>. If the work takes 14 hours, you have two hours left. A three-hour revision brings the job to 17 hours. That’s $70.59 per hour, or $75 short of the original target for the whole job.</p>
+      <p class="trial"><a href="#quote">Test the fee with extra hours</a></p>
+      <p>The calculator rounds covered hours down to hundredths and the required fee up to cents. An hourly equivalent can look equal after rounding even if the fee falls a cent short. Once you agree on a rate, <a href="/contractor-estimate-template/">write an estimate</a> or <a href="/invoice-generator/#hourly">bill the actual hours</a>.</p>
+      <h2>How do I convert salary to hourly pay?</h2>
+      <p>Multiply paid hours per week by paid weeks per year. Divide your salary by that total. At 40 hours a week for 52 weeks, $78,000 ÷ 2,080 = <strong>$37.50 per hour</strong>. To go the other way, multiply $37.50 by 40 and then by 52. Both conversions round to the nearest cent.</p>
+      <p>That same income goal leads to a higher freelance rate because you have fewer paid hours and business costs to cover. Both examples are estimates before personal taxes. Compare the assumptions before comparing the two numbers.</p>
+      <p class="trial"><a href="#salary">Try salary to hourly pay</a></p>
+    </article>
+  </main>
+  <Footer/>
+</BaseLayout>
+<script>import '../lib/rate-ui.mjs';</script>
+<style>
+  .rates h1{font-size:clamp(2rem,5.4vw,3.45rem)}
+  .rates header{padding-bottom:20px}
+  #mode{display:flex;width:fit-content;background:#e8f2ea;border-radius:30px;padding:4px;margin-bottom:22px}
+  #mode button{border:0;background:none;padding:8px 16px}
+  #mode button[aria-pressed=true]{background:#105440;color:white}
+  .plan{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px}
+  .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .plan label{display:flex;flex-direction:column;justify-content:space-between}
+  .plan p,#rates details p,#transfer{font-size:.96rem;margin:10px 0 0}
+  .summary{background:#103e33;color:white;border-radius:16px;padding:24px;display:flex;flex-direction:column;justify-content:center;overflow-wrap:anywhere}
+  .summary h2{font-size:1.1rem;color:#def5e8;letter-spacing:0;margin:0}
+  .summary strong{font-size:clamp(2rem,4.5vw,3rem);line-height:1.14;letter-spacing:-.04em;margin-top:5px;color:#ffdb79}
+  .summary p{color:#e3f4ed}
+  #rates .actions{margin-top:16px;gap:8px}
+  #reset,#no-extra{border:0;text-decoration:underline;text-underline-offset:4px}
+  #quote{margin-top:16px;border-top:1px solid var(--border)}
+  #quote summary{color:var(--accent);font-weight:750;cursor:pointer;padding:17px 0 4px}
+  #quote .fields{grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0}
+  #bid{background:#e5f2ea;padding:16px;border-radius:14px;overflow-wrap:anywhere}
+  #bid strong{font-size:1.17rem;line-height:1.3}
+  #rates #bid p{margin:5px 0 0;color:#21473b}
+  #rates :is(#transfer,#gap,#effective):empty{display:none}
+  #quote,#salary,#formula,#download{scroll-margin-top:96px}
+  table{width:100%;border-collapse:collapse}
+  caption{font-weight:700;text-align:left;padding-bottom:10px}
+  th,td{text-align:left;padding:8px 12px}
+  thead{background:#103e33;color:white}
+  tbody tr:nth-child(even){background:#e7f3ed}
+  @media(max-width:760px){
+    .rates header{padding:12px 0 14px}
+    .rates header p{font-size:.97rem}
+    .plan{grid-template-columns:minmax(0,1fr);gap:14px}
+    .fields{gap:10px}
+    #mode{width:100%;margin-bottom:14px}
+    #mode button{flex:1;font-size:.94rem;line-height:1.15;padding:6px}
+    #rates .actions{margin-top:10px}
+    .rates .actions button{font-size:.94rem;padding-inline:12px}
+    #rates label{font-size:.89rem}
+    .summary{padding:16px}
+    .summary p{margin-top:4px}
+    #quote .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #fee{width:100%}
+    #quote label:first-child{grid-column:1/-1}
+    #rates :is(input,select){padding:7px}
+  }
+</style>

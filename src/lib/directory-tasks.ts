@@ -19,6 +19,8 @@ const groups:Record<string,[string, Record<string,string>]> = {
     '/birthday-calculator/#photo':'Check your age on the date a picture was taken.'
   }],
   'pricing-and-costs':['More ways to compare costs',{
+    '/invoice-generator/#hourly':'Turn hours and minutes into an invoice line or import shifts from a time card.',
+    '/hourly-rate-calculator/#salary':'Compare annual and hourly pay using your own schedule.',
     '/weighted-average-calculator/#lines':'Change the order mix to explain why the average wait got longer.',
     '/markup-calculator/#sales-mix':'Check how a change in the number of units sold affects your margin.',
     '/google-workspace-pricing/#seasonal':'Compare the cost of keeping five unused seats through the slow season.',

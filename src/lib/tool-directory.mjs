@@ -21,6 +21,7 @@ export const toolGroups = [
   ]},
   {id: 'pricing-and-costs', name: 'Pricing and costs', items: [
     ["/markup-calculator/", "Profit margin and markup calculator", "Price a job and see when a 10% discount cuts gross profit in half.", "tools_calc_5", "selling price gross profit discount vs markup percentage"],
+    ["/hourly-rate-calculator/", "Hourly rate calculator", "Set a freelance rate, convert salary to hourly pay or check how many hours a fixed fee covers.", "tools_hourly", "how much should I charge per hour contractor billable rate business costs pricing client"],
     ["/weighted-average-calculator/", "Weighted average calculator", "Combine prices, group averages or percentages. Paste two columns and see what counts most.", "tools_weighted", "weighted mean weights numbers Excel SUMPRODUCT paste percentage averages average price"],
     ["/google-workspace-pricing/", "Google Workspace pricing calculator", "Compare annual and flexible costs as your team grows or shrinks.", "tools_workspace", "seasonal hiring gmail accounts month cost starter standard flexible licenses"],
     ["/ebay-fee-calculator/", "eBay fee calculator", "Compare three US offers after fees and postage. Find your break-even price and target margin.", "tools_seller", "shipping charges seller selling profit target margin"],
