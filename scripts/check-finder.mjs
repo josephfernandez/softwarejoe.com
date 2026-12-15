@@ -149,6 +149,8 @@ const cases={
   'days since calculator':'/days-from-today/#between',
   'custom software development ventura county':'/software-developer-ventura-county/',
   'software developer near me':'/software-developer-ventura-county/',
+  'crew dispatch checklist':'/software-developer-ventura-county/#shop-example',
+  'offline crew worksheet':'/software-developer-ventura-county/#shop-example',
   'ai consultant oxnard':'/software-developer-ventura-county/',
   'date calculator':'/days-from-today/',
   'workdays':'/business-days-calculator/',

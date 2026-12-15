@@ -24,6 +24,7 @@ import {current, original, cue} from '../lib/crew-stop.mjs';
   </div>
   <noscript>Once the phone reconnects, the installer sees Oxnard at 3 PM. The office waits for the installer to acknowledge the change before dispatching the crew.</noscript>
   <p class="fine">Fictional job · No messages are sent.</p>
+  <a class="sheet" href="/crew-dispatch-test.pdf" download data-cta="local_crew_pdf">Run the four checks with your crew (PDF)</a>
 </section>
 <script>
   import {initial,updateStop,canLeave,cue} from '../lib/crew-stop.mjs';
@@ -88,6 +89,8 @@ import {current, original, cue} from '../lib/crew-stop.mjs';
   button:focus-visible{outline-color:#ffdf88}
   #crew-other{background:none;color:white;text-decoration:underline;text-underline-offset:4px;padding-inline:8px}
   .fine{font-size:.85rem;color:#c0ded3;margin-top:14px}
+  .sheet{display:inline-block;font-size:.96rem;line-height:1.5;color:white;text-decoration:underline;text-underline-offset:4px;padding-block:7px 3px;font-weight:650}
+  .sheet:focus-visible{outline:3px solid #ffdf88;outline-offset:3px}
   @media(max-width:420px){
     section{padding:20px 16px}
     .signal{display:block;min-height:7.2em}

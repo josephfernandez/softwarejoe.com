@@ -31,4 +31,13 @@ assert.equal(ready.step,'ready');
 assert.equal(updateStop(ready,'late').step,'ignored');
 const html=readFileSync('dist/software-developer-ventura-county/index.html','utf8');
 assert(html.includes('Ventura · 10 AM')&&html.includes('Oxnard · 3 PM'));
+const sheet=readFileSync('dist/crew-dispatch-test.pdf','latin1');
+assert(html.includes('href="/crew-dispatch-test.pdf"')&&html.includes('data-cta="local_crew_pdf"'));
+assert(sheet.startsWith('%PDF-')&&sheet.includes('/AcroForm'));
+assert.equal(sheet.match(/\/Subtype\s*\/Widget\b/g)?.length,10);
+for(const field of ['office','crew','day','hold','sync','confirm','late','mismatch','next','owner']){
+  assert(sheet.includes('/T ('+field+')'),field);
+}
+assert(!/\/(?:SubmitForm|JavaScript|Launch)\b/.test(sheet));
+assert(sheet.includes('https://softwarejoe.com/software-developer-ventura-county/#shop-example'));
 console.log('Crew dispatch, offline checks, confirmations and delayed updates passed in '+seen.size+' states.');

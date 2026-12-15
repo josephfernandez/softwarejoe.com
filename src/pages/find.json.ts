@@ -63,6 +63,7 @@ const pages = [
   ['/blog/', 'Guide', 'Browse all guides', 'blog articles writing newsletter rss'],
   ['/about/', 'About', 'Meet Joe Fernandez', 'who biography experience meta resume background portfolio about'],
   ['/', 'About', 'Software Joe home', 'homepage'],
+  ['/software-developer-ventura-county/#shop-example', 'Tool', 'Crew dispatch test', 'four checks offline phone app field service scheduling job changed stop installer dispatcher worksheet fillable PDF checklist'],
   ['/software-developer-ventura-county/', 'Service', 'Hire a developer in Ventura County', 'local oxnard california software engineer near me custom software development ai consultant camarillo thousand oaks simi valley crew app dispatch phone offline'],
   ['/ai-assistant-setup/', 'Service', 'Set up an AI receptionist', 'assistant phone chatbot booking calls small business setup'],
   ['/api-integration-services/', 'Service', 'Connect apps with an API', 'integration services sync data systems integrations'],
