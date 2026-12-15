@@ -1,3 +1,4 @@
+import {drawDesk,frames} from './desk-frames.mjs';
 import {layout, differences, validFormat, maxPixels} from './combine-images.mjs';
 
 const el=(id:string)=>document.getElementById(id)!;
@@ -7,7 +8,8 @@ const studio=el('studio'), canvas=el('combined') as HTMLCanvasElement;
 const files=field('files');
 const modes=Array.from(studio.querySelectorAll<HTMLButtonElement>('[data-mode]'));
 const used=new Set<string>();
-let photos:HTMLImageElement[]=[];
+type Photo=HTMLImageElement|HTMLCanvasElement;
+let photos:Photo[]=[];
 let mode='across', sample=false, target=-1, version=0, busy=false;
 let pendingFrame=0;
 function log(action:string){
@@ -64,7 +66,7 @@ function render(){
         throw Error('Too large for a full-resolution comparison. Choose Side by side or Stack.');
       canvas.width=a.width;
       canvas.height=a.height;
-      const read=(image:HTMLImageElement)=>{
+      const read=(image:Photo)=>{
         ctx.clearRect(0,0,a.width,a.height);
         ctx.drawImage(image,0,0);
         return ctx.getImageData(0,0,a.width,a.height);
@@ -133,20 +135,50 @@ async function openImage(file:File|string){
     if(typeof file!=='string')URL.revokeObjectURL(url);
   }
 }
-async function load(items:(File|string)[],index=-1,demo=false){
-  if(!items.length)return;
+async function deskPair():Promise<Photo[]>{
+  try{
+    const sheet=await openImage('/desk/frames.webp');
+    if(sheet.width!==frames[0].width||sheet.height!==Math.max(...frames.map(f=>f.y+f.height)))
+      throw Error('Unexpected desk dimensions');
+    return [0,1].map(frame=>{
+      const photo=document.createElement('canvas');
+      photo.width=frames[0].width;
+      photo.height=frames[0].height;
+      const ctx=photo.getContext('2d');
+      if(!ctx)throw Error('Couldn’t draw the sample.');
+      drawDesk(ctx,sheet,frame);
+      return photo;
+    });
+  }catch{
+    return Promise.all(['/desk/first.png','/desk/second.png'].map(openImage));
+  }
+}
+
+async function load(items:File[]|null,index=-1){
+  if(items?.length===0)return;
+  const demo=items===null;
+  const starting=demo&&!photos.length;
   cancelAnimationFrame(pendingFrame);
   const request=++version;
   busy=true;
   ready();
   el('problem').textContent='';
-  el('result').textContent='Opening pictures…';
+  if(starting){
+    el('clear').hidden=true;
+    // Reserve the action row so Download stays put as the example appears.
+    button('swap').hidden=false;
+    el('source').textContent='Loading Joe’s example…';
+    el('result').textContent='';
+  }else el('result').textContent='Opening pictures…';
   try{
-    if(items.length>2||(index>=0&&items.length!==1))throw Error(index<0?'Choose one or two pictures.':'Choose one replacement picture.');
-    const loaded=[];
-    for(const item of items){
-      loaded.push(await openImage(item));
-      if(request!==version)return;
+    const loaded:Photo[]=demo?await deskPair():[];
+    if(request!==version)return;
+    if(items){
+      if(items.length>2||(index>=0&&items.length!==1))throw Error(index<0?'Choose one or two pictures.':'Choose one replacement picture.');
+      for(const item of items){
+        loaded.push(await openImage(item));
+        if(request!==version)return;
+      }
     }
     if(index>=0&&!sample){
       photos[index]=loaded[0];
@@ -154,7 +186,8 @@ async function load(items:(File|string)[],index=-1,demo=false){
       photos.push(loaded[0]);
     }else photos=loaded;
     sample=demo;
-    if(demo)resetSettings();
+    // Keep choices made while the first example was arriving.
+    if(demo&&!starting)resetSettings();
     if(!demo){
       field('tolerance').value='0';
       el('amount').textContent='0';
@@ -237,7 +270,7 @@ button('save').onclick=()=>{
     log(action);
   },format==='PNG'?'image/png':'image/jpeg',.94);
 };
-function demo(){void load(['/desk/first.png','/desk/second.png'],-1,true)}
+function demo(){void load(null)}
 button('example').onclick=demo;
 studio.hidden=false;
 render();

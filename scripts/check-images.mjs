@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
@@ -29,12 +30,14 @@ for(const [index,group] of [...'ABCDE'].entries()){
   assert(slide.includes('>'+rows.find(row=>row[3]==='9')[7]+'%<'));
 }
 function* elements(node){
-  if(node.tagName==='a'||node.tagName==='img')yield Object.fromEntries(node.attrs.map(a=>[a.name,a.value]));
+  if(node.tagName==='a'||node.tagName==='img'||node.tagName==='source')yield Object.fromEntries(node.attrs.map(a=>[a.name,a.value]));
   for(const child of node.childNodes||[])yield* elements(child);
 }
 const site='https://softwarejoe.com';
 const xml=readFileSync('dist/sitemap-0.xml','utf8');
 assert(xml.includes('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'));
+const charts=JSON.parse(readFileSync('src/reference-charts.json','utf8'));
+const verified=new Set();
 const found=new Set();
 for(const [,url,block] of xml.matchAll(/<url><loc>([^<]+)<\/loc>(.*?)<\/url>/gs)){
   const path=new URL(url).pathname;
@@ -48,6 +51,19 @@ for(const [,url,block] of xml.matchAll(/<url><loc>([^<]+)<\/loc>(.*?)<\/url>/gs)
     found.add(asset);
     const bytes=readFileSync('dist'+asset);
     assert.equal(bytes.subarray(1,4).toString(),'PNG');
+    const chart=asset.slice(1,-4);
+    if(Object.hasOwn(charts,chart)){
+      const preview='/chart-previews/'+chart+'-'+sha256(bytes).slice(0,12)+'.webp';
+      assert(links.some(a=>a.type==='image/webp'&&a.srcset===preview),preview);
+      const data=readFileSync('dist'+preview);
+      assert(data.length<bytes.length/2,'Chart compression regression '+preview);
+      const {width,height,format}=await sharp(data).metadata();
+      assert.deepEqual([width,height,format],[charts[chart].width,charts[chart].height,'webp']);
+      const rgba=source=>sharp(source).ensureAlpha().raw().toBuffer();
+      assert((await rgba(data)).equals(await rgba(bytes)),'Changed chart pixels '+chart);
+      assert(links.some(a=>a.href===asset&&'download' in a),'Missing original PNG '+asset);
+      verified.add(chart);
+    }
     const img=links.find(a=>a.src===asset);
     if(!img){
       assert(asset.startsWith('/ai-charts/')&&links.some(a=>a.href===asset&&a['aria-label']?.includes('Open chart')),asset);
@@ -58,6 +74,8 @@ for(const [,url,block] of xml.matchAll(/<url><loc>([^<]+)<\/loc>(.*?)<\/url>/gs)
     }
   }
 }
+assert.deepEqual(verified,new Set(Object.keys(charts)));
+console.log(verified.size+' lossless chart previews match their full-size PNGs.');
 assert.equal(found.size,44);
 assert.equal(xml.match(/<image:loc>/g).length,found.size);
 console.log(found.size+' unique chart, form and puzzle images verified across '+sitemapImages.size+' pages.');

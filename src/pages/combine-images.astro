@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
+import ToolLoading from '../components/ToolLoading.astro';
 import ToolTrail from '../components/ToolTrail.astro';
 import Footer from '../components/Footer.astro';
 const title='Combine Images Side by Side or Vertically | Software Joe';
@@ -13,6 +14,7 @@ const description='Put two pictures side by side, stack them or highlight pixel 
     <h1>Combine two images</h1>
     <p class="lead">Put pictures side by side or stack them. Your photos stay on this device.</p>
     <noscript>Enable JavaScript to combine pictures in your browser.</noscript>
+    <ToolLoading label="Loading image combiner…" href="#combine-guide">Read the instructions</ToolLoading>
     <section id="studio" hidden aria-label="Image combiner">
       <div class="toolbar">
         <input type="file" multiple accept="image/jpeg,image/png,image/webp" hidden id="files" />
@@ -62,7 +64,7 @@ const description='Put two pictures side by side, stack them or highlight pixel 
       <button id="example" class="plain" hidden>Try Joe’s desk again</button>
     </section>
     <div class="guide">
-      <h2>How to put two pictures side by side</h2>
+      <h2 id="combine-guide">How to put two pictures side by side</h2>
       <ol>
         <li>Choose two photos together, or select one and then add the second. On a computer, you can also drag files onto the preview.</li>
         <li>Choose <strong>Side by side</strong> for a wide image or <strong>Stack</strong> for a tall one. Swap the order if needed. Labels sit outside the photos so they won’t cover your work.</li>
@@ -106,7 +108,7 @@ const description='Put two pictures side by side, stack them or highlight pixel 
  .preview{min-width:0}
  #stage{display:grid;place-items:center;background-color:#f2f4ef;background-image:radial-gradient(#c5d0c8 1px,transparent 1px);background-size:11px 11px;border-radius:16px;overflow:hidden;height:clamp(270px,32vw,400px)}
  #combined{width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}
- .meta{justify-content:space-between;flex-wrap:wrap;margin:10px 2px 0;font-variant-numeric:tabular-nums}
+ .meta{min-height:1.6em;justify-content:space-between;flex-wrap:wrap;margin:10px 2px 0;font-variant-numeric:tabular-nums}
  .modes{align-items:stretch}
  .modes button{flex:1;display:grid;justify-items:center;gap:6px;padding:12px 3px;font-size:.86rem;align-content:start}
  svg{width:26px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}

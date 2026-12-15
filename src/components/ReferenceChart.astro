@@ -22,7 +22,10 @@ const {width,height} = charts[slug];
 <div class="reference">
   <div class="visual">
     <a class="preview" href={'/'+slug+'.png'} data-reference={event+'_open'}>
-      <img src={'/'+slug+'.png'} {alt} {width} {height} loading="lazy" decoding="async" />
+      <picture>
+        <source type="image/webp" srcset={'/chart-previews/'+slug+'-'+charts[slug].png.slice(0,12)+'.webp'} />
+        <img src={'/'+slug+'.png'} {alt} {width} {height} loading="lazy" decoding="async" />
+      </picture>
     </a>
     <div class="files">
       <a download href={'/'+slug+'.png'} data-reference={event+'_png'}>Save image (PNG)</a>
@@ -39,7 +42,7 @@ const {width,height} = charts[slug];
 <style>
   .reference{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(20px,3vw,42px);margin:22px auto;max-width:930px;align-items:start}
   .visual{max-width:440px;min-width:0;margin-inline:auto}
-  .preview,img{display:block;width:100%;border-radius:14px}
+  .preview,picture,img{display:block;width:100%;border-radius:14px}
   .preview{border:1px solid #b0c8b9;background:white;box-shadow:0 6px 18px #123b320d;cursor:zoom-in}
   img{height:auto}
   .files{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin-top:6px}
