@@ -24,7 +24,7 @@ const video={
   }))
 };
 ---
-<BaseLayout title={film.title+' | Software Joe'} description={film.description} image={film.poster}>
+<BaseLayout title={film.title+' | Software Joe'} description={film.description} image={film.poster} imageSize={{width:1280,height:720}}>
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify(video)} />
   <Nav/>
   <main>

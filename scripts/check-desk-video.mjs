@@ -7,6 +7,11 @@ const read=path=>readFileSync('dist'+path,'utf8');
 const page=read(film.path+'index.html');
 const schema=[...page.matchAll(/<script[^>]+type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)]
   .map(m=>JSON.parse(m[1])).find(o=>o['@type']==='VideoObject');
+for(const path of [film.path,'/google-workspace-annual-vs-flexible/']){
+  const html=read(path+'index.html');
+  assert(html.includes('property="og:image:width" content="1280"'));
+  assert(html.includes('property="og:image:height" content="720"'));
+}
 const movie=readFileSync('dist'+film.file);
 const mvhd=movie.indexOf('mvhd');
 assert(mvhd>0&&movie.indexOf('moov')<movie.indexOf('mdat'));
