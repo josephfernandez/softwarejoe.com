@@ -1,0 +1,124 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import ToolTrail from '../components/ToolTrail.astro';
+import ToolLoading from '../components/ToolLoading.astro';
+import '../styles/hours.css';
+const title='PST to EST Converter | Pacific to Eastern Time & Back';
+const description='Convert PST to EST or EST to PST. Get both start and end times for a live event, check for a date change and save it to your calendar.';
+const hour=(h:number)=>(h%12||12)+' '+(h%24<12?'AM':'PM');
+---
+<BaseLayout title={title} description={description} image="/og/pst-to-est.png">
+  <Nav />
+  <main class="hours coast">
+    <header>
+      <ToolTrail title="PST to EST converter" />
+      <h1>PST to EST converter</h1>
+      <p>Add <strong>3 hours</strong> for PST to EST. Going west? Subtract 3. <a href="#chart">Hourly chart</a></p>
+    </header>
+    <ToolLoading href="#chart">See the hourly chart</ToolLoading>
+    <section class="desk" id="event" aria-label="Pacific and Eastern event times" inert>
+      <div class="fields">
+        <label>Start in<select id="coast"><option value="west">Pacific</option><option value="east">Eastern</option></select></label>
+        <label>Date<input type="date" id="on" min="1970-01-01" max="2099-12-31" /></label>
+        <label>Start time<input type="time" id="at" /></label>
+        <label>Length (min)<input type="number" id="length" min="1" max="1440" value="60" inputmode="numeric" /></label>
+      </div>
+      <div class="rule">
+        <label><input type="checkbox" id="fixed" />Use fixed PST and EST all year</label>
+        <button type="button" id="now">Start now</button>
+      </div>
+      <p class="warning" role="alert" id="issue"></p>
+      <label id="which" hidden>Which start?<select id="occurrence"></select></label>
+      <div id="answer" role="status" aria-atomic="true">
+        <div id="times">
+          {['Pacific','Eastern'].map((place,i)=><div class="coast-line">
+            <div><h2>{place}</h2><span id={'date-'+i}></span></div>
+            <div><strong id={'start-'+i}></strong><span id={'end-'+i}></span></div>
+          </div>)}
+        </div>
+        <p id="notice"></p>
+      </div>
+      <div class="actions">
+        <button class="primary" id="copy">Copy both times</button>
+        <button id="save">Save to calendar</button>
+      </div>
+      <p id="status" role="status"></p>
+      <textarea id="manual" aria-label="Copy both times manually" rows="5" hidden readonly></textarea>
+    </section>
+    <noscript><style is:inline>#event,.coast .trials{display:none}</style>Use the chart below for standard time. Enable JavaScript to choose a date or save an event.</noscript>
+    <article class="notes">
+      <h2>When does a 9 PM Pacific show end in New York?</h2>
+      <p>A 90-minute livestream starting at 9 PM Pacific on Friday, January 15, 2027 starts at <strong>midnight Saturday</strong> in New York. It ends at 10:30 PM on Friday in Los Angeles and <strong>1:30 AM Saturday</strong> in New York.</p>
+      <div class="actions trials"><button id="late">Try the Friday show</button></div>
+      <p>Enter the start in the time zone on the invitation. Use the total running time in minutes. Copy both listings for a message or open the .ics file in your calendar. It saves one event with the same start and finish worldwide. Your calendar displays it in your own time zone.</p>
+      <h2 id="chart">PST to EST conversion chart</h2>
+      <p>Read left to right for Pacific to Eastern time. For EST to PST, read right to left. <strong>1 AM EST is 10 PM PST the previous day.</strong> This table also works for PDT to EDT when both coasts are on daylight time.</p>
+      <table>
+        <thead><tr><th scope="col">Pacific (PST)</th><th scope="col">Eastern (EST)</th></tr></thead>
+        <tbody>{Array.from({length:24},(_,h)=><tr>
+          <th scope="row">{hour(h)}</th><td>{hour(h+3)}{h>=21&&<small> next day</small>}</td>
+        </tr>)}</tbody>
+      </table>
+      <h2>Is New York always three hours ahead of Los Angeles?</h2>
+      <p>Usually. Fixed <strong>PST (UTC−8)</strong> and <strong>EST (UTC−5)</strong> are always three hours apart. In summer Los Angeles uses PDT (UTC−7) and New York uses EDT (UTC−4). Leave the box unchecked for local times. Check it when the organizer specifically means the fixed offsets.</p>
+      <p>The clocks change at 2 AM local time in <a href="https://www.timeanddate.com/time/change/usa/new-york?year=2027">New York</a> and <a href="https://www.timeanddate.com/time/change/usa/los-angeles?year=2027">Los Angeles</a>. On March 14, 2027, 12:30 AM in Los Angeles is already 4:30 AM in New York. On November 7, 2027, 12:30 AM in Los Angeles is 2:30 AM in New York.</p>
+      <div class="actions trials"><button id="spring">Try the 4-hour gap</button><button id="fall">Try the 2-hour gap</button></div>
+      <p>For a repeated hour, pick the first or second start. A skipped time has no match. Dates from 1970 through 2099 use your device’s time zone data, and future rules can change.</p>
+      <p>Planning weekly calls? <a href="/time-zone-converter/#overlap">Check shared office hours</a>. For a livestream, <a href="/discord-timestamp-generator/">make a Discord timestamp</a> that shows each viewer their own local time.</p>
+    </article>
+  </main>
+  <Footer/>
+</BaseLayout>
+<script>import '../lib/coast-ui.mjs';</script>
+<style>
+  .fields{display:grid;grid-template-columns:1fr 1.3fr 1fr .85fr;gap:12px}
+  .fields label{min-width:0}
+  .rule,.coast-line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .rule{margin:10px 0}
+  .rule label{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer}
+  .rule input{width:19px;height:19px;min-height:0;margin:0;accent-color:var(--accent)}
+  .rule button{padding:6px;background:none;border:0;text-decoration:underline;text-underline-offset:4px}
+  #times{background:#103e33;color:white;padding:0 clamp(14px,3.3vw,30px);border-radius:18px}
+  .coast-line{padding:20px 0}
+  .coast-line+.coast-line{border-top:1px solid #517269}
+  .coast-line div:last-child{text-align:right}
+  .coast-line h2,.coast-line strong{display:block;color:white;line-height:1.2;font-size:clamp(1.25rem,3.3vw,2rem);margin:0 0 5px;letter-spacing:-.04em}
+  .coast-line strong{color:#ffdf89}
+  .coast-line span{color:#e0f2ea;font-size:1rem}
+  #which,#issue:not(:empty){margin:0 0 14px}
+  #notice:not(:empty){margin-top:12px;font-weight:700}
+  #answer{margin-bottom:16px}
+  #status:not(:empty){margin:10px 0 0}
+  table{border-collapse:collapse;width:100%}
+  th,td{text-align:left;padding:7px 12px;width:50%}
+  thead{background:#103e33;color:white}
+  tbody tr:nth-child(even){background:#edf4ee}
+  small{font-weight:700}
+  #chart{scroll-margin-top:90px}
+  @media(max-width:740px){
+    .fields{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px 8px}
+    .fields :is(input,select){padding:7px 5px}
+    .coast-line{padding:14px 0}
+    .coast-line span{font-size:.87rem}
+    .coast-line div:last-child{max-width:53%}
+    .coast .actions{gap:8px}
+    .coast .actions button{font-size:.94rem;padding:9px 11px}
+  }
+  @media(max-width:390px){
+    .coast h1{font-size:clamp(1.7rem,8.4vw,2rem)}
+    .fields{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
+    #at::-webkit-calendar-picker-indicator{margin-left:0;padding:0}
+    .rule{margin:4px 0;gap:0}
+    .rule label{font-size:.86rem}
+    .rule button{padding:0}
+    .coast-line div:last-child{max-width:none;text-align:left}
+    .coast-line{display:block}
+    .coast-line h2,.coast-line strong{margin:0;font-size:1.1rem}
+    .coast-line div{display:flex;flex-wrap:wrap;column-gap:6px;align-items:baseline}
+    .coast-line div+div{margin-top:6px}
+    .coast-line strong{color:#ffdf89}
+    .coast .actions button{width:100%}
+  }
+</style>

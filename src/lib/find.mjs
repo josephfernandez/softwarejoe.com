@@ -83,6 +83,8 @@ export function searchDirectory(index, input) {
     ['business days in a month','/blog/how-many-hours-in-a-month/#how-many-business-days-are-in-a-month'],
     ['what is an ai','/blog/how-does-ai-work/'],
     ['time converter','/time-zone-converter/'],
+    ['pacific to eastern time','/pst-to-est/'], ['eastern to pacific time','/pst-to-est/'],
+    ['pdt to edt','/pst-to-est/'], ['edt to pdt','/pst-to-est/'],
     ['time clock calculator','/time-card-calculator/'],
     ['time clock conversion chart','/time-to-decimal/'],
     ['weekly schedule','/timesheet-template/'],
