@@ -80,6 +80,8 @@ const pages = [
   ['/invoice-generator/', 'Tool', 'Free invoice generator', 'invoice maker pdf printable contractor template billing deposit approved changes freelance credit billable hours calculator hourly rate time card csv make create no signup sign up account registration draft payment save editable invoice reopen repeat same customer reuse client json'],
   ['/invoice-generator/#net-30', 'Guide', 'Net 30 payment terms and due dates', 'calculate invoice date deadline net30 meaning calendar days weekends month end'],
   ['/contractor-estimate-template/', 'Tool', 'Free estimate maker', 'contractor estimate template generator quote construction excel pdf printable convert invoice'],
+  ['/weighted-average-calculator/', 'Tool', 'Weighted average calculator', 'weighted mean value weights averages of percentages groups prices quantity ratings paste table Excel spreadsheet sumproduct combined rate'],
+  ['/weighted-average-calculator/#lines', 'Guide', 'Simpson’s paradox example', 'two lines got faster wait times coffee sandwiches average went up'],
   ['/markup-calculator/', 'Tool', 'Profit margin and markup calculator', 'compare offers discounts gross percentage vs versus pricing selling price mark up discount job cost labor materials contractor construction maximum cost fixed price budget target gross margin'],
   ['/markup-calculator/#sales-mix', 'Tool', 'Sales mix calculator for two products', 'weighted gross profit margin blended combined margins product mix units price'],
   ['/automation-quiz/', 'Lesson', 'Test five AI and automation examples', 'quiz practice failures workshop slides'],

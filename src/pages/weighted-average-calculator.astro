@@ -1,0 +1,169 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import ToolTrail from '../components/ToolTrail.astro';
+import ToolLoading from '../components/ToolLoading.astro';
+import '../styles/hours.css';
+const title='Weighted Average Calculator | Prices, Percentages & Counts';
+const description='Calculate a weighted average from counts, percentages or decimal weights. Paste two columns, see how each row affects the answer and download a CSV.';
+---
+<BaseLayout title={title} description={description} image="/og/weighted-average-calculator.png">
+  <Nav/>
+  <main class="hours weights">
+    <header>
+      <ToolTrail title="Weighted average calculator"/>
+      <h1>Weighted average calculator</h1>
+      <p>Use counts, percentages or decimal weights.</p>
+    </header>
+    <ToolLoading href="#formula">See the formula and example</ToolLoading>
+    <section class="desk" id="weighted" aria-label="Calculate a weighted mean" inert>
+      <div class="entry">
+        <div class="options">
+          <label>Example
+            <select id="sample">
+              <option value="prices">Unit prices</option>
+              <option value="rates">Conversion rates</option>
+              <option value="shares">Percentage weights</option>
+              <option value="custom">My numbers</option>
+            </select>
+          </label>
+          <button id="clear">Clear</button>
+        </div>
+        <p id="hint">Three units at $12 and one at $18.</p>
+        <div class="pair-grid colheads" aria-hidden="true"><b>Value</b><b>Weight</b></div>
+        <div id="pairs"></div>
+        <div class="actions">
+          <button id="add">+ Add row</button>
+          <button id="open-paste" aria-controls="paste-panel" aria-expanded="false">Paste two columns</button>
+        </div>
+        <div id="paste-panel" hidden>
+          <label for="paste">Value first, weight second</label>
+          <p>Paste up to 100 rows without headings. Separate columns with a tab, space or comma. Use a decimal point and omit thousands separators.</p>
+          <textarea id="paste" rows="4" placeholder={'12\t3\n18\t1'}></textarea>
+          <div role="alert" class="warning" id="paste-error"></div>
+          <button id="apply">Replace rows</button>
+        </div>
+      </div>
+      <div class="result">
+        <div class="display" role="status" aria-atomic="true">
+          <h2>Weighted average</h2>
+          <strong id="average">13.5</strong>
+          <div id="detail">
+            <p>Equal weights <b id="simple">15</b></p>
+            <p>Total weight <b id="total">4</b></p>
+          </div>
+          <p id="message"></p>
+        </div>
+        <div class="actions">
+          <button id="copy" class="primary">Copy result</button>
+          <button id="save">Save CSV</button>
+        </div>
+        <p id="feedback" role="status"></p>
+        <input readonly hidden id="manual" aria-label="Result to copy manually"/>
+      </div>
+      <details id="steps">
+        <summary>Show the calculation</summary>
+        <p id="operation"></p>
+        <div class="scroller" role="region" tabindex="0" aria-label="Weighted contributions by row">
+          <table><thead><tr><th>Value</th><th>Weight</th><th>Share</th><th>Contribution</th></tr></thead><tbody id="breakdown"></tbody></table>
+        </div>
+        <p>Each contribution is the value times its share of the total weight. The calculator uses the original numbers, then rounds displayed results to six decimal places. Rows with zero weight count toward neither average.</p>
+      </details>
+    </section>
+    <noscript><style is:inline>#weighted,.weights .mix-control{display:none}</style>Enable JavaScript to edit the examples. The formula and worked results are below.</noscript>
+    <article class="notes">
+      <h2 id="formula">How to calculate a weighted average</h2>
+      <p><strong>Multiply each value by its weight, add the products and divide by the sum of the weights.</strong> The result is also called a weighted mean.</p>
+      <p>Suppose you buy three replacement cables at $12 each and one at $18. You spent $54 for four cables. Your average cost is <strong>$13.50 per cable</strong>.</p>
+      <p class="equation">(12 × 3 + 18 × 1) ÷ (3 + 1) = 13.5</p>
+      <p>A simple average of the two prices gives $15. That would fit a purchase of one cable at each price. Here the $12 price accounts for three quarters of the order.</p>
+      <h2>How do I average percentages?</h2>
+      <p>Use the number behind each rate as its weight. If 10% of 100 visitors and 2% of 900 visitors buy something, that’s 10 + 18 = 28 orders from 1,000 visits. The combined rate is <strong>2.8%</strong>. Splitting the difference gives 6% and overstates the result.</p>
+      <p>For <a href="/markup-calculator/#sales-mix">profit margins across products</a>, use each product’s revenue as its weight. If your weights are percentages, 75% and 25% work like 3 and 1. If they don’t add up to 100%, the calculator shows their total and divides by that total.</p>
+      <h2 id="lines">Both lines got faster. Why did the average wait go up?</h2>
+      <p>Imagine a café with two lines. Yesterday 90 coffee orders took two minutes each and 10 sandwiches took ten minutes each. Today both lines are a minute faster. This time 90 people order sandwiches.</p>
+      <section class="experiment" aria-label="Change the mix of 100 orders">
+        <div class="mix-control">
+          <label for="mix">Sandwich orders today <output id="orders" for="mix">90 of 100</output></label>
+          <input id="mix" type="range" min="0" max="100" value="90"/>
+        </div>
+        <div class="period"><b>Yesterday</b><strong>2.8 min</strong></div>
+        <div class="strip" aria-hidden="true"><i style="width:10%"></i></div>
+        <p>90 coffees × 2 min + 10 sandwiches × 10 min</p>
+        <div class="period"><b>Today</b><strong id="wait">8.2 min</strong></div>
+        <div class="strip" aria-hidden="true"><i id="share" style="width:90%"></i></div>
+        <p id="recipe">10 coffees × 1 min + 90 sandwiches × 9 min</p>
+        <p id="change" role="status">The average wait went up by 5.4 minutes.</p>
+        <div class="actions mix-control"><button id="same">Use yesterday’s mix</button><button id="reset">Reset</button></div>
+      </section>
+      <p>With yesterday’s mix, the faster lines would bring the average down to 1.8 minutes. The extra sandwich orders push it up to 8.2 minutes. This reversal is an example of <a href="https://plato.stanford.edu/entries/paradox-simpson/">Simpson’s paradox</a>.</p>
+      <h2>How do I do this in Excel or Google Sheets?</h2>
+      <p>Put values in column A and weights in column B. For ten complete rows starting at row 2, use <code>=SUMPRODUCT(A2:A11,B2:B11)/SUM(B2:B11)</code>. Format the result as a percentage if the values are percentages.</p>
+      <p>Or paste both columns into the calculator. Your numbers stay in this tab. Download the breakdown before you leave.</p>
+    </article>
+  </main>
+  <Footer/>
+</BaseLayout>
+<script>import '../lib/weighted-ui.mjs';</script>
+<style is:global>
+  .weights header{padding-bottom:18px}
+  .weights h1{font-size:clamp(2rem,5.4vw,3.45rem)}
+  #weighted{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 32px}
+  #weighted .options,.weights .period,.weights .experiment label,#detail p{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  #weighted .options{align-items:end}
+  #weighted .result{min-width:0}
+  #weighted #operation{overflow-wrap:anywhere}
+  #weighted #paste{white-space:pre;overflow:auto}
+  #weighted #pairs input:focus-visible{outline-offset:0}
+  #weighted .options label{flex:1;min-width:0}
+  #weighted .pair-grid{display:grid;grid-template-columns:1fr 1fr 44px;gap:8px;align-items:center;margin-top:8px}
+  #weighted .pair-grid input{margin:0}
+  #weighted .pair-grid button{font-size:1.4rem;padding:0;min-height:44px;border-color:var(--border)}
+  #weighted .colheads{font-size:.94rem;margin:14px 0 0}
+  #pairs{max-height:312px;overflow:auto;padding:4px;margin:-4px}
+  #weighted .actions{margin-top:14px;gap:8px}
+  #weighted button{font-size:.95rem;padding:9px 13px}
+  #weighted :is(#clear,#open-paste,#save){border:0;text-decoration:underline;text-underline-offset:4px}
+  #weighted .display{padding:22px;background:#103e33;border-radius:18px;color:white}
+  #weighted .display h2{font-size:1.05rem;color:#def5e8;letter-spacing:0;margin:0}
+  #weighted .display p{font-size:1rem;color:#e3f4ed;overflow-wrap:anywhere}
+  #weighted .display strong{display:block;color:#ffdb79;font-size:clamp(2rem,4vw,3rem);line-height:1.14;letter-spacing:-.04em;margin:6px 0 14px;overflow-wrap:anywhere}
+  #detail{border-top:1px solid #608379;padding-top:10px}
+  #detail b{text-align:right;color:white;min-width:0}
+  #weighted #hint,#weighted #paste-panel p,#weighted #steps p,.weights .experiment p{font-size:.96rem;margin:9px 0}
+  #weighted #paste-panel{margin-top:16px}
+  #weighted #apply{margin-top:10px}
+  #weighted #message:not(:empty){margin-top:8px}
+  #weighted #steps{grid-column:1/-1;border-top:1px solid var(--border);min-width:0}
+  #steps summary{font-weight:700;color:var(--accent);padding:16px 0 5px;cursor:pointer}
+  #weighted .scroller{overflow:auto;max-height:320px}
+  #weighted table{border-collapse:collapse;width:100%;text-align:right}
+  #weighted :is(td,th){padding:6px 12px;border-bottom:1px solid var(--border)}
+  .weights :is(#formula,#lines){scroll-margin-top:92px}
+  .weights .experiment,.weights .equation{border-radius:16px;background:#e5f2ea;padding:clamp(15px,3vw,25px)}
+  .weights .equation,.weights #change{font-weight:750;color:#133e34}
+  .weights .strip{height:15px;display:flex;justify-content:flex-end;border-radius:12px;background:#106c52;overflow:hidden;margin-top:6px}
+  .weights .strip i{background:#eaa239}
+  .weights .period{margin-top:15px}
+  .weights #mix{padding:0;accent-color:#125740;cursor:pointer}
+  .weights code{overflow-wrap:anywhere}
+  @media(max-width:380px){
+    #weighted #open-paste{padding-inline:2px}
+    #weighted #add{padding-inline:8px}
+    #weighted .actions{column-gap:5px}
+    #weighted #hint{font-size:.88rem}
+    .weights h1{font-size:1.85rem}
+  }
+  @media(max-width:760px){
+    #weighted{grid-template-columns:minmax(0,1fr);gap:14px}
+    #weighted .display{padding:15px}
+    #weighted .actions{margin-top:6px}
+    #weighted button{padding-inline:10px}
+    #weighted #average{margin:3px 0 8px}
+    .weights header{padding:12px 0}
+    #weighted #pairs{max-height:268px}
+    #weighted #sample{padding:7px 8px}
+    .weights .experiment label{flex-wrap:wrap}
+  }
+</style>
