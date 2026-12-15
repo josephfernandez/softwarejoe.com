@@ -20,7 +20,7 @@ const home=Astro.url.pathname==='/';
         <div class="cal-embed" id="cal-inline"></div>
       </div>
       <div id="message-panel" hidden>
-        <h3 id="message-heading">Send Joe a message</h3>
+        <h3 id="message-heading" tabindex="-1">Send Joe a message</h3>
         <form class="contact-form" id="contact-form" aria-labelledby="message-heading" action="/api/contact" method="POST">
           <label>Your name<input type="text" name="name" class="form-input" autocomplete="name" maxlength="100" required /></label>
           <label>Email<input type="email" name="email" class="form-input" autocomplete="email" maxlength="200" required /></label>
@@ -50,7 +50,10 @@ const home=Astro.url.pathname==='/';
   #show-times{border:0;background:var(--text);color:white;border-radius:26px;min-height:46px;font:700 1rem 'DM Sans',sans-serif;padding:10px 20px;cursor:pointer}
   #show-times:hover{background:var(--accent)}
   #book [hidden],#message-panel:not(:target){display:none!important}
+  /* Collapse the iframe before the browser resolves the message fragment. */
+  #calendar-panel:has(+ #message-panel:target){display:none}
   #calendar-panel{margin-top:8px}
+  .booking-options{scroll-margin-top:76px}
   .calendar-links{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:0 22px}
   #cal-inline:empty{min-height:0;margin:0}
   #message-panel{width:100%;scroll-margin-top:92px;margin:18px auto 0}
@@ -59,7 +62,11 @@ const home=Astro.url.pathname==='/';
   .contact-form label{font-weight:650;font-size:.95rem}
   .contact-form .form-input{display:block;margin-top:5px;font-family:inherit;font-size:1rem;line-height:1.4;font-weight:400}
   .contact-form .form-status{scroll-margin-bottom:110px}
-  @media(max-width:480px){.contact-card.featured{padding:20px 14px}}
+  @media(max-width:480px){
+    .contact-card.featured{width:calc(100vw - 20px);margin-inline:calc(50% - 50vw + 10px);padding:20px 9px}
+    #cal-inline:not(:empty){margin-top:6px;border-radius:14px;background:white}
+    #message-heading:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+  }
 </style>
 
 <!-- Keep the external booking link usable without JavaScript. -->
@@ -99,6 +106,7 @@ const home=Astro.url.pathname==='/';
     const calendar=document.getElementById('calendar-panel');
     const toggle=document.getElementById('show-times');
     const message=document.getElementById('write-joe');
+    const panel=document.getElementById('message-panel');
     function setOpen(open){
       calendar.hidden=!open;
       toggle.setAttribute('aria-expanded',String(open));
@@ -108,7 +116,15 @@ const home=Astro.url.pathname==='/';
     function sync(){
       const writing=location.hash==='#message-panel';
       message.setAttribute('aria-expanded',String(writing));
-      if(writing)setOpen(false);
+      if(writing){
+        setOpen(false);
+        // Wait for the calendar to leave layout before positioning the form in WebKit.
+        requestAnimationFrame(()=>{
+          if(location.hash!=='#message-panel'||panel.hidden||panel.contains(document.activeElement))return;
+          document.getElementById('message-heading').focus({preventScroll:true});
+          panel.scrollIntoView({block:'start',behavior:'instant'});
+        });
+      }
     }
     setOpen(false);
     toggle.hidden=false;
@@ -116,9 +132,13 @@ const home=Astro.url.pathname==='/';
       if(location.hash==='#message-panel')location.hash='book';
       sync();
       setOpen(calendar.hidden);
+      if(!calendar.hidden&&window.innerWidth<=480){
+        toggle.parentElement.scrollIntoView({block:'start',behavior:'instant'});
+      }
     };
     window.addEventListener('hashchange',sync);
-    sync();
+    // The deferred form script reveals the panel on an initial direct link.
+    document.addEventListener('DOMContentLoaded',sync,{once:true});
   })();
 </script>
 <script src="/form.js" is:inline defer></script>
