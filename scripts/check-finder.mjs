@@ -130,6 +130,9 @@ const cases={
   'AI implementation services':'/ai-consulting-for-small-business/',
   'AI receptionist for small business':'/ai-assistant-setup/',
   'custom software development':'/custom-software-development/',
+  'ai prompt generator':'/ai-prompt-generator/',
+  'chatgpt prompt builder':'/ai-prompt-generator/',
+  'prompt maker':'/ai-prompt-generator/',
   'ai marketing prompts':'/blog/how-to-use-ai-in-your-business/',
   'ai email prompts':'/blog/how-to-use-ai-in-your-business/',
   'ai prompts for small business':'/blog/how-to-use-ai-in-your-business/',
@@ -331,7 +334,7 @@ const topics={
   'time-and-dates':['discord-timestamp-generator','birthday-calculator','days-from-today','time-zone-converter','time-card-calculator','time-duration-calculator','time-to-decimal','timesheet-template','business-days-calculator','clock-out-calculator'],
   'pricing-and-costs':['markup-calculator','google-workspace-pricing','ebay-fee-calculator','project-budget-template','invoice-generator','contractor-estimate-template'],
   'pictures':['combine-images','visual-memory-test'],
-  'automation':['automation-roi-calculator','chatbot-builder','merge-excel-files','faq-page']
+  'automation':['automation-roi-calculator','chatbot-builder','merge-excel-files','faq-page','ai-prompt-generator']
 };
 const directory=read('tools/index.html');
 const base='https://softwarejoe.com';

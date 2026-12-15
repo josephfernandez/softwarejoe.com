@@ -1,0 +1,243 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import ToolTrail from '../components/ToolTrail.astro';
+import { examples, formats, generate } from '../lib/prompt-builder.mjs';
+
+const sample = generate(examples[1])!;
+const title = 'Free AI Prompt Generator for ChatGPT, Claude & Gemini | Software Joe';
+const description = 'Turn an idea into a prompt, then test the answer with a follow-up. Edit seven examples, copy both messages or save a text file. No account needed.';
+---
+<BaseLayout title={title} description={description} image="/og/ai-prompt-generator.png">
+  <Nav/>
+  <main>
+    <ToolTrail title="AI prompt generator"/>
+    <h1>AI prompt generator</h1>
+    <p class="intro">Write a prompt for ChatGPT, Claude or Gemini. Then change one fact to see if the answer holds up.</p>
+    <section class="bench" aria-label="Prompt builder">
+      {examples.map(e=><span class="anchor" id={e.id}></span>)}
+      <div id="inputs" hidden>
+        <label for="example">Try an example or start fresh</label>
+        <select id="example" autocomplete="off">
+          {examples.map(e=><option value={e.id} selected={e.id==='marketing'}>{e.label}</option>)}
+        </select>
+        <label for="goal">What do you want AI to do?</label>
+        <textarea id="goal" rows="2" maxlength="1200" autocomplete="off" placeholder="Explain a new idea to my team" required></textarea>
+        <label for="facts">What should it know? <span>Optional</span></label>
+        <textarea id="facts" rows="3" maxlength="4000" autocomplete="off" placeholder="Audience, facts, limits or an example"></textarea>
+        <label for="format">Answer format</label>
+        <select id="format" autocomplete="off">
+          {Object.keys(formats).map((value,i)=><option value={value}>{['Short answer','Social post','Email','Step by step','Comparison table','Calculation','Analogy'][i]}</option>)}
+        </select>
+        <label for="change">What changes next? <span>Optional</span></label>
+        <textarea id="change" rows="2" maxlength="1200" autocomplete="off" placeholder="Leave empty to check the original answer"></textarea>
+        <div class="end"><a href="#result">See prompts ↓</a><button id="reset" type="button">Reset example</button></div>
+      </div>
+      <section id="result" aria-label="Your prompts" tabindex="-1">
+        <div class="switch" hidden role="group" aria-label="Choose a message">
+          <button id="first" type="button" aria-pressed="true">1. First prompt</button>
+          <button id="follow" type="button" aria-pressed="false">2. Follow-up</button>
+        </div>
+        <p class="hint" id="step">Start a new chat with this message.</p>
+        <div id="output" dir="auto" tabindex="0">{sample.first}</div>
+        <noscript><p>Send this next in the same chat.</p><p>{sample.follow}</p><p>Enable JavaScript to build your own prompts.</p></noscript>
+        <div class="actions" hidden>
+          <button id="copy" type="button">Copy first prompt</button>
+          <button id="save" type="button">Save both (.txt)</button>
+        </div>
+        <p id="feedback" role="status"></p>
+        <div class="test" hidden>
+          <h2>Check the second answer</h2>
+          <p id="check"></p>
+        </div>
+      </section>
+    </section>
+    <p class="privacy">This tool assembles text in your browser. It doesn’t call an AI model. Keep private details out of anything you paste into another app.</p>
+    <article>
+      <h2>How to write a prompt you can test</h2>
+      <p>Give the assistant a job, the facts it can use and the format you want back. Start a new chat with the first prompt. Send the follow-up in the same chat so you can check what it remembers. Leave the change blank to ask for a review instead.</p>
+      <h3>Try a last-minute delivery change</h3>
+      <p>In the <a href="#stock">supply order example</a>, you need 75 boxes. You have 28 and expect 20 more. The gap is 27, so you buy three packs of 12. You’ll have nine boxes left.</p>
+      <p>Now the delivery slips past Friday. The gap jumps to 47. Four packs give you 48 boxes, with <strong>one to spare</strong>. A polished answer that still says three packs leaves you eleven boxes short.</p>
+      <p>For a different test, <a href="#picnic">add two friends to a picnic</a> or <a href="#leads">change a customer’s order</a>. I like to write down the answer I expect before I read the reply.</p>
+      <h3>Can I reuse the prompts?</h3>
+      <p>Yes. Save both messages in a text file before you leave. You can paste the same pair into two assistants and compare which one handles the change. Your edits stay in this tab as you switch examples and disappear on reload.</p>
+      <p>Try <a href="/blog/how-to-use-ai-in-your-business/#business-prompts" data-cta="prompts_guide">five AI prompts for small business with sample answers</a> or <a href="/blog/what-is-a-token-in-ai/">count the tokens in a prompt</a>.</p>
+    </article>
+  </main>
+  <Footer/>
+</BaseLayout>
+
+<script>
+  import { examples, generate, saveText } from '../lib/prompt-builder.mjs';
+  const byId = (id:string) => document.getElementById(id)!;
+  const picker = byId('example') as HTMLSelectElement;
+  const fields = ['goal','facts','format','change'] as const;
+  const field = (name:string) => byId(name) as HTMLTextAreaElement | HTMLSelectElement;
+  const drafts = examples.map(e=>({...e}));
+  const output = byId('output');
+  const status = byId('feedback');
+  const copy = byId('copy') as HTMLButtonElement;
+  const save = byId('save') as HTMLButtonElement;
+  let current = 1;
+  let second = false;
+  let revision = 0;
+  const seen = new Set<string>();
+  function track(action:string){
+    if(seen.has(action))return;
+    seen.add(action);
+    (window as any).gtag?.('event','prompt_builder_'+action);
+  }
+  function draw(){
+    revision++;
+    const draft = drafts[current];
+    const pair = generate(draft);
+    const original = examples[current];
+    const edited = fields.some(key=>original[key]!==draft[key]);
+    byId('first').setAttribute('aria-pressed',String(!second));
+    byId('follow').setAttribute('aria-pressed',String(second));
+    byId('step').textContent = second ? 'Send this after the first answer in the same chat.' : 'Start a new chat with this message.';
+    output.scrollTop = 0;
+    output.textContent = pair ? (second ? pair.follow : pair.first) : 'Enter a task to build both prompts.';
+    copy.textContent = second ? 'Copy follow-up' : 'Copy first prompt';
+    copy.disabled = save.disabled = !pair;
+    byId('reset').textContent = current ? 'Reset example' : 'Clear draft';
+    byId('reset').hidden = !edited;
+    byId('check').textContent = (!edited && original.test) || 'Check the facts against your own source. Did the reply keep the original limits, explain any changes and flag missing information?';
+    byId('check').parentElement!.hidden = !second || !pair;
+    status.textContent = '';
+  }
+  function fitExamples(){
+    for(const area of document.querySelectorAll<HTMLTextAreaElement>('#inputs textarea')){
+      area.style.height='auto';
+      area.style.height=Math.min(250,area.scrollHeight+3)+'px';
+    }
+  }
+  function choose(id:string){
+    const index = drafts.findIndex(e=>e.id===id);
+    if(index<0)return;
+    current = index;
+    picker.value = id;
+    for(const name of fields)field(name).value = drafts[current][name];
+    second = false;
+    fitExamples();
+    draw();
+  }
+  const inputs = byId('inputs');
+  document.querySelectorAll<HTMLAnchorElement>('article a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{
+    if(a.hash===location.hash)linked();
+  }));
+  function linked(){
+    const id = location.hash.slice(1);
+    if(!examples.some(e=>e.id===id))return;
+    choose(id);
+    inputs.scrollIntoView({block:'start',behavior:'instant'});
+    picker.focus({preventScroll:true});
+  }
+  picker.onchange=()=>{
+    choose(picker.value);
+    history.replaceState(history.state,'','#'+picker.value);
+    track('example');
+  };
+  for(const name of fields)field(name).oninput=()=>{
+    drafts[current][name]=field(name).value;
+    second = name==='change';
+    if(name!=='format')fitExamples();
+    draw();
+    track('edit');
+  };
+  byId('reset').onclick=()=>{
+    drafts[current]={...examples[current]};
+    choose(picker.value);
+    field('goal').focus();
+  };
+  byId('first').onclick=()=>{second=false;draw()};
+  byId('follow').onclick=()=>{second=true;draw();track('follow')};
+  copy.onclick=async()=>{
+    const version = revision;
+    try{
+      await navigator.clipboard.writeText(output.textContent!);
+      if(version!==revision)return;
+      status.textContent=second?'Follow-up copied.':'Copied. Try the follow-up after the first answer.';
+      track(second?'copy_follow':'copy_first');
+    }catch{
+      if(version!==revision)return;
+      const range=document.createRange();
+      range.selectNodeContents(output);
+      const selection=window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      status.textContent='Copy the selected text using your device’s Copy command.';
+    }
+  };
+  save.onclick=()=>{
+    const pair=generate(drafts[current]);
+    if(!pair)return;
+    const url=URL.createObjectURL(new Blob([saveText(pair)],{type:'text/plain;charset=utf-8'}));
+    const link=document.createElement('a');
+    link.href=url;link.download='my-prompts.txt';
+    document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+    status.textContent='Both messages are in my-prompts.txt.';
+    track('save');
+  };
+  inputs.hidden=false;
+  document.querySelectorAll<HTMLElement>('#result [hidden]').forEach(el=>el.hidden=false);
+  choose('marketing');
+  let width=inputs.clientWidth;
+  new ResizeObserver(()=>{
+    if(width===inputs.clientWidth)return;
+    width=inputs.clientWidth;
+    fitExamples();
+  }).observe(inputs);
+  document.fonts.ready.then(fitExamples);
+  linked();
+  window.addEventListener('hashchange',linked);
+</script>
+<style>
+  main{max-width:1030px;padding:15px clamp(15px,4vw,38px) 65px;margin:auto}
+  [hidden]{display:none!important}
+  h1{font-size:clamp(2rem,6vw,3.65rem);line-height:1.04;letter-spacing:-.055em;margin:20px 0 12px}
+  .intro{font-size:clamp(1rem,2vw,1.14rem);max-width:64ch;line-height:1.5}
+  .bench{display:grid;grid-template-columns:1fr 1.06fr;gap:clamp(20px,4vw,44px);margin:26px 0 10px;align-items:start;position:relative}
+  .anchor{position:absolute;top:0}
+  .anchor,#inputs,#result{scroll-margin-top:88px}
+  #inputs,#result{min-width:0}
+  label{font-weight:720;font-size:1rem;display:block;margin-bottom:5px}
+  label span{font-size:.87rem;font-weight:450;color:var(--text-muted);margin-left:5px}
+  select,textarea{width:100%;font:400 1rem/1.36 'DM Sans',sans-serif;display:block;color:var(--text);background:white;border:1px solid #93aa9f;border-radius:10px;padding:9px 12px;margin-bottom:15px;resize:vertical}
+  select{min-height:44px;font-weight:600}
+  #result{background:#123d35;color:#fffdf6;border-radius:22px;padding:clamp(15px,2.6vw,26px)}
+  button,.end a{font:700 .95rem 'DM Sans',sans-serif;min-height:44px;cursor:pointer;border:0;padding:6px 0;background:none;color:inherit;text-underline-offset:4px;text-decoration:underline}
+  .switch{display:flex;border-radius:12px;background:#082d26;padding:4px;gap:3px}
+  .switch button{flex:1;color:#c4e5d8;text-decoration:none;border-radius:9px}
+  .switch [aria-pressed=true]{background:#e3f5e8;color:#153b32}
+  #result .hint{color:#bce6d5;margin:22px 0 10px;font-size:.95rem}
+  #output{white-space:pre-wrap;overflow-wrap:anywhere;max-height:27rem;overflow:auto;font-size:1.05rem;line-height:1.53}
+  .actions,.end{display:flex;align-items:center;flex-wrap:wrap;gap:4px 18px}
+  .end{justify-content:space-between;color:var(--accent);margin-top:-10px}
+  .end a{display:none}
+  #result button{scroll-margin-block:96px}
+  .actions{margin-top:22px}
+  #copy{background:#ffca86;color:#13382f;padding:12px 17px;border-radius:99px;text-decoration:none}
+  button:disabled{opacity:.55;cursor:default}
+  #feedback:not(:empty){margin-top:10px;font-size:.93rem;color:#d6f6de}
+  .test{border-top:1px solid #548078;margin-top:18px;padding-top:15px}
+  .test h2{font-size:1rem;color:#ffcf93}
+  #check{font-size:1rem;margin-top:5px;line-height:1.48}
+  .privacy{color:var(--text-muted);font-size:.92rem;max-width:76ch}
+  main :focus-visible{outline:3px solid #2462b4;outline-offset:3px}
+  #result :focus-visible{outline-color:#fff}
+  article{border-top:1px solid var(--border);margin-top:32px;padding-top:22px;line-height:1.62}
+  article h2,article h3{letter-spacing:-.035em;line-height:1.2;margin:15px 0 12px}
+  article h2{font-size:1.7rem}
+  article h3{font-size:1.25rem;margin-top:26px}
+  article p{max-width:70ch;margin:12px 0}
+  @media(max-width:745px){
+    .bench{grid-template-columns:100%;gap:12px;margin-top:18px}
+    .end a{display:inline-flex;align-items:center}
+    #result{border-radius:16px}
+    .switch button{font-size:.9rem}
+  }
+</style>

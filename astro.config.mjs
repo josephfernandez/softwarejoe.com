@@ -15,6 +15,7 @@ const directory = new URL('./src/content/blog/', import.meta.url);
 const changed = new Map([
   ['/', '2026-12-13'],
   ['/explore/', '2026-12-14'],
+  ['/ai-prompt-generator/', '2026-12-14'],
   ['/visual-memory-test/', '2026-12-14'],
   ['/spot-the-difference/', '2026-12-14'],
   ['/merge-excel-files/', '2026-12-14'],

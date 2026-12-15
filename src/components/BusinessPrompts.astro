@@ -32,6 +32,7 @@ import {tasks} from '../lib/business-prompts.mjs';
         <p>{task.revised}</p>
         <p class="check"><strong>What I’d check</strong> · {task.check}</p>
       </details>
+      <a class="adapt" href={'/ai-prompt-generator/#'+task.id} data-cta="business_prompt_adapt">Edit this example in the AI prompt generator →</a>
     </section>
   ))}
   <div class="downloads">
@@ -113,6 +114,7 @@ import {tasks} from '../lib/business-prompts.mjs';
   .message span{margin-left:12px;font-size:.9rem}
   details{margin-top:12px}
   #business-lab details p{margin:4px 0 14px}
+  .adapt{display:inline-block;margin:4px 0 12px;font-size:.96rem}
   .downloads{display:flex;gap:0 20px;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:6px}
   #business-lab :focus-visible{outline:3px solid #1253b2;outline-offset:2px}
 </style>
