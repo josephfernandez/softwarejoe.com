@@ -36,6 +36,16 @@ const raw=read(file);
 const newline=raw.includes('\r\n')?'\r\n':'\n';
 const original=raw.replaceAll(/\r?\n/g,newline);
 const config=JSON.parse(original);
+const home=read('dist/index.html');
+const calendar='https://cal.com/softwarejoe/30min';
+assert(home.includes('id="book"')&&home.includes('href="'+calendar+'"'));
+for(const name of ['meeting','meetingi','book','contact']){
+  for(const suffix of ['','/']){
+    const source='/'+name+suffix;
+    const destination=name.startsWith('meeting')?calendar:'/#book';
+    assert.deepEqual(config.redirects.filter(rule=>rule.source===source),[{source,destination,permanent:false}]);
+  }
+}
 const generated=r=>r.source==='/index.html'||r.source.includes(':page(')&&r.source.endsWith('{/index.html}?');
 const existing=config.redirects.filter(generated);
 const block=rules.map(r=>'    '+JSON.stringify(r)).join(','+newline);

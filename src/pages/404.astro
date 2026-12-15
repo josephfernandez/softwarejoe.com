@@ -8,21 +8,46 @@ import Nav from '../components/Nav.astro';
   <main>
     <p>Error 404</p>
     <h1>We couldn’t find that page.</h1>
-    <p>Try one of these starting points or <a href="/">go to the homepage</a>.</p>
+    <a id="suggestion" hidden data-cta="missing_suggestion"><span>Did you mean</span><strong></strong></a>
+    <p>Visit the <a href="/">homepage</a>, <a href="/#book" data-cta="missing_booking">contact Joe</a> or start here.</p>
     <nav aria-label="Find another page">
-      <a href="/tools/" data-cta="missing_tools">Calculators and templates <span>Time cards, job prices and Excel worksheets →</span></a>
-      <a href="/blog/" data-cta="missing_guides">Business guides <span>Software costs, AI and automation →</span></a>
-      <a href="/research/" data-cta="missing_research">Research <span>Original tests and downloadable data →</span></a>
-      <a href="/#build" data-cta="missing_services">Work with Joe <span>Services, project examples and booking →</span></a>
+      <a href="/tools/" data-cta="missing_tools">Calculators and templates <span>Time cards, pricing and Excel sheets</span></a>
+      <a href="/blog/" data-cta="missing_guides">Business guides <span>Software costs, AI and automation</span></a>
+      <a href="/research/" data-cta="missing_research">Research <span>Original tests and data</span></a>
+      <a href="/#build" data-cta="missing_services">Work with Joe <span>Services, examples and booking</span></a>
     </nav>
   </main>
 </BaseLayout>
+<script>
+  import {missingPage} from '../lib/page-suggestion.mjs';
+  async function suggest(){
+    try{
+      const response=await fetch('/find.json',{referrerPolicy:'no-referrer'});
+      if(!response.ok)return;
+      const page=missingPage(await response.json(),location.pathname);
+      if(!page)return;
+      const link=document.querySelector<HTMLAnchorElement>('#suggestion')!;
+      link.href=page[0];
+      link.querySelector('strong')!.textContent=page[2];
+      link.hidden=false;
+    }catch{ /* Leave the static navigation available. */ }
+  }
+  suggest();
+</script>
 <style>
+  #suggestion:not([hidden]){display:block;padding:14px 38px 14px 16px;border-radius:14px;background:var(--accent-dim);margin-bottom:20px;font-size:1.1rem}
+  #suggestion,nav a{position:relative;text-decoration:none}
+  #suggestion strong{display:block;line-height:1.25}
+  #suggestion::after,nav a::after{content:'→';position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:1.25rem}
+  #suggestion::after{right:14px}
+  #suggestion:hover strong,nav a:hover{text-decoration:underline}
+  #suggestion:focus-visible,nav a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  #suggestion span{display:block;font-size:1rem;color:var(--text-muted);font-weight:500;margin-bottom:4px}
   main{max-width:780px;padding-block:clamp(32px,7vw,80px)}
   h1{font-size:clamp(2rem,5.4vw,3.1rem);letter-spacing:-.05em;line-height:1.12;margin:8px 0 16px}
   p{color:var(--text-muted)}
   a{font-weight:700;color:var(--accent);text-underline-offset:4px}
-  nav{margin-top:24px}
-  nav a{display:block;border-top:1px solid var(--border);padding:16px 0;font-size:1.15rem}
-  nav span{display:block;margin-top:5px;color:var(--text-muted);font-weight:500;font-size:1rem}
+  nav{margin-top:18px}
+  nav a{display:block;border-top:1px solid var(--border);padding:13px 36px 13px 0;font-size:1.08rem}
+  nav span{display:block;margin-top:3px;color:var(--text-muted);font-weight:500;font-size:.94rem;line-height:1.35}
 </style>

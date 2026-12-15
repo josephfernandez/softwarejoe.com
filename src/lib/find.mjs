@@ -1,3 +1,5 @@
+import {nearbyPage} from './page-suggestion.mjs';
+
 const filler = new Set('a an the to for of my i do does is can on in at with how what much me get and it need are many did will should would have'.split(' '));
 function words(text) {
   return text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
@@ -71,6 +73,7 @@ export function searchDirectory(index, input) {
     ['business days calculator','/business-days-calculator/'],
     ['how many business days in a month','/blog/how-many-hours-in-a-month/#how-many-business-days-are-in-a-month'],
     ['business days in a month','/blog/how-many-hours-in-a-month/#how-many-business-days-are-in-a-month'],
+    ['what is an ai','/blog/how-does-ai-work/'],
     ['time clock calculator','/time-card-calculator/'],
     ['time card calculator','/time-card-calculator/'],
     ['how many hours did i work','/time-card-calculator/'],
@@ -112,7 +115,22 @@ export function searchDirectory(index, input) {
     }
     if (score || page[0] === preferred) matches.push({page, score:page[0] === preferred ? Infinity : score});
   }
-  if(matches.length)return {pages:matches.sort((a,b) => b.score-a.score).map(m => m.page),related:false};
+  const suggestion=preferred?null:nearbyPage(index,input.trim());
+  if(matches.length){
+    const pages=matches.sort((a,b) => b.score-a.score).map(m => m.page);
+    if(suggestion&&suggestion!==pages[0]){
+      // Correct a full-length slug before looser keyword hits. Short acronyms
+      // like PR and PRD can be legitimate searches, so keep literal hits first.
+      const slug=words(suggestion[0].replace(/^\/blog\//,''));
+      const changed=all.filter((term,i)=>slug[i]!==term);
+      const inflection=slug.length===all.length&&slug.every((term,i)=>normalize(term)===normalize(all[i]));
+      if(slug.length===all.length&&changed.length===1&&(inflection||changed[0].length>=4)){
+        return {pages:[suggestion,...pages.filter(row=>row!==suggestion)],related:true};
+      }
+    }
+    return {pages,related:false};
+  }
+  if(suggestion)return {pages:[suggestion],related:true};
   const pages=related(index,all);
   return {pages,related:pages.length>0};
 }

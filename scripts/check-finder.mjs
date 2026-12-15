@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { missingPage, nearbyPage } from '../src/lib/page-suggestion.mjs';
 import { findPages, searchDirectory } from '../src/lib/find.mjs';
 
 const read = path => readFileSync('dist/' + path,'utf8');
@@ -18,6 +19,25 @@ for (const [url,kind,title,tags] of index) {
   assert(html.includes('id="finder"'),path);
   if (fragment) assert(html.includes('id="'+fragment+'"'));
 }
+const missing=read('404.html');
+assert(missing.includes('content="noindex"')&&missing.includes('id="suggestion"'));
+for(const [request,dest] of [
+  ['/invoice-genrator/','/invoice-generator/'],
+  ['/tools/timecardcalculator/','/time-card-calculator/'],
+  ['/blog/what-is-an-aip.html','/blog/what-is-an-api/'],
+  ['/time-zone-convertr/index.html','/time-zone-converter/'],
+  ['/business-days-calcluator/','/business-days-calculator/'],
+  ['/blog/what-is-an-api/',''],
+  ['//example.com/time-card-calculator/',''],
+  ['/some-other-topic/',''],
+  ['/blog/what-is-an-ai/',''],
+  ['/api/merge-excel-files/',''],
+  ['/account/time-card-calculator/',''],
+  ['/time-card-calculator.exe',''],
+  ['/tim%65-card-calculator/','']
+])assert.equal(missingPage(index,request)?.[0]||'',dest,request);
+assert.equal(nearbyPage([['/business-a/','','A'],['/business-b/','','B']],'businessc'),undefined);
+assert.equal(nearbyPage([['//other.site/time-card-calculator/','','Not local']],'timecardcalculator'),undefined);
 const cases={
   'merge excel files':'/merge-excel-files/',
   'compare two excel files':'/merge-excel-files/',
@@ -82,6 +102,14 @@ const cases={
   'startup break even calculator':'/blog/custom-software-for-startups/',
   'startup mvp':'/blog/custom-software-for-startups/',
   'mvp examples':'/blog/minimum-viable-product/',
+  'business day calculator':'/business-days-calculator/',
+  'what is an AI':'/blog/how-does-ai-work/',
+  'what is an API':'/blog/what-is-an-api/',
+  'time card calculater':'/time-card-calculator/',
+  'timecardcalculator':'/time-card-calculator/',
+  'time zone convertr':'/time-zone-converter/',
+  'invoce generator':'/invoice-generator/',
+  'invoice genrator':'/invoice-generator/',
   'time card calculator':'/time-card-calculator/',
   '16 hours in 15 hours':'/time-card-calculator/#check-shifts',
   'Bill worked sixteen hours in fifteen hours':'/time-card-calculator/#check-shifts',
