@@ -33,6 +33,43 @@ function log(action:string){
   logged.add(action);
   (window as Window & {gtag?:(...args:string[])=>void}).gtag?.('event','tools_search_'+action);
 }
+// Keep only catalog destinations on this history entry. Never store typed text.
+const byUrl=new Map(index.map(row=>[row[0],row]));
+function forget(){
+  if(!history.state?.sjTools)return;
+  const state={...history.state};
+  delete state.sjTools;
+  history.replaceState(state,'');
+}
+function restore(){
+  const saved=history.state?.sjTools;
+  if(!saved||location.hash||!Array.isArray(saved.links)||saved.links.length>byUrl.size)return;
+  const urls:string[]=saved.links;
+  if(!urls.includes(saved.selected)||new Set(urls).size!==urls.length||!urls.every(u=>byUrl.has(u)))return;
+  const pages=urls.map(u=>byUrl.get(u)!);
+  reset();
+  topics.value='';
+  sections.forEach(group=>group.hidden=true);
+  play.hidden=true;
+  node('tool-results').hidden=false;
+  paint(pages,urls.length===1?'Previous result':urls.length+' previous results');
+  const link=list.children[urls.indexOf(saved.selected)] as HTMLAnchorElement;
+  log('return');
+  link.dataset.returned='';
+  requestAnimationFrame(()=>{
+    if(!link.isConnected)return;
+    const rect=link.getBoundingClientRect();
+    if(rect.top<70||rect.bottom>innerHeight)link.scrollIntoView({block:'center',behavior:'instant'});
+    link.focus({preventScroll:true});
+  });
+}
+window.addEventListener('pageshow',event=>{
+  const navigation=performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming|undefined;
+  if(event.persisted||navigation?.type==='back_forward')queueMicrotask(restore);
+  else forget();
+});
+window.addEventListener('popstate',()=>{if(!location.hash)queueMicrotask(restore)});
+topics.addEventListener('change',forget);
 function reset(){
   play.hidden=false;
   input.value='';
@@ -40,12 +77,14 @@ function reset(){
   list.replaceChildren();
 }
 function browse(){
+  forget();
   reset();
   topics.value='';
   sections.forEach(group=>group.hidden=false);
   input.focus();
 }
 function show(){
+  forget();
   const query=input.value.trim();
   topics.value='';
   if(location.hash)history.replaceState(history.state,'',location.pathname+location.search);
@@ -56,7 +95,10 @@ function show(){
   if(!query)return;
   log('used');
   const {pages,related}=searchDirectory(index,query);
-  node('task-count').textContent=related?'Closest matches':pages.length===0?'No tools found':pages.length===1?'1 result':pages.length+' results';
+  paint(pages,related?'Closest matches':pages.length===0?'No tools found':pages.length===1?'1 result':pages.length+' results');
+}
+function paint(pages:string[][],headingText:string){
+  node('task-count').textContent=headingText;
   node('task-empty').hidden=!!pages.length;
   for(const [url,,title] of pages){
     const {link:original,note}=originals.get(url)!;
@@ -68,7 +110,12 @@ function show(){
     const description=document.createElement('span');
     description.textContent=note;
     link.append(heading,description);
-    link.onclick=()=>{
+    link.onclick=event=>{
+      if(list.querySelector('[data-returned]')&&!link.hasAttribute('data-returned'))log('another');
+      if(!link.hasAttribute('download')&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){
+        const sjTools={links:pages.map(row=>row[0]),selected:url};
+        history.replaceState({...history.state,sjTools},'');
+      }
       log(link.hasAttribute('download')?'download':'open');
       if(original?.closest('.more-tools'))log('section');
     };
@@ -83,7 +130,7 @@ for(const panel of document.querySelectorAll<HTMLDetailsElement>('.more-tools'))
 // The directory dispatches topicreset immediately before applying a filter.
 topics.addEventListener('topicreset',()=>{
   reset();
-  queueMicrotask(()=>{play.hidden=!!topics.value});
+  queueMicrotask(()=>{play.hidden=!!topics.value||!node('tool-results').hidden});
 });
 if(play.hasAttribute('data-channel')){
   const record=(name:string)=>(window as Window & {gtag?:(...args:string[])=>void}).gtag?.('event',name);
@@ -107,7 +154,7 @@ window.addEventListener('hashchange',()=>{
 node('reset-tools').onclick=browse;
 input.addEventListener('input',show);
 input.addEventListener('keydown',event=>{
-  if(event.isComposing||!input.value.trim())return;
+  if(event.isComposing||(!input.value.trim()&&node('tool-results').hidden))return;
   const first=list.querySelector('a');
   if(event.key==='Escape'){event.preventDefault();browse()}
   if(event.key==='ArrowDown'&&first){event.preventDefault();first.focus()}

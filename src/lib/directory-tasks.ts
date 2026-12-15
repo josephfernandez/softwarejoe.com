@@ -1,4 +1,4 @@
-import { searchEntries } from './search-entries';
+import type { searchEntries } from './search-entries';
 
 // Reuse the destination, title and search terms from the site-wide finder.
 // Each description explains what visitors can do at that specific section.
@@ -19,6 +19,7 @@ const groups:Record<string,[string, Record<string,string>]> = {
     '/birthday-calculator/#photo':'Check your age on the date a picture was taken.'
   }],
   'pricing-and-costs':['More ways to compare costs',{
+    '/weighted-average-calculator/#lines':'Change the order mix to explain why the average wait got longer.',
     '/markup-calculator/#sales-mix':'Check how a change in the number of units sold affects your margin.',
     '/google-workspace-pricing/#seasonal':'Compare the cost of keeping five unused seats through the slow season.',
     '/google-workspace-pricing/#plan-check':'Check your team’s storage and meeting requirements.',
@@ -35,6 +36,7 @@ const groups:Record<string,[string, Record<string,string>]> = {
     '/visual-memory-test/#five-seconds':'Try the five-second challenge from the Short.'
   }],
   automation:['Order tracking and AI tests',{
+    '/custom-software-development/#job-board':'Try a software demo with two people editing the same cabinet order.',
     '/ai-consulting-for-small-business/#ai-strategy':'Compare three tasks with simpler fixes and save an editable plan.',
     '/blog/custom-software-for-startups/#order-tracker':'Try repeat pickups in a spreadsheet before paying for an app.',
     '/ai-prompt-generator/#shelves':'Try the same customer request twice and compare replies.',
@@ -49,8 +51,8 @@ interface TaskGroup {
   links:{href:string; title:string; note:string; hint:string}[];
 }
 
-export async function directoryTasks(): Promise<Record<string, TaskGroup>> {
-  const entries=new Map((await searchEntries()).map(([url,,title,hint])=>[url,{title,hint}]));
+export function directoryTasks(rows: Awaited<ReturnType<typeof searchEntries>>): Record<string, TaskGroup> {
+  const entries=new Map(rows.map(([url,,title,hint])=>[url,{title,hint}]));
   return Object.fromEntries(Object.entries(groups).map(([id,[summary,tasks]])=>[id,{
     summary,
     links:Object.entries(tasks).map(([href,note])=>{

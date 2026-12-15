@@ -7,7 +7,7 @@ function words(text) {
 
 // If a whole question has no literal match, rank related pages using
 // distinctive words in this site's directory. Only cache document terms.
-const ignored = new Set([...filler,...'about after am before by could don find from give has if into let like our please show some t than that their then there they this through try us was we were when where which why who with without work you your also pm will just own each more must three both same all one two ten first these sees enter next'.split(' ')]);
+const ignored = new Set([...filler,...'about after am before by per could don find from give has if into let like our please show some t than that their then there they this through try us was we were when where which why who with without work you your also pm will just own each more must three both same all one two ten first these sees enter next'.split(' ')]);
 const synonyms = new Map([
   ['bespoke','custom'],['built','build'],['building','build'],['application','app'],
   ['consultancy','consulting'],['consultancies','consulting'],['consultants','consulting'],['consultant','consulting'],
@@ -83,6 +83,8 @@ export function searchDirectory(index, input) {
     ['business days in a month','/blog/how-many-hours-in-a-month/#how-many-business-days-are-in-a-month'],
     ['what is an ai','/blog/how-does-ai-work/'],
     ['time converter','/time-zone-converter/'],
+    ['add time','/time-calculator/'],
+    ['what time is it in india','/ist-to-est/'],
     ['pacific to eastern time','/pst-to-est/'], ['eastern to pacific time','/pst-to-est/'],
     ['pdt to edt','/pst-to-est/'], ['edt to pdt','/pst-to-est/'],
     ['time clock calculator','/time-card-calculator/'],
