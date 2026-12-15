@@ -63,6 +63,7 @@ const pages = [
   ['/days-from-today/#between', 'Tool', 'Days between dates', 'how many weeks from until date difference calculator calendar days since day counter two dates including both weekends holiday countdown'],
   ['/days-from-today/', 'Tool', 'Days from today calculator', 'date calculator what is 5 7 10 15 30 60 90 calendar days from today working business days weekdays add subtract ago before after deadline skip holidays US deadline review dates Christmas office closures calendar file ics'],
   ['/business-days-calculator/', 'Tool', 'Count business days between dates', 'calculator deadline working days workdays calendar holidays weekdays'],
+  ['/time-to-decimal/#pizza', 'Tool', 'Check Bill’s pizza timer', 'pizza test video joe robot stole lunch pizza clock half hour 0.45 0.30'],
   ['/time-to-decimal/', 'Tool', 'Convert hours and minutes to decimals', 'time clock conversion chart minutes to decimal printable calculator hh mm ss decimal hours seconds spreadsheet column list batch convert excel google sheets'],
   ['/timesheet-template/', 'Tool', 'Download a blank timesheet', 'time sheet template printable weekly biweekly excel pdf attendance work hours'],
   ['/google-workspace-pricing/', 'Tool', 'Google Workspace pricing calculator', 'google workspace business starter standard plus plans cost per user monthly annual flexible gmail licenses spreadsheet accounts year seasonal hires cheaper compare months'],

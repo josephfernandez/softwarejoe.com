@@ -30,6 +30,14 @@ const groups=[0,15,30,45];
         <button type="button" aria-pressed="false" aria-label="Decimal hours">Decimal</button>
         <button type="button" aria-pressed="false">Add a list</button>
       </div>
+      <div id="pizza" hidden>
+        <span>Check Bill’s pizza timer</span>
+        <div class="presets">
+          <button type="button" data-hours="0.45">0.45 h</button>
+          <button type="button" data-hours="0.30">0.30 h</button>
+          <button type="button" data-hours="0.9">Try 0.9 h</button>
+        </div>
+      </div>
       <div class="fields">
         <div class="inputs">
           <div id="duration">
@@ -387,11 +395,35 @@ const groups=[0,15,30,45];
   });
   if(new URLSearchParams(location.search).get('example')==='review')loadReview();
   desk.removeAttribute('inert');
+  const source=new URLSearchParams(location.search);
+  const pizza=byId('pizza');
+  function openTimer(){
+    const fromVideo=source.get('utm_source')==='youtube' &&
+      ['video/bill_lunch','short/bill_slice'].includes(source.get('utm_medium')+'/'+source.get('utm_campaign'));
+    const show=location.hash==='#pizza'||(fromVideo&&location.hash==='#convert');
+    pizza.hidden=!show;
+    if(!show)return;
+    const decimalInput=byId('dec') as HTMLInputElement;
+    if(decimalInput.value===decimalInput.defaultValue)decimalInput.value=fromVideo&&source.get('utm_campaign')==='bill_slice'?'0.30':'0.45';
+    tabs[1].click();
+    desk.scrollIntoView({block:'start',behavior:'instant'});
+  }
+  pizza.addEventListener('click',e=>{
+    if(!(e.target instanceof HTMLButtonElement)||!e.target.dataset.hours)return;
+    (byId('dec') as HTMLInputElement).value=e.target.dataset.hours;
+    tabs[1].click();
+    track(e.target.dataset.hours==='0.9'?'decimal_pizza_bonus':'decimal_pizza_timer');
+  });
+  window.addEventListener('hashchange',openTimer);
+  openTimer();
   openColumn();
   render();
   window.addEventListener('pageshow',render);
 </script>
 <style>
+  #pizza:not([hidden]){display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;margin:16px 0 0;font-size:.98rem;font-weight:700}
+  #pizza .presets{margin:0}
+  #pizza button{min-height:44px}
   .switch{display:flex;gap:6px;flex-wrap:wrap}
   .switch [aria-pressed=true]{background:var(--accent);color:white}
   .fields{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center;margin:22px 0}
