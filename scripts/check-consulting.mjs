@@ -42,6 +42,14 @@ for(const prompt of questions)assert(xml.includes(prompt));
 if(!write){
   const html=readFileSync('dist'+guide+'index.html','utf8');
   assert(html.includes('id="compare-consultants"'));
+  const projects=html.slice(html.indexOf('id="projects"'),html.indexOf('id="process"'));
+  for(const id of ['receptionist','website-chat','team-setup','staff-answers','paperwork']){
+    assert(projects.includes('id="'+id+'"'),id);
+    assert(projects.includes('data-cta="consult_'+id+'"'),id);
+  }
+  assert.equal((projects.match(/data-question="Hi Joe,/g)||[]).length,5);
+  assert(projects.includes('href="#assessment"')&&projects.includes('href="#pilot-example"'));
+  assert(projects.includes('href="/blog/ai-readiness-assessment/"'));
   assert(html.includes('href="/'+file+'"'));
   assert(readFileSync('dist/blog/how-to-use-ai-in-your-business/index.html','utf8').includes(guide+'#compare-consultants'));
   const index=JSON.parse(readFileSync('dist/find.json','utf8'));

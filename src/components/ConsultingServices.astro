@@ -1,0 +1,132 @@
+---
+import { categories } from '../categories';
+
+const choices = [
+  {
+    id:'receptionist', task:'Catch missed calls',
+    icon:'M5 3h4l2 5-3 2a14 14 0 0 0 6 6l2-3 5 2v4c0 1-1 2-2 2A17 17 0 0 1 3 5c0-1 1-2 2-2Z',
+    ask:'Could we test an after-hours receptionist that takes callback requests without promising an appointment?'
+  },
+  {
+    id:'website-chat', task:'Answer website questions',
+    icon:'M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9l-5 3v-4a3 3 0 0 1-1-2V7a3 3 0 0 1 3-3Z M8 9h8 M8 13h5',
+    ask:'Could we test a website assistant on our most common questions and see which ones still need a person?'
+  },
+  {
+    id:'team-setup', task:'Draft customer emails',
+    icon:'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z M4 7l8 6 8-6',
+    ask:'Could you help my team test a draft email workflow and catch promises we haven’t approved?'
+  },
+  {
+    id:'staff-answers', task:'Search staff guides',
+    icon:'M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14',
+    ask:'Could you help staff find the current policy and show where each answer came from?'
+  },
+  {
+    id:'paperwork', task:'Check quotes and invoices',
+    icon:'M6 2h8l5 5v15H5V2h1 M14 2v6h5 M8 14l3 3 5-6',
+    ask:'Could we test how to flag a change in quantity before a quote goes out or an invoice is paid?'
+  }
+];
+const jobs = [...categories.ai.jobs, {
+  id:'paperwork', name:'Document review',
+  scope:'I connect the draft to the original order and flag mismatches for the person who approves it.',
+  test:'Order 33 items and receive 30. The invoice matches the order. The missing three should still stop approval.',
+  example:['#pilot-example','Try the invoice test']
+}];
+---
+<section class="services" aria-labelledby="scope-title">
+  <h2 id="scope-title">AI consulting services</h2>
+  <p class="prompt">What would you like help with?</p>
+  <div id="projects">
+    {choices.map(({id,task,icon,ask})=>{
+      const job=jobs.find(j=>j.id===id)!;
+      return <details id={id}>
+        <summary>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d={icon}/></svg>
+          {task}
+        </summary>
+        <p><strong>{job.name}.</strong> {job.scope}</p>
+        <p><strong>My first test.</strong> {job.test}</p>
+        <div class="next">
+          {id==='website-chat' && <a href="/chatbot-builder/?example=bakery" data-cta="consult_builder">Try a bakery chat widget →</a>}
+          {id==='team-setup' && <a href="/blog/how-to-use-ai-in-your-business/#draft-review" data-cta="consult_email_test">Check a draft reply →</a>}
+          {id==='paperwork' && <a href="#assessment" data-cta="consult_quote_test">Check a sample quote →</a>}
+          {job.example && <a href={job.example[0]} data-cta={'example_'+id}>{job.example[1]} →</a>}
+          <a class="ask" href="#book" data-cta={'consult_'+id} data-question={'Hi Joe, '+ask}>Discuss this project</a>
+        </div>
+      </details>
+    })}
+  </div>
+  <a class="plan" href="/blog/ai-readiness-assessment/" data-cta="consult_readiness">Help me pick a task →</a>
+</section>
+
+<script>
+  const projects=document.getElementById('projects')!;
+  function enableDrafts(){
+    const message=document.querySelector<HTMLTextAreaElement>('#contact-form textarea[name="message"]');
+    const panel=document.getElementById('message-panel');
+    const links=projects.querySelectorAll<HTMLAnchorElement>('a[data-question]');
+    // Keep the booking link if the contact form script is unavailable.
+    if(!message||!panel||panel.hidden)return;
+    let previous='';
+    const refresh=()=>{
+      for(const link of links){
+        link.href='#message-panel';
+        link.textContent=message.value&&message.value!==previous?'Return to your message':'Draft a question for Joe';
+      }
+    };
+    for(const link of links){
+      link.addEventListener('click',event=>{
+        if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
+        if(!message.value||message.value===previous){
+          previous=link.dataset.question!;
+          message.value=previous;
+        }
+      });
+    }
+    message.addEventListener('input',()=>{previous='';refresh()});
+    window.addEventListener('pageshow',refresh);
+    refresh();
+  }
+  if(document.readyState==='complete')enableDrafts();
+  else document.addEventListener('DOMContentLoaded',enableDrafts,{once:true});
+  for(const item of projects.querySelectorAll('details')){
+    item.addEventListener('toggle',function opened(){
+      if(!item.open)return;
+      item.removeEventListener('toggle',opened);
+      (window as any).gtag?.('event','consult_view_'+item.id.replaceAll('-','_'));
+    });
+  }
+  function showProject(){
+    const item=document.getElementById(location.hash.slice(1));
+    if(item instanceof HTMLDetailsElement&&item.parentElement===projects){
+      item.open=true;
+      item.scrollIntoView({block:'start'});
+    }
+  }
+  showProject();
+  window.addEventListener('hashchange',showProject);
+</script>
+<style>
+  .services{background:#fff;border:1px solid var(--border);border-radius:24px;box-shadow:0 8px 0 #e8e8d9;padding:clamp(18px,3vw,28px) clamp(16px,3vw,26px) 14px;min-width:0}
+  h2{color:var(--accent);font-size:.79rem;letter-spacing:.08em;text-transform:uppercase;margin:0}
+  .prompt{font-size:clamp(1.28rem,2.15vw,1.52rem);font-weight:700;letter-spacing:-.04em;line-height:1.18;margin:7px 0 18px;text-wrap:balance}
+  #projects{border-top:1px solid var(--border)}
+  #projects,#scope-title,details{scroll-margin-top:96px}
+  details{border-bottom:1px solid var(--border)}
+  summary{display:grid;grid-template-columns:22px 1fr 16px;align-items:center;gap:12px;cursor:pointer;min-height:58px;padding:13px 0;font-size:1.04rem;font-weight:650;letter-spacing:-.015em;line-height:1.35;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary:after{content:'+';font-size:1.35rem;color:var(--accent);line-height:1}
+  details[open] summary:after{content:'−'}
+  summary:hover,details[open] summary,svg,a{color:var(--accent)}
+  details p{line-height:1.48;color:var(--text-muted);margin:0 0 10px;font-size:1rem}
+  strong{color:var(--text)}
+  .next{display:flex;flex-direction:column;align-items:flex-start;padding-bottom:12px}
+  a{display:inline-flex;align-items:center;min-height:44px;line-height:1.4;font-weight:650;text-underline-offset:4px}
+  .plan{margin-top:8px}
+  .next a,.plan{text-wrap:pretty}
+  details[open] summary{margin-bottom:8px}
+  :focus-visible{outline:3px solid #20599b;outline-offset:1px;border-radius:4px}
+  @media(max-width:460px){summary{gap:9px;min-height:54px;font-size:1rem}}
+</style>
