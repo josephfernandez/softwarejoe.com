@@ -5,7 +5,8 @@
     <p>Bill took something while I was away. Look at the first picture, then switch to the second. Can you spot what’s missing?</p>
   </div>
   <div class="picture">
-    <img src="/desk/first.png" width="640" height="640" alt="Joe’s desk with a keyboard, mug, phone, donut, plant, headphones, notebook and pencil." />
+    <noscript><img src="/desk/first.png" width="640" height="640" alt="Joe’s desk with a keyboard, mug, phone, donut, plant, headphones, notebook and pencil." /></noscript>
+    <a class="original" href="/desk/first.png">Open the first image</a>
     <canvas width="640" height="640" hidden role="img" aria-label="Color differences between the two desk images"></canvas>
   </div>
   <div class="actions">
@@ -36,17 +37,13 @@
   </div>
 </section>
 <script>
+  import {drawDesk} from '../lib/desk-frames.mjs';
   const root=document.querySelector<HTMLElement>('#desk')!;
   const screen=root.querySelector('canvas')!;
-  const image=root.querySelector('img')!;
   const select=root.querySelector('select')!;
   const report=root.querySelector<HTMLElement>('#desk-report')!;
   const buttons=Array.from(root.querySelectorAll<HTMLButtonElement>('[data-show]'));
-  const files=['first','second','third'].map(name=>{
-    const picture=new Image();
-    picture.src='/desk/'+name+'.png';
-    return picture;
-  });
+  const sheet=new Image();
   const labels=[
     'A donut sits on the plate and the pencil lies on the left page.',
     'The plate is empty and the pencil lies on the left page.',
@@ -64,8 +61,9 @@
     const n=select.selectedIndex, first=n===1?1:0, second=n===2?0:first+1;
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(show===i)));
     function paint(after:boolean){
-      ctx!.drawImage(files[first],0,0);
-      if(after)ctx!.drawImage(files[second],n===2?6:0,0);
+      drawDesk(ctx,sheet,after?second:first);
+      // As in the original, leave the first six columns in place on a camera slip.
+      if(after&&n===2)ctx!.drawImage(sheet,0,0,634,640,6,0,634,640);
       return ctx!.getImageData(0,0,640,640);
     }
     if(show===2){
@@ -89,14 +87,32 @@
       report.textContent=show?'Switch back to check your guess or reveal the difference.':['What did Bill take?','Which way did the pencil move?','Can you spot a change in the camera position?'][n];
     }
   }
-  if(ctx)Promise.all(files.map(f=>f.decode())).then(()=>{
-    draw(0);
-    image.hidden=true;
-    root.querySelectorAll<HTMLElement>('.plain').forEach(a=>a.hidden=true);
-    root.querySelectorAll<HTMLElement>('.switch, label, canvas').forEach(a=>a.hidden=false);
-    buttons.forEach((b,i)=>b.onclick=()=>draw(i));
-    select.onchange=()=>draw(0);
-  }).catch(()=>{report.textContent='Open the images separately to compare them.'});
+  let observer:IntersectionObserver|undefined;
+  async function start(){
+    if(!ctx||sheet.src)return;
+    observer?.disconnect();
+    report.textContent='Loading Joe’s desk…';
+    sheet.src='/desk/frames.webp';
+    try{
+      await sheet.decode();
+      draw(0);
+      root.querySelectorAll<HTMLElement>('.plain,.original').forEach(a=>a.hidden=true);
+      root.querySelectorAll<HTMLElement>('.switch, label, canvas').forEach(a=>a.hidden=false);
+      buttons.forEach((b,i)=>b.onclick=()=>draw(i));
+      select.onchange=()=>draw(0);
+    }catch{
+      root.classList.add('unavailable');
+      report.textContent='Open the images separately to compare them.';
+    }
+  }
+  if(!ctx)root.classList.add('unavailable');
+  else if(location.hash==='#desk'||!('IntersectionObserver' in window))void start();
+  else{
+    observer=new IntersectionObserver(entries=>{
+      if(entries.some(e=>e.isIntersecting))void start();
+    },{rootMargin:'220px'});
+    observer.observe(root);
+  }
 </script>
 <style>
   section{scroll-margin-top:84px;margin:48px 0 36px;padding:clamp(15px,4vw,36px);background:#fffdf9;border:1px solid #d3e1d9;border-radius:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 4%;align-items:start;grid-template-rows:auto 1fr}
@@ -104,6 +120,15 @@
   h2{margin:9px 0;font-size:clamp(1.6rem,3vw,2.4rem);letter-spacing:-.055em;line-height:1.08}
   .kicker,summary,label{color:var(--accent);font-weight:700}
   .picture{grid-column:1;grid-row:1/3;align-self:center}
+  @media (scripting:enabled){
+    /* Reserve the controls' actual height while the images decode. */
+    section:not(.unavailable) .switch[hidden]{display:grid;visibility:hidden}
+    section:not(.unavailable) label[hidden]{display:block;visibility:hidden}
+    #desk-report{min-height:1.48em}
+    .picture{aspect-ratio:1;display:grid;place-items:center;background:#edf4ef;border-radius:16px}
+    .original{padding:14px;color:var(--accent);font-weight:700}
+  }
+  @media (scripting:none){.original{display:none}}
   canvas,img{width:100%;height:auto;border-radius:16px;display:block}
   p{margin:.5em 0;font-size:1rem;line-height:1.48}
   .switch{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:4px;background:#e7f2eb;border-radius:14px;padding:4px}

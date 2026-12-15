@@ -108,7 +108,7 @@ function load(id,daily=null){
  el('words').open=false;
  for(const [i,board] of boards.entries()){
   draw(contexts[i],game.index,i?game.mask:0);
-  board.querySelector('img').hidden=true;
+  board.querySelector('.fallback').hidden=true;
   pictures[i].hidden=false;
   pictures[i].setAttribute('aria-label',game.name+(i?', changed picture':', original picture'));
  }
