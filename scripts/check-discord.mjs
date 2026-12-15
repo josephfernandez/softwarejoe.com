@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {stamp,parseStamp,preview,styles,localOptions} from '../src/lib/discord-time.mjs';
+import {stamp,parseStamp,preview,styles,localOptions,weeklyMessage} from '../src/lib/discord-time.mjs';
 
 assert.deepEqual(Object.keys(styles).sort(),['D','F','R','S','T','both','d','f','s','t']);
 for(const seconds of [0,1,86400,1804980600,4102444799]){
@@ -25,6 +25,18 @@ assert.deepEqual(localOptions('2027-11-07','01:30:25','America/New_York').option
   [Date.UTC(2027,10,7,5,30,25)/1000,Date.UTC(2027,10,7,6,30,25)/1000]);
 assert.equal(localOptions('2027-03-14','05:15','Asia/Kathmandu').options[0].instant,1804980600);
 for(const bad of ['24:00','01:60','10:10:66',''])assert(localOptions('2027-01-01',bad,'UTC').error);
+const weekly=weeklyMessage(1804980600,'Europe/London','Asia/Tokyo',4);
+assert.equal(weekly.text,'<t:1804980600:F>\n<t:1805585400:F>\n<t:1806190200:F>\n<t:1806791400:F>');
+assert.deepEqual(weekly.rows.map(({host,visitor})=>[host.hour,visitor.hour,visitor.dayOfWeek]),[[23,8,7],[23,8,7],[23,8,7],[23,7,7]]);
+const ny='America/New_York';
+const fromNY=(date,time,index=0)=>weeklyMessage(localOptions(date,time,ny).options[index].instant,ny,'UTC',2);
+assert.match(fromNY('2027-03-07','02:30').error,/skipped.*2027-03-14/);
+assert.match(fromNY('2027-10-31','01:30').error,/twice.*2027-11-07/);
+assert.equal(fromNY('2027-11-07','01:30',1).rows[0].visitor.hour,6);
+assert.match(fromNY('2027-01-01','10:00:25').text,/:S>\n<.*:S>$/);
+assert.match(weeklyMessage(4102444799,'UTC','UTC',4).error,/2099/);
+assert.throws(()=>weeklyMessage(1804980600,'UTC','UTC',13));
+assert.equal(weeklyMessage(1804980600,'UTC','UTC',12).rows.length,12);
 const path='/discord-timestamp-generator/';
 for(const page of ['tools','time-zone-converter'])assert(readFileSync('dist/'+page+'/index.html','utf8').includes('href="'+path+'"'));
 assert(readFileSync('dist/sitemap-0.xml','utf8').includes('https://softwarejoe.com'+path));

@@ -1,5 +1,27 @@
 import {resolveTime} from './duration-zone.mjs';
 
+import {inZone,weeklyDates} from './zone-converter.mjs';
+
+// Each line includes a date even if the single tag above uses a countdown.
+export function weeklyMessage(start,zone,guest,count){
+  if(!Number.isInteger(count)||count<2||count>12)throw RangeError('Choose 2 to 12 dates.');
+  const source=inZone(start,zone);
+  const rows=[];
+  const limit={error:'The schedule runs past 2099. Choose fewer dates or an earlier start.'};
+  for(const {date,slots} of weeklyDates(source,count)){
+    if(slots?.length!==1){
+      const issue=slots?.length===2?'occurs twice':'is skipped';
+      return {error:'Your start time '+issue+' on '+date.toString()+'. Choose a different time or make individual tags for this week.'};
+    }
+    const seconds=slots[0].instant;
+    if(seconds>4102444799)return limit;
+    const host=inZone(seconds,zone),visitor=inZone(seconds,guest);
+    rows.push({host,visitor,tag:stamp(seconds,host.second?'S':'F')});
+  }
+  if(rows.length!==count)return limit;
+  return {rows,text:rows.map(row=>row.tag).join('\n')};
+}
+
 export const styles = {
   both:'Full date + countdown',
   F:'Full date and time', R:'Relative time', f:'Date and time',

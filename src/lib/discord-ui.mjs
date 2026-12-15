@@ -1,5 +1,5 @@
-import {stamp,parseStamp,preview,localOptions} from './discord-time.mjs';
-import {inZone} from './zone-converter.mjs';
+import {stamp,parseStamp,preview,localOptions,weeklyMessage} from './discord-time.mjs';
+import {clock,inZone} from './zone-converter.mjs';
 
 const el=id=>document.getElementById(id);
 const date=el('stamp-date'),time=el('stamp-time'),zone=el('stamp-zone'),guest=el('guest-zone');
@@ -24,7 +24,57 @@ function paint(){
   el('first-preview').textContent=preview(current,style.value,zone.value,now);
   el('guest-preview').textContent=preview(current,style.value,guest.value,now);
 }
+const weekly=el('weekly'),weeks=el('weeks'),copyWeeks=el('week-copy');
+const weekRows=el('week-rows'),weekSaved=el('week-saved'),weekManual=el('week-manual');
+let schedule='',weekVersion=0;
+function resetWeeks(){
+  weekVersion++;
+  schedule=weekSaved.textContent=weekManual.value=el('week-error').textContent='';
+  weekRows.replaceChildren();
+  weekManual.hidden=el('week-output').hidden=copyWeeks.disabled=true;
+}
+function drawWeeks(){
+  resetWeeks();
+  if(!weekly.open)return;
+  el('week-label').textContent='Number of weekly dates';
+  const result=current==null?{error:'Check the start date and time above.'}
+    :weeklyMessage(current,zone.value,guest.value,Number(weeks.value));
+  if(result.error){el('week-error').textContent=result.error;return}
+  const first=result.rows[0];
+  const sample=current===1804980600&&zone.value===london&&guest.value===tokyo;
+  const start=first.host.toPlainDate().toLocaleString('en-US',{dateStyle:'medium'});
+  el('week-label').textContent=(sample?'Example · ':'')+'Weekly from '+start;
+  el('week-host').textContent=city(zone.value)+' · host';
+  el('week-guest').textContent=city(guest.value)+' · guest';
+  const offset=t=>t.visitor.offsetNanoseconds-t.host.offsetNanoseconds;
+  for(const entry of result.rows){
+    const {host,visitor}=entry;
+    const change=(offset(entry)-offset(first))/60e9;
+    const row=weekRows.insertRow();
+    for(const moment of [host,visitor]){
+      const cell=row.insertCell(),time=document.createElement('time');
+      cell.append(moment.toPlainDate().toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric'}),time);
+      time.dateTime=moment.toInstant().toString();
+      time.textContent=clock(moment);
+      if(moment===visitor&&change){
+        const hint=document.createElement('span');
+        const minutes=Math.abs(change);
+        const by=!Number.isInteger(minutes)?Math.round(minutes*60)+' sec':minutes%60?minutes+' min':minutes/60+' hr';
+        hint.textContent=by+(change<0?' earlier':' later')+' than week 1';
+        cell.className='shift';
+        cell.append(hint);
+      }
+    }
+  }
+  schedule=result.text;
+  el('week-output').hidden=copyWeeks.disabled=false;
+}
+weekly.ontoggle=()=>{drawWeeks();if(weekly.open)track('weekly')};
+weeks.onchange=drawWeeks;
 function render(keep=false,instant=null){
+  try{renderStamp(keep,instant)}finally{drawWeeks()}
+}
+function renderStamp(keep,instant){
   version++;
   current=null;
   code.textContent=saved.textContent=manual.value=decoded.textContent='';
@@ -61,23 +111,30 @@ function load(seconds,format,source=zone.value){
 }
 for(const input of [date,time,zone])input.addEventListener('input',()=>render());
 for(const field of [which,style])field.onchange=()=>render(true);
-guest.onchange=()=>{paint();track('preview')};
-el('stamp-copy').onclick=async()=>{
-  if(current==null)return;
-  const generation=version;
+guest.onchange=()=>{paint();drawWeeks();track('preview')};
+async function copy(text,fallback,status,isCurrent,event){
+  if(!text)return;
   try{
-    await navigator.clipboard.writeText(code.textContent);
-    if(generation!==version)return;
-    manual.hidden=true;
-    saved.textContent='Copied. Paste as plain text in Discord.';
-    track('copy');
+    await navigator.clipboard.writeText(text);
+    if(!isCurrent())return;
+    fallback.hidden=true;
+    status.textContent='Copied. Paste as plain text in Discord.';
+    track(event);
   }catch{
-    if(generation!==version)return;
-    manual.hidden=false;
-    manual.value=code.textContent;
-    manual.focus();manual.select();
-    saved.textContent='Select the code below and copy it.';
+    if(!isCurrent())return;
+    fallback.hidden=false;
+    fallback.value=text;
+    fallback.focus();fallback.select();
+    status.textContent='Select the code below and copy it.';
   }
+}
+el('stamp-copy').onclick=()=>{
+  const generation=version;
+  if(current!=null)copy(code.textContent,manual,saved,()=>generation===version,'copy');
+};
+copyWeeks.onclick=()=>{
+  const generation=weekVersion;
+  copy(schedule,weekManual,weekSaved,()=>generation===weekVersion,'weekly_copy');
 };
 function show(){
   el('maker').scrollIntoView();
@@ -111,7 +168,20 @@ el('try-repeat').onclick=e=>{
   if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey)return;
   e.preventDefault();repeated(0);track('repeat');
 };
+function weeklyExample(){
+  guest.value=tokyo;
+  weeks.value='4';
+  weekly.open=true;
+  load(1804980600,'F',london);
+  weekly.scrollIntoView();
+  weeks.focus({preventScroll:true});
+}
+el('try-weekly').onclick=e=>{
+  if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey)return;
+  e.preventDefault();weeklyExample();
+};
 function start(){
+  if(location.hash==='#weekly'){weeklyExample();return}
   if(location.hash==='#livestream'){example();return}
   const match=/^#repeat(?:=(0|[1-9]|[1-5]\d|60))?$/.exec(location.hash);
   if(match){repeated(Number(match[1]||0));return}
@@ -122,12 +192,13 @@ function start(){
     version++;
     el('stamp-error').textContent='Check the timestamp in this link or enter a time above.';
     output.hidden=true;
+    resetWeeks();
     return;
   }
   load((Math.floor(Date.now()/3600000)+1)*3600,'both');
 }
 el('maker').hidden=false;
 start();
-window.addEventListener('hashchange',()=>{if(/^#(unix=|livestream$|repeat(?:=|$))/.test(location.hash))start()});
+window.addEventListener('hashchange',()=>{if(/^#(unix=|weekly$|livestream$|repeat(?:=|$))/.test(location.hash))start()});
 setInterval(()=>{if(!document.hidden&&['both','R'].includes(style.value))paint()},10000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)paint()});

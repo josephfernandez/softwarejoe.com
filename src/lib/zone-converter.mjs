@@ -27,14 +27,20 @@ export function convert(date,time,from,to,choice=''){
 
 // Advance on the source calendar, never by a fixed number of UTC hours.
 // Leave future gaps and folds visible for the organizer to decide.
-export function weekly(source,to){
-  const groups=[];
-  for(let i=0;i<12;i++){
+export function* weeklyDates(source,count=12){
+  for(let i=0;i<count;i++){
     const date=source.toPlainDate().add({weeks:i});
     const ymd=date.toString();
     if(ymd>'2099-12-31')break;
     const seconds=source.hour*3600+source.minute*60+source.second;
     const slots=i?resolveTime(ymd,seconds,source.timeZoneId).options:[{instant:source.epochMilliseconds/1000}];
+    yield {date,slots};
+  }
+}
+
+export function weekly(source,to){
+  const groups=[];
+  for(const {date,slots} of weeklyDates(source)){
     const target=slots?.length===1?inZone(slots[0].instant,to):null;
     const issue=slots?.length===2?'Source time repeats':'Source time skipped';
     const key=target?[target.dayOfWeek,target.hour,target.minute,target.second].join('-'):issue;
