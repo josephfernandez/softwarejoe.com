@@ -6,14 +6,14 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import {examples} from '../lib/chatbot-builder.mjs';
 const title='Free Chatbot Builder for Your Website | Software Joe';
-const description='Try three chatbot examples, edit the replies and add a button-based chat widget to your website. Download the HTML or copy the embed code. No account needed.';
+const description='Try four chatbot examples for small businesses. Write three replies once, then download a chat widget or FAQ page. Copy the HTML for free without an account.';
 ---
 <BaseLayout title={title} description={description} image="/og/chatbot-builder.png">
   <Nav />
   <main>
     <ToolTrail title="Free chatbot builder" />
     <h1>Free chatbot builder</h1>
-    <p class="intro">Pick a conversation, write the answers and take the chat widget to your website. Visitors choose buttons. Every reply comes from you.</p>
+    <p class="intro">Write three answers once. Try them as chat buttons or a simple FAQ, then take either version to your website.</p>
     <ToolLoading href="#bot-guide" label="Loading chatbot builder…">Read the sample replies</ToolLoading>
     <div class="workspace" hidden>
       <div class="chooser">
@@ -22,6 +22,10 @@ const description='Try three chatbot examples, edit the replies and add a button
         <span>Edits stay in this tab until you reload.</span>
       </div>
       <div class="preview" id="try">
+        <div class="formats" role="group" aria-label="Preview and export format">
+          <button type="button" id="as-chat" aria-pressed="true" aria-controls="preview">Chat widget</button>
+          <button type="button" id="as-faq" aria-pressed="false" aria-controls="preview">FAQ page</button>
+        </div>
         <iframe id="preview" title="Try your chatbot" sandbox="allow-scripts"></iframe>
         <a href="#edit">Edit these replies ↓</a>
       </div>
@@ -29,10 +33,10 @@ const description='Try three chatbot examples, edit the replies and add a button
         <h2>Make it yours</h2>
         <div class="editor">
           <label>Business name<input id="shop" maxlength="54" required /></label>
-          <label>Welcome message<input id="intro" maxlength="130" required /></label>
+          <label id="welcome">Welcome message<input id="intro" maxlength="130" required /></label>
           {[0,1,2].map(i=><details>
             <summary><span>Question {i+1}</span><b id={'label'+i}></b></summary>
-            <label>Button text<input id={'q'+i} maxlength="65" required /></label>
+            <label><span class="prompt">Button text</span><input id={'q'+i} maxlength="65" required /></label>
             <label>Reply<textarea id={'a'+i} maxlength="420" rows="3" required></textarea></label>
           </details>)}
           <details>
@@ -47,13 +51,14 @@ const description='Try three chatbot examples, edit the replies and add a button
           <button type="button" id="copy">Copy embed code</button>
         </div>
         <p role="status" id="status"></p>
+        <a id="reopen-faq" href="/faq-page/" target="_blank" rel="noopener" hidden>Open FAQ editor in a new tab ↗</a>
         <label id="manual" hidden>Copy this code into an HTML block<textarea readonly rows="3"></textarea></label>
         <a class="return" href="#try">Try your changes ↑</a>
       </form>
     </div>
     <noscript>Enable JavaScript to edit and download a widget. You can read the sample scripts below.</noscript>
     <section class="guide" id="bot-guide">
-      <h2>Three website chatbot examples</h2>
+      <h2>Four website chatbot examples</h2>
       <p>Try “Is my bike ready?” The shop can tell you what to have handy when you call. Only someone with the repair ticket can confirm that the bike is ready.</p>
       {examples.map(e=><details id={e.id}>
         <summary>{e.label} script</summary>
@@ -64,13 +69,16 @@ const description='Try three chatbot examples, edit the replies and add a button
       </details>)}
       <h2>How to add the chatbot to your website</h2>
       <ol>
-        <li>Change the business name, all three replies and the contact instructions. Test each button and try <strong>Contact the team</strong> from an answer.</li>
+        <li>Choose <strong>Chat widget</strong>. Change the business name, all three replies and the contact instructions. Test each button and try <strong>Contact the team</strong> from an answer.</li>
         <li>Choose <strong>Copy embed code</strong>. Paste the code into a custom HTML block on your site. Preview the page on your phone before publishing.</li>
         <li>If your editor removes frames or scripts, choose <strong>Download HTML</strong>. Open the file locally to check it, then host it as a separate page and link to it from your site.</li>
       </ol>
       <p>The widget includes no analytics, account, subscription or links back to me. It displays your contact instructions. It can’t send messages or schedule appointments. To change the answers later, replace the file or embed.</p>
+      <h2>Would an FAQ work just as well?</h2>
+      <p>Choose <strong>FAQ page</strong> to show all three answers and your contact details together. Try finding the pickup hours and reservation cutoff in the bakery example. Which version makes it easier to check both?</p>
+      <p>Copy the FAQ into an HTML block or download <strong>faq.html</strong>. To add more questions later, reopen that file in the <a href="/faq-page/">FAQ editor</a>. The chat greeting stays in the widget.</p>
       <h2>When would you need AI?</h2>
-      <p>For three common questions, I’d start with these buttons or a <a href="/faq-page/">free FAQ page</a> that shows every answer at once. If visitors describe a problem in their own words, I’d test whether a model can recognize what they mean and when to ask a person. See <a href="/blog/how-does-ai-work/#how-can-a-chatbot-invent-a-delivery-date">a delivery date the model made up</a> or <a href="/blog/ai-chatbot-for-small-business/#chatbot-test">test an AI chatbot with 10 questions</a>.</p>
+      <p>For three common questions, I’d start with these buttons or the FAQ. If visitors describe a problem in their own words, I’d test whether a model can recognize what they mean and when to ask a person. See <a href="/blog/how-does-ai-work/#how-can-a-chatbot-invent-a-delivery-date">a delivery date the model made up</a> or <a href="/blog/ai-chatbot-for-small-business/#chatbot-test">test an AI chatbot with 10 questions</a>.</p>
       <p>To compare paid options, use the <a href="/blog/ai-chatbot-for-small-business/">small business chatbot cost calculator</a>. If your answers depend on live orders, <a href="/ai-consulting-for-small-business/#website-chat">see how I test a website assistant</a>.</p>
     </section>
   </main>
@@ -78,6 +86,12 @@ const description='Try three chatbot examples, edit the replies and add a button
 </BaseLayout>
 <script>
   import {page,embed,examples} from '../lib/chatbot-builder.mjs';
+  import {section,downloadPage} from '../lib/faq.mjs';
+  const chat=document.getElementById('as-chat')!;
+  const faq=document.getElementById('as-faq')!;
+  const save=document.getElementById('save')!;
+  const copy=document.getElementById('copy')!;
+  let asFAQ=false;
   const pick=document.querySelector<HTMLSelectElement>('#starter')!;
   const form=document.querySelector<HTMLFormElement>('#edit')!;
   let frame=document.querySelector<HTMLIFrameElement>('#preview')!;
@@ -99,10 +113,14 @@ const description='Try three chatbot examples, edit the replies and add a button
     return {name,intro,pairs:[[q,a],[r,b],[s,c]],contact};
   }
   function validate(focus=false){
-    const seen=new Set(['contact the team']);
+    const seen=new Set(asFAQ?[]:['contact the team']);
     let error:string|undefined;
     for(const field of fields){
-      const v=field.value.trim().toLowerCase();
+      if(asFAQ&&field.id==='intro'){
+        field.removeAttribute('aria-invalid');
+        continue;
+      }
+      const v=field.value.trim().toLowerCase().replace(/\s+/g,' ');
       const question=field.id.startsWith('q');
       const message=!v?'Fill in the empty field before exporting.':question&&seen.has(v)?'Give each question button a different name.':'';
       if(question)seen.add(v);
@@ -119,6 +137,26 @@ const description='Try three chatbot examples, edit the replies and add a button
     issue.textContent=error??'';
     return !error;
   }
+  function faqModel(current:ReturnType<typeof model>){
+    return {title:current.name,pairs:current.pairs,contact:current.contact,list:true};
+  }
+  function output(current:ReturnType<typeof model>){
+    return asFAQ?downloadPage(faqModel(current)):page(current);
+  }
+  function switchFormat(isFAQ:boolean){
+    if(asFAQ===isFAQ)return;
+    asFAQ=isFAQ;
+    chat.setAttribute('aria-pressed',String(!asFAQ));
+    faq.setAttribute('aria-pressed',String(asFAQ));
+    document.getElementById('welcome')!.hidden=asFAQ;
+    form.querySelectorAll('.prompt').forEach(label=>label.textContent=asFAQ?'Question':'Button text');
+    save.textContent=asFAQ?'Download FAQ ↓':'Download HTML ↓';
+    copy.textContent=asFAQ?'Copy FAQ HTML':'Copy embed code';
+    refresh(true);
+    if(asFAQ)log('faq_preview');
+  }
+  faq.onclick=()=>switchFormat(true);
+  chat.onclick=()=>switchFormat(false);
   let revision=0;
   let timer=0;
   function refresh(immediate=false){
@@ -127,6 +165,7 @@ const description='Try three chatbot examples, edit the replies and add a button
     manual.hidden=true;
     manual.querySelector('textarea')!.value='';
     status.textContent='';
+    document.getElementById('reopen-faq')!.hidden=true;
     const current=model();
     current.pairs.forEach(([q],i)=>document.getElementById('label'+i)!.textContent=q);
     const valid=validate();
@@ -134,7 +173,8 @@ const description='Try three chatbot examples, edit the replies and add a button
       // A pending srcdoc navigation can finish after a later selection in WebKit.
       // Give each revision a separate frame with the same sandbox and title.
       const next=frame.cloneNode(false) as HTMLIFrameElement;
-      next.srcdoc=valid?page(current):'<p style="font:16px system-ui;padding:24px">Complete each field and use distinct questions to see the preview.</p>';
+      next.title=asFAQ?'Your FAQ page':'Try your chatbot';
+      next.srcdoc=valid?output(current):'<p style="font:16px system-ui;padding:24px">Complete each field and use distinct questions to see the preview.</p>';
       frame.replaceWith(next);
       frame=next;
     };
@@ -154,25 +194,27 @@ const description='Try three chatbot examples, edit the replies and add a button
     refresh();
     log('edited');
   };
-  form.querySelector<HTMLButtonElement>('#save')!.onclick=()=>{
+  save.onclick=()=>{
     if(!validate(true))return;
     const a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob([page(model())],{type:'text/html;charset=utf-8'}));
-    a.download='website-chatbot.html';
+    a.href=URL.createObjectURL(new Blob([output(model())],{type:'text/html;charset=utf-8'}));
+    a.download=asFAQ?'faq.html':'website-chatbot.html';
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-    status.textContent='Open website-chatbot.html to test the file.';
-    log('download');
+    status.textContent=asFAQ?'Keep faq.html to make changes later. Choose “Open saved HTML” in the FAQ editor.':'Open website-chatbot.html to test the file.';
+    document.getElementById('reopen-faq')!.hidden=!asFAQ;
+    log(asFAQ?'faq_download':'download');
   };
-  form.querySelector<HTMLButtonElement>('#copy')!.onclick=async()=>{
+  copy.onclick=async()=>{
     if(!validate(true))return;
-    const code=embed(model()),request=revision;
+    document.getElementById('reopen-faq')!.hidden=true;
+    const code=asFAQ?section(faqModel(model())):embed(model()),request=revision;
     try{
       await navigator.clipboard.writeText(code);
       if(request!==revision)return;
       status.textContent='Copied. Paste the code into a custom HTML block.';
       manual.hidden=true;
-      log('copied');
+      log(asFAQ?'faq_copied':'copied');
     }catch{
       if(request!==revision)return;
       manual.hidden=false;
@@ -223,9 +265,14 @@ const description='Try three chatbot examples, edit the replies and add a button
   button{border:0;background:none;font:inherit;font-weight:700;color:var(--accent);min-height:46px}
   button:not(.cta-button),a{text-decoration:underline;text-underline-offset:4px;color:var(--accent);font-weight:650}
   button.cta-button{background:#09684e;color:white;padding:12px 20px;border-radius:30px}
+  #reopen-faq:not([hidden]){display:inline-block;line-height:1.5;min-height:44px}
   #status:not(:empty),#invalid:not(:empty){margin:12px 0}
   #invalid{color:#982611}
   .preview a,.return{display:none}
+  .formats{display:flex;gap:4px;background:#cce4d9;padding:4px;border-radius:15px;margin-bottom:12px}
+  .formats button{flex:1;min-height:44px;border-radius:12px;text-decoration:none;color:#245844;font-size:.96rem}
+  .formats button[aria-pressed=true]{background:#123b32;color:white}
+  @media(min-width:741px) and (max-height:735px){.preview{position:static}}
   .guide{max-width:680px;margin:auto;line-height:1.65}
   .guide h2{margin-top:38px}
   .guide p,.guide dd,.guide li{color:var(--text-muted);margin-bottom:14px}

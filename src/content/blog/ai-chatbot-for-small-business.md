@@ -1,6 +1,6 @@
 ---
 title: "AI Chatbot for Small Business – Costs and Tests"
-description: "Compare two quotes with the chatbot cost calculator. Try 10 customer questions, check what reaches your team and audit 100 chats in Excel."
+description: "Try a free chat widget or FAQ. See how a $50 plan can cost $140 a month with setup and staff time. Compare two quotes and test 10 customer questions."
 focusKeyword: "AI chatbot for small business"
 publishDate: 2026-06-20
 updatedDate: 2026-12-15
@@ -32,11 +32,11 @@ My first test for an **AI chatbot for a small business** is whether the owner ca
 
 ## How small businesses can use chatbots affordably
 
-Imagine a cabinet shop in Oxnard. Its inbox fills up with three types of messages.
+[Try a cabinet shop’s three answers as a chatbot or FAQ](/chatbot-builder/?example=cabinets). Switch between the two, edit the replies and download either version free. Here’s how I’d decide which questions the shop can answer this way.
 
 - **“Do you serve Ventura?”** Put the service area on the contact page. A short list may settle this for everyone.
-- **“Do I need to empty the cabinets before a visit?”** If the answer depends on the type of visit, a chatbot can ask which service the customer booked, then use the shop’s instructions.
-- **“Will my cabinets arrive by Friday?”** [Watch a chatbot invent a delivery date](/blog/how-does-ai-work/#how-can-a-chatbot-invent-a-delivery-date) from seven old messages. If the assistant can’t verify the customer’s order, collect a callback request and route it to the office.
+- **“Do I need to empty the cabinets before a visit?”** Give both instructions in one reply. This shop asks customers to clear the counters for measurements and empty the cabinets for installation.
+- **“Will my cabinets arrive by Friday?”** [Watch a chatbot invent a delivery date](/blog/how-does-ai-work/#how-can-a-chatbot-invent-a-delivery-date) from seven old messages. The free widget gives the office number. Someone who can see the order needs to check the date.
 
 If your chatbot can place orders, try [the AI agent booking experiment](/blog/what-are-ai-agents/). Watch what happens when a reservation succeeds but the reply goes missing.
 

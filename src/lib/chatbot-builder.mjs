@@ -16,6 +16,12 @@ export const examples=[
     ['What should I bring?','Bring two outfits and a few examples of photos you like. There’s a changing room in the studio.'],
     ['Can I change my time?','Your existing slot stays on the schedule until the photographer confirms a change.'],
     ['Where are my photos?','Check the inbox you used to book for a gallery invitation. If it hasn’t arrived, contact the studio.']
+   ]},
+  {id:'cabinets',label:'Cabinet shop',name:'Channel Cabinets',intro:'Planning a visit or waiting for a delivery?',contact:'Call the office at (805) 555-0136 with your order number. We’ll check with dispatch.',
+   pairs:[
+    ['Do you serve Ventura?', 'Yes. We install cabinets in Oxnard and Ventura. For other cities, call us before booking.'],
+    ['Should I empty the cabinets?', 'For a measuring visit, clear the counters. For installation, empty the cabinets we’re replacing before the crew arrives.'],
+    ['Will my cabinets arrive by Friday?', 'I can’t see the delivery schedule. Check with the office before taking a day off.']
    ]}
 ];
 

@@ -202,7 +202,7 @@ el('restore').onchange=async e=>{
   try{if(file.size<=512*1024)draft=recover(await file.text())}catch{/* unreadable file */}
   if(ticket!==read||rev!==revision)return;
   if(!draft){
-    el('load-note').textContent='Choose an unchanged HTML file downloaded from this editor. Your work is still here.';
+    el('load-note').textContent='Choose an unchanged FAQ file from this editor or the chatbot builder. Your work is still here.';
     return;
   }
   const n=1+drafts.size-samples.length;
