@@ -26,7 +26,7 @@ const examples = [
     <header>
       <ToolTrail title="Time zone converter" />
       <h1>Time zone converter</h1>
-      <p>Compare up to six cities or try <a href="#india">India to New York</a> and <a href="#pacific">PST to EST</a>.</p>
+      <p>Compare up to six cities <a id="open-chart" href="#zone-chart">by hour</a> or try <a href="#india">India to New York</a> and <a href="#pacific">PST to EST</a>.</p>
     </header>
     <ToolLoading href="#instructions">See a meeting example</ToolLoading>
     <section id="converter" class="desk" aria-label="Convert a local time" inert>
@@ -135,8 +135,11 @@ const examples = [
         <details id="hours">
           <summary>Hourly time zone conversion chart</summary>
           <div class="actions">
+            <label>Start each hour at
+              <select id="chart-minute">{['00','15','30','45'].map(value=><option value={value}>:{value}</option>)}</select>
+            </label>
             <button id="zone-csv">Save hourly chart (CSV)</button>
-            <small>24-hour time with dates and UTC offsets. Repeated hours appear twice. Missing hours say “Skipped”.</small>
+            <small><a href="#converter">Change cities or date</a>, then pick a time in the first column. The CSV uses a 24-hour clock.</small>
           </div>
           <div id="chart-scroll" role="region" aria-label="Hourly comparison" tabindex="0">
           <table>
@@ -192,7 +195,7 @@ const examples = [
       <ReferenceChart slug="pacific-eastern-india-time-chart" event="zone_chart" alt="24-hour time zone conversion chart for Los Angeles, New York and India. At 9 AM Pacific it’s noon Eastern and either 10:30 PM or 9:30 PM in India.">
         <p><strong>Will it be tomorrow in India?</strong> At 11 AM in Los Angeles it’s 2 PM in New York. In January the call starts at 12:30 AM the next day in India. In July it starts at 11:30 PM the same day.</p>
         <p>Read the first India column for PST and EST, the second for PDT and EDT. <strong>+1</strong> means the next calendar day relative to Los Angeles.</p>
-        <p>On a day the clocks change, <a href="#converter">select the cities and date</a> and open <strong>Hourly time zone conversion chart</strong>. Save the actual hours for up to six cities as a CSV.</p>
+        <p>On a day the clocks change, <a href="#converter">select the cities and date</a> and open <strong>Hourly time zone conversion chart</strong>. Choose :30 for half past each hour. Select a start or save the chart for up to six cities as a CSV.</p>
         <p>For a fixed time like 9 AM PST (UTC−8), choose the fixed offset. That’s 10 AM in Los Angeles in July.</p>
       </ReferenceChart>
       <details id="zone-text">
@@ -288,15 +291,30 @@ const examples = [
     #india-examples+table :is(th,td){padding-inline:3px}
   }
   #chart-scroll{overflow-x:auto;max-width:100%}
+  #hours .actions{align-items:end}
+  #chart-scroll :global(td span){display:inline-block;white-space:nowrap;color:var(--text-muted);font-size:.9em}
+  #hours .actions label{flex:1 1 145px}
+  #chart-scroll :global(button){display:block;width:100%;border:0;text-align:left;font:inherit;min-height:0;padding:0;border-radius:4px;background:transparent;color:inherit}
+  @media print{
+    #chart-scroll :global(button){font-size:inherit!important}
+    #chart-scroll :global(tr:has(button[aria-current]) > *){font-weight:750;border-block:1.2pt solid #123b32!important}
+    #chart-scroll :global(td span){color:inherit}
+    #chart-scroll table:has(.many) :global(td span){display:block}
+    #chart-scroll :global(tbody :is(th,td)){padding:2pt 3pt;border-bottom:1px solid #ccc}
+  }
   @media screen{
+    #chart-scroll{max-height:64vh;scroll-padding-top:60px}
+    #chart-scroll :global(thead th){position:sticky;top:0;background:#e1f2e8;z-index:1}
+    #chart-scroll :global(thead th:first-child){z-index:2}
+    #chart-scroll :global(button){min-height:44px;color:var(--accent);scroll-margin-block:5px}
+    #chart-scroll :global(button span){display:block;text-decoration:underline;text-underline-offset:3px}
+    #chart-scroll :global(button small){display:block;font-size:.8rem;font-weight:500;color:var(--text-muted);white-space:nowrap}
+    #chart-scroll :global(tr:has(button[aria-current])),#chart-scroll :global(tr:has(button[aria-current]) th:first-child){background:#fff0c1!important}
     #chart-scroll table:has(.many){min-width:var(--chart-size);table-layout:fixed}
     #chart-scroll :global(tbody :is(th,td)),#chart-scroll :global(th.extra){padding:8px 6px;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
     #chart-scroll table:has(.many) :global(tr th:first-child){width:115px}
     @media(max-width:520px){
-      #chart-scroll:has(.many){max-height:68vh}
       #chart-scroll table:has(.many){min-width:calc(98px + var(--other-cities) * 111px)}
-      #chart-scroll :global(thead.many th){position:sticky;top:0;background:#e1f2e8;z-index:1}
-      #chart-scroll :global(thead.many th:first-child){z-index:2}
       #chart-scroll table:has(.many) :global(tr th:first-child){width:98px}
       #chart-scroll :global(tbody :is(th,td)){font-size:.87rem}
     }

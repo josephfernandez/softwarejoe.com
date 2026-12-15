@@ -23,6 +23,27 @@ import {hourlyRows,hourlyCSV} from '../src/lib/zone-chart.mjs';
   assert(csv('2027-01-12')[12].includes('"2027-01-13 00:30","UTC+05:30"'));
   assert(csv('2027-07-12')[12].includes('"2027-07-12 23:30","UTC+05:30"'));
   assert(csv('2027-12-31').at(-1).includes('2028-01-01'));
+  for(const minute of [0,15,30,45]){
+    const rows=hourlyRows('2026-11-01',ids,minute);
+    assert.equal(rows.length,25);
+    for(const [index,hour] of [[1,8],[2,9]]){
+      const epoch=Date.UTC(2026,10,1,hour,minute);
+      assert(rows[index].every(t=>t.epochMilliseconds===epoch));
+      assert.equal(rows[index][0].hour,1);
+      assert.equal(rows[index][0].minute,minute);
+      assert.equal(rows[index][1].hour,hour-5);
+    }
+    const missing=hourlyRows('2026-03-08',ids,minute);
+    assert.equal(missing[2][1],null);
+    assert.equal(missing[2][0].minute,minute);
+    assert(hourlyCSV('2026-03-08',ids,missing).includes('2026-03-08 02:'+String(minute).padStart(2,'0')));
+  }
+  const lordHowe=['Australia/Lord_Howe','UTC'];
+  assert.equal(hourlyRows('2026-04-05',lordHowe,15).length,24);
+  assert.equal(hourlyRows('2026-04-05',lordHowe,30).length,25);
+  assert.equal(hourlyRows('2026-10-04',lordHowe,15)[2][1],null);
+  assert.equal(hourlyRows('2026-10-04',lordHowe,30)[2][0].minute,30);
+  assert.throws(()=>hourlyRows('2026-03-08',ids,60),RangeError);
   assert.equal(hourlyRows('2027-07-01',['-08:00','-05:00'])[9][1].hour,12);
 }
 const entries=locationIndex([...places].map(([value,p])=>({value,text:p.name+' · '+p.region})));

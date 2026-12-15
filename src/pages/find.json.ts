@@ -35,6 +35,7 @@ const pages = [
   ['/time-zone-converter/#overlap', 'Tool', 'Find shared working hours', 'office work overlap cities remote teams time zones recurring weekly meeting daylight savings meeting calendar download ics multiple cities schedule three six'],
   ['/time-zone-converter/#india', 'Tool', 'IST to EST and EST to IST', 'india time to new york and california pst ist mumbai bengaluru new delhi san francisco seattle daylight saving converter'],
   ['/time-zone-converter/#event-time', 'Tool', 'Share an event in local time', 'event time announcer zone converter widget embed website calendar link webinar guest local time meeting invite New York'],
+  ['/time-zone-converter/#hours', 'Tool', 'Hourly time zone conversion chart', 'cities quarter hour 15 30 45 minutes half past compare CSV download UTC offsets'],
   ['/time-zone-converter/#zone-chart', 'Tool', 'Pacific, Eastern and India time chart', 'time chart printable pdf png pst est ist pdt edt daylight saving India US Los Angeles New York hourly spreadsheet csv'],
   ['/time-zone-converter/#pacific', 'Tool', 'PST to EST and EST to PST', 'pacific eastern fixed standard time chart'],
   ['/time-zone-converter/', 'Tool', 'Time zone converter', 'time conversion chart hourly world time zones meeting planner multiple cities compare multi city pacific eastern pdt edt daylight saving utc london new york weekly call'],

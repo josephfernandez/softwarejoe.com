@@ -44,12 +44,13 @@ export function weekly(source,to){
   return groups;
 }
 
-// Actual instants at each full local hour, including both readings of a fold.
-export function chart(date,from,to){
+// Resolve each wall-clock reading separately. Some zones move by half an hour.
+export function chart(date,from,to,minute=0){
+  if(!Number.isInteger(minute)||minute<0||minute>=60)throw new RangeError('Invalid chart minute');
   const rows=[];
   for(let h=0;h<24;h++){
-    const {options}=resolveTime(date,h*3600,from);
-    if(!options)rows.push({source:{hour:h,minute:0},target:null});
+    const {options}=resolveTime(date,h*3600+minute*60,from);
+    if(!options)rows.push({source:{hour:h,minute},target:null});
     else for(const {instant} of options)rows.push({source:inZone(instant,from),target:inZone(instant,to)});
   }
   return rows;

@@ -204,6 +204,13 @@ el('use-slot').onclick=()=>{
   el('converter').scrollIntoView({block:'start'});
 };
 
+const chartMinute=el('chart-minute');
+const chartRows=()=>hourlyRows(date.value,ids().map(zoneFor),Number(chartMinute.value));
+chartMinute.onchange=()=>{
+  if(!result||result.error)return;
+  drawChart();
+  track('chart_minute');
+};
 function drawChart(){
   const rows=el('rows');
   rows.replaceChildren();
@@ -221,14 +228,37 @@ function drawChart(){
     head.textContent=city(item.id);
     el('to-label').parentElement.append(head);
   }
-  for(const [source,target,...extra] of hourlyRows(date.value,ids().map(zoneFor))){
+  for(const [source,target,...extra] of chartRows()){
     const row=rows.insertRow();
     const label=document.createElement('th');
     label.scope='row';
-    label.textContent=reading(source)+(target?' · UTC'+source.offset:'');
+    if(!target)label.textContent=reading(source);
+    else{
+      const pick=document.createElement('button');
+      pick.type='button';
+      const start=document.createElement('span'),offset=document.createElement('small');
+      start.textContent=reading(source);
+      offset.textContent='UTC'+source.offset;
+      pick.append(start,' ',offset);
+      pick.setAttribute('aria-label','Use '+reading(source)+' in '+city(from.value)+' at UTC'+source.offset);
+      if(source.epochMilliseconds===result.source.epochMilliseconds)pick.setAttribute('aria-current','time');
+      pick.onclick=()=>{
+        setTime(source);
+        time.focus({preventScroll:true});
+        el('converter').scrollIntoView({block:'start'});
+        track('chart_pick');
+        track('converted');
+      };
+      label.append(pick);
+    }
     row.append(label);
-    for(const t of [target,...extra])
-      row.insertCell().textContent=t?reading(t)+' · '+short(t)+' · UTC'+t.offset:'Skipped';
+    for(const t of [target,...extra]){
+      const cell=row.insertCell();
+      if(!t){cell.textContent='Skipped';continue}
+      const offset=document.createElement('span');
+      offset.textContent='UTC'+t.offset;
+      cell.append(reading(t)+' · '+short(t)+' ',offset);
+    }
   }
 }
 
@@ -388,7 +418,7 @@ el('link').onclick=()=>copy(true);
 el('zone-csv').onclick=()=>{
   if(!result||result.error)return;
   const selected=ids();
-  const csv=hourlyCSV(date.value,selected.map(city),hourlyRows(date.value,selected.map(zoneFor)));
+  const csv=hourlyCSV(date.value,selected.map(city),chartRows());
   const link=document.createElement('a');
   link.download='time-zones-'+date.value+'.csv';
   link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
@@ -397,6 +427,20 @@ el('zone-csv').onclick=()=>{
   link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),30000);
   track('hourly_csv');
+};
+el('open-chart').href='#hours';
+el('open-chart').onclick=e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
+  e.preventDefault();
+  if(result.error){
+    el('converter').scrollIntoView();
+    (el('ambiguity').hidden?time:choice).focus({preventScroll:true});
+    return;
+  }
+  el('hours').open=true;
+  el('hours').scrollIntoView({block:'start'});
+  chartMinute.focus({preventScroll:true});
+  track('chart_open');
 };
 el('hours').ontoggle=()=>{if(el('hours').open&&!result.error)drawChart();};
 let wasOpen=false;
@@ -411,6 +455,11 @@ el('print').onclick=()=>{track('print');window.print();};
 // Reject unsupported zones instead of silently changing a shared appointment.
 const supported=new Set(Array.from(from.options,o=>o.value));
 function openMeeting(){
+  if(location.hash==='#hours'){
+    if(!result)now();
+    el('open-chart').click();
+    return;
+  }
   if(location.hash==='#event-time'){
     if(!result)now();
     el('event-time').open=true;
@@ -453,6 +502,7 @@ function openMeeting(){
   others.forEach(addOffice);
   if(others.length)track('team_opened');
   el('format').checked=!!military;
+  chartMinute.value=t.minute%15===0?String(t.minute).padStart(2,'0'):'00';
   setTime(t);
   const here=inZone(seconds,local);
   text('device','Your device · '+city(local)+' · '+day(here)+' · '+reading(here));

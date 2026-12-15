@@ -2,9 +2,9 @@ import {chart,clock} from './zone-converter.mjs';
 
 // Keep the local row that never occurs in spring. A repeated hour has two
 // separate instants in autumn. Use the same rows on screen and in the file.
-export function hourlyRows(date,zones){
+export function hourlyRows(date,zones,minute=0){
   const [first,second,...others]=zones;
-  return chart(date,first,second).map(({source,target})=>[
+  return chart(date,first,second,minute).map(({source,target})=>[
     source,target,...others.map(zone=>target&&source.withTimeZone(zone))
   ]);
 }
