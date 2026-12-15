@@ -50,15 +50,42 @@
     (window as Window & {gtag?: (...args: string[]) => void}).gtag?.('event', event);
   }
   if (typeof dialog.showModal === 'function') {
-    for (const h of document.querySelectorAll<HTMLElement>('.article-body h2[id]')) {
-      if (!/^[a-z0-9_-]+$/i.test(h.id) || h.closest('details, [hidden], [aria-hidden="true"]')) continue;
-      const text = h.textContent?.trim().replace(/\s+/g, ' ');
-      if (text) start.add(new Option(text, h.id));
+    const links = document.querySelectorAll<HTMLAnchorElement>('#guide-contents a[href^="#"]');
+    // Short guides can have headings without a Contents menu.
+    const entries = links.length ? links : document.querySelectorAll<HTMLElement>('.article-body h2[id]');
+    const sections = new Set<string>();
+    for (const entry of entries) {
+      const id = entry instanceof HTMLAnchorElement ? entry.hash.slice(1) : entry.id;
+      const target = document.getElementById(id);
+      if (!/^[a-z0-9_-]+$/i.test(id) || !target?.closest('.article-body') ||
+          target.closest('details, [hidden], [aria-hidden="true"]')) continue;
+      const text = entry.textContent?.trim().replace(/\s+/g, ' ');
+      if (text) {
+        start.add(new Option(text, id));
+        sections.add(id);
+      }
     }
+
+    function linkedSection() {
+      if (!location.hash) return '';
+      const target = document.getElementById(location.hash.slice(1));
+      if (!target?.closest('.article-body')) return '';
+      if (sections.has(target.id)) return target.id;
+      // Some links point to a tool or a Markdown bookmark next to its heading.
+      const heading = target.getAttribute('aria-labelledby') ||
+        (target.matches('span:empty:only-child') ? target.parentElement?.nextElementSibling?.id :
+          target.matches('section.guide-tool') && target.previousElementSibling?.id);
+      return heading && sections.has(heading) ? heading : '';
+    }
+    let previousHash: string | undefined;
     open.hidden = false;
     send.hidden = typeof navigator.share !== 'function';
     open.addEventListener('click', () => {
       reset();
+      if (previousHash !== location.hash) {
+        start.value = linkedSection();
+        previousHash = location.hash;
+      }
       dialog.showModal();
       start.focus();
     });
