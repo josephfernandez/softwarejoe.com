@@ -67,6 +67,7 @@ const pages = [
   ['/software-developer-ventura-county/#shop-example', 'Tool', 'Crew dispatch test', 'four checks offline phone app field service scheduling job changed stop installer dispatcher worksheet fillable PDF checklist'],
   ['/software-developer-ventura-county/', 'Service', 'Hire a developer in Ventura County', 'local oxnard california software engineer near me custom software development ai consultant camarillo thousand oaks simi valley crew app dispatch phone offline'],
   ['/ai-assistant-setup/', 'Service', 'Set up an AI receptionist', 'assistant phone chatbot booking calls small business setup'],
+  ['/api-integration-services/#connection-cost', 'Tool', 'API integration cost calculator', 'compare import connector subscription review staff fees setup custom API five years'],
   ['/api-integration-services/', 'Service', 'Connect apps with an API', 'integration services sync data systems integrations'],
   ['/customer-portal-development/', 'Service', 'Build a customer portal', 'development client login approvals'],
   ['/data-entry-automation/', 'Service', 'Automate data entry', 'automation services orders imports'],
@@ -113,6 +114,7 @@ export const GET: APIRoute = async () => {
       entries.push([path+'#work-by-month','Tool','Business days by month','working days hours monthly task minutes schedule federal holidays 2026 2027 2028']);
     }
     if (id==='how-much-does-custom-software-cost') {
+      entries.push([path+'#integration-cost', 'Guide', 'Custom integration cost', 'one way import vs two way sync how much estimates sample price bids job board']);
       entries.push([path+'#compare-quotes', 'Tool', 'Software total cost of ownership calculator', 'tco calculator compare bids quotes staff hours fees break even one way two way sync']);
       entries.push([path+'#software-estimate', 'Tool', 'Software development budget in Excel', 'project cost estimation template calculator tracking invoices spreadsheet xlsx']);
     }
@@ -120,7 +122,7 @@ export const GET: APIRoute = async () => {
       entries.push([path+'#usage-charts', 'Research', 'AI adoption chart by industry and company size', 'usage statistics charts printable download png pdf census']);
       entries.push([path+'#usage-history', 'Research', 'Business AI use over three survey periods', 'compare adoption by team size industry state timeline presentation slide export census statistics data source']);
     }
-    return entries;
+    return entries.sort(([a],[b])=>a<b?-1:a>b?1:0);
   });
   return Response.json([...pages, ...articles]);
 };

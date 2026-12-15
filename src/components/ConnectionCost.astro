@@ -7,8 +7,9 @@ const approaches = [
 const usd = (n: number) => '$'+n.toLocaleString('en-US');
 ---
 <section id="connection-cost" aria-labelledby="cost-heading">
-  <h3 id="cost-heading">Compare the first year</h3>
-  <p>Use the same order volume for all three options. Each example includes setup, monthly fees and your team’s time checking for errors. Replace the fictional USD amounts with your own figures.</p>
+  <h3 id="cost-heading">API integration cost calculator</h3>
+  <p>Compare setup, fees and staff time for the same orders. Edit the sample amounts in US dollars.</p>
+  <div role="status" id="comparison">The built-in connector has the lowest first-year cost at $2,560.</div>
   <div class="rates">
     <label>Setup rate ($/hour)<input type="number" min="0" step="0.01" max="10000" value="125" required /></label>
     <label>Staff cost ($/hour)<input type="number" min="0" step="0.01" max="10000" value="30" required /></label>
@@ -22,10 +23,15 @@ const usd = (n: number) => '$'+n.toLocaleString('en-US');
         <label>Review hours/mo<input type="number" min="0" max="10000" step="0.01" value={review} required /></label>
         <div class="sum">Year one<strong>{usd(setup*125+12*(fee+review*30))}</strong></div>
       </div>
+      <p class="split">{usd(setup*125+12*fee)} to suppliers + {usd(12*review*30)} in staff time</p>
     </fieldset>
   ))}
-  <p class="formula">Setup hours × setup rate + 12 × (monthly fees + monthly review hours × staff cost). Add any ongoing maintenance to the fees. Figures are examples, rounded to the nearest dollar.</p>
-  <div role="status" id="comparison"></div>
+  <details id="cost-periods" hidden>
+    <summary>Which costs least over five years?</summary>
+    <p>Find the month you expect to stop using the connection. Each row shows the lowest total cost from setup through that month.</p>
+    <dl id="cost-steps"></dl>
+    <p>Year one equals setup plus 12 months of fees and staff time. I round setup and each month’s staff time to cents. Include maintenance in the fees. This example assumes steady rates and order volume.</p>
+  </details>
   <div class="buttons" hidden>
     <button type="button" id="save-costs" data-cta="integration_csv">Download comparison (.csv)</button>
     <button type="button" id="reset-costs">Reset examples</button>
@@ -33,32 +39,53 @@ const usd = (n: number) => '$'+n.toLocaleString('en-US');
   <noscript>The sample totals are shown above. Enable JavaScript to edit the figures and download your comparison.</noscript>
 </section>
 <script>
+  import {integrationCosts,cheapestPeriods} from '../lib/integration-cost.mjs';
   const box = document.querySelector<HTMLElement>('#connection-cost');
   if (box) {
     const fields = Array.from(box.querySelectorAll('input'));
     const options = Array.from(box.querySelectorAll('fieldset'));
     const save = box.querySelector<HTMLButtonElement>('#save-costs')!;
     const summary = box.querySelector<HTMLElement>('#comparison')!;
-    const dollars = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+    const money=(cents:number)=>(cents/100).toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:cents%100?2:0});
+    const periods=box.querySelector<HTMLDetailsElement>('#cost-periods')!;
+    const steps=box.querySelector('#cost-steps')!;
+    const names=options.map(o=>o.querySelector('legend')!.textContent!);
+    const format=new Intl.ListFormat('en-US');
+    const list=(ids:number[],sentence=false)=>format.format(ids.map(i=>sentence?'the '+names[i][0].toLowerCase()+names[i].slice(1):names[i]));
     let used = false;
     function calculate() {
       const valid = fields.every(f=>f.validity.valid);
       save.disabled = !valid;
-      const [setupRate,staffRate] = fields.map(f=>f.valueAsNumber);
-      const rows = options.map(o=>{
-        const [hours,fee,review] = Array.from(o.querySelectorAll('input'),f=>f.valueAsNumber);
-        const total = Math.round(hours*setupRate+12*(fee+review*staffRate));
-        o.querySelector('strong')!.textContent = valid ? dollars.format(total) : '—';
-        return {name:o.querySelector('legend')!.textContent!,hours,fee,review,setupRate,staffRate,total};
+      periods.hidden=!valid;
+      steps.replaceChildren();
+      const rows=valid?integrationCosts(fields.map(f=>Math.round(f.valueAsNumber*100))):[];
+      options.forEach((o,i)=>{
+        const row=rows[i];
+        o.querySelector('strong')!.textContent=row?money(row.total):'—';
+        o.querySelector('.split')!.textContent=row?money(row.supplier)+' to suppliers + '+money(row.staff)+' in staff time':'';
       });
       if (!valid) {
         const first = fields.find(f=>!f.validity.valid)!;
         summary.textContent = 'Enter a number from 0 to '+first.max+' with up to two decimal places for '+first.closest('label')!.textContent!.trim()+'.';
         return [];
       }
-      const difference = rows[0].total - rows[1].total;
-      summary.textContent = difference===0 ? 'The import and connector have the same first-year total.' :
-        'The built-in connector costs '+dollars.format(Math.abs(difference))+(difference>0?' less':' more')+' than the daily file import in year one.';
+      const spans=cheapestPeriods(rows);
+      const first=spans.find(s=>s.start<=12&&s.end>=12)!.winners;
+      const price=money(rows[first[0]].total);
+      const subject=list(first,true).replace(/^the /,'The ');
+      summary.textContent=first.length===1?subject+' costs the least in year one at '+price+'.':
+        subject+' tie for the lowest first-year cost at '+price+'.';
+      if(first.length===1){
+        const next=Math.min(...rows.filter((_,i)=>i!==first[0]).map(row=>row.total));
+        const alternatives=rows.flatMap((row,i)=>row.total===next?[i]:[]);
+        summary.textContent+=' That’s '+money(next-rows[first[0]].total)+' less than '+list(alternatives,true)+'.';
+      }
+      for(const {start,end,winners} of spans){
+        const term=document.createElement('dt'),value=document.createElement('dd');
+        term.textContent=start===end?'Month '+start:'Months '+start+'–'+end;
+        value.textContent=list(winners)+(winners.length>1?' (tie)':'');
+        steps.append(term,value);
+      }
       return rows;
     }
     box.addEventListener('input',()=>{
@@ -72,11 +99,14 @@ const usd = (n: number) => '$'+n.toLocaleString('en-US');
       fields.forEach(f=>f.value=f.defaultValue);
       calculate();
     };
+    periods.addEventListener('toggle',()=>{
+      if(periods.open)(window as Window & {gtag?: (...args: string[])=>void}).gtag?.('event','integration_timeline');
+    });
     save.onclick = ()=>{
       const rows=calculate();
       if (!rows.length) return;
-      const csv=['Approach,Setup hours,Monthly fees USD,Monthly review hours,Setup rate USD,Staff hourly cost USD,First year USD',
-        ...rows.map(r=>[r.name,r.hours,r.fee,r.review,r.setupRate,r.staffRate,r.total].join(','))].join('\r\n');
+      const csv=['Approach,Setup hours,Monthly fees USD,Monthly review hours,Setup rate USD,Staff hourly cost USD,First year USD,Year one suppliers USD,Year one staff USD,Five years USD',
+        ...rows.map((r,i)=>[names[i],...[r.hours,r.fee,r.review,r.setupRate,r.staffRate,r.total,r.supplier,r.staff,r.setup+60*r.monthly].map(n=>n/100)].join(','))].join('\r\n');
       const link=document.createElement('a');
       link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
       link.download='integration-comparison.csv';
@@ -96,9 +126,14 @@ const usd = (n: number) => '$'+n.toLocaleString('en-US');
   label,.sum{font-weight:630;font-size:.89rem;line-height:1.3}
   input{display:block;margin-top:6px;background:#fffaf1;border:1px solid #839d92;border-radius:9px;min-width:0;width:100%;font:inherit;font-size:1rem;min-height:44px;color:var(--text);padding:8px}
   input:invalid{border-color:#a32d13}
-  .sum strong{display:block;margin-top:6px;line-height:44px;font-size:1.12rem;font-weight:800;color:var(--accent);overflow-wrap:anywhere}
-  #connection-cost .formula{font-size:.9rem;margin:18px 0 12px}
-  #comparison{background:#e1f2e8;padding:12px;border-radius:12px;font-weight:650}
+  .sum strong{display:block;margin-top:6px;line-height:44px;font-size:1.07rem;font-weight:800;color:var(--accent);overflow-wrap:anywhere}
+  #connection-cost .split,#cost-periods p{font-size:.93rem;margin:10px 0 0;line-height:1.45;overflow-wrap:anywhere}
+  #cost-periods{margin:16px 0}
+  #cost-periods summary{color:var(--accent);font-weight:730;cursor:pointer;padding:6px 0}
+  #cost-steps{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:14px 0}
+  #cost-steps :global(dt){font-weight:700}
+  #cost-steps :global(dd){margin:0}
+  #comparison{margin:12px 0 18px;overflow-wrap:anywhere;background:#e1f2e8;padding:12px;border-radius:12px;font-weight:650}
   .buttons:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;margin-top:14px;gap:6px 12px}
   button{min-height:44px;border:none;cursor:pointer;color:white;background:var(--accent);font:inherit;font-weight:700;padding:10px 15px;border-radius:28px}
   button:disabled{opacity:.55;cursor:default}

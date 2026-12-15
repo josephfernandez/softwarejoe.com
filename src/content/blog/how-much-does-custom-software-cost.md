@@ -8,7 +8,7 @@ relatedHub: "/custom-software-development/"
 relatedHubLabel: "Explore custom software projects"
 ---
 
-At $125 an hour, my sample builds cost **$9,000 for an internal tool, $25,000 for an MVP and $50,000 for a customer portal**.
+At $125 an hour, my sample builds cost **$9,000 for an internal tool, $25,000 for an MVP and $50,000 for a customer portal**. If you only need to connect two apps, [compare a $1,500 import with a $4,000 two-way sync](#integration-cost).
 
 <span id="what-actually-drives-custom-software-cost"></span>
 
@@ -123,19 +123,20 @@ The numbers are examples you can edit. A supplier’s bid may also cover migrati
 
 ## What does a custom integration cost?
 
-Imagine that your office wants approved estimates to appear on a job board. Two suppliers both put “connect the quoting app” on their proposals. Ask each one to walk through a customer changing an approved job.
+In my example, moving approved estimates to a job board costs **$1,500 for a one-way import** or **$4,000 for two-way updates**. Both use $125 an hour. The difference is what happens when the customer changes the address.
 
-Want to see what the two apps exchange? [Send a real API request](/blog/what-is-an-api/) and inspect the reply. One detail I look for in a bid is what the app will do if that reply never arrives.
+| What the developer builds | Hours | Setup |
+| --- | ---: | ---: |
+| Create one job per approved estimate. The office corrects later edits by hand. | 12 | $1,500 |
+| Also send edits back, check which address changed last and retry interrupted updates. | 32 | $4,000 |
 
-**One-way import.** The first supplier reads the estimate number and creates one job. If someone changes the address later, the office corrects it by hand. A 12-hour allowance at $125 per hour is **$1,500**.
-
-**Two-way updates.** The second supplier sends edits back, checks which address changed most recently and handles retries when one system is offline. A 32-hour allowance at the same rate is **$4,000**.
+If your apps already offer a connector, [compare the cost of a file import, a built-in connector and a custom API](/api-integration-services/#connection-cost). It’s a separate example with monthly fees.
 
 **When is the extra $2,500 worth it?** Say your office fixes 30 addresses a month at five minutes each. At $40 an hour, that’s $100 of staff time per month. If two-way updates eliminate that work and fees are equal, the bids break even in month 25. After three years you’ve freed up 90 hours, but you’ve still paid the supplier $2,500 more.
 
 <a href="?compare=integration#compare-quotes" id="try-integration">Try the two integration quotes</a> with your own hours. I’d also ask each supplier to demonstrate a late edit and a duplicate before deciding.
 
-Use the [Excel data mapping template](/blog/data-mapping/#how-to-use-the-excel-data-mapping-template) to mark which app controls each field. Then try a [duplicate order](/data-entry-automation/) and see [how an API integration handles a lost confirmation](/api-integration-services/#office-demo).
+To see what the two apps exchange, [send a real API request](/blog/what-is-an-api/) and inspect the reply. Use the [Excel data mapping template](/blog/data-mapping/#how-to-use-the-excel-data-mapping-template) to mark which app controls each field. Then try a [duplicate order](/data-entry-automation/) and see [how an API integration handles a lost confirmation](/api-integration-services/#office-demo).
 
 ## How to request a custom software quote
 

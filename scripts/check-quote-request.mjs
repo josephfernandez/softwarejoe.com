@@ -1,3 +1,4 @@
+import './check-integration-cost.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {unzipSync, strFromU8} from 'fflate';
@@ -48,9 +49,10 @@ for (const example of [false,true]) {
 }
 if (!write) {
   const index = JSON.parse(readFileSync('dist/find.json','utf8'));
-  for (const term of ['custom software quote','software quote request template','software rfq','request for quotation software','custom integration cost']) {
+  for (const term of ['custom software quote','software quote request template','software rfq','request for quotation software']) {
     assert.equal(findPages(index,term)[0]?.[0],guide,term);
   }
+  assert.equal(findPages(index,'custom integration cost')[0]?.[0],guide+'#integration-cost');
   for (const term of ['tco calculator','software total cost of ownership','total cost of ownership calculator']) {
     assert.equal(findPages(index,term)[0]?.[0],guide+'#compare-quotes',term);
   }
