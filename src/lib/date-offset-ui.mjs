@@ -3,7 +3,7 @@ import {betweenDates} from './date-range.mjs';
 import {setupRange} from './date-range-ui.mjs';
 import {compareDates,deviceDate,dateFile} from './date-offset.mjs';
 
-import {dateLinks,readPlan} from './date-links.mjs';
+import {dateLinks,readPlan,readRace} from './date-links.mjs';
 const byId=id=>document.getElementById(id);
 const start=byId('start'),offset=byId('offset'),federal=byId('federal');
 const presets=Array.from(document.querySelectorAll('[data-quick-days]'));
@@ -14,6 +14,7 @@ const format=(date,fmt=dateFormat)=>date?fmt.format(new Date(date+'T00:00:00Z'))
 const track=name=>window.gtag?.('event','date_'+name);
 const fullDate=new Intl.DateTimeFormat('en-US',{dateStyle:'full',timeZone:'UTC'});
 const intro=byId('date-intro'),answer=byId('date-answer'),race=byId('race'),rematch=byId('rematch');
+const title=byId('date-title'),defaultTitle=title.textContent;
 const deliveries=document.querySelectorAll('[data-delivery]');
 const span=byId('see-span');
 const campaign=new URLSearchParams(location.search).get('utm_campaign');
@@ -27,6 +28,7 @@ function lead(result){
   const delivery=racing&&(days===30||days===20)&&compareDates(start,20,federal.checked).business;
   const free=delivery&&compareDates(start,30).date;
   race.hidden=!free;
+  title.textContent=free?'Bill’s shipping race':defaultTitle;
   intro.hidden=!!date;
   answer.hidden=!date||!!free;
   if(free){
@@ -66,10 +68,11 @@ function show(){
   byId('sharing').hidden=!!result.error;
   byId('share-error').hidden=!result.error;
   byId('copy-status').textContent='';
+  byId('race-status').textContent='';
   lead(result);
   if(result.error)return;
   const links=dateLinks(start.value,result.days,federal.checked);
-  byId('plan-url').value=links.link;
+  byId('plan-url').value=race.hidden?links.link:links.link.replace('#plan=','#race=');
   byId('snippet').value=links.code;
   byId('preview').href=links.preview;
   byId('embed-choice').textContent='Starts at '+result.days+' day'+(Math.abs(result.days)===1?'':'s')+
@@ -166,9 +169,10 @@ for(const button of document.querySelectorAll('[data-save]')){
 function loadPlan(){
   const hash=location.hash;
   const today=deviceDate();
-  racing=hash==='#delivery'||(['bill_parcel','bill_rush'].includes(campaign)&&/^#plan=2026-12-18,(20|30),1$/.test(hash));
-  const plan=readPlan(hash==='#delivery'?'#plan=2026-12-18,30,1':hash,today);
-  if(plan||hash==='#review'||!hash||hash.startsWith('#plan=')||hash.startsWith('#days=')){
+  const shared=readRace(hash);
+  racing=!!shared||hash==='#delivery'||(['bill_parcel','bill_rush'].includes(campaign)&&/^#plan=2026-12-18,(20|30),1$/.test(hash));
+  const plan=shared||readPlan(hash==='#delivery'?'#plan=2026-12-18,30,1':hash,today);
+  if(plan||hash.startsWith('#race=')||hash==='#review'||!hash||hash.startsWith('#plan=')||hash.startsWith('#days=')){
     automatic=plan?.automatic??true;
     start.value=plan?.start??today;
     offset.value=plan?.days??(hash==='#review'?10:30);
@@ -180,15 +184,19 @@ function loadPlan(){
   }
   show();
 }
-for(const [button,field,kind] of [['copy-plan','plan-url','link'],['copy-code','snippet','widget']]){
+for(const [button,field,kind] of [['copy-plan','plan-url','link'],['copy-race','plan-url','race'],['copy-code','snippet','widget']]){
   byId(button).onclick=async()=>{
     rollover();
     const input=byId(field),value=input.value;
+    const sharing=field==='plan-url'&&!race.hidden;
+    const status=byId(kind==='race'?'race-status':'copy-status');
     try{
       await navigator.clipboard.writeText(value);
-      track(kind+'_copy');
-      if(value===input.value)byId('copy-status').textContent=kind==='link'?'Link copied.':'Embed code copied.';
+      track((sharing?'race':kind)+'_copy');
+      if(value===input.value)status.textContent=sharing?'Race link copied.':kind==='link'?'Link copied.':'Embed code copied.';
     }catch{
+      if(value!==input.value)return;
+      byId('embed').open=true;
       input.focus();
       input.select();
       byId('copy-status').textContent='Text selected. Use Copy on your device.';
@@ -230,11 +238,12 @@ byId('replay').onclick=e=>{
   track('delivery');
 };
 function focusRace(){
-  if(location.hash==='#delivery'){
+  if(location.hash==='#delivery'||(location.hash.startsWith('#race=')&&!race.hidden)){
     rematch.focus({preventScroll:true});
     race.scrollIntoView({block:'center'});
   }
 }
+if(!race.hidden&&location.hash.startsWith('#race='))track('race_open');
 window.addEventListener('hashchange',loadPlan);
 window.addEventListener('hashchange',focusRace);
 for(const link of document.querySelectorAll('a[href^="#plan="]')){

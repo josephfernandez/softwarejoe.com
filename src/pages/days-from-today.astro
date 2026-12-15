@@ -19,7 +19,7 @@ const description='Find the date 30, 60 or 90 days from today. Count days betwee
   <main class="hours">
     <header id="delivery">
       <ToolTrail title={heading} />
-      <h1>{heading}</h1>
+      <h1 id="date-title">{heading}</h1>
       <p id="date-intro">Add or subtract days, or count the days between two dates.</p>
       <p id="date-answer" hidden><span></span> <strong></strong></p>
       <div id="race" hidden>
@@ -28,7 +28,11 @@ const description='Find the date 30, 60 or 90 days from today. Count days betwee
           <button type="button" data-delivery="30">Free · 30 calendar days<strong></strong></button>
           <button type="button" data-delivery="20">$12 · 20 business days<strong></strong></button>
         </div>
-        <button type="button" id="rematch"></button>
+        <div class="race-links">
+          <button type="button" id="rematch"></button>
+          <button type="button" id="copy-race">Copy race link</button>
+        </div>
+        <p id="race-status" role="status"></p>
       </div>
     </header>
     <ToolLoading href="#examples">See the date examples</ToolLoading>
@@ -144,10 +148,13 @@ const description='Find the date 30, 60 or 90 days from today. Count days betwee
   #finish button{padding:10px 4px;border-radius:12px;font-size:clamp(.88rem,3.7vw,1rem);font-weight:600;text-wrap:balance}
   #finish strong{display:block;font-size:1.08rem;letter-spacing:-.02em;margin-top:4px}
   #finish [aria-pressed=true]{background:var(--accent);color:white}
-  #rematch,#see-span{display:block;min-height:44px;padding:6px 0;border:0;background:transparent;text-decoration:underline;text-underline-offset:4px;text-align:left}
+  .race-links{display:flex;gap:0 16px;flex-wrap:wrap}
+  .race-links button{font-size:clamp(.86rem,3.8vw,1rem)}
+  #race-status:empty{display:none}
+  #rematch,#copy-race,#see-span{display:block;min-height:44px;padding:6px 0;border:0;background:transparent;text-decoration:underline;text-underline-offset:4px;text-align:left}
   .hours:has(#between[aria-pressed=true]) header :is(#race,#date-answer){display:none}
   .hours:has(#between[aria-pressed=true]) header #date-intro[hidden]{display:block!important}
-  @media print{#see-span,#rematch{display:none}}
+  @media print{#see-span,.race-links,#race-status{display:none}}
   .hours h1{font-size:clamp(2rem,5vw,3.3rem)}
   .modes{display:grid;grid-template-columns:1fr 1fr;background:#eff5f2;border-radius:14px;padding:4px;margin-bottom:17px}
   .modes button{background:transparent;border:0;border-radius:11px;padding:6px 4px;font-size:clamp(.86rem,3.6vw,1rem)}

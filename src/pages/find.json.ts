@@ -5,7 +5,7 @@ import type { APIRoute } from 'astro';
 const pages = [
   ['/merge-excel-files/', 'Tool', 'Merge Excel files', 'combine compare two excel spreadsheets sheets xlsx match ID stack rows duplicate conflicting price supplier lists without losing either version conflicts'],
   ['/combine-images/', 'Tool', 'Combine two images', 'image combiner side by side photos pictures put two stack vertically horizontal join merge png jpg before after photo maker pixel comparison compare images change checker difference diff'],
-  ['/spot-the-difference/', 'Tool', 'Spot the difference game with Joe and Bill', 'find five differences between two pictures robot puzzle harbor scenes changes game play games printable puzzles pdf answers key'],
+  ['/spot-the-difference/', 'Tool', 'Spot the difference game with Joe and Bill', 'find five differences between two pictures robot receipt puzzle harbor scenes changes game play games printable puzzles pdf answers key'],
   ['/spot-the-difference/#puzzle-embed', 'Tool', 'Embed a puzzle on your site', 'free daily picture spot the difference game widget html website offline download'],
   ['/spot-the-difference/#printables', 'Tool', 'Printable spot the difference pictures', 'printable puzzles download PNG QR code replay PDF answer key share save'],
   ['/spot-the-difference/#donut-shop', 'Tool', 'Find five changes in the donut shop', 'bill robot game doughnut doughnuts donuts shop puzzle softwarejoe com bill youtube five changes'],
@@ -14,7 +14,7 @@ const pages = [
   ['/time-zone-converter/#instructions', 'Guide', '9 AM in New York, what time in London?', 'big ben clock trial hour late alibi bill meeting monday 9 am 1 pm 2 pm march 15 2027 time change'],
   ['/google-workspace-pricing/#seasonal', 'Guide', 'Why five empty chairs cost $315', 'five 5 chairs seats empty workspace google email bill unused licenses 315'],
   ['/spot-the-difference/#daily', 'Tool', 'Daily spot the difference puzzle', 'today daily picture challenge five hidden changes'],
-  ['/explore/#desk', 'Tool', 'What did Bill steal from Joe’s desk?', 'compare two images find changed pixels donut doughnut desk picture difference challenge image comparison code robot video missing object youtube shorts watch disappeared stole stolen game beat was framed sprinkles spot before mystery mysteries covered prove ate'],
+  ['/explore/#desk', 'Tool', 'What did Bill steal from Joe’s desk?', 'compare two images find changed pixels donut doughnut desk picture difference challenge image comparison code robot video take missing object youtube shorts watch disappeared stole stolen game beat was framed sprinkles spot before mystery mysteries covered prove ate'],
   ['/visual-memory-test/', 'Tool', 'Visual memory test', 'memory games remember objects desk pictures daily challenge five seconds untimed Bill play two people timer share challenge link friend account'],
   ['/visual-memory-test/#five-seconds', 'Tool', 'Which square had the donut?', 'where was memory test remember everything doughnut game Bill Joe challenge 5 five second seconds crumbs explain short youtube'],
   ['/what-is-a-hitbox/', 'Guide', 'What is a hitbox?', 'hitboxes hit box meaning game games collision detection tap tapped miss missed ring planet radius click wrong video Joe Bill puzzle watch fix'],
@@ -61,10 +61,11 @@ const pages = [
   ['/birthday-calculator/#difference', 'Tool', 'Age difference calculator', 'age gap calculator birthday difference between two people compare birthdays days apart birth dates born twice as old day reach other'],
   ['/birthday-calculator/#photo', 'Tool', 'How old was I in this photo?', 'photo date age picture when taken jpeg jpg camera exif how old was i then'],
   ['/birthday-calculator/', 'Tool', 'Birthday & age calculator', 'how old am i age on date how old will i be in months weeks years how many days until my birthday calculator date of birth days alive countdown have been 10000 days old milestone ten thousand days'],
+  ['/days-from-today/#delivery', 'Tool', 'Shipping race · 20 business days or 30 calendar days?', 'delivery date free express shipping paid 12 box boxes parcel win beat bill mustache moustache picture race youtube shorts'],
   ['/days-from-today/#between', 'Tool', 'Days between dates', 'how many weeks from until date difference calculator calendar days since day counter two dates including both weekends holiday countdown'],
-  ['/days-from-today/', 'Tool', 'Days from today calculator', 'date calculator what is 5 7 10 15 30 60 90 calendar days from today working business days weekdays add subtract ago before after deadline skip holidays US deadline review dates Christmas office closures calendar file ics'],
+  ['/days-from-today/', 'Tool', 'Days from today calculator', 'date calculator what is 5 7 10 15 30 60 90 calendar days from today working business days weekdays add subtract ago before after delivery deadline skip holidays US deadline review dates Christmas office closures calendar file ics'],
   ['/business-days-calculator/', 'Tool', 'Count business days between dates', 'calculator deadline working days workdays calendar holidays weekdays'],
-  ['/time-to-decimal/#pizza', 'Tool', 'Check Bill’s pizza timer', 'pizza test video joe robot stole lunch pizza clock half hour 0.45 0.30'],
+  ['/time-to-decimal/#pizza', 'Tool', 'Check Bill’s pizza timer', 'pizza test video joe robot stole steal tiny dot lunch pizza clock half hour 0.45 0.30'],
   ['/time-to-decimal/', 'Tool', 'Convert hours and minutes to decimals', 'time clock conversion chart minutes to decimal printable calculator hh mm ss decimal hours seconds spreadsheet column list batch convert excel google sheets'],
   ['/timesheet-template/', 'Tool', 'Download a blank timesheet', 'time sheet template printable weekly biweekly excel pdf attendance work hours'],
   ['/google-workspace-pricing/', 'Tool', 'Google Workspace pricing calculator', 'google workspace business starter standard plus plans cost per user monthly annual flexible gmail licenses spreadsheet accounts year seasonal hires cheaper compare months'],
@@ -92,7 +93,7 @@ const pages = [
   ['/software-developer-ventura-county/', 'Service', 'Hire a developer in Ventura County', 'local oxnard california software engineer near me custom software development ai consultant camarillo thousand oaks simi valley crew app dispatch phone offline'],
   ['/ai-assistant-setup/', 'Service', 'AI receptionist', 'assistant phone chatbot booking calls small business setup set up'],
   ['/ai-assistant-setup/#call-demo', 'Service', 'AI receptionist demo', 'four sample calls voicemail price appointment after hours'],
-  ['/ai-assistant-setup/#booking-test', 'Tool', 'AI receptionist booking quiz', 'Tuesday Thursday lunch two calls appointment callback booking Joe Bill demo YouTube dispatcher'],
+  ['/ai-assistant-setup/#booking-test', 'Tool', 'AI receptionist booking quiz', 'Tuesday Thursday lunch two calls day book crew shelves appointment callback booking Joe Bill demo YouTube Shorts dispatcher'],
   ['/ai-assistant-setup/#outage-test', 'Tool', 'AI receptionist outage quiz', 'missed message inbox backup voicemail delivery failure Joe Bill demo YouTube'],
   ['/api-integration-services/#connection-cost', 'Tool', 'API integration cost calculator', 'compare import connector subscription review staff fees setup custom API five years'],
   ['/api-integration-services/', 'Service', 'Connect apps with an API', 'integration services sync data systems integrations'],
@@ -121,7 +122,7 @@ const extras: Record<string,string> = {
   'prd-template': 'product requirements document PRD template example markdown word software specification founder MVP',
   'given-when-then-examples': 'acceptance criteria template user story examples BDD behavior driven development Gherkin Cucumber product requirements test cases',
   'custom-software-for-startups': 'startup customize existing app customization prototype scope python order pickup tests mvp break even calculator excel build launch delay compare proposals bids worksheet developer quotes bid comparison handoff requirements',
-  'ai-chatbot-for-small-business': 'chatbots affordably affordable chatbot pricing plans conversation resolution calculator ROI cost break even excel audit monthly 140 50 bot chats pay receipt scarf',
+  'ai-chatbot-for-small-business': 'chatbots affordably affordable chatbot pricing plans conversation resolution ROI cost excel audit monthly',
   'ai-receptionist-vs-answering-service': 'answering service pricing plans calls per minute live receptionist comparison telephone',
   'webhook-retries': 'queue retry duplicate delivery idempotency',
 };
@@ -138,6 +139,7 @@ export const GET: APIRoute = async () => {
       entries.push([path+'#hiring-a-developer', 'Guide', 'Hiring a developer', 'startup software developer interview questions sheet hire freelancer agency independent compare candidates PDF checklist team support handoff']);
     }
     if (id==='ai-chatbot-for-small-business') {
+      entries.push([path+'#chatbot-cost', 'Tool', 'Chatbot cost calculator · $50 to $140 a month', 'compare plans chats pay bot break even receipt scarf repeat calls shorts']);
       entries.push([path+'#chatbot-test', 'Tool', 'Test a chatbot with 10 customer questions', 'chatbot tests checklist example scripts handoff service inbox support bot evaluation sheet small business AI launch before test cases']);
     }
     if (id==='how-many-hours-in-a-month') {

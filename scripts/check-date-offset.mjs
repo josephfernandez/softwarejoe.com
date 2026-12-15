@@ -3,7 +3,7 @@ import {parse} from 'parse5';
 import {gzipSync} from 'node:zlib';
 import {readFileSync} from 'node:fs';
 import {compareDates,dateFile,deviceDate,spans} from '../src/lib/date-offset.mjs';
-import {dateLinks,readPlan} from '../src/lib/date-links.mjs';
+import {dateLinks,readPlan,readRace} from '../src/lib/date-links.mjs';
 import {holidays} from '../src/lib/calendar.mjs';
 
 const shift=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+86400000*n).toISOString().slice(0,10);
@@ -80,6 +80,12 @@ for(const kind of ['calendar','business']){
 }
 for(const path of ['tools.xml','tools/index.html','find.json','sitemap-0.xml','custom-software-development/index.html','business-days-calculator/index.html']){
   assert(readFileSync('dist/'+path,'utf8').includes('/days-from-today/'),path);
+}
+for(const n of [20,30])for(const flag of [0,1]){
+  assert.deepEqual(readRace('#race=2027-03-01,'+n+','+flag),{start:'2027-03-01',days:n,federal:!!flag,automatic:false});
+}
+for(const invalid of ['#race=2027-02-29,30,1','#race=2030-01-01,20,1','#race=2200-12-20,20,0','#race=2026-12-18,80,0','#race=2026-12-18,30,2','#race=2026-12-18,30,0x','#days=20,1','#plan=2026-12-18,20,1']){
+  assert.equal(readRace(invalid),null,invalid);
 }
 const sample=dateLinks('2026-12-14',-10,true);
 assert.equal(sample.link,'https://softwarejoe.com/days-from-today/#plan=2026-12-14,-10,1');

@@ -13,6 +13,14 @@ export function readPlan(hash,today){
   return {start,days:result.days,federal,automatic:!date};
 }
 
+// Keep both finishes in a shared race, even after a rematch or a change of holidays.
+export function readRace(hash){
+  if(!/^#race=\d{4}-\d\d-\d\d,(20|30),[01]$/.test(hash))return null;
+  const plan=readPlan(hash.replace('#race=','#plan='));
+  if(!plan||!compareDates(plan.start,20,plan.federal).business||!compareDates(plan.start,30).date)return null;
+  return plan;
+}
+
 // A shared result keeps the chosen start. A publisher's iframe always starts
 // on the reader's local date, even when the publisher used a custom date.
 export function dateLinks(start,amount,federal,referral=false){
