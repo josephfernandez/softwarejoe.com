@@ -50,3 +50,29 @@ const page=readFileSync('dist/birthday-calculator/index.html','utf8');
 assert(page.includes('May 19, 2027')&&page.includes('10,000 days old'));
 assert(readFileSync('dist/days-from-today/index.html','utf8').includes('href="/birthday-calculator/"'));
 console.log('Birthday age, countdown and milestone checks passed across '+count+' dates.');
+
+import {ageClock,timeChoices,billionEvent} from '../src/lib/age-clock.mjs';
+const at=(day,time,zone='UTC')=>timeChoices(day,time,zone).options[0].instant;
+const start=at('2000-01-01','00:00');
+const billion=ageClock(start,start+1e9);
+assert.deepEqual(billion,{seconds:1000000000,minutes:16666666,hours:277777,first:1946684800,step:1,milestone:1946684800});
+assert.equal(ageClock(start,start+1e9+1).milestone,start+2e9);
+assert.equal(ageClock(start,start-1),null);
+assert.equal(ageClock(start,start).seconds,0);
+assert.match(billionEvent(billion,0,'test'),/DTSTART:20310909T014640Z\r\nDTEND:20310909T020140Z/);
+assert.equal(at('1900-01-01','00:00'),-2208988800);
+assert.equal(at('2200-12-31','23:59:59'),Date.UTC(2200,11,31,23,59,59)/1000);
+assert.equal(at('2026-01-01','05:45','Asia/Kathmandu'),at('2026-01-01','00:00'));
+for(const time of ['25:00','00:61','00:00:60','','12'])assert(timeChoices('2026-01-01',time,'UTC').error);
+for(const day of ['1899-12-31','2100-02-29','2201-01-01'])assert(timeChoices(day,'00:00','UTC').error);
+const la='America/Los_Angeles';
+assert(timeChoices('2025-03-09','02:15',la).error);
+assert.equal(ageClock(at('2025-03-09','00:00',la),at('2025-03-10','00:00',la)).hours,23);
+const fold=timeChoices('2025-11-02','01:30',la).options;
+assert.equal(fold[1].instant-fold[0].instant,3600);
+for(let year=1900;year<=2200;year++){
+  const midnight=at(year+'-01-01','00:00');
+  const mark=ageClock(midnight,midnight+100);
+  assert.equal(new Date(mark.milestone*1000).valueOf()-Date.UTC(year,0,1),1e12);
+}
+console.log('Age clock checked across 301 birth years, leap dates, clock changes and billion-second exports.');

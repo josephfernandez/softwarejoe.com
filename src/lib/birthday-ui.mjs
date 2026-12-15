@@ -1,3 +1,4 @@
+import {mountAgeClock} from './age-clock-ui.mjs';
 import {setupGap} from './age-difference-ui.mjs';
 import {photoDate} from './photo-date.mjs';
 import {birthday} from './birthday.mjs';
@@ -21,6 +22,7 @@ function track(event){
   sent.add(event);
   window.gtag?.('event','birthday_'+event);
 }
+const ageTimer=mountAgeClock(track,save);
 function render(){
   const month=value('month'), date=value('day'),year=value('year').trim();
   const asOf=custom?value('asof'):today;
@@ -36,6 +38,9 @@ function render(){
   write('error',r.error||'');
   show('welcome',!ok&&!custom);
   for(const id of ['answer','actions'])show(id,ok);
+  ageTimer.update(r.age&&!example?{
+    date:[year,month.padStart(2,'0'),date.padStart(2,'0')].join('-'),asOf:custom?asOf:null
+  }:null);
   show('age',!!r.age&&!example);
   show('years',!!r.age&&!example);
   show('try',ok&&example);
@@ -90,10 +95,11 @@ function reference(on){
   render();
 }
 function clear(removeHash=true){
+  ageTimer.clear();
   for(const id of ['month','day','year'])el(id).value='';
   el('rule').value='feb';
   reference(false);
-  if(removeHash&&['#photo','#10000-days'].includes(location.hash))history.replaceState(history.state,'',location.pathname+location.search);
+  if(removeHash&&['#photo','#10000-days','#billion'].includes(location.hash))history.replaceState(history.state,'',location.pathname+location.search);
 }
 function save(blob,name){
   if(!blob){write('message','Couldn’t make this file. Please try again.');return}
@@ -192,6 +198,17 @@ show('example',true);
 const switchMode=setupGap({track,save});
 function openSection(hash){
   switchMode(hash);
+  ageTimer.refresh();
+  if(hash==='#billion'){
+    const demo=example||!['month','day','year'].some(id=>value(id));
+    if(demo){
+      ageTimer.clear();
+      el('month').value='1';el('day').value='1';el('year').value='2000';
+      reference(false);
+    }
+    if(result?.age)ageTimer.show(demo);
+    else el('year').focus();
+  }
   if(hash==='#10000-days')tryExample();
   if(hash==='#photo'){
     if(example)for(const id of ['month','day','year'])el(id).value='';

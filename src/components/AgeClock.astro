@@ -1,0 +1,51 @@
+<details id="billion" hidden>
+  <summary>Age in hours, minutes and seconds</summary>
+  <div id="clock-demo" hidden>
+    <p>Example · Born January 1, 2000</p>
+    <button type="button" id="clock-try">Try my birth date</button>
+  </div>
+  <p id="clock-note" role="status"></p>
+  <div id="clock-fields" hidden>
+    <div class="inputs">
+      <label>Time of birth<input id="clock-birth" type="time" step="1" value="00:00:00" autocomplete="off"/></label>
+      <label id="clock-end-label" hidden>Time on selected date<input id="clock-end" type="time" step="1" value="00:00:00" autocomplete="off"/></label>
+      <label class="zone">Time zone<select id="clock-zone" autocomplete="off"></select></label>
+    </div>
+    <label id="clock-birth-fold" hidden>Which birth time?<select id="clock-origin"></select></label>
+    <label id="clock-end-fold" hidden>Which time on the selected date?<select id="clock-target"></select></label>
+    <p id="clock-error" role="alert" hidden></p>
+    <div id="clock-result" hidden>
+      <div class="face">
+        <strong id="clock-seconds"></strong>
+        <span id="clock-hours"></span>
+        <span id="clock-minutes"></span>
+        <button id="clock-pause" type="button">Pause clock</button>
+      </div>
+      <p id="clock-first" hidden></p>
+      <h3 id="clock-title"></h3>
+      <p id="clock-when"></p>
+      <button id="clock-save" type="button">Save to calendar</button>
+      <small>One 15-minute event. The date and time can reveal your birth date.</small>
+    </div>
+  </div>
+</details>
+<style>
+  details{margin-top:14px;border-top:1px solid var(--border);padding-top:6px;scroll-margin-top:88px}
+  [hidden]{display:none!important}
+  summary,button{display:list-item;font:inherit;font-size:.95rem;font-weight:700;color:var(--accent);cursor:pointer;padding:10px 0;min-height:44px}
+  button{display:inline-block;border:0;background:transparent;text-decoration:underline;text-underline-offset:4px}
+  p,small{color:var(--text-muted);font-size:.94rem;line-height:1.45}
+  small{display:block;font-size:.86rem}
+  #clock-demo{display:flex;justify-content:space-between;align-items:center;gap:0 10px;flex-wrap:wrap;margin-bottom:8px}
+  #clock-demo p{color:var(--text);font-weight:700}
+  .inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:0 12px}
+  label{display:block;font-weight:650;margin:12px 0 0;font-size:.95rem;min-width:0}
+  .zone{grid-column:1/-1}
+  input,select{display:block;width:100%;min-width:0;max-width:100%;border:1px solid #a6bcaf;border-radius:10px;font:inherit;font-size:1rem;color:inherit;background:white;min-height:46px;margin-top:5px;padding:8px}
+  #clock-error{color:#913716;margin-top:10px}
+  .face{display:grid;justify-items:center;border-radius:16px;background:#103d36;color:#fff6d9;text-align:center;font-variant-numeric:tabular-nums;margin:16px 0;padding:18px 8px;line-height:1.5}
+  .face strong{font-size:clamp(1.18rem,5.4vw,2rem);letter-spacing:-.03em;color:#ffda78;margin-bottom:5px}
+  .face button{color:white;margin-bottom:-9px}
+  h3{font-size:1.2rem;line-height:1.3;margin:12px 0 4px}
+  #clock-when{color:var(--text);overflow-wrap:anywhere}
+</style>

@@ -66,6 +66,7 @@ const pages = [
   ['/time-duration-calculator/', 'Tool', 'Time duration calculator', 'elapsed hours minutes seconds between two times difference dates clock time zone city cities zones locations flight daylight saving dst overnight break long until'],
   ['/clock-out-calculator/', 'Tool', 'When can I clock out?', 'clockout time calculator shift end lunch break return back in out punch punches after lunch leave get off work weekly goal unpaid hours 8 40 overnight when'],
   ['/birthday-calculator/#difference', 'Tool', 'Age difference calculator', 'age gap calculator birthday difference between two people compare birthdays days apart birth dates born twice as old day reach other'],
+  ['/birthday-calculator/#billion', 'Tool', 'Age in seconds', 'how many seconds old am i hours minutes age in hours live age clock one billion seconds birthday milestone'],
   ['/birthday-calculator/#photo', 'Tool', 'How old was I in this photo?', 'photo date age picture when taken jpeg jpg camera exif how old was i then'],
   ['/birthday-calculator/', 'Tool', 'Birthday & age calculator', 'how old am i age on date how old will i be in months weeks years how many days until my birthday calculator date of birth days alive countdown have been 10000 days old milestone ten thousand days'],
   ['/days-from-today/#delivery', 'Tool', 'Shipping race · 20 business days or 30 calendar days?', 'delivery date free express shipping paid 12 box boxes parcel win beat bill mustache moustache picture race youtube shorts'],

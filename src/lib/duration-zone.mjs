@@ -5,6 +5,13 @@ export function resolveTime(date,seconds,zone){
   if(!/^\d{4}-\d\d-\d\d$/.test(date)||date<'1970-01-01'||date>'2099-12-31'){
     return {error:'Enter a date from 1970 through 2099 in YYYY-MM-DD format.'};
   }
+  return resolveCivilTime(date,seconds,zone);
+}
+
+// The age calculator also accepts birth dates before the Unix epoch.
+export function resolveCivilTime(date,seconds,zone){
+  if(!/^\d{4}-\d\d-\d\d$/.test(date)||date<'1900-01-01'||date>'2200-12-31'||
+     !Number.isInteger(seconds)||seconds<0||seconds>=86400)return {error:'Check the date and time.'};
   let local;
   try{
     local=Temporal.PlainDate.from(date).toPlainDateTime().add({seconds});

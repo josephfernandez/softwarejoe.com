@@ -323,6 +323,8 @@ const cases={
   'how old was i in this photo':'/birthday-calculator/#photo',
   'how old will i be':'/birthday-calculator/',
   'age on date':'/birthday-calculator/',
+  'how many seconds old am i':'/birthday-calculator/#billion',
+  'age in hours':'/birthday-calculator/#billion',
   'automation roi calculator':'/automation-roi-calculator/',
   'automation roi excel':'/automation-roi-calculator/',
   'birthday':'/birthday-calculator/',
