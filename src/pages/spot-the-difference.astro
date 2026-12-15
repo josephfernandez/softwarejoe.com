@@ -13,6 +13,10 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
     <header id="daily">
       <span id="harbor-short"></span><span id="space-round"></span><span id="donut-shop"></span>
       <h1>Spot the difference</h1>
+      <nav id="video-rounds" aria-label="Puzzles from Joe and Bill" hidden>
+        <a href="#harbor-short">Harbor Short</a>
+        <a href="#donut-shop">Donut shop</a>
+      </nav>
       <p id="directions">Bill hid five changes. Tap either picture.</p>
     </header>
     <div id="controls" hidden>
@@ -110,6 +114,12 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
   #today[aria-pressed=true],#result-share{background:#ffda77;color:#173e34;border-color:#e3bf62}
   #copy-result{font:inherit;width:100%;resize:vertical;padding:10px}
   .desk-round{display:block;padding:12px 0 16px}
+  #video-rounds{display:flex;align-items:stretch;justify-content:center;flex-wrap:wrap;gap:0 clamp(10px,3vw,24px)}
+  #video-rounds a{display:flex;align-items:center;min-height:44px;padding:0;font-size:clamp(.875rem,4vw,1rem)}
+  #video-rounds a[aria-current]{color:var(--text);text-decoration:none}
+  @media (max-width:760px) and (orientation:portrait){
+    .spot:has(#video-rounds:not([hidden])) .boards{width:min(100%,max(279px,calc((100svh - 242px)*.75)))}
+  }
   .more h2{font-size:1.27rem;letter-spacing:-.035em;line-height:1.2;margin:22px 0 8px}
   h1{font-size:clamp(2rem,4vw,3.25rem);line-height:1.06;letter-spacing:-.055em;margin:8px 0}
   .spot a,summary{color:var(--accent);font-weight:700;text-underline-offset:4px}

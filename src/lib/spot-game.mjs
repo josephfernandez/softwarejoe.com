@@ -6,6 +6,8 @@ const words=[
  [['Minute hand up','Minute hand right'],['Cream stripe','Green stripe'],['Glowing','Dark'],['Heart','Plain'],['Visible','Sunglasses'],['Three lights','Two lights'],['Sprinkles','No sprinkles'],['Plain','Cherry'],['Empty','Coin inside']]
 ];
 const el=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const fromChannel=params.get('utm_source')==='youtube'&&params.get('utm_medium')==='profile'&&params.get('utm_campaign')==='joe_puzzle_profile';
 const boards=Array.from(document.querySelectorAll('.board'));
 const pictures=boards.map(b=>b.querySelector('canvas'));
 const contexts=pictures.map(pic=>pic.getContext('2d'));
@@ -33,7 +35,14 @@ function intro(){
  el('today').setAttribute('aria-pressed',String(!!round));
  el('result-share').hidden=!solved();
  const desk=document.querySelector('.desk-round');
- desk.textContent=solved()?'Caught Bill? Try three rounds on Joe’s desk →':'What did Bill steal from Joe’s desk? →';
+ if(fromChannel){
+  desk.textContent='Joe’s desk';
+  for(const link of el('video-rounds').querySelectorAll('a[href^="#"]')){
+   const current=link.hash==='#harbor-short'?game.short:game.id===3&&!round;
+   if(current)link.setAttribute('aria-current','true');
+   else link.removeAttribute('aria-current');
+  }
+ }else desk.textContent=solved()?'Caught Bill? Try three rounds on Joe’s desk →':'What did Bill steal from Joe’s desk? →';
 }
 const msg=s=>el('response').textContent=s;
 const events=new Set();
@@ -207,6 +216,12 @@ function showMap(){
  assist();track('map');
 }
 if(contexts.every(Boolean)){
+ if(fromChannel){
+  const choices=el('video-rounds');
+  choices.prepend(document.querySelector('.desk-round'));
+  choices.hidden=false;
+  choices.querySelector('a[href="#donut-shop"]').addEventListener('click',()=>track('donut_open'));
+ }
  enter();
  document.querySelector('.desk-round').addEventListener('click',()=>track('desk_open'));
  window.addEventListener('hashchange',enter);
