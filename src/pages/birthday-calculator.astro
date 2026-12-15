@@ -3,8 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import ToolTrail from '../components/ToolTrail.astro';
+import AgeDifference from '../components/AgeDifference.astro';
 const title='Birthday & Age Calculator | How Old Am I on Any Date?';
-const description='Find your exact age in years, months and days today or on a date from a photo. Count down to your birthday and save your 10,000-day milestone.';
+const description='Find your exact age today or in a photo. Compare two birth dates in years, months and days. Save your next birthday or the date one person is twice as old.';
 const months=Array.from({length:12},(_,i)=>new Date(2000,i,1).toLocaleString('en-US',{month:'long'}));
 ---
 <BaseLayout title={title} description={description} image="/og/birthday-calculator.png">
@@ -12,8 +13,13 @@ const months=Array.from({length:12},(_,i)=>new Date(2000,i,1).toLocaleString('en
   <main>
     <ToolTrail title="Birthday and age calculator"/>
     <h1>Birthday and age calculator</h1>
-    <p class="intro">Count down to your birthday or find your age on any date.</p>
+    <p class="intro">Find your age on any date, count down to a birthday or compare two ages.</p>
     <noscript>Enable JavaScript for the countdown or see the example below.</noscript>
+    <nav id="age-modes" aria-label="Choose a calculator" hidden>
+      <a href="#birthday" aria-controls="birthday">One birthday</a>
+      <a href="#difference" aria-controls="difference">Compare two</a>
+    </nav>
+    <AgeDifference />
     <section id="birthday" hidden aria-label="Age and birthday countdown">
       <span id="photo" aria-hidden="true"></span>
       <div class="fields">
@@ -74,6 +80,13 @@ const months=Array.from({length:12},(_,i)=>new Date(2000,i,1).toLocaleString('en
         <p>I look for the original capture date in the JPEG’s Exif information. Check the camera date before you rely on it. A scan might show when the picture was scanned. If the date is missing, enter it yourself. The calculator ignores the file’s last edit date.</p>
         <p>Making a then-and-now picture? You can <a href="/combine-images/">put two photos side by side</a> and label each with your age.</p>
       </details>
+      <h2>How does the age difference calculator work?</h2>
+      <p><a href="#difference">Compare two birthdays</a> in either order. I count full years from the earlier birthday, then full months and leftover days. I use the last day of a shorter month when needed, including February 28 for a leap day birthday. The total days apart count each calendar day once, starting at zero.</p>
+      <details>
+        <summary>Why can twice someone’s age be a day late?</summary>
+        <p>Two people born on January 1 in 1980 and 2001 turned 42 and 21 on January 1, 2022. But the first 21 years included six leap days. The next 21 included five.</p>
+        <p>They were born 7,671 days apart. Count another 7,671 days from the younger birthday and you land on <strong>January 2, 2022</strong>. That day, the older person had lived 15,342 days, exactly twice as many. <a href="#twice">Try the January 1 puzzle</a>.</p>
+      </details>
       <h2>When will I be 10,000 days old?</h2>
       <p>Born on January 1, 2000? Your 10,000-day birthday falls on <strong>Wednesday, May 19, 2027</strong>. That’s 27 years, 4 months and 18 days after you were born.</p>
       <button id="b-example" hidden>Try the 10,000-day example</button>
@@ -101,6 +114,9 @@ const months=Array.from({length:12},(_,i)=>new Date(2000,i,1).toLocaleString('en
   main{max-width:766px;padding-bottom:65px}
   h1{font-size:clamp(2rem,5.8vw,3.6rem);line-height:1.06;letter-spacing:-.05em;margin:21px 0 10px}
   .intro{font-size:1.1rem;margin-bottom:23px;color:var(--text-muted)}
+  #age-modes{display:flex;gap:4px;background:#e2eee5;padding:4px;border-radius:15px;width:fit-content;max-width:100%;margin-bottom:14px;scroll-margin-top:88px}
+  #age-modes a{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:clamp(.89rem,3.7vw,1rem);padding:6px clamp(9px,3vw,18px);font-weight:700;color:var(--accent);border-radius:12px;text-decoration:none}
+  #age-modes a[aria-current]{background:#103d36;color:#fffaf1}
   #birthday{padding:clamp(15px,3vw,26px);background:white;border:1px solid var(--border);border-radius:24px;box-shadow:0 8px 28px #14362c0a}
   [hidden]{display:none!important}
   .fields{display:grid;grid-template-columns:1.2fr .72fr 1.16fr;gap:14px}
@@ -114,7 +130,7 @@ const months=Array.from({length:12},(_,i)=>new Date(2000,i,1).toLocaleString('en
   button:hover,summary:hover{text-decoration:underline;text-underline-offset:4px}
   #b-reference{align-items:end;margin-bottom:15px}
   #b-ref-note{font-size:.9rem;color:var(--text-muted);flex-basis:100%;margin:0}
-  #birthday{scroll-margin-top:76px}
+  #birthday{scroll-margin-top:165px}
   #photo{position:absolute;scroll-margin-top:96px}
   #b-reference{background:#f1f6f2;border-radius:14px;padding:12px 14px}
   #b-reference label{min-width:0;max-width:100%}

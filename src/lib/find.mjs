@@ -70,6 +70,7 @@ export function searchDirectory(index, input) {
     ['ai for small businesses','/blog/how-to-use-ai-in-your-business/'],
     ['ai adoption','/blog/ai-usage-statistics/'],
     ['date calculator','/days-from-today/'],
+    ['age calculator','/birthday-calculator/'],
     ['business days calculator','/business-days-calculator/'],
     ['how many business days in a month','/blog/how-many-hours-in-a-month/#how-many-business-days-are-in-a-month'],
     ['business days in a month','/blog/how-many-hours-in-a-month/#how-many-business-days-are-in-a-month'],

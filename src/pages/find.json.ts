@@ -46,6 +46,7 @@ const pages = [
   ['/time-zone-converter/', 'Tool', 'Time zone converter', 'time conversion chart hourly world time zones meeting planner multiple cities compare multi city pacific eastern pdt edt daylight saving utc london new york weekly call'],
   ['/time-duration-calculator/', 'Tool', 'Time duration calculator', 'elapsed hours minutes seconds between two times difference dates clock time zone city cities zones locations flight daylight saving dst overnight break long until'],
   ['/clock-out-calculator/', 'Tool', 'When can I clock out?', 'clockout time calculator shift end lunch break return back in out punch punches after lunch leave get off work weekly goal unpaid hours 8 40 overnight when'],
+  ['/birthday-calculator/#difference', 'Tool', 'Age difference calculator', 'age gap calculator birthday difference between two people compare birthdays days apart birth dates twice as old'],
   ['/birthday-calculator/#photo', 'Tool', 'How old was I in this photo?', 'photo date age picture when taken jpeg jpg camera exif how old was i then'],
   ['/birthday-calculator/', 'Tool', 'Birthday & age calculator', 'how old am i age on date how old will i be in months weeks years how many days until my birthday calculator date of birth days alive countdown have been 10000 days old milestone ten thousand days'],
   ['/days-from-today/#between', 'Tool', 'Days between dates', 'how many weeks from until date difference calculator calendar days since day counter two dates including both weekends holiday countdown'],

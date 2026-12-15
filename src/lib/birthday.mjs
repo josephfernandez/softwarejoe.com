@@ -8,6 +8,7 @@ function checked(s){
   const t=from(...parts(s));
   return Number.isFinite(t)&&iso(t)===s?t:null;
 }
+export function validBirthDate(date){return checked(date)!==null}
 function anniversary(year,month,date,march){
   const t=from(year,month,date);
   return month===2 && date===29 && !march && new Date(t).getUTCMonth()===2?t-day:t;
@@ -26,6 +27,21 @@ function breakdown(birth,ref,march) {
     anchor=next;
   }
   return {years,months,days:(ref-anchor)/day};
+}
+
+// Compare civil dates in either order. A gap of N days means the older person
+// has lived 2N days when the younger has lived N days.
+export function ageDifference(first, second) {
+  const a=checked(first), b=checked(second);
+  if(a===null||b===null)return null;
+  const gap=Math.abs(a-b);
+  const younger=Math.max(a,b);
+  return {
+    older:a===b?0:a<b?1:2,
+    age:breakdown(a<=b?first:second,younger,false),
+    days:gap/day,
+    twice:gap?iso(younger+gap):null
+  };
 }
 
 export function birthday({month,date,year='',asOf,march=false}){

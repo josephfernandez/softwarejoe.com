@@ -1,3 +1,4 @@
+import {setupGap} from './age-difference-ui.mjs';
 import {photoDate} from './photo-date.mjs';
 import {birthday} from './birthday.mjs';
 import {drawCard} from './birthday-card.mjs';
@@ -188,7 +189,9 @@ drawCard(el('welcome'));
 document.fonts.ready.then(()=>{drawCard(el('welcome'));if(result)render()});
 document.getElementById('birthday').hidden=false;
 show('example',true);
+const switchMode=setupGap({track,save});
 function openSection(hash){
+  switchMode(hash);
   if(hash==='#10000-days')tryExample();
   if(hash==='#photo'){
     if(example)for(const id of ['month','day','year'])el(id).value='';

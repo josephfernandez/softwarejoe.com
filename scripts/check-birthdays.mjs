@@ -1,8 +1,24 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import './check-photo-date.mjs';
-import {birthday} from '../src/lib/birthday.mjs';
+import {ageDifference,birthday} from '../src/lib/birthday.mjs';
 
+const pair=ageDifference('1980-01-01','2001-01-01');
+assert.deepEqual(pair,{older:1,age:{years:21,months:0,days:0},days:7671,twice:'2022-01-02'});
+assert.deepEqual(ageDifference('2001-01-01','1980-01-01'),{...pair,older:2});
+assert.deepEqual(ageDifference('2000-02-29','2000-02-29'),{older:0,age:{years:0,months:0,days:0},days:0,twice:null});
+assert.deepEqual(ageDifference('2000-02-29','2001-02-28').age,{years:1,months:0,days:0});
+assert.deepEqual(ageDifference('2024-01-31','2024-02-29').age,{years:0,months:1,days:0});
+for(const d of ['2100-02-29','0000-01-01','1997-04-31','1900-02-29','1900-1-02','',null]){
+  assert.equal(ageDifference(d,'2025-01-01'),null);
+  assert.equal(ageDifference('2025-01-01',d),null);
+}
+for(let t=Date.UTC(1900,0,1);t<=Date.UTC(2200,11,31);t+=11*86400000){
+  const date=new Date(t).toISOString().slice(0,10);
+  const r=ageDifference('1900-01-01',date);
+  assert.equal(r.days,(t-Date.UTC(1900,0,1))/86400000);
+  if(r.days)assert.equal(Date.parse(r.twice)-t,t-Date.UTC(1900,0,1));
+}
 const calc=(year,month,date,asOf,march=false)=>birthday({year,month,date,asOf,march});
 assert.deepEqual(calc('',1,1,'2026-12-31'),{next:'2027-01-01',until:1});
 assert.deepEqual(calc('',2,29,'2027-02-28'),{next:'2027-02-28',until:0});
