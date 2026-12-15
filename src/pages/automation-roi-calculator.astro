@@ -6,7 +6,7 @@ import Footer from '../components/Footer.astro';
 import Booking from '../components/Booking.astro';
 
 const title = 'Free Automation ROI Calculator for Small Businesses | Software Joe';
-const description = 'Estimate hours saved, first-year value and payback time for a manual task. Try examples for quotes, invoices and data entry. No sign-up required.';
+const description = 'Estimate hours saved, first-year value and payback time for a manual task. Include corrections, test break-even and save an editable Excel worksheet.';
 const fields = [
   ['volume', 'Tasks per week', 12, 100000],
   ['rate', 'Hourly staff cost', 40, 100000],
@@ -24,43 +24,56 @@ const fields = [
       <h1>Automation ROI calculator</h1>
       <p>Would automating one task be worth the cost? Try an example or use your own numbers.</p>
     </header>
-    <div class="worksheet">
+    <div class="worksheet" id="workflow">
       <section aria-label="Your estimates" id="inputs">
         <div class="examples" role="group" aria-label="Example tasks">
           <button type="button" aria-pressed="true">Quotes</button>
           <button type="button" aria-pressed="false">Invoices</button>
           <button type="button" aria-pressed="false">Data entry</button>
+          <button type="button" aria-pressed="false">Workflow</button>
         </div>
         <div class="fields">
           {fields.map(([id,label,value,max]) => (
             <label>{label}<input id={id} type="number" min="0" max={max} step="any" inputmode="decimal" required value={value}/></label>
           ))}
         </div>
+        <details id="corrections">
+          <summary id="extra-label">Add time for corrections</summary>
+          <p class="hint">Count only extra work beyond the usual automated time. Count each job once.</p>
+          <div class="fields">
+            <label>Jobs to fix per week<input type="number" id="fixes" min="0" max="100000" value="0" step="1" required /></label>
+            <label>Extra minutes per fix<input type="number" id="minutes" min="0" max="10080" value="0" step="any" required /></label>
+          </div>
+        </details>
         <div class="units"><label for="currency">Currency</label>
           <select id="currency">
             {['USD','EUR','GBP','CAD','AUD','NZD','MXN','BRL','INR','JPY','SGD','ZAR'].map(code => <option>{code}</option>)}
           </select>
           <span>Labels only, no conversion</span>
         </div>
-        <p class="hint">Include time to review and correct the work. Your numbers stay in this browser.</p>
+        <p class="hint">Your numbers stay in this browser.</p>
       </section>
       <section class="results" aria-live="polite" aria-atomic="true" aria-label="Estimated results">
         <h2>Estimated first-year value</h2>
         <p id="value">$6,200</p>
+        <p id="problem"></p>
         <div id="details">
           <div class="bar" aria-hidden="true"><div id="saved"></div></div>
           <p id="hours">5 hours saved per week</p>
           <dl>
             <div><dt>Annual time value</dt><dd id="gross">$10,400</dd></div>
             <div><dt>First-year cost</dt><dd id="cost">$4,200</dd></div>
-            <div><dt>First-year ROI</dt><dd id="roi">148%</dd></div>
+            <div><dt>First-year ROI</dt><dd id="roi">147.62%</dd></div>
             <div><dt>Setup payback</dt><dd id="months">3.9 months</dd></div>
           </dl>
+          <div id="explain" hidden><p id="minutes-net"></p><p id="limit"></p></div>
+          <button type="button" id="excel" hidden>Save my estimate in Excel ↓</button>
+          <p id="download-message" role="status"></p>
         </div>
         <p class="hint">This values staff time at the hourly cost you entered. Cash savings depend on how you use that time.</p>
       </section>
     </div>
-    <noscript>Enable JavaScript to change the example above.</noscript>
+    <noscript>Enable JavaScript to change the example above or <a href="/automation-roi.xlsx" download>download the Excel calculator</a>.</noscript>
     <div class="action">
       <a class="cta-button" href="#book" data-cta="calculator_book">Talk through my numbers with Joe</a>
       <p>Free 30-minute call. Bring one task you’d like to simplify.</p>
@@ -71,6 +84,9 @@ const fields = [
       <p>If you track time by shift, use the <a href="/time-card-calculator/">weekly time card calculator</a> to subtract breaks before comparing hours.</p>
       <p>Multiply weekly volume by the minutes you save per task, then divide by 60. Multiply those hours by the hourly cost of the people doing the work and by 52 weeks. For seasonal work, use an average week across the year.</p>
       <p>Subtract setup and twelve months of fees to get first-year value. Divide that value by total first-year cost and multiply by 100 for ROI. Payback divides setup cost by the monthly value of time saved after fees.</p>
+      <h2>How many corrections can you afford?</h2>
+      <p>Try <a href="#workflow" id="run-pilot">the workflow example</a>. A shop saves eight minutes on each of 25 jobs. Five jobs need another ten minutes each. That leaves 150 minutes a week. At $40 an hour, that’s $5,200 of staff time a year against $4,200 of first-year costs.</p>
+      <p>Change five corrections to eight. The shop still saves two hours a week, but the first year falls $40 short. See <a href="/blog/workflow-automation/">why one extra shelf can send a job back for approval</a>.</p>
       <h2>What if a quote takes two hours?</h2>
       <p>Suppose a writer works for 35 minutes and spends the rest waiting for suppliers. If a tool cuts writing time to 10 minutes, it saves 25 minutes of staff time. At 12 quotes a week, that’s five hours. Counting the whole two hours would overstate the benefit.</p>
       <p>Before committing, time a few ordinary jobs and one messy one. Include corrections, training and upkeep in the estimate. Compare <a href="/blog/build-vs-buy-software/">building with buying software</a> or explore <a href="/custom-software-development/">custom software development</a>.</p>
@@ -81,43 +97,90 @@ const fields = [
 </BaseLayout>
 
 <script>
-  const inputs = Array.from(document.querySelectorAll<HTMLInputElement>('#inputs input'));
-  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.examples button'));
-  const defaults = inputs.map(input => input.valueAsNumber);
-  const examples = [defaults, [40,32,8,3,1500,60], [100,30,4,1,2200,85]];
-  const currency = document.querySelector<HTMLSelectElement>('#currency')!;
-  const num = new Intl.NumberFormat('en-US', {maximumFractionDigits:2});
-  const el = (id:string) => document.getElementById(id)!;
-  function render(selected = -1) {
-    const money = new Intl.NumberFormat('en-US', {style:'currency', currency:currency.value, maximumFractionDigits:0});
-    buttons.forEach((btn,i) => btn.setAttribute('aria-pressed', String(i === selected)));
-    const invalid = inputs.some(input => !input.validity.valid);
-    el('details').hidden = invalid;
-    if (invalid) {
-      el('value').textContent = 'Check your inputs';
+  import {estimate,pilot} from '../lib/automation-roi.mjs';
+  const inputs=Array.from(document.querySelectorAll<HTMLInputElement>('#inputs input'));
+  const buttons=Array.from(document.querySelectorAll<HTMLButtonElement>('.examples button'));
+  const examples=[[12,40,35,10,3000,100,0,0],[40,32,8,3,1500,60,0,0],[100,30,4,1,2200,85,0,0],pilot];
+  const currency=document.querySelector<HTMLSelectElement>('#currency')!;
+  const num=new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
+  const el=(id:string)=>document.getElementById(id)!;
+  const more=el('corrections') as HTMLDetailsElement;
+  const download=el('excel') as HTMLButtonElement;
+  const seen=new Set<string>();
+  function track(key:string){
+    if(seen.has(key))return;
+    seen.add(key);
+    (window as Window & {gtag?:(...args:string[])=>void}).gtag?.('event','automation_roi_'+key);
+  }
+  let current:ReturnType<typeof estimate>|undefined;
+  function render(){
+    const numbers=inputs.map(input=>input.valueAsNumber);
+    buttons.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(examples[i].every((n,j)=>n===numbers[j]))));
+    const r=estimate(numbers);
+    const invalid=inputs.some(input=>!input.validity.valid)||!!r.error;
+    el('details').hidden=invalid;
+    current=undefined;
+    el('download-message').textContent='';
+    el('extra-label').textContent=numbers[6]||numbers[7]?'Review time for corrections':'Add time for corrections';
+    if(invalid||r.error){
+      el('value').textContent='Check your inputs';
+      el('problem').textContent=r.error||'Check the highlighted value and its allowed range.';
+      if(inputs.slice(6).some(input=>!input.validity.valid)||numbers[6]>numbers[0])more.open=true;
       return;
     }
-    const [volume,rate,before,after,setup,monthly] = inputs.map(input => input.valueAsNumber);
-    const hours = volume * (before - after) / 60;
-    const gross = hours * rate * 52;
-    const cost = setup + monthly * 12;
-    const benefit = gross / 12 - monthly;
-    el('value').textContent = money.format(gross-cost);
-    el('hours').textContent = num.format(Math.abs(hours)) + (Math.abs(hours) === 1 ? ' hour ' : ' hours ') + (hours < 0 ? 'added' : 'saved') + ' per week';
-    el('saved').style.width = (before && volume ? Math.max(0, 100 * (before-after) / before) : 0) + '%';
-    el('gross').textContent = money.format(gross);
-    el('cost').textContent = money.format(cost);
-    el('roi').textContent = cost ? Math.round((gross-cost) / cost * 100).toLocaleString('en-US') + '%' : 'No cost';
-    el('months').textContent = !setup ? 'No setup cost' : benefit <= 0 ? 'No payback' :
-      (setup / benefit < 0.1 ? '< 0.1' : (setup / benefit).toFixed(1)) + ' months';
+    current=r;
+    el('problem').textContent='';
+    const money=new Intl.NumberFormat('en-US',{style:'currency',currency:currency.value,maximumFractionDigits:2,minimumFractionDigits:0});
+    const {hours,gross,cost,value,roi,payback,limit,volume,before,saved,rework,setup,minutes}=r;
+    el('value').textContent=money.format(value);
+    el('hours').textContent=num.format(Math.abs(hours))+(Math.abs(hours)===1?' hour ':' hours ')+(hours<0?'added':'saved')+' per week';
+    el('saved').style.width=(before&&volume?Math.max(0,100*(saved-rework)/(before*volume)):0)+'%';
+    el('gross').textContent=money.format(gross);
+    el('cost').textContent=money.format(cost);
+    el('roi').textContent=roi===null?'No cost':num.format(roi*100)+'%';
+    el('months').textContent=!setup?'No setup cost':payback===null?'No payback':(payback<.1?'< 0.1':payback.toFixed(1))+' months';
+    el('explain').hidden=!minutes&&!r.fixes;
+    el('minutes-net').textContent=num.format(saved)+' min − '+num.format(rework)+' min of corrections = '+num.format(saved-rework)+' min per week.';
+    el('limit').textContent=!minutes?'Enter extra minutes per fix to include correction time.':limit===null?'Enter an hourly cost to check the break-even point.':
+      limit<0?'Even without corrections, the time saved falls short of first-year costs.':
+      limit===0?'One correction a week would put year one below break-even.':
+      'Up to '+num.format(limit)+(limit===1?' correction':' corrections')+' a week at '+num.format(minutes)+' min each would still cover first-year costs.';
   }
-  buttons.forEach((btn,i) => btn.addEventListener('click', () => {
-    inputs.forEach((input,j) => input.valueAsNumber = examples[i][j]);
-    render(i);
-  }));
-  inputs.forEach(input => input.addEventListener('input', () => render()));
-  currency.addEventListener('change', () => render(buttons.findIndex(btn => btn.getAttribute('aria-pressed') === 'true')));
-  render(inputs.every((input,i) => input.valueAsNumber === defaults[i]) ? 0 : -1);
+  function choose(i:number){
+    inputs.forEach((input,j)=>input.valueAsNumber=examples[i][j]);
+    more.open=i===3;
+    render();
+  }
+  buttons.forEach((btn,i)=>btn.onclick=()=>{choose(i);track(i===3?'workflow':'sample')});
+  inputs.forEach((input,i)=>input.oninput=()=>{render();if(current)track(i>=6?'correction':'edit')});
+  currency.onchange=render;
+  download.hidden=false;
+  download.onclick=async()=>{
+    if(!current)return;
+    const values=current,code=currency.value;
+    download.disabled=true;
+    try{
+      const [{sheet},response]=await Promise.all([import('../lib/roi-sheet.mjs'),fetch('/automation-roi.xlsx')]);
+      if(!response.ok)throw Error();
+      const bytes=sheet(new Uint8Array(await response.arrayBuffer()),values,code);
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([new Uint8Array(bytes)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+      a.download='automation-roi.xlsx';
+      document.body.append(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+      track('xlsx');
+    }catch{el('download-message').textContent='Couldn’t create the worksheet. Please try again.'}
+    finally{download.disabled=false}
+  };
+  function openPilot(){
+    if(location.hash!=='#workflow')return;
+    choose(3);
+    el('workflow').scrollIntoView({block:'start'});
+  }
+  el('run-pilot').onclick=()=>{if(location.hash==='#workflow')openPilot();track('workflow')};
+  render();
+  openPilot();
+  window.addEventListener('hashchange',openPilot);
 </script>
 
 <style>
@@ -126,9 +189,17 @@ const fields = [
   h1,h2,#value{font-family:inherit;line-height:1.12;font-weight:900}
   h1{font-size:clamp(2rem,5vw,3.1rem);letter-spacing:-.03em;margin:.6rem 0}
   .intro p,article p,.action p,.hint{color:var(--text-muted)}
+  #workflow{scroll-margin-top:92px}
+  #corrections{margin-top:12px;font-size:.93rem}
+  #corrections summary{cursor:pointer;padding:8px 0;color:var(--accent);font-weight:700}
+  #corrections .hint{margin:0 0 10px}
+  #explain{margin:12px 0;padding-top:12px;border-top:1px solid #b4dcc2;font-size:.93rem}
+  #limit{font-weight:700;margin-top:6px}
+  #excel{margin-top:14px;color:var(--accent);border-color:var(--accent);min-height:44px}
+  #excel:disabled{opacity:.6}
   .worksheet{display:grid;grid-template-columns:1.12fr 1fr;border:2px solid var(--text);border-radius:24px;box-shadow:0 5px var(--text);overflow:hidden}
   .worksheet section{padding:clamp(1.1rem,3vw,2rem);min-width:0}
-  .examples{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.15rem}
+  .examples{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-bottom:1.15rem}
   .units{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;font-size:.76rem;margin-top:1rem;color:var(--text-muted)}
   select{padding:.4rem;background:white;border:1px solid #748780;border-radius:8px;font:inherit;font-size:1rem;min-height:44px;color:var(--text)}
   button{border:1px solid #bac6c0;background:white;color:var(--text);font:inherit;font-size:.85rem;font-weight:700;padding:.55rem .85rem;border-radius:30px;cursor:pointer}

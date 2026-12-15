@@ -108,7 +108,7 @@ If the order arrives as free text, an AI tool could suggest which fields changed
 
 Suppose the office handles 25 jobs a week. Saving eight minutes per job frees 200 minutes. If five exceptions take ten extra minutes each, the net time saved is **150 minutes a week**. That’s two and a half hours you could use for something else. Payroll only falls if the change reduces paid hours.
 
-Use the [automation ROI calculator](/automation-roi-calculator/) with your own figures. If most of your delay comes from waiting for approvals, start by making the revised price and the next decision easy to find.
+[Try those 25 jobs in the automation ROI calculator](/automation-roi-calculator/#workflow). Change five corrections to eight. Even with two hours saved each week, would the time cover the first year’s costs? If most of your delay comes from waiting for approvals, start by making the revised price and the next decision easy to find.
 
 If orders travel between two apps, [replay a cancellation followed by a late update](/blog/webhook-retries/). Checking for duplicates alone can leave the order open.
 

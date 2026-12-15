@@ -115,6 +115,8 @@ const cases={
   'how many days old am i':'/birthday-calculator/',
   'how many days have i been alive':'/birthday-calculator/',
   'age calculator':'/birthday-calculator/',
+  'automation roi calculator':'/automation-roi-calculator/',
+  'automation roi excel':'/automation-roi-calculator/',
   'birthday':'/birthday-calculator/',
   '10000 days old':'/birthday-calculator/',
   'ten thousand days':'/birthday-calculator/',

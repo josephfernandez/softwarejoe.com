@@ -14,7 +14,7 @@ const pages = [
   ['/ai-consulting-for-small-business/', 'Service', 'AI consulting for small businesses', 'consultant consultants implementation strategy assessment services small business entrepreneurs hire hiring compare interview questions worksheet word'],
   ['/ai-consulting-for-small-business/#quote-check', 'Tool', 'AI consulting cost calculator', 'compare ai consultant costs fees price pricing quote proposal support minimum commitment assessment audit setup months credit'],
   ['/chatbot-builder/', 'Tool', 'Free chatbot builder', 'chatbot examples chat widget website download embed html scripts maker FAQ buttons build create conversation'],
-  ['/automation-roi-calculator/', 'Tool', 'Calculate automation ROI', 'payback return savings calculator time saved break even'],
+  ['/automation-roi-calculator/', 'Tool', 'Calculate automation ROI', 'payback return savings calculator time saved break even workflow automation roi excel worksheet correction cost rework'],
   ['/#book', 'Service', 'Talk to Joe about a project', 'hire developer engineer joe fernandez book call contact email meeting consultation help get quote'],
   ['/time-card-calculator/#check-shifts', 'Tool', 'Check overlapping shifts', 'time card checker duplicate hours overnight next day shifts missing blank unpaid break time card calculator paste notes'],
   ['/time-card-calculator/', 'Tool', 'Add up my work hours', 'time card calculator timecard clock shift lunch break breaks overtime overnight weekly biweekly total hours worked timesheet add up paste shifts from excel google sheets print printable signature without pay'],
