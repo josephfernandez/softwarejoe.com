@@ -13,5 +13,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .hero h1,.article-title{letter-spacing:-.05em;line-height:1.06}
 .cta-button,.btn-outline{border-radius:28px;font-family:inherit}
 .article-body h2,.page h2{letter-spacing:-.03em;line-height:1.22}
+/* Keep linked headings below the sticky navigation. Page-specific offsets take priority. */
+:where(main h2[id],main h3[id],main h4[id]){scroll-margin-top:90px}
 #build,#book{scroll-margin-top:85px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}

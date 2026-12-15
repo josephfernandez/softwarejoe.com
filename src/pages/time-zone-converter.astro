@@ -100,7 +100,7 @@ const examples = [
         </div>
         <textarea id="manual" readonly hidden rows="5" aria-label="Copy times manually"></textarea>
         <details id="overlap">
-          <summary id="pacific-call">Find shared working hours</summary>
+          <summary id="pacific-call"><span id="coasts">Find shared working hours</span></summary>
           <p>Use <strong>+ Add city</strong> above for more locations. Set local hours for each city. I’ll check starts every 15 minutes, keeping the first city’s time fixed. For a longer view, <a href="#year">compare 2027 office hours</a>.</p>
           <div class="team" id="teams">
             {['home','away'].map(key=><fieldset>
@@ -209,7 +209,7 @@ const examples = [
       </details>
       <p id="repeat">On November 1, 2026, Los Angeles had two 1:30 AM readings. The first was 3:30 AM in New York and the second was 4:30 AM. The cities <a href="https://www.nist.gov/pml/time-and-frequency-division/local-time-faqs">change clocks at 2 AM local time</a>, three hours apart.</p>
       <h2>How to find a meeting time across time zones</h2>
-      <p id="coasts">For a half-hour call between two 9-to-5 offices, the last start is <strong>1:30 PM Pacific or 4:30 PM Eastern</strong>. <a href="#coasts" id="coast-example" hidden>Try the two offices</a></p>
+      <p>For a half-hour call between two 9-to-5 offices, the last start is <strong>1:30 PM Pacific or 4:30 PM Eastern</strong>. <a href="#coasts" id="coast-example" hidden>Try the two offices</a></p>
       <p>Open <strong>Find shared working hours</strong> to check a different schedule. Choose a start and select <strong>Use time</strong> to see all 12 dates grouped by local time. Shared links include the start and selected cities. Your office hours stay in this tab.</p>
       <p>Enter the date and time in the first city. The converter finds that instant in UTC and displays it on both clocks. Swap cities to keep the same instant and plan from the other side.</p>
       <p>Use <strong>Copy link</strong> to share a comparison of all the cities. For a webinar, <a href="#event-time">create an event time link</a> or put the local time widget on your site. A guest in Mumbai sees 11:30 PM for a <a href="/embed/event-time/#start=1804528800&amp;host=America%2FNew_York&amp;minutes=60&amp;title=Product+demo" target="_blank" rel="noopener noreferrer">1 PM New York demo on March 8, 2027</a>. The same 1 PM start on March 15 is 10:30 PM in Mumbai.</p>
@@ -302,7 +302,7 @@ const examples = [
     #chart-scroll table:has(.many) caption{position:sticky;left:0;width:fit-content;max-width:240px}
   }
   @media print{#chart-scroll{overflow:visible}#hours:has(.many) :global(tr){break-inside:avoid}}
-  #overlap,#team-example{scroll-margin-top:95px}
+  #overlap,#team-example,#coasts{scroll-margin-top:95px}
   .locations,#added,.pick-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
   .locations{margin-top:8px}
   #added:empty,.locations:has(#added:empty):has(#add-city[hidden]){display:none}
