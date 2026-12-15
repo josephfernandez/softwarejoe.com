@@ -134,6 +134,8 @@ const cases={
   'what is an mvp':'/blog/minimum-viable-product/',
   'mvp':'/blog/minimum-viable-product/',
   'mvp development services':'/custom-software-development/#mvp-development',
+  'order tracker template':'/blog/custom-software-for-startups/#order-tracker',
+  'customer order tracking spreadsheet':'/blog/custom-software-for-startups/#order-tracker',
   'developer interview sheet':'/blog/custom-software-for-startups/#hiring-a-developer',
   'freelancer vs agency':'/blog/custom-software-for-startups/#hiring-a-developer',
   'how to hire a startup developer':'/blog/custom-software-for-startups/#hiring-a-developer',

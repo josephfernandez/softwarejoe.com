@@ -62,7 +62,7 @@ Connecting two apps? [Compare a $1,500 import with a $4,000 two-way sync](#integ
 </section>
 <script src="/software-estimate.js" defer></script>
 
-[See what each sample includes](#three-sample-software-budgets). For the order tracker, I’d ask how often orders come in. Typing five orders a week might be easy. Typing five an hour could make the $1,500 import worthwhile.
+[See what each sample includes](#three-sample-software-budgets). For the order tracker, I’d [try a shift in Excel](/blog/custom-software-for-startups/#order-tracker) first. Typing five orders a week might be easy. Typing five an hour could make the $1,500 import worthwhile.
 
 Include planning and design in core hours. Use the hourly rate on your quote or [try rates from 222 federal listings](#developer-rates). The Word brief includes a sample workflow and acceptance test. Edit both before sharing it.
 

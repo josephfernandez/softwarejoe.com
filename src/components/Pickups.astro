@@ -42,7 +42,7 @@ const start=analyze('AAB');
   </div>
   <noscript>Wait for South. <a href="#pickup-lab">See why.</a></noscript>
 </div>
-<p>I tried 1,364 sequences of pickup updates. Counting scans gave the wrong answer in <strong>522 test cases</strong>. Try a case below or <a href="/startup-mvp-kit.zip" download data-cta="pickup_kit">download the MVP test kit</a>.</p>
+<p>I tried 1,364 sequences of pickup updates. Counting scans gave the wrong answer in <strong>522 test cases</strong>. Try a case below, <a href="#order-tracker">run it in Excel</a> or <a href="/startup-mvp-kit.zip" download data-cta="pickup_kit">download the MVP test kit</a>.</p>
 <section id="pickup-lab" class="guide-tool" aria-labelledby="pickup-title">
   <span class="kicker">Working prototype · Fictional orders</span>
   <h2 id="pickup-title">Is order 42 ready?</h2>
@@ -84,6 +84,10 @@ const start=analyze('AAB');
   </div>
   <p>This prototype runs in your browser. It only decides when to queue a message. Nothing is sent to a customer.</p>
 </section>
+<h2 id="order-tracker">Excel order tracker template</h2>
+<p>Before paying for an app, try one shift in Excel. In the sample, Oak’s order needs two pickup counters. Scanning twice at North leaves the order on hold. Scan at South and you’ll see <strong>Ready</strong> once.</p>
+<p><a id="pickup-excel" href="/order-tracker.xlsx" download><strong>Download Excel tracker · <span id="excel-case">AAB</span></strong></a><span role="status" id="excel-status"></span></p>
+<p><a href="#pickup-lab">Choose another test</a> or use the Guide tab to set up 40 orders and 100 check-ins. One person logs the scans. The sheet flags missing IDs and never sends a customer message.</p>
 <p><a href="/startup-mvp-kit.zip" download data-cta="pickup_kit_bottom"><strong>Download the startup MVP test kit (ZIP)</strong></a> with a printable brief, a worksheet, Python code and all 1,364 test sequences. <a href="#pickup-results">See the results and method</a>.</p>
 <script>
   const opened=new Set<string>();
@@ -122,9 +126,44 @@ const start=analyze('AAB');
     el.textContent=text;
     return el;
   };
+  const excel=get('pickup-excel') as HTMLAnchorElement;
+  const excelStatus=get('excel-status');
+  let requested=false;
+  let exporting=false;
+  excel.onclick=async event=>{
+    if(exporting){event.preventDefault();return}
+    if(!requested){requested=true;track('pickup_excel_requested')}
+    if(!code || code==='AAB')return;
+    event.preventDefault();
+    const current=code;
+    exporting=true;
+    excelStatus.textContent=' Preparing case '+current+'…';
+    try{
+      const {pickupWorkbook}=await import('../lib/pickup-workbook.mjs');
+      const response=await fetch(excel.href);
+      if(!response.ok)throw new Error('Template unavailable');
+      const bytes=pickupWorkbook(new Uint8Array(await response.arrayBuffer()),current);
+      if(current!==code)return;
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(new Blob([new Uint8Array(bytes)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+      link.download='order-tracker-'+current+'.xlsx';
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+      excelStatus.textContent='';
+    }catch{
+      if(current!==code)return;
+      const fallback=document.createElement('a');
+      fallback.href=excel.href;
+      fallback.download='order-tracker.xlsx';
+      fallback.textContent='Get the AAB sample instead.';
+      excelStatus.replaceChildren(' Couldn’t prepare case '+current+'. ',fallback);
+    }finally{exporting=false}
+  };
   function render(next:string,interactive=true){
     const {rows,notes}=analyze(next);
     code=next;
+    get('excel-case').textContent=code||'AAB sample';
+    excelStatus.replaceChildren();
     select.value=examples.some(([key])=>key===code)||!code?code:'custom';
     const count=code.length;
     get('step-count').textContent=count+' of 5'+(count===5?' · Full':'');

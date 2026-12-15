@@ -134,6 +134,32 @@ import {unzipSync,strFromU8} from 'fflate';
 const html=readFileSync('dist/blog/custom-software-for-startups/index.html','utf8');
 assert(html.includes('href="/mvp-proposal-comparison.xlsx"'));
 assert(html.includes('id="hiring-a-developer"')&&html.includes('href="#hiring-a-developer"'));
+import {pickupWorkbook} from '../src/lib/pickup-workbook.mjs';
+assert(html.includes('id="order-tracker"') && html.includes('href="/order-tracker.xlsx"'));
+const tracker=readFileSync('dist/order-tracker.xlsx');
+for(const code of ['','a','ABCDEF','<',null])assert.throws(()=>pickupWorkbook(tracker,code));
+for(const code of ['AAB','BCA','X','XAB','AABCX','CC','BA','A','CCBBA']){
+  const book=unzipSync(pickupWorkbook(tracker,code));
+  const sheet=n=>strFromU8(book['xl/worksheets/sheet'+n+'.xml']);
+  const log=sheet(1),jobs=sheet(2);
+  const cell=(s,ref)=>s.split('<c r="'+ref+'"')[1].split('</c>')[0];
+  const cached=(s,ref,value)=>{
+    assert(cell(s,ref).includes('<f>') && cell(s,ref).includes('<v>'+value+'</v>'),code+' '+ref);
+  };
+  const {rows}=analyze(code);
+  for(let i=0;i<5;i++){
+    const ch=code[i],n=i+8;
+    const result=rows[i]?.values[2];
+    cached(log,'E'+n,result==='Oak'||result==='Elm'?'Ready':result||'');
+    const values=({A:['Oak','42','North'],B:['Oak','42','South'],C:['Elm','42','North'],X:['Oak','','North']})[ch]||['','',''];
+    for(const [k,v] of values.entries()){
+      const src=cell(log,'BCD'[k]+n);
+      assert(v?src.includes('<t>'+v+'</t>'):src.split('>')[0].endsWith('/'));
+    }
+  }
+  cached(jobs,'F8',code.includes('A')&&code.includes('B')?'Ready':'Wait');
+  cached(jobs,'F9',code.includes('C')?'Ready':'Wait');
+}
 const pdf=readFileSync('dist/startup-developer-interview.pdf','latin1');
 assert(html.includes('href="/startup-developer-interview.pdf"')&&pdf.startsWith('%PDF-'));
 assert.equal((pdf.match(/\/FT \/Tx\b/g)||[]).length,15);

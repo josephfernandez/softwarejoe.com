@@ -64,6 +64,8 @@ Think about one workbook. Choose the answer that describes the problem you actua
 
 If everyone may see all rows and the trouble is multiple copies, start with one shared file. Microsoft documents [how to co-author an Excel workbook](https://support.microsoft.com/en-us/office/collaborate-on-excel-workbooks-at-the-same-time-with-co-authoring-7152aa8b-b791-414c-a3bb-3024e46fb104) and which setups support it. Have two people edit a test copy at the same time. Then ask both to find the latest change.
 
+For a pickup desk, [try my Excel order tracker](/blog/custom-software-for-startups/#order-tracker). Scan the same order twice at one counter. Can the person at the desk tell which counter is still missing?
+
 ### Put a form in front of it
 
 If staff forget the quantity or enter a date five different ways, try a form with required fields and a fixed list of choices. Let the office keep the spreadsheet for analysis. If the information already arrives in a consistent email, [test an automated import](/blog/automate-order-entry/) before making staff fill out another form.
