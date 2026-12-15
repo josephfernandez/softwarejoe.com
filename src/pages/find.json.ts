@@ -3,7 +3,8 @@ import type { APIRoute } from 'astro';
 
 // Short display names for narrow screens. Keep search vocabulary out of page metadata.
 const pages = [
-  ['/explore/#desk', 'Tool', 'Spot the difference with Joe and Bill', 'compare two images find changed pixels donut desk picture difference game challenge image comparison code'],
+  ['/spot-the-difference/', 'Tool', 'Spot the difference game with Joe and Bill', 'find five differences between two pictures robot puzzle harbor scenes changes donut shop game play games'],
+  ['/explore/#desk', 'Tool', 'What did Bill steal from Joe’s desk?', 'compare two images find changed pixels donut desk picture difference challenge image comparison code robot video missing object youtube'],
   ['/custom-software-development/', 'Service', 'Build a custom app with Joe', 'custom software development services hire developer app project scope web application internal'],
   ['/custom-software-development/#what-is-custom-software', 'Guide', 'What is custom software?', 'example configure connect build customer portal integration manual revisions'],
   ['/custom-software-development/#mvp-development', 'Service', 'MVP development services', 'founders developer hire pilot dispatch'],

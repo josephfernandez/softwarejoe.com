@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {scenes,puzzle,count} from '../src/lib/spot-scenes.mjs';
+assert.equal(scenes.length,3);
+assert.equal(count,378);
+const seen=new Set();
+for(let id=1;id<=count;id++){
+ const {index,spots,mask}=puzzle(id);
+ assert.equal(spots.length,9);
+ assert.equal(spots.filter((_,i)=>mask&(1<<i)).length,5);
+ assert.equal((id-1)%3,index);
+ seen.add(index+'/'+mask);
+ for(const [i,[x,y,r,name,description]] of spots.entries()){
+  assert(x>=r&&x+r<=720&&y>=r&&y+r<=480&&name&&description);
+  for(const [u,v] of spots.slice(i+1))assert(Math.hypot(u-x,v-y)>114);
+ }
+}
+assert.equal(seen.size,count);
+for(const bad of [0,-1,2.4,379,NaN,Infinity])assert.equal(puzzle(bad).id,1);
+const html=readFileSync('dist/spot-the-difference/index.html','utf8');
+for(const [i,s] of puzzle(1).spots.entries()){
+ assert.equal(html.includes('>'+s[4]+'</li>'),!!(puzzle(1).mask&(1<<i)));
+}
+assert.match(readFileSync('dist/explore/index.html','utf8'),/href="\/spot-the-difference\/"/);
+console.log('All 378 picture combinations, their hit areas and the no-script answer key passed.');

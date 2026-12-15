@@ -1,0 +1,161 @@
+import {puzzle,draw,count,scenes} from './spot-scenes.mjs';
+const words=[
+ [['Sun with rays','Sun without rays'],['Cloud','Clear sky'],['Red','Yellow stripes'],['Points left','Points right'],['Solid door','Round window'],['Both eyes open','One eye closed'],['Three portholes','Two portholes'],['Empty','Shovel inside'],['No mustache','Mustache']],
+ [['Ring','No ring'],['Tail','No tail'],['Full','Crescent'],['Empty','Passenger'],['Five lights','Four lights'],['Smile','Round mouth'],['Bare','Flower'],['Red ribbon','No ribbon'],['Star','Heart']],
+ [['Minute hand up','Minute hand right'],['Cream stripe','Green stripe'],['Glowing','Dark'],['Heart','Plain'],['Visible','Sunglasses'],['Three lights','Two lights'],['Sprinkles','No sprinkles'],['Plain','Cherry'],['Empty','Coin inside']]
+];
+const el=id=>document.getElementById(id);
+const boards=Array.from(document.querySelectorAll('.board'));
+const pictures=boards.map(b=>b.querySelector('canvas'));
+const contexts=pictures.map(pic=>pic.getContext('2d'));
+const found=new Set();
+let game,clue,assisted;
+const msg=s=>el('response').textContent=s;
+const events=new Set();
+function track(action){
+ if(events.has(action))return;
+ events.add(action);
+ window.gtag?.('event','spot_'+action);
+}
+function position(node,[x,y,r],pad=0){
+ node.style.left=x/720*100+'%';
+ node.style.top=y/480*100+'%';
+ node.style.width=(r+pad)/360*100+'%';
+ return node;
+}
+function update(){
+ const done=found.size===5;
+ el('points').textContent=found.size+' of 5';
+ Array.from(el('dots').children).forEach((dot,i)=>dot.classList.toggle('on',i<found.size));
+ el('hint').hidden=done;
+ for(const board of boards){
+  const rings=board.querySelector('.rings');
+  rings.replaceChildren();
+  game.spots.forEach((spot,i)=>{
+   if(!found.has(i)&&clue!==i)return;
+   const ring=position(document.createElement('i'),spot,clue===i?14:1);
+   ring.className=clue===i?'mark clue':'mark';
+   rings.append(ring)
+  })
+ }
+ document.querySelectorAll('.target,#pairs button').forEach((b,i)=>b.setAttribute('aria-pressed',String(found.has(i%9))));
+}
+function choose(i){
+ if(found.size===5)return;
+ if(found.has(i))return msg('You already found that one.');
+ if(i<0||!(game.mask&(1<<i)))return msg('That part matches. Keep looking.');
+ found.add(i);
+ if(i===clue)clue=null;
+ track('found');
+ update();
+ const answer=game.spots[i][4];
+ if(found.size===5){
+  msg(answer+' All five found! Try the next puzzle.');
+  track(assisted?'assisted':'solved');
+ }else msg(answer)
+}
+function load(id){
+ game=puzzle(id);
+ clue=null;assisted=false;found.clear();
+ el('scene').selectedIndex=game.index;
+ el('solution').hidden=true;
+ el('inspect').open=false;
+ el('reveal').hidden=false;
+ el('copy-link').hidden=true;
+ el('words').open=false;
+ for(const [i,board] of boards.entries()){
+  draw(contexts[i],game.index,i?game.mask:0);
+  board.querySelector('img').hidden=true;
+  pictures[i].hidden=false;
+  pictures[i].setAttribute('aria-label',game.name+(i?', changed picture':', original picture'));
+ }
+ el('pairs').replaceChildren();
+ boards[0].querySelectorAll('.target').forEach(n=>n.remove());
+ game.spots.forEach((spot,i)=>{
+  const target=position(document.createElement('button'),spot);
+  target.className='target';
+  target.setAttribute('aria-label','Check '+spot[3]);
+  target.onclick=()=>choose(i);
+  boards[0].append(target);
+  const pair=document.createElement('button');
+  const [a,b]=words[game.index][i];
+  pair.textContent=spot[3]+' · '+a+' → '+(game.mask&(1<<i)?b:a);
+  pair.onclick=()=>{assisted=true;choose(i)};
+  el('pairs').append(pair);
+ });
+ msg('Puzzle '+game.id+' · '+game.name);
+ update();
+}
+function go(id){
+ load(id);
+ const url=new URL(location.href);
+ url.searchParams.set('p',String(game.id));
+ history.replaceState(null,'',url);
+ track('another');
+}
+function fromURL(){
+ const value=new URLSearchParams(location.search).get('p');
+ return /^\d{1,3}$/.test(value)?Number(value):1;
+}
+function showMap(){
+ const cv=el('pixels'),c=cv.getContext('2d',{willReadFrequently:true});
+ function read(pic){
+  c.drawImage(pic,0,0,720,480);
+  return c.getImageData(0,0,720,480);
+ }
+ const a=read(pictures[0]),b=read(pictures[1]);
+ let changes=0;
+ for(let i=0;i<a.data.length;i+=4){
+  const d=Math.max(...[0,1,2].map(k=>Math.abs(a.data[i+k]-b.data[i+k])));
+  if(d)changes++;
+  const t=d?Math.min(255,90+d):0;
+  a.data[i]=t;a.data[i+1]=t*.83;a.data[i+2]=t*.3;a.data[i+3]=255;
+ }
+ c.putImageData(a,0,0);
+ el('total').textContent=changes.toLocaleString('en-US')+' of 345,600 pixels changed in this 720 × 480 comparison.';
+ el('answers').replaceChildren();
+ game.spots.forEach((s,i)=>{
+  if(!(game.mask&(1<<i)))return;
+  const li=document.createElement('li');
+  li.textContent=s[4];
+  el('answers').append(li)
+ });
+ el('solution').hidden=false;
+ el('reveal').hidden=true;
+ assisted=true;track('map');
+}
+if(contexts.every(Boolean)){
+ load(fromURL());
+ document.querySelectorAll('#controls,.under,.chooser,#words').forEach(n=>n.hidden=false);
+ for(const pic of pictures)pic.onclick=e=>{
+  const r=pic.getBoundingClientRect();
+  const x=(e.clientX-r.left)*720/r.width,y=(e.clientY-r.top)*480/r.height;
+  choose(game.spots.findIndex(([cx,cy,radius])=>Math.hypot(x-cx,y-cy)<=Math.max(radius,Math.min(57,22*720/r.width))))
+ };
+ el('scene').onchange=()=>go(game.id-game.index+el('scene').selectedIndex);
+ el('next').onclick=()=>go(game.id%count+1);
+ el('shuffle').onclick=()=>go((game.id-1+scenes.length*(1+Math.floor(Math.random()*(count/scenes.length-1))))%count+1);
+ el('hint').onclick=()=>{
+  const remaining=game.spots.map((_,i)=>i).filter(i=>!found.has(i)&&(game.mask&(1<<i)));
+  if(!remaining.length)return;
+  clue=remaining[(remaining.indexOf(clue)+1)%remaining.length];
+  assisted=true;update();
+  msg('Look closely at the '+game.spots[clue][3].toLowerCase()+'.');
+  track('hint');
+ };
+ el('words').ontoggle=()=>{if(el('words').open)assisted=true};
+ el('reveal').onclick=showMap;
+ el('share').onclick=async()=>{
+  const link=location.origin+location.pathname+'?p='+game.id;
+  try{
+   await navigator.clipboard.writeText(link);
+   msg('Copied! Your friend starts with the same five changes.');
+   track('shared');
+  }catch{
+   const input=el('copy-link');
+   input.hidden=false;input.value=link;
+   input.focus();input.select();
+   msg('Select and copy the link below.');
+  }
+ };
+}

@@ -1,0 +1,138 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import {scenes,puzzle} from '../lib/spot-scenes.mjs';
+const first=puzzle(1);
+const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
+---
+<BaseLayout title="Spot the Difference Game | Find 5 Changes with Bill" description="Find five differences in each pair of pictures. Play three illustrated scenes, get hints, share a puzzle and see which pixels changed. Free, no timer or login." image="/og/spot-the-difference.png">
+  <Nav/>
+  <main class="spot">
+    <header>
+      <div>
+        <a href="/explore/">← Explore</a>
+        <h1>Spot the difference</h1>
+        <p>Bill changed five things. Tap them in either picture.</p>
+      </div>
+      <div class="chooser" hidden>
+        <label for="scene">Scene</label>
+        <select id="scene">{scenes.map(scene=><option>{scene.name}</option>)}</select>
+        <button id="shuffle" type="button">Shuffle</button>
+      </div>
+    </header>
+    <div id="controls" hidden>
+      <div class="tools">
+        <span id="points" aria-live="polite">0 of 5</span>
+        <span id="dots" aria-hidden="true">{Array.from({length:5},()=> <i></i>)}</span>
+        <button type="button" id="hint">Hint</button>
+        <button type="button" id="next">Next puzzle →</button>
+      </div>
+    </div>
+    <div class="boards">
+      {['before','after'].map((side,i)=>
+        <div class="board">
+          <img width="720" height="480" alt={i?'The harbor after Bill made five changes':'Bill at the harbor with a lighthouse, boat and crab'} src={'/spot/'+side+'.png'}/>
+          <canvas hidden width="1440" height="960" role="img" aria-label={i?'Second picture':'First picture'}></canvas>
+          <div class="rings" aria-hidden="true"></div>
+        </div>
+      )}
+    </div>
+    <div class="under" hidden>
+      <p id="response" role="status" aria-atomic="true"></p>
+      <button id="share" type="button">Copy puzzle link</button>
+    </div>
+    <input id="copy-link" readonly hidden aria-label="Select and copy this puzzle link"/>
+    <noscript>
+      <p>Try the harbor puzzle by eye. Turn on JavaScript to mark your finds and play other rounds.</p>
+      <details><summary>Check the five answers</summary><ul>{answers.map(s=><li>{s[4]}</li>)}</ul></details>
+    </noscript>
+    <div class="more">
+      <details id="words" hidden>
+        <summary>Play with text or a keyboard</summary>
+        <p>Compare each pair of descriptions. Choose the object if its details changed. You can also tab through the first picture and press Enter to mark a spot.</p>
+        <div id="pairs"></div>
+      </details>
+      <details id="inspect">
+        <summary>How does the computer spot the differences?</summary>
+        <p>Imagine one dot on Bill’s yellow case. If it has exactly the same color in both pictures, my code draws it black. If the color changes, the dot lights up. I compare all three color channels at the same position, then take the largest absolute change to make even small details visible.</p>
+        <button type="button" id="reveal" hidden>Show the pixel map and answers</button>
+        <div id="solution" hidden>
+          <canvas id="pixels" role="img" aria-label="Changed pixels highlighted in gold" width="720" height="480"></canvas>
+          <p id="total"></p>
+          <ol id="answers"></ol>
+        </div>
+        <p>Try <a href="/explore/#desk">the mystery on Joe’s desk</a> to see how moving a camera just six pixels can fool the same technique.</p>
+      </details>
+      <p>Play at your own pace. Each scene has nine possible changes. Shuffle to get a new set of five or send a friend the same puzzle. There’s no time limit.</p>
+      <p><a href="https://www.youtube.com/watch?v=m_L4s0bJjEg">Watch Joe catch Bill on camera ↗</a></p>
+    </div>
+  </main>
+  <Footer/>
+</BaseLayout>
+<script>
+  import '../lib/spot-game.mjs';
+</script>
+<style>
+  .spot{max-width:1200px;margin:auto;padding:23px clamp(12px,3vw,34px) 64px;line-height:1.45}
+  .spot [hidden]{display:none!important}
+  header,.tools,.under,.chooser{display:flex;align-items:center;gap:12px}
+  header{justify-content:space-between;align-items:flex-end;flex-wrap:wrap}
+  h1{font-size:clamp(2rem,4vw,3.25rem);line-height:1.06;letter-spacing:-.055em;margin:8px 0}
+  .spot a,summary{color:var(--accent);font-weight:700;text-underline-offset:4px}
+  header a{text-decoration:none}
+  .spot p{color:var(--text-muted);font-size:1.05rem}
+  button,select,input{font:inherit;min-height:44px;border-radius:12px;border:1px solid #b6cdc3;color:#124638;background:white;padding:7px 14px;font-weight:700;cursor:pointer}
+  button:hover{background:#e1f2e9}
+  .chooser label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .tools{margin:20px 0 10px}
+  #points{font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #dots{display:flex;gap:5px;margin-right:auto}
+  #dots i{width:13px;height:13px;border-radius:100%;background:#e3e7df;border:1px solid #9fb7ae}
+  #dots .on{background:#ffd455;border:2px solid #16483a}
+  #next{background:#103f33;color:white;border-color:#103f33}
+  #next:hover{background:#0b5e46}
+  .boards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .board{position:relative;border-radius:18px;overflow:hidden;background:#f1e3c9;isolation:isolate;aspect-ratio:3/2}
+  .board::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 1.5px #122b3c66;border-radius:inherit;pointer-events:none}
+  .spot :is(canvas,img){display:block;width:100%;height:auto}
+  .board canvas{cursor:crosshair;touch-action:manipulation}
+  .rings{pointer-events:none}
+  .board :global(.mark){position:absolute;border:3px solid white;outline:2px solid #11392f;box-shadow:inset 0 0 0 2px #11392f;aspect-ratio:1;border-radius:100%;transform:translate(-50%,-50%)}
+  .board :global(.clue){border:4px dashed #ffed6b;outline:0;box-shadow:none;filter:drop-shadow(0 1px 2px #142f2b)}
+  .board :global(.target){position:absolute;transform:translate(-50%,-50%);min-height:0;padding:0;border:0;background:none;pointer-events:none;aspect-ratio:1;border-radius:50%}
+  .board :global(.target:focus-visible){outline:4px dashed white;box-shadow:0 0 0 8px #142f2b}
+  .under{justify-content:space-between;min-height:68px}
+  #response{color:#174b3c;font-weight:650}
+  #share,#reveal{border:0;color:var(--accent);background:transparent;padding-inline:0;text-decoration:underline;text-underline-offset:4px}
+  #share{flex-shrink:0}
+  #copy-link{width:100%}
+  .more{max-width:670px;margin:28px auto 0}
+  details{border-block-start:1px solid #c3d4cd}
+  summary{cursor:pointer;padding:15px 0;font-size:1.12rem;letter-spacing:-.018em}
+  .more p{margin:0 0 14px}
+  .more>p{margin-top:18px}
+  #pixels{max-width:480px;border-radius:14px}
+  ol,ul{margin:14px 0 20px 23px}
+  #pairs{display:grid;gap:6px;margin-bottom:18px}
+  #pairs :global(button){text-align:left;font-size:1rem}
+  #pairs :global(button[aria-pressed=true]){background:#d6f2df}
+  @media(max-width:760px){
+    .spot{max-width:540px;padding-top:12px}
+    .boards{grid-template-columns:1fr;gap:7px}
+    .board{border-radius:12px}
+    header{gap:10px}
+    h1{margin:4px 0}
+    .chooser{width:100%;gap:8px}
+    select{flex:1;min-width:0}
+    .tools{margin:8px 0;gap:7px}
+    .spot p,select,button{font-size:1rem}
+    button,select{padding:6px 10px}
+    #dots{gap:3px}
+    #dots i{width:10px;height:10px}
+    .under{align-items:baseline;flex-wrap:wrap;gap:0;padding-top:10px}
+    #response{font-size:.96rem}
+    .more{margin-top:10px}
+  }
+  @media(max-width:370px){#dots i{display:none}.tools{gap:4px}}
+</style>

@@ -19,6 +19,11 @@ for (const [url,kind,title,tags] of index) {
   if (fragment) assert(html.includes('id="'+fragment+'"'));
 }
 const cases={
+  'spot the difference':'/spot-the-difference/',
+  'spot the difference games':'/spot-the-difference/',
+  'joe and bill':'/spot-the-difference/',
+  'bill robot puzzle':'/spot-the-difference/',
+  'missing donut':'/explore/#desk',
   'what is custom software':'/custom-software-development/#what-is-custom-software',
   'software development budget excel':'/blog/how-much-does-custom-software-cost/#software-estimate',
   'ai adoption slide':'/blog/ai-usage-statistics/#usage-history',

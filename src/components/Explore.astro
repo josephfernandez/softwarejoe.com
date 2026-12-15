@@ -1,7 +1,8 @@
 ---
 const discoveries=[
+  ['Can you spot the five things Bill changed?','/spot-the-difference/','spot'],
+  ['What did Bill steal from Joe’s desk?','#desk','desk'],
   ['Can a machine learn that the Moon is made of cheese?','/blog/how-does-ai-work/','moon'],
-  ['Can you beat my code at spotting a missing object?','#desk','desk'],
   ['Can an app tell zero from no answer?','/blog/what-is-an-api/','api'],
   ['Can an AI agent get two seats together?','/blog/what-are-ai-agents/','cinema'],
   ['How many AI tokens are in a slice of pizza?','/blog/what-is-a-token-in-ai/','pizza'],
@@ -30,8 +31,8 @@ const icons:Record<string,string>={
   </div>
   <div class="ideas">
     {discoveries.map(([title,href,id])=><a href={href} data-cta={'explore_'+id}>
-      {id==='moon' ?
-        <svg aria-hidden="true" viewBox="0 0 156 106" width="156" height="106">
+      {id==='spot' ? <img src="/spot/bill.png" width="192" height="130" alt=""/> : id==='moon' ?
+        <svg aria-hidden="true" viewBox="0 0 156 106" width="30" height="30">
           <g transform="rotate(-18 74 54)" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="74" cy="54" r="44" fill="#ffda7c"/>
             <path fill="#efaa56" d="M37 31a44 44 0 0 0 76 43q-52 33-76-43"/>
@@ -42,7 +43,7 @@ const icons:Record<string,string>={
         </svg> :
         <svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={icons[id]}/></svg>}
       <strong>{title}</strong>
-      <span>{id==='moon'?'Teach a tiny AI ':''}<span aria-hidden="true">→</span></span>
+      <span>{id==='spot'?'Play spot the difference ':''}<span aria-hidden="true">→</span></span>
     </a>)}
   </div>
 </section>
@@ -70,8 +71,9 @@ const icons:Record<string,string>={
   button{background:transparent;color:var(--accent);font:700 1rem 'DM Sans',sans-serif;cursor:pointer;padding:9px 18px;border-radius:28px;min-height:44px;border:1px solid #83a997}
   .ideas{display:grid;grid-template-columns:4fr 5fr;column-gap:clamp(20px,4vw,48px)}
   a{display:flex;gap:18px;align-items:center;text-decoration:none;color:var(--accent);min-height:82px;padding:14px 0;border-bottom:1px solid #cbd9cf}
-  a:first-child{grid-row:span 9;background:#133c34;color:#ffe394;border:0;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(24px,4vw,44px);border-radius:24px;font-weight:700}
+  a:first-child{grid-row:span 10;background:#133c34;color:#ffe394;border:0;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(24px,4vw,44px);border-radius:24px;font-weight:700}
   svg{flex:none}
+  img{border-radius:18px;width:min(100%,300px);height:auto}
   strong{color:var(--text);font-size:1.16rem;line-height:1.23;letter-spacing:-.025em}
   a:first-child strong{color:#fffaf1;font-size:clamp(1.6rem,3vw,2.25rem);letter-spacing:-.04em;line-height:1.13}
   a>span{margin-left:auto}
@@ -83,6 +85,6 @@ const icons:Record<string,string>={
     a{gap:14px;min-height:74px}
     strong{font-size:1.07rem}
     a:first-child{gap:12px;padding:22px;margin-bottom:8px}
-    a:first-child svg{width:108px;height:72px}
+    a:first-child img{width:136px}
   }
 </style>
