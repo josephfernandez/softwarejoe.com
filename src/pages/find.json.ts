@@ -104,6 +104,7 @@ export const GET: APIRoute = async () => {
       entries.push([path+'#work-by-month','Tool','Business days by month','working days hours monthly task minutes schedule federal holidays 2026 2027 2028']);
     }
     if (id==='how-much-does-custom-software-cost') {
+      entries.push([path+'#compare-quotes', 'Tool', 'Software total cost of ownership calculator', 'tco calculator compare bids quotes staff hours fees break even one way two way sync']);
       entries.push([path+'#software-estimate', 'Tool', 'Software development budget in Excel', 'project cost estimation template calculator tracking invoices spreadsheet xlsx']);
     }
     if (id==='ai-usage-statistics') {

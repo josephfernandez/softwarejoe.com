@@ -22,7 +22,7 @@ export const toolGroups = [
     ["/invoice-generator/#net-30", "Net 30 payment terms", "Find an invoice due date and check how weekends affect the count.", "tools_invoice_terms", "net30 payment calculator"],
     ["/contractor-estimate-template/", "Contractor estimate template", "Make an estimate, print it or start an invoice from it. Get Excel and PDF templates.", "tools_estimate", "free quote generator job bid maker"],
     ["/blog/how-much-does-it-cost-to-make-an-app/", "App development cost calculator", "Price the same booking app for the web, iPhone or Android. Download a three-year budget.", "tools_app_cost"],
-    ["/blog/how-much-does-custom-software-cost/#compare-quotes", "Software quote comparison", "See which bid costs less after setup, monthly fees and staff time.", "tools_calc_2"],
+    ["/blog/how-much-does-custom-software-cost/#compare-quotes", "Software quote comparison", "See which bid costs less after setup, monthly fees and staff time.", "tools_calc_2", "tco total cost of ownership calculator break even supplier software bids"],
     ["/blog/ai-receptionist-vs-answering-service/#answering-cost", "Answering service costs", "Price the same calls by minute, per call or by distinct caller.", "tools_calc_1"],
     ["/blog/ai-chatbot-for-small-business/#chatbot-cost", "Chatbot cost calculator", "Compare per-chat and per-resolution prices on 100 chats. Download the Excel worksheet.", "tools_calc_8"],
   ]},

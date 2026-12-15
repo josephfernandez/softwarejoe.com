@@ -131,7 +131,11 @@ Want to see what the two apps exchange? [Send a real API request](/blog/what-is-
 
 **Two-way updates.** The second supplier sends edits back, checks which address changed most recently and handles retries when one system is offline. A 32-hour allowance at the same rate is **$4,000**.
 
-That $2,500 difference buys specific behavior. If the address changes twice a year, a manual correction might be fine. If it changes several times a day, ask for a demonstration with a late edit and a duplicate before deciding. Before you ask for a price, use the [Excel data mapping template](/blog/data-mapping/#how-to-use-the-excel-data-mapping-template) to mark which app controls each field. Then try a [duplicate order](/data-entry-automation/) and see [how an API integration handles a lost confirmation](/api-integration-services/#office-demo).
+**When is the extra $2,500 worth it?** Say your office fixes 30 addresses a month at five minutes each. At $40 an hour, that’s $100 of staff time per month. If two-way updates eliminate that work and fees are equal, the bids break even in month 25. After three years you’ve freed up 90 hours, but you’ve still paid the supplier $2,500 more.
+
+<a href="?compare=integration#compare-quotes" id="try-integration">Try the two integration quotes</a> with your own hours. I’d also ask each supplier to demonstrate a late edit and a duplicate before deciding.
+
+Use the [Excel data mapping template](/blog/data-mapping/#how-to-use-the-excel-data-mapping-template) to mark which app controls each field. Then try a [duplicate order](/data-entry-automation/) and see [how an API integration handles a lost confirmation](/api-integration-services/#office-demo).
 
 ## How to request a custom software quote
 
@@ -157,22 +161,33 @@ Ask both developers to [run the outdated quote test](/blog/given-when-then-examp
 In this example, A costs $1,500 less to launch. B saves $225 each month, so it pulls ahead in month seven. By the end of year three, B costs **$6,600 less**. Try adding five hours of monthly staff work to B at $40 an hour. That reduces the monthly savings to $25 and pushes the tie out to month 60.
 
 <section id="compare-quotes" class="guide-tool" aria-labelledby="compare-title">
-  <h3 id="compare-title">Software ownership cost calculator</h3>
-  <p>Enter each bid in US dollars. Include migration and training in setup. Combine support, hosting and subscriptions in the monthly fee. Add only staff time that remains after launch.</p>
+  <h3 id="compare-title">Software total cost of ownership calculator</h3>
+  <p>Total cost of ownership (TCO) combines supplier payments and staff time. Adjust both quotes below in US dollars.</p>
   <div id="bid-controls" hidden>
     <label class="bid-rate">Start with an example
       <select id="bid-scenario">
         <option value="bids">Two build quotes</option>
         <option value="buy">Buy vs build</option>
         <option value="connect">Connect vs build</option>
+        <option value="integration">Import vs sync</option>
         <option value="edited" disabled>My comparison</option>
       </select>
     </label>
+    <p id="bid-note" role="status"></p>
     <div class="presets" role="group" aria-label="Comparison period">
       <button type="button" data-months="12" aria-pressed="false">1 year</button>
       <button type="button" data-months="36" aria-pressed="true">3 years</button>
       <button type="button" data-months="60" aria-pressed="false">5 years</button>
     </div>
+  </div>
+  <div class="budget-result" role="status" aria-atomic="true">
+    <span id="bid-period">36 months including staff time</span>
+    <strong id="bid-difference">B costs $6,600 less</strong>
+    <span id="bid-totals">A $20,100 · B $13,500</span>
+    <span id="bid-cash"></span>
+    <span id="bid-switch">B first costs less in month 7.</span>
+  </div>
+  <div id="bid-inputs" hidden>
     <div class="bid-grid">
       <fieldset>
         <legend>Quote A</legend>
@@ -187,21 +202,27 @@ In this example, A costs $1,500 less to launch. B saves $225 each month, so it p
         <label>Staff hours per month<input type="number" min="0" max="10000" step="0.01" inputmode="decimal" required value="0"></label>
       </fieldset>
     </div>
-    <label class="bid-rate">Cost per staff hour for both quotes ($)<input type="number" min="0" max="100000" step="0.01" inputmode="decimal" required value="40"></label>
+    <label class="bid-rate">Staff cost per hour ($)<input type="number" min="0" max="100000" step="0.01" inputmode="decimal" required value="40"></label>
     <button type="button" id="bid-import">Copy the estimate above into B</button>
-    <p id="bid-note" role="status"></p>
   </div>
-  <div class="budget-result" role="status" aria-atomic="true">
-    <span id="bid-period">36 months including staff time</span>
-    <strong id="bid-difference">B costs $6,600 less</strong>
-    <span id="bid-totals">A $20,100 · B $13,500</span>
-    <span id="bid-switch">B first costs less in month 7.</span>
-  </div>
+  <details id="bid-breakdown" hidden>
+    <summary>Compare years 1, 3 and 5</summary>
+    <table>
+      <caption>Running totals including staff time</caption>
+      <thead><tr><th scope="col">Period</th><th scope="col">Quote A</th><th scope="col">Quote B</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <table>
+      <caption id="bid-caption"></caption>
+      <thead><tr><th scope="col">Cost</th><th scope="col">Quote A</th><th scope="col">Quote B</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </details>
   <div class="bid-actions" hidden>
     <button type="button" id="bid-download" data-cta="quote_compare_export">Download comparison (.csv)</button>
     <button type="button" id="bid-reset">Reset examples</button>
   </div>
-  <p>For each quote, add setup to the number of months times the monthly fees and staff cost combined. This assumes flat fees and usage. It excludes financing, price increases and exit costs. Staff time represents the value of work and may never become cash savings.</p>
+  <p>Include migration and training in setup. TCO = setup + months × (monthly fees + staff hours per month × hourly cost). This assumes flat rates and excludes financing, price increases and exit costs. Saving time only cuts payroll if it reduces paid hours.</p>
   <noscript>Use the worksheet below to compare your own bids. The interactive fields require JavaScript.</noscript>
 </section>
 <script src="/compare-software.js" defer></script>

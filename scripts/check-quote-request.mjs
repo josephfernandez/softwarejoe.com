@@ -51,6 +51,9 @@ if (!write) {
   for (const term of ['custom software quote','software quote request template','software rfq','request for quotation software','custom integration cost']) {
     assert.equal(findPages(index,term)[0]?.[0],guide,term);
   }
+  for (const term of ['tco calculator','software total cost of ownership','total cost of ownership calculator']) {
+    assert.equal(findPages(index,term)[0]?.[0],guide+'#compare-quotes',term);
+  }
   assert.equal(findPages(index,'manufacturing rfq')[0]?.[0],'/blog/manufacturing-quoting-software/');
   assert(readFileSync('dist/custom-software-development/index.html','utf8').includes(guide+'#how-to-request-a-custom-software-quote'));
 }
