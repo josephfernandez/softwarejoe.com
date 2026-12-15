@@ -137,3 +137,28 @@ assert(overlaps('2099-12-31',east,west,office,office,30,12).error);
 assert(overlaps('2027-03-01',east,west,[540,510],office,30,12).error);
 console.log('Meeting windows, duration limits, date line and daylight saving checks passed.');
 console.log('Time converter, weekly changes, skipped and repeated local hours and fractional offsets passed.');
+
+import {readFileSync} from 'node:fs';
+import {worldIndex,registerCities} from '../src/lib/world-index.mjs';
+{
+  const [regions,rows]=JSON.parse(readFileSync('src/lib/world-places.json','utf8'));
+  const data={regions,rows};
+  const index=worldIndex(data,entries);
+  assert(rows.length>=31000);
+  assert.equal(new Set(rows.map(row=>row[0])).size,rows.length);
+  for(const [input,expected] of [
+    ['India',/India$/],['London, Canada',/Ontario, Canada/],['Portland ME',/Maine/],
+    ['Dallas',/Texas/],['St Louis',/Missouri/],['Sao Paulo',/Brazil/],['Beijing',/China/],
+    ['Bangalore',/Bengaluru/],['San Fran',/California/]
+  ])assert.match(searchPlaces(index,input)[0].text,expected,input);
+  registerCities(data,rows.map(([id])=>'geo:'+id));
+  const labels=new Map();
+  for(const [num,name,i] of rows){
+    const id='geo:'+num;
+    const place=places.get(id);
+    assert(place&&place.zone===regions[i][0],name);
+    assert(!labels.has(place.name)||labels.get(place.name)===place.zone,place.name);
+    labels.set(place.name,place.zone);
+  }
+  console.log('Verified '+rows.length+' city IDs, time zone assignments and labels.');
+}

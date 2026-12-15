@@ -20,7 +20,7 @@ const keywords=new Map([
 ]);
 export const zoneFor=id=>places.get(id)?.zone??id;
 export const cityName=id=>places.get(id)?.name;
-const clean=s=>s.normalize('NFD').replace(/\p{M}/gu,'').replace(/[_/·]/g,' ').trim().toLowerCase();
+export const clean=s=>s.normalize('NFD').replace(/\p{M}/gu,'').replace(/[_/·,.\s]+/g,' ').trim().toLowerCase();
 export function locationIndex(options){
   return Array.from(options,({value,text})=>{
     const place=places.get(value);
@@ -35,6 +35,13 @@ export function searchPlaces(entries,input){
   const parts=phrase.split(/\s+/);
   // A short zone abbreviation can also appear inside an unrelated city name.
   const preferred=new Map([['ist','Asia/Kolkata'],['est','-05:00'],['pst','-08:00'],['edt','America/New_York'],['pdt','America/Los_Angeles']]).get(phrase);
-  const score=e=>e.value===preferred?-1:e.name.startsWith(phrase)?0:e.name.includes(' '+phrase)?1:2;
+  function score(e){
+    if(e.value===preferred)return -1;
+    if(e.name===phrase)return 0;
+    if(e.area?.includes(phrase))return 1;
+    if(e.name.startsWith(phrase))return 2;
+    if(phrase.startsWith(e.name+' ')&&e.words.includes(' '+parts.at(-1)+' '))return 3;
+    return e.name.includes(' '+phrase)?4:5;
+  }
   return entries.filter(e=>parts.every(part=>e.words.includes(part))).sort((a,b)=>score(a)-score(b));
 }

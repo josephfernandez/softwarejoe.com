@@ -24,20 +24,39 @@
       <p id="original"></p>
       <button id="save">Save calendar file (.ics)</button>
       <small>One event. No invitations sent.</small>
+      <small id="source" hidden>City data from <a href="/place-data.txt" target="_blank" rel="noopener">GeoNames</a></small>
     </section>
     <a href="/time-zone-converter/#event-time" target="_blank" rel="nofollow noreferrer noopener">Create a time link with Software Joe ↗</a>
   </main>
 </body>
 </html>
 <script>
+  import {directory,isWorldCity,registerCities} from '../../lib/world-index.mjs';
   import {eventFile,eventReading,readEvent} from '../../lib/event-time.mjs';
   const el=(id:string)=>document.getElementById(id)!;
   const status=el('status');
-  function render(){
-    const item=readEvent(location.hash);
+  let version=0;
+  async function render(){
+    const current=++version;
+    const hash=location.hash;
+    const host=new URLSearchParams(hash.slice(1)).get('host');
     el('event').hidden=true;
     el('save').onclick=null;
     status.hidden=false;
+    el('source').hidden=true;
+    if(host&&isWorldCity(host)){
+      status.textContent='Checking the host city…';
+      try{
+        const data=await directory();
+        if(current!==version)return;
+        registerCities(data,[host]);
+      }catch{
+        if(current===version)status.textContent='Couldn’t load the host city. Try reloading the event.';
+        return;
+      }
+      el('source').hidden=false;
+    }
+    const item=readEvent(hash);
     status.textContent='This event link is incomplete or unsupported. Ask the organizer for a new link.';
     if(!item)return;
     try{
@@ -84,6 +103,8 @@
   p{font-size:.94rem;margin:12px 0}
   button,a{min-height:44px;font-weight:650;cursor:pointer}
   button{color:white;background:#07654f;border-radius:26px;border:0;font-family:inherit;font-size:1rem;padding:10px 16px}
+  #source[hidden]{display:none}
+  #source a{display:inline;margin:0}
   small{display:block;margin-top:6px;color:#48635a}
   a{display:flex;align-items:center;color:#06624d;text-underline-offset:4px;font-size:.91rem;margin-top:4px}
   :focus-visible{outline:3px solid #b54e00;outline-offset:3px}

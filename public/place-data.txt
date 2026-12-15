@@ -1,0 +1,13 @@
+City directory
+
+Software Joe uses data from GeoNames, https://www.geonames.org/
+Licensed under Creative Commons Attribution 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+Source files from https://download.geonames.org/export/dump/
+cities15000.zip, countryInfo.txt and admin1CodesASCII.txt, retrieved December 15, 2026.
+
+The directory selects populated places and administrative centers, combines city, region
+and country labels, orders matches using population, removes duplicate records and uses
+GeoNames IDs to look up the city and IANA time zone for shared appointments.
+The device's time zone rules determine the displayed time.

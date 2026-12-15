@@ -12,7 +12,7 @@ import Footer from '../components/Footer.astro';
 import '../styles/hours.css';
 
 const title = 'Time Zone Converter & Meeting Planner | Software Joe';
-const description = 'Compare up to six cities, share a meeting time or download an hourly chart. See how daylight saving changes a weekly call and save a calendar file.';
+const description = 'Search 31,000+ cities and towns. Compare six local times, check daylight saving changes, share a meeting or download an hourly chart.';
 const examples = [
   ['March 8', '9 AM', '2 PM', '5 hours'],
   ['March 15 and 22', '9 AM', '1 PM', '4 hours'],
@@ -62,8 +62,8 @@ const examples = [
           <h2 id="place-title">Find a city</h2>
           <button type="button" id="close-place" aria-label="Close city search">×</button>
         </div>
-        <label for="place-input">City or time zone</label>
-        <input id="place-input" type="search" placeholder="Try Mumbai, Seattle or IST" maxlength="80" autocomplete="off" autofocus />
+        <label for="place-input">City, country or time zone</label>
+        <input id="place-input" type="search" placeholder="Try Dallas, Beijing or IST" maxlength="80" autocomplete="off" autofocus />
         <p id="place-count" role="status"></p>
         <div id="place-results"></div>
       </dialog>
@@ -221,6 +221,7 @@ const examples = [
       <p>Enter the date and time in the first city. The converter finds that instant in UTC and displays it on both clocks. Swap cities to keep the same instant and plan from the other side.</p>
       <p>Use <strong>Copy link</strong> to share a comparison of all the cities. For a webinar, <a href="#event-time">create an event time link</a> or put the local time widget on your site. A guest in Mumbai sees 11:30 PM for a <a href="/embed/event-time/#start=1804528800&amp;host=America%2FNew_York&amp;minutes=60&amp;title=Product+demo" target="_blank" rel="noopener noreferrer">1 PM New York demo on March 8, 2027</a>. The same 1 PM start on March 15 is 10:30 PM in Mumbai.</p>
       <p>For weekly calls, I check that same local time on 12 dates, starting with the one you picked. If a clock skips an hour or repeats it, check the invitation before you schedule that week. The hourly chart shows both readings of a repeated hour with their UTC offsets.</p>
+      <p>Use the search button beside either city to find over 31,000 cities and towns. Include a state or country to narrow the list, like Portland, Maine or London, Canada. Search runs on your device using <a href="/place-data.txt">city data from GeoNames</a>.</p>
       <p>Calculations use your browser’s time zone data and <a href="/time-libraries.txt">Temporal</a>. The planner checks source dates from 1970 through 2099. Future rules can change. <a href="https://github.com/josephfernandez/softwarejoe.com/blob/master/src/lib/zone-converter.mjs">Read the code</a>.</p>
       <p>Announcing a livestream? Use the <a href="/discord-timestamp-generator/">Discord time converter</a> to preview both the local date and a countdown. For a series, <a href="/discord-timestamp-generator/#weekly">copy a weekly Discord schedule</a>.</p>
       <p>Have a departure and arrival time? <a href="/time-duration-calculator/">Calculate the flight duration</a>. For shifts and payroll, <a href="/time-to-decimal/#chart">convert minutes to decimal hours</a>.</p>
@@ -330,7 +331,9 @@ const examples = [
   .locations{margin-top:8px}
   #added:empty,.locations:has(#added:empty):has(#add-city[hidden]){display:none}
   #added :global(button),#add-city{font-size:.94rem;min-height:44px;padding:7px 12px}
-  #added :global(button){background:#eff7f1;border-color:#c2d6cc}
+  #place-results :global(button),#added :global(button),#schedule{overflow-wrap:anywhere}
+  #added{min-width:0;max-width:100%}
+  #added :global(button){max-width:100%;white-space:normal;background:#eff7f1;border-color:#c2d6cc}
   #add-city{padding-inline:6px;border:0;text-decoration:underline;text-underline-offset:4px}
   .locations~.when{margin-top:6px}
   #other-times{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 0;border-top:1px solid #ffffff42;padding-top:14px;margin-top:14px}

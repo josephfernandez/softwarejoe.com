@@ -1,4 +1,5 @@
-import {places,cityName,zoneFor,locationIndex,searchPlaces} from './zone-places.mjs';
+import {directory,registerCities,isWorldCity,worldIndex} from './world-index.mjs';
+import {places,cityName,zoneFor,locationIndex,searchPlaces,clean} from './zone-places.mjs';
 import {hourlyRows,hourlyCSV} from './zone-chart.mjs';
 import {convert,weekly,clock,inZone} from './zone-converter.mjs';
 import {meetingOptions,meetingCalendar} from './team-meeting.mjs';
@@ -454,7 +455,17 @@ window.addEventListener('afterprint',()=>{el('hours').open=wasOpen;});
 el('print').onclick=()=>{track('print');window.print();};
 // Reject unsupported zones instead of silently changing a shared appointment.
 const supported=new Set(Array.from(from.options,o=>o.value));
-function openMeeting(){
+function includeCity(id){
+  if(supported.has(id))return true;
+  if(!isWorldCity(id)||!places.has(id))return false;
+  for(const select of [from,to])select.add(new Option(cityName(id),id));
+  supported.add(id);
+  return true;
+}
+let navigation=0;
+async function openMeeting(){
+  const version=++navigation;
+  el('converter').removeAttribute('inert');
   if(location.hash==='#hours'){
     if(!result)now();
     el('open-chart').click();
@@ -489,7 +500,26 @@ function openMeeting(){
     return;
   }
   const {seconds,from:a,to:b,military,others=[]}=request;
-  const t=[a,b,...others].every(value=>supported.has(value))?inZone(seconds,zoneFor(a)):null;
+  const selected=[a,b,...others];
+  if(selected.some(isWorldCity)){
+    el('converter').setAttribute('inert','');
+    el('output').hidden=true;
+    text('error','Looking up the shared cities…');
+    try{
+      const data=await directory();
+      if(version!==navigation)return;
+      registerCities(data,selected);
+    }catch{
+      if(version!==navigation)return;
+      time.value='';
+      render();
+      text('error','Couldn’t load the shared cities. Reload the page or choose a time zone.');
+      return;
+    }finally{
+      if(version===navigation)el('converter').removeAttribute('inert');
+    }
+  }
+  const t=selected.every(includeCity)?inZone(seconds,zoneFor(a)):null;
   if(!t||t.year<1970||t.year>2099||t.second){
     time.value='';
     render();
@@ -516,23 +546,48 @@ function openMeeting(){
 const dialog=el('place-search');
 if(dialog.showModal){
   const field=el('place-input'),results=el('place-results');
-  const entries=locationIndex(from.options);
-  let destination;
+  const base=locationIndex(from.options);
+  let entries=base,destination,world,loading=false,failed=false;
+  async function loadCities(){
+    if(world||loading)return;
+    loading=true;
+    failed=false;
+    try{
+      const data=await directory();
+      entries=worldIndex(data,base);
+      world=data;
+    }catch{failed=true}
+    loading=false;
+    if(dialog.open&&document.activeElement===field)matches();
+  }
   function matches(){
-    const matches=searchPlaces(destination?entries:entries.filter(item=>!ids().includes(item.value)),field.value);
+    const query=field.value.trim();
+    const selected=new Set(destination?[]:ids());
+    const pool=query?entries:base;
+    const matches=searchPlaces(pool,query).filter(e=>!selected.has(e.value)&&!selected.has(e.geo));
     const count=matches.length;
-    text('place-count',count>10?'Showing 10 of '+count+' locations. Type more to narrow the list.':
-      count?count+(count===1?' location':' locations'):'No match. Try a nearby city or time zone.');
+    const info=count>10?'Showing 10 of '+count+' locations. Type more to narrow the list.':
+      count?count+(count===1?' location':' locations'):'No match. Try a nearby city or time zone.';
+    text('place-count',failed?'More cities unavailable. Try a time zone or reopen search.':
+      loading&&query?'Checking more cities…':info);
     results.replaceChildren(...matches.slice(0,10).map(entry=>{
       const button=document.createElement('button');
       button.type='button';
       button.textContent=entry.text;
       button.onclick=()=>{
+        // Keep an explicit country in the shared label even when a native
+        // time zone has the same city name (for example La Paz, Bolivia).
+        const id=entry.geo&&clean(query).includes(entry.area[0])?entry.geo:entry.value;
+        if(isWorldCity(id)){
+          registerCities(world,[id]);
+          if(!includeCity(id))return;
+          track('world_city');
+        }
         if(destination){
-          destination.value=entry.value;
+          destination.value=id;
           destination.dispatchEvent(new Event('input'));
         }else{
-          addOffice(entry.value);
+          addOffice(id);
           render(true);
           track('city_added');
         }
@@ -544,12 +599,13 @@ if(dialog.showModal){
     }));
     results.scrollTop=0;
   }
+  field.onfocus=loadCities;
   field.oninput=matches;
   field.onkeydown=e=>{
     if(e.isComposing)return;
     if(e.key==='ArrowDown'||e.key==='Enter'){
       e.preventDefault();
-      if(e.key==='Enter'&&results.childElementCount===1)results.firstChild.click();
+      if(e.key==='Enter'&&results.firstChild)results.firstChild.click();
       else results.firstChild?.focus();
     }
   };
