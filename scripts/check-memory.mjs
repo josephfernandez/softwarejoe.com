@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {boards,dayKey,items,options,sizes} from '../src/lib/memory.mjs';
+import {gameRounds,boards,dayKey,items,options,sizes} from '../src/lib/memory.mjs';
 import {icon} from '../src/lib/memory-art.mjs';
 import {readFileSync} from 'node:fs';
 const leap=new Date(2028,1,29,23,59);
@@ -8,6 +8,13 @@ for(const bad of ['','#play-0','#play-18-free!','#play--123','#play-4294967296',
   assert.deepEqual(options(bad,leap),{seed:20280229,free:false,shared:false});
 }
 assert.deepEqual(options('#play-4294967295-free'),{seed:4294967295,free:true,shared:true});
+const donut=options('#five-seconds',leap);
+assert.equal(donut.free,false);
+assert.equal(options('#five-seconds-free',leap).free,true);
+assert.deepEqual(gameRounds(donut),[{cells:[1,5,8,2,7,0,6,3,4],answer:5,target:0}]);
+assert.deepEqual(gameRounds(options('#five-seconds-free')),gameRounds(donut));
+assert.deepEqual(gameRounds(options('#play-12')),boards(12));
+assert.deepEqual(gameRounds(options('#five-seconds-free!',leap)),boards(20280229));
 for(const bad of [-1,0,null,1.5,4294967296])assert.throws(()=>boards(bad),RangeError);
 const html=readFileSync('dist/visual-memory-test/index.html','utf8');
 items.forEach((name,i)=>{

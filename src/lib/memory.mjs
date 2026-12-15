@@ -6,9 +6,16 @@ export function dayKey(now=new Date()){
   return now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate();
 }
 export function options(hash, now=new Date()){
+  if(hash==='#five-seconds'||hash==='#five-seconds-free')
+    return {seed:12,free:hash.endsWith('-free'),shared:false,donut:true};
   const match=/^#play-([1-9]\d{0,9})(-free)?$/.exec(hash);
   if(match && +match[1]<=0xffffffff) return {seed:+match[1],free:!!match[2],shared:true};
   return {seed:dayKey(now),free:false,shared:false};
+}
+export function gameRounds(config){
+  const game=boards(config.seed);
+  // The Short shows the last board of game 12. Keep the original five-round link valid.
+  return config.donut ? game.slice(-1) : game;
 }
 export function boards(seed){
   if(!Number.isInteger(seed)||seed<1||seed>0xffffffff)throw new RangeError('Invalid game number');

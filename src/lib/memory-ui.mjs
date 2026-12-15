@@ -1,9 +1,10 @@
-import {items, sizes, boards, options} from './memory.mjs';
+import {items, gameRounds, options} from './memory.mjs';
 const el=id=>document.getElementById(id);
 const game=el('game'), play=el('play'), limit=el('limit'), copy=el('copy');
 const cells=Array.from(el('board').querySelectorAll('button'));
 const bar=el('track').firstElementChild;
-const event=name=>window.gtag?.('event','memory_'+name);
+const switchGame=el('switch-game');
+const event=(name,settings=config)=>window.gtag?.('event',(settings.donut?'memory_donut_':'memory_')+name);
 let config, rounds, index, score, phase, timer;
 function card(i,id,state=''){
   const cell=cells[i], covered=id!==null&&state==='covered';
@@ -38,29 +39,35 @@ function reset(shuffle=false){
   if(shuffle){
     config={seed:Math.floor(Math.random()*0xffffffff)+1,shared:false,free:limit.value==='free'};
   }
-  rounds=boards(config.seed);
+  rounds=gameRounds(config);
+  switchGame.hidden=false;
+  switchGame.href=config.donut?'#game':'#five-seconds';
+  switchGame.textContent=config.donut?'Play today’s five rounds →':'Play Bill’s 5-second challenge →';
   limit.value=config.free?'free':'5';
-  el('round').textContent=shuffle?'Fresh game':config.shared?'Friend’s game':'Daily game';
-  el('score').textContent='5 rounds';
-  message('Remember where things are.','Bill will cover the objects and ask you to find one.');
+  el('round').textContent=config.donut?'Bill’s challenge':shuffle?'Fresh game':config.shared?'Friend’s game':'Daily game';
+  el('score').textContent=config.donut?'1 round':'5 rounds';
+  if(config.donut)message('Can you remember all nine?','Watch closely when I mix these up.');
+  else message('Remember where things are.','Bill will cover the objects and ask you to find one.');
   cells.forEach((_,i)=>card(i,i));
   el('pace').hidden=false;
   el('manual').hidden=copy.hidden=true;
   el('copied').textContent='';
   play.hidden=false;
-  play.textContent='Start game';
+  play.textContent=config.donut?'Start round':'Start game';
 }
 function study(){
   phase='study';
+  switchGame.hidden=true;
   if(index===0){
     config.free=limit.value==='free';
     event('started');
     if(config.shared)event('shared_start');
   }
-  el('round').textContent='Round '+(index+1)+' of '+sizes.length;
-  el('score').textContent=score+' / 5';
-  rounds[index].cells.forEach((id,i)=>card(i,id));
-  message('Remember these '+sizes[index]+' objects.',config.free?'Take your time. Cover the desk when you’re ready.':'You have 5 seconds. Bill will cover the desk.');
+  el('round').textContent='Round '+(index+1)+' of '+rounds.length;
+  el('score').textContent=score+' / '+rounds.length;
+  const objects=rounds[index].cells;
+  objects.forEach((id,i)=>card(i,id));
+  message('Remember these '+objects.filter(id=>id!==null).length+' objects.',config.free?'Take your time. Cover the desk when you’re ready.':'You have 5 seconds. Bill will cover the desk.');
   el('pace').hidden=true;
   play.textContent='Cover now';
   play.focus({preventScroll:true});
@@ -90,14 +97,19 @@ function guess(i){
   if(objects[i]==null)return;
   const correct=i===answer;
   if(correct)score++;
-  const last=index===sizes.length-1;
+  const last=index===rounds.length-1;
   phase=last?'done':'answer';
   objects.forEach((id,k)=>card(k,id,k===answer?'correct':k===i?'miss':''));
   const detail='The '+items[target]+(items[target]==='headphones'?' were':' was')+' in square '+(answer+1)+'.';
   const feedback=correct?'You found it!':'Missed it this time.';
-  el('score').textContent=score+' / 5';
-  message(last?'You scored '+score+' out of 5':feedback,(last?feedback+' ':'')+detail);
-  play.textContent=last?'New game':'Next round';
+  el('score').textContent=score+' / '+rounds.length;
+  if(config.donut){
+    message(feedback,detail+' “I can explain the crumbs.” — Bill');
+  }else{
+    message(last?'You scored '+score+' out of 5':feedback,(last?feedback+' ':'')+detail);
+  }
+  play.textContent=config.donut?'Play again':last?'New game':'Next round';
+  switchGame.hidden=!last;
   play.hidden=false;
   copy.hidden=!last;
   play.focus({preventScroll:true});
@@ -107,7 +119,7 @@ play.onclick=()=>{
   if(phase==='ready')study();
   else if(phase==='study')cover();
   else if(phase==='answer'){index++;study()}
-  else if(phase==='done'){reset(true);play.focus({preventScroll:true})}
+  else if(phase==='done'){reset(!config.donut);play.focus({preventScroll:true})}
 };
 cells.forEach((c,i)=>c.onclick=()=>guess(i));
 document.addEventListener('keydown',e=>{
@@ -116,11 +128,12 @@ document.addEventListener('keydown',e=>{
 });
 copy.onclick=async()=>{
   const settings=config;
-  const url='https://softwarejoe.com/visual-memory-test/#play-'+config.seed+(config.free?'-free':'');
+  const round=config.donut?'five-seconds':'play-'+config.seed;
+  const url='https://softwarejoe.com/visual-memory-test/#'+round+(config.free?'-free':'');
   try{
     await navigator.clipboard.writeText(url);
-    event('copied');
-    if(settings===config)el('copied').textContent='Link copied. Your friend gets the same five boards.';
+    event('copied',settings);
+    if(settings===config)el('copied').textContent=settings.donut?'Link copied. Your friend gets the same round.':'Link copied. Your friend gets the same five boards.';
   }catch{
     if(settings!==config)return;
     el('manual').hidden=false;
@@ -130,7 +143,10 @@ copy.onclick=async()=>{
     field.select();
   }
 };
-window.addEventListener('hashchange',()=>reset());
+window.addEventListener('hashchange',()=>{
+  reset();
+  play.focus({preventScroll:true});
+});
 reset();
 el('moves').hidden=false;
 el('fallback').hidden=true;
