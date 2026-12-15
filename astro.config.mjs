@@ -1,7 +1,8 @@
 // @ts-check
 import { billingVideo } from './src/lib/workspace-video.mjs';
 import { deskVideo } from './src/lib/desk-video.mjs';
-const videos = new Map([billingVideo,deskVideo].map(film=>[film.path,film]));
+import { hitboxVideo } from './src/lib/hitbox-video.mjs';
+const videos = new Map([billingVideo,deskVideo,hitboxVideo].map(film=>[film.path,film]));
 import {indexFor,readRecord} from './scripts/sitemap-index.mjs';
 import { sitemapImages } from './scripts/sitemap-images.mjs';
 import { guideStyles } from './scripts/guide-styles.mjs';

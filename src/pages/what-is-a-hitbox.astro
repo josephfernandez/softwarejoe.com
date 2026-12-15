@@ -1,0 +1,71 @@
+---
+import Watch from '../components/Watch.astro';
+import {hitboxVideo as film} from '../lib/hitbox-video.mjs';
+---
+<Watch film={film} heading="What is a hitbox?" label={film.title} format="Joe &amp; Bill · Game design · 1:14" prefix="hitbox_video">
+  <p class="answer">A <strong>hitbox</strong> is the invisible area a game checks to decide whether a hit counts. Mine was a circle. I tapped the gold ring, but part of the ring stuck out beyond the circle.</p>
+  <section id="retry" aria-labelledby="experiment" hidden>
+    <canvas width="640" height="640" id="planet" tabindex="0" role="img" aria-label="Planet with a tilted gold ring. A dashed circle shows the hitbox and a cross marks your tap." aria-describedby="move"></canvas>
+    <div class="controls">
+      <h2 id="experiment">Would your tap count?</h2>
+      <p id="move">Tap the picture or use its arrow keys. The lens shows your tap at 5×. Resize the dashed circle to see when it counts.</p>
+      <label for="radius">Hitbox radius <b id="size">53</b></label>
+      <input id="radius" type="range" min="35" max="70" value="53" step="1"/>
+      <div role="status" aria-atomic="true" id="outcome">
+        <strong id="verdict"></strong>
+        <span id="measure"></span>
+      </div>
+      <div class="actions">
+        <button type="button" id="fix">Try the fix</button>
+        <button type="button" id="original">Replay my tap</button>
+      </div>
+    </div>
+  </section>
+  <div class="play">
+    <a href="/spot-the-difference/#space-round" data-watch-action="try">Play the space puzzle →</a>
+    <a href="/spot-the-difference/#donut-shop" data-watch-action="donut">Try Bill’s donut shop</a>
+  </div>
+  <details id="equivalent">
+    <summary>Why the same tap went from a miss to a hit</summary>
+    <p><strong>0:00 · The challenge.</strong> I tried to spot five changes in Bill’s space scene. The planet lost a ring, the shooting star lost its tail, the moon became a crescent, the package lost a ribbon and a star turned into a heart. The game gave me four points.</p>
+    <p><strong>0:31 · The miss.</strong> The picture uses a 720 × 480 grid. The planet sits at (99, 81). I tapped (47.5, 97.5), a point 51.5 units left and 16.5 units down from the center. The straight-line distance is √(51.5² + 16.5²), about <strong>54.08 units</strong>. My original radius was 53.</p>
+    <p><strong>0:48 · The fix.</strong> A radius of 55 would catch that tap. I used 57 to leave a little more room. I checked the changed pixels in all 378 puzzles against their tap areas. That checks coverage. A circle can still accept taps on empty space near the planet. Try a point just above the pink edge.</p>
+    <p>The demo uses picture coordinates even when the screen scales the image. In the full game, smaller targets can also expand on narrow screens.</p>
+    <p><a href="/how-image-comparison-works/" data-watch-action="desk">See how I find the changed pixels</a> on Joe’s desk.</p>
+  </details>
+  <p class="credit">By <a href="/about/">Joe Fernandez</a> · Synthetic narration · <a href="https://www.youtube.com/watch?v=qJbmX4pEXSg" data-watch-action="youtube">Watch on YouTube</a></p>
+</Watch>
+<script>
+  import '../lib/hitbox-demo.mjs';
+</script>
+<style>
+  .answer{font-size:1.09rem;margin:14px 0 22px;max-width:69ch}
+  #retry:not([hidden]){display:grid;grid-template-columns:minmax(220px,43%) 1fr;align-items:center;gap:clamp(16px,3vw,28px);scroll-margin-top:80px}
+  canvas{display:block;border-radius:20px;width:100%;height:auto;cursor:crosshair}
+  h2{font-size:1.45rem;letter-spacing:-.04em;line-height:1.15}
+  #move{margin:8px 0 12px;color:var(--text-muted)}
+  label{display:flex;justify-content:space-between;font-weight:700}
+  input{display:block;width:100%;height:40px;cursor:pointer;accent-color:var(--accent);margin:0}
+  #outcome{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+  #verdict{color:#a53119;font-size:1.26rem}
+  #verdict.hit{color:var(--accent)}
+  .actions,.play{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-top:14px}
+  button{font:inherit;border:1px solid #84a398;padding:7px 12px;border-radius:12px;min-height:46px;color:var(--accent);background:white}
+  button,a,summary{font-weight:700;cursor:pointer;text-underline-offset:4px}
+  #fix{background:var(--accent);color:white;border-color:var(--accent)}
+  a,summary{color:var(--accent)}
+  .play{justify-content:space-between;padding:8px 0 14px}
+  .play a{display:inline-flex;align-items:center;min-height:44px}
+  details{border-block:1px solid var(--border)}
+  summary{padding:14px 0}
+  details p{margin:0 0 16px;max-width:69ch}
+  .credit{color:var(--text-muted);font-size:.94rem;margin-top:16px}
+  :focus-visible{outline:3px solid #2266a4;outline-offset:3px}
+  @media(max-width:640px){
+    #retry:not([hidden]){grid-template-columns:1fr}
+    canvas{max-width:310px;margin:auto}
+    .actions{gap:8px}
+    button{font-size:.95rem;padding:6px 10px}
+    .play{gap:0}
+  }
+</style>
