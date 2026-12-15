@@ -105,6 +105,12 @@ const cases={
   'chatbot cost calculator':'/blog/ai-chatbot-for-small-business/',
   'website chatbot builder':'/chatbot-builder/',
   'chatbot examples':'/chatbot-builder/',
+  'faq':'/faq-page/',
+  'faq page':'/faq-page/',
+  'faq template':'/faq-page/',
+  'frequently asked questions':'/faq-page/',
+  'how to create a faq page':'/faq-page/',
+  'faq accordion':'/faq-page/',
   'chat widget':'/chatbot-builder/',
   'chatbot pricing':'/blog/ai-chatbot-for-small-business/',
   'clock out after lunch':'/clock-out-calculator/',
@@ -276,7 +282,7 @@ const topics={
   'time-and-dates':['discord-timestamp-generator','birthday-calculator','days-from-today','time-zone-converter','time-card-calculator','time-duration-calculator','time-to-decimal','timesheet-template','business-days-calculator','clock-out-calculator'],
   'pricing-and-costs':['markup-calculator','google-workspace-pricing','ebay-fee-calculator','project-budget-template','invoice-generator','contractor-estimate-template'],
   'pictures':['combine-images'],
-  'automation':['automation-roi-calculator','chatbot-builder','merge-excel-files']
+  'automation':['automation-roi-calculator','chatbot-builder','merge-excel-files','faq-page']
 };
 const directory=read('tools/index.html');
 const base='https://softwarejoe.com';

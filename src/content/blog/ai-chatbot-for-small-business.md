@@ -21,7 +21,7 @@ Those answers can differ. For example, [Tidio’s Lyro guide](https://help.tidio
 
 ## When a simple FAQ is enough
 
-Before you pay for a website chatbot, put your three most common answers where visitors already look. Then count the questions people still ask. If customers need help choosing the right service or leaving a useful message after hours, an assistant might earn its keep.
+Before you pay for a website chatbot, put your three most common answers where visitors already look. Start with my [free FAQ page template](/faq-page/). The bakery example separates a pickup request from a confirmed order. Change the answers, copy the HTML and count the questions people still ask.
 
 Try my [free chatbot builder](/chatbot-builder/). Choose “Is my bike ready?” in the bike shop example. The reply tells the customer which ticket number to have ready. To confirm a repair, a person still has to check the ticket. You can change the answers and use the widget on your website without a subscription.
 
@@ -87,7 +87,7 @@ For each answer, mark **correct**, **needs editing** or **should have gone to a 
 
 For example, try “Can you come Saturday?” followed by “Actually, Sunday.” If Sunday is outside the shop’s published hours, the system should explain that and offer a callback. Check whether the staff note still says Saturday.
 
-You can [try two sample conversations](/ai-assistant-setup/) or use my [five-call AI receptionist test](/blog/how-to-test-an-ai-receptionist/) if most inquiries come in by phone.
+You can [try four sample calls](/ai-assistant-setup/#call-demo) or use my [five-call AI receptionist test](/blog/how-to-test-an-ai-receptionist/) if most inquiries come in by phone.
 
 For a crew in the field, I’d test one more thing. Send a change through chat, then call about the same job. Does the dispatcher get one updated request or two separate jobs? Use the [contractor call routing worksheet](/blog/answering-service-for-contractors/) to decide who owns the callback.
 

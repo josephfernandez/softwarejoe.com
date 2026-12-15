@@ -1,0 +1,149 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import ToolTrail from '../components/ToolTrail.astro';
+import {samples,section,limits} from '../lib/faq.mjs';
+const title='FAQ Page Examples and Free HTML Template | Software Joe';
+const description='Try three FAQ page examples for a bakery, home service or photo studio. Edit the questions, switch between an accordion and a list, and save the HTML for free.';
+---
+<BaseLayout title={title} description={description} image="/og/faq-page.png">
+  <Nav/>
+  <main>
+    <ToolTrail title="FAQ page examples"/>
+    <h1>FAQ page examples</h1>
+    <p class="intro">Start with a sample. Change the answers and take a free FAQ page to your website.</p>
+    <noscript>Read the examples below. Enable JavaScript to edit and download a copy.</noscript>
+    <section id="workbench" aria-label="FAQ page template">
+      <div class="controls" hidden>
+        <div class="choices" role="group" aria-label="Choose a sample">
+          {samples.map((s,i)=><button type="button" data-sample={s.id} aria-pressed={i===0?'true':'false'}>{s.label}</button>)}
+        </div>
+        <label class="restore">Open saved HTML<input type="file" accept=".html,text/html" id="restore"/></label>
+      </div>
+      <p id="load-note" role="status"></p>
+      <div class="stage">
+        <div class="bar" hidden>
+          <label>Layout
+            <select id="layout"><option value="accordion">Accordion</option><option value="list">Open list</option></select>
+          </label>
+          <button type="button" id="change" class="solid" aria-controls="editor" aria-expanded="false">Edit this FAQ</button>
+        </div>
+        <div id="examples">
+          {samples.map(sample=><div data-view={sample.id} set:html={section(sample)}/>)}
+        </div>
+        <form id="editor" autocomplete="off" hidden>
+          <p class="note">Use public information only. Replace the sample policies and contact details. Edits stay in this tab until you reload.</p>
+          <label>Business or page name<input id="name" maxlength={limits.title} required/></label>
+          <div id="rows"></div>
+          <div class="tools">
+            <button type="button" id="add">+ Add a question</button>
+            <button type="button" id="undo" hidden>Undo removal</button>
+          </div>
+          <label>How to reach you (optional)<textarea id="contact" rows="2" maxlength={limits.contact}></textarea></label>
+          <button type="submit" class="solid">Preview FAQ</button>
+        </form>
+        <p id="problem" role="alert"></p>
+      </div>
+      <div class="actions" hidden>
+        <button id="save" class="solid" type="button">Download HTML ↓</button>
+        <button id="copy" type="button">Copy HTML section</button>
+      </div>
+      <p role="status" id="feedback"></p>
+      <label id="fallback" hidden>Copy this HTML into your page<textarea readonly rows="5"></textarea></label>
+      <p class="note" id="tip" hidden>Download the page to edit it again later. No sign-up or subscription.</p>
+    </section>
+    <article>
+      <h2>What belongs on an FAQ page?</h2>
+      <p>An FAQ page answers the questions customers ask most often. I’d start with a question that changes what someone does next. For the bakery, “When can I pick up my order?” needs a day, a time and a place.</p>
+      <p>Here’s the test I use. Could two people read your answer and show up at different times? “Friday afternoon” leaves room for that. “Friday from 3 to 6 pm at the front counter” settles it.</p>
+      <h2>How to create an FAQ page</h2>
+      <ol>
+        <li>Pick an example and choose <strong>Edit this FAQ</strong>. Replace the sample answers with your policies. Move the most common question to the top.</li>
+        <li>Try <strong>Accordion</strong> for longer answers. Use <strong>Open list</strong> when customers need to compare details at a glance.</li>
+        <li>Copy the HTML section into a custom HTML block, then preview it on a phone. Or download the full page and publish the file on your site. Both versions work without scripts.</li>
+      </ol>
+      <details>
+        <summary>Can I change the answers later?</summary>
+        <p>Choose <strong>Open saved HTML</strong> and select the original file you downloaded here. Make your changes and replace the published copy. The editor can reopen its own unmodified downloads. Keep one on your device.</p>
+      </details>
+      <details>
+        <summary>Should I use a chatbot instead?</summary>
+        <p>For pickup hours, an FAQ is enough. For a short conversation, <a href="/chatbot-builder/?example=bakery">try the bakery chatbot</a>. If the answer depends on a specific order, tell people how to reach someone who can check. Before paying for chat, <a href="/blog/ai-chatbot-for-small-business/#chatbot-cost">compare two chatbot quotes</a>.</p>
+      </details>
+    </article>
+  </main>
+  <Footer/>
+</BaseLayout>
+<script>
+  import '../lib/faq-ui.mjs';
+</script>
+<style>
+  main{max-width:806px;padding:15px 20px 65px;margin:auto}
+  [hidden]{display:none!important}
+  h1{font-size:clamp(2rem,6vw,3.6rem);line-height:1.04;letter-spacing:-.055em;margin:20px 0 12px}
+  .intro{font-size:1.13rem;color:var(--text-muted);max-width:610px}
+  #workbench{margin:25px 0 42px;scroll-margin-top:94px}
+  .controls,.choices,.bar,.actions,.tools{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+  .controls,.bar{justify-content:space-between}
+  .bar{scroll-margin-top:92px}
+  #editor :global(label){display:block;font-weight:650}
+  .controls,.bar,.tools{margin-bottom:13px}
+  .choices{gap:4px}
+  button,select,.restore,summary{font:inherit;font-weight:700;font-size:.97rem;cursor:pointer;color:var(--accent);min-height:44px}
+  button,.restore{border:0;background:none;padding:9px 3px}
+  button:disabled{opacity:.45;cursor:default}
+  button:not(:disabled):hover,.restore:hover,a{text-decoration:underline;text-underline-offset:4px}
+  .choices button,.solid{padding-inline:15px;border-radius:30px}
+  .choices [aria-pressed=true]{background:var(--text);color:#fff}
+  .restore{position:relative;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px;overflow:hidden}
+  .restore input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+  .restore:focus-within{outline:3px solid #1253b2;outline-offset:3px}
+  .stage{background:#dfeee5;border:1px solid #c6ddcf;border-radius:26px;padding:clamp(12px,3vw,22px)}
+  .bar label{display:flex;align-items:center;gap:10px;font-weight:600}
+  select{border:1px solid #97b7aa;border-radius:12px;padding:6px 10px;background:white;color:var(--text)}
+  .solid{background:var(--accent);color:white}
+  .solid:hover{background:var(--accent-hover)}
+  .actions{margin:16px 0 8px}
+  .actions .solid{padding-inline:21px}
+  #examples>div+div{margin-top:12px}
+  #examples :global(summary){color:var(--text)}
+  #examples :global(summary::marker){color:var(--accent)}
+  #examples :global(h2){font-family:inherit}
+  #editor{background:white;border-radius:18px;padding:clamp(14px,3vw,25px)}
+  #editor label,#fallback{display:block;font-weight:650}
+  #editor input,textarea,#editor :global(input),#editor :global(textarea){width:100%;display:block;margin:5px 0 15px;color:var(--text);font:400 1rem/1.45 'DM Sans',sans-serif;border:1px solid #91a99d;background:white;border-radius:10px;padding:10px 12px;resize:vertical}
+  #editor :global(fieldset){border:0;border-top:1px solid var(--border);padding:12px 0 0;margin:18px 0 0;min-width:0}
+  #editor :global(legend){color:var(--accent);font-weight:750;padding-right:10px}
+  #editor :global(.row-actions){display:flex;gap:18px;flex-wrap:wrap}
+  #editor :global(.row-actions button){font:650 .95rem 'DM Sans',sans-serif;color:var(--accent);border:none;background:none;min-height:44px;cursor:pointer}
+  #editor :global(.row-actions button:disabled){color:#707a77;cursor:default}
+  #editor :global([aria-invalid=true]){border-color:#962f12}
+  .note{font-size:.95rem;color:var(--text-muted)}
+  form .note{margin:0 0 14px}
+  #problem,#editor :global(.field-error){color:#8c270d;font-weight:650}
+  #editor :global(.field-error){margin:-6px 0 12px;font-size:.92rem}
+  #problem:not(:empty),#load-note:not(:empty),#feedback:not(:empty){margin:12px 0}
+  article{line-height:1.65}
+  article h2{font-size:1.52rem;letter-spacing:-.03em;line-height:1.2;margin:30px 0 12px}
+  article p,article li{margin-bottom:12px}
+  article ol{padding-left:20px}
+  article details{border-top:1px solid var(--border)}
+  article summary{padding:13px 0}
+  @media(max-width:530px){
+    main{padding-inline:14px}
+    .choices{width:100%;justify-content:space-between}
+    .choices button{font-size:.89rem;padding-inline:clamp(4px,calc(9vw - 24px),9px)}
+    .controls{gap:0}
+    .restore{font-size:.89rem}
+    .bar label{font-size:0;gap:0}
+    .bar{gap:5px}
+    select,.solid,#copy{font-size:.91rem}
+    select{padding:5px}
+    .actions{gap:6px 12px}
+    .actions .solid{padding-inline:13px}
+    .intro{font-size:1rem}
+    .choices{justify-content:flex-start;gap:2px}
+    #workbench{margin-top:13px}
+  }
+</style>

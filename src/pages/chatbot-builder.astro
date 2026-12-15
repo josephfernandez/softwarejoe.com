@@ -68,7 +68,7 @@ const description='Try three chatbot examples, edit the replies and add a button
       </ol>
       <p>The widget includes no analytics, account, subscription or links back to me. It displays your contact instructions. It can’t send messages or schedule appointments. To change the answers later, replace the file or embed.</p>
       <h2>When would you need AI?</h2>
-      <p>For three common questions, I’d start with these buttons or a short FAQ. If visitors describe a problem in their own words, I’d test whether a model can recognize what they mean and when to ask a person. Try <a href="/blog/how-does-ai-work/#how-can-a-chatbot-invent-a-delivery-date">a delivery date the model made up</a>.</p>
+      <p>For three common questions, I’d start with these buttons or a <a href="/faq-page/">free FAQ page</a> that shows every answer at once. If visitors describe a problem in their own words, I’d test whether a model can recognize what they mean and when to ask a person. Try <a href="/blog/how-does-ai-work/#how-can-a-chatbot-invent-a-delivery-date">a delivery date the model made up</a>.</p>
       <p>To compare paid options, use the <a href="/blog/ai-chatbot-for-small-business/">small business chatbot cost calculator</a>. If your answers depend on live orders, <a href="/ai-consulting-for-small-business/#website-chat">see how I test a website assistant</a>.</p>
     </section>
   </main>
@@ -78,7 +78,7 @@ const description='Try three chatbot examples, edit the replies and add a button
   import {page,embed,examples} from '../lib/chatbot-builder.mjs';
   const pick=document.querySelector<HTMLSelectElement>('#starter')!;
   const form=document.querySelector<HTMLFormElement>('#edit')!;
-  const frame=document.querySelector<HTMLIFrameElement>('#preview')!;
+  let frame=document.querySelector<HTMLIFrameElement>('#preview')!;
   const fields=Array.from(form.querySelectorAll<HTMLInputElement|HTMLTextAreaElement>('[required]'));
   const drafts=examples.map(e=>[e.name,e.intro,...e.pairs.flat(),e.contact]);
   const manual=document.querySelector<HTMLElement>('#manual')!;
@@ -129,7 +129,12 @@ const description='Try three chatbot examples, edit the replies and add a button
     current.pairs.forEach(([q],i)=>document.getElementById('label'+i)!.textContent=q);
     const valid=validate();
     const paint=()=>{
-      frame.srcdoc=valid?page(current):'<p style="font:16px system-ui;padding:24px">Complete each field and use distinct questions to see the preview.</p>';
+      // A pending srcdoc navigation can finish after a later selection in WebKit.
+      // Give each revision a separate frame with the same sandbox and title.
+      const next=frame.cloneNode(false) as HTMLIFrameElement;
+      next.srcdoc=valid?page(current):'<p style="font:16px system-ui;padding:24px">Complete each field and use distinct questions to see the preview.</p>';
+      frame.replaceWith(next);
+      frame=next;
     };
     if(immediate)paint();
     else timer=window.setTimeout(paint,160);
