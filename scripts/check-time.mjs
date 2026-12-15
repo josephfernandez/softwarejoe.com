@@ -74,6 +74,32 @@ for(const input of ['','0:01\n0:60','7:15:60','1:3','-5','+3','2.1','2:00\t','1:
 for(const input of ['1.5','1:02','1000000','-1','0x5','+2','3e2','5\t2']){
   assert(convertColumn(input,'minutes',2).error);
 }
+const audit=convertColumn('7:30\t7.30\r\n\t\r\n8:15\t8.25\r\n0:00:18\t.005\r\n','check',2);
+assert.deepEqual(audit.differences,[{row:1,time:'7:30',entered:'7.30',expected:'7.50'}]);
+assert.equal(audit.column,'7.50\n\n8.25\n0.01');
+assert.equal(audit.total,'15.76');
+assert.deepEqual(convertColumn('.01\n.01\n\n.01','decimal',2),
+  {column:'0:01\n0:01\n\n0:01',count:3,total:'0:02',separate:'0:03'});
+assert.equal(convertColumn('99999.999999\n'.repeat(500),'decimal',2).total,'50000000:00');
+assert.equal(convertColumn('7.30\n.025\n0','decimal',6).column,'7:18\n0:02\n0:00');
+assert.equal(convertColumn('8:20\t8.33','check',2).differences.length,0);
+assert.equal(convertColumn('8:20\t8.33','check',4).differences[0].expected,'8.3333');
+assert.equal(convertColumn('1:30\t1.5\n\n7:10\t7.10','check',2).differences[0].row,3);
+for(const value of ['-1','8:00','=1+1','7,5','2.0000001','1e2','1\t1','100000','']){
+  assert(convertColumn(value,'decimal',2).error);
+  assert(convertColumn('7:00\t'+value,'check',2).error);
+}
+for(const value of ['\t5','1:00','7:78\t7.78','7:00\t7.00\t','1:00\t1\n'.repeat(501)]){
+  assert(convertColumn(value,'check',2).error);
+}
+for(const places of [2,3,4,6]){
+  for(let start=0;start<1440;start+=360){
+    const times=Array.from({length:360},(_,i)=>clock(start+i));
+    const entries=convertColumn(times.join('\n'),'duration',places).column.split('\n');
+    assert.equal(convertColumn(entries.join('\n'),'decimal',places).column,times.join('\n'));
+    assert.deepEqual(convertColumn(times.map((time,i)=>time+'\t'+entries[i]).join('\n'),'check',places).differences,[]);
+  }
+}
 assert.throws(()=>convertColumn('7:00','duration',5));
 assert.throws(()=>convertColumn('0','hours',2));
 console.log('345,600 second and precision cases, column alignment, limits and invalid rows verified.');

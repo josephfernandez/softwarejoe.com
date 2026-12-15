@@ -10,7 +10,7 @@ import { rounding } from '../studies';
 import '../styles/hours.css';
 
 const title='Time to Decimal Calculator & Minutes Chart | Software Joe';
-const description='Convert minutes to decimal hours, repeat a duration or paste a column of times. Check rounding, copy your results or print the free minutes chart.';
+const description='Convert minutes to decimal hours or back to hours and minutes. Paste a list, compare two timesheet columns or print the free minutes chart.';
 const groups=[0,15,30,45];
 ---
 <BaseLayout title={title} description={description} image="/og/time-to-decimal.png">
@@ -20,9 +20,9 @@ const groups=[0,15,30,45];
     <header>
       <ToolTrail title="Time to decimal calculator" />
       <h1>Time to decimal calculator</h1>
-      <p>90 minutes is <strong>1.50 hours</strong>. Enter minutes alone, add hours and seconds or <a href="#chart">use the minutes chart</a>.</p>
+      <p>90 minutes is <strong>1.50 hours</strong>. Enter a time, <a href="#chart">look up a minute</a> or <a href="#check-times">check two timesheet columns</a>.</p>
     </header>
-    <div id="column"><noscript>Enable JavaScript to convert a column, or use the minutes table below.</noscript></div>
+    <div id="check-times"></div><div id="column"><noscript>Enable JavaScript to convert a column, or use the minutes table below.</noscript></div>
     <ToolLoading href="#chart">Use the minutes chart</ToolLoading>
     <div class="desk" id="convert" inert>
       <div class="switch" aria-label="Conversion direction" role="group">
@@ -49,11 +49,13 @@ const groups=[0,15,30,45];
               <select id="format">
                 <option value="duration">Time (H:MM or H:MM:SS)</option>
                 <option value="minutes">Whole minutes</option>
+                <option value="decimal">Decimal hours to time</option>
+                <option value="check">Check two columns</option>
               </select>
             </label>
             <div class="columns">
               <label><span id="source-label">Durations</span><textarea id="list" rows="5" spellcheck="false" wrap="off" aria-describedby="usage">{'8:01\n8:01\n8:01\n8:01\n8:01'}</textarea></label>
-              <label>Decimal hours<textarea id="output" rows="5" readonly wrap="off"></textarea></label>
+              <label><span id="destination-label">Decimal hours</span><textarea id="output" rows="5" readonly wrap="off"></textarea></label>
             </div>
           </div>
           <p id="usage"></p>
@@ -63,6 +65,12 @@ const groups=[0,15,30,45];
           <strong id="amount">—</strong>
           <div id="detail">Enter a time to see the calculation.</div>
         </div>
+      </div>
+      <div id="mismatches" hidden tabindex="0" role="region" aria-label="Rows to review">
+        <table aria-label="Rows where the decimal hours differ">
+          <thead><tr>{['Row','Time','Entered','Expected'].map(name=><th scope="col">{name}</th>)}</tr></thead>
+          <tbody></tbody>
+        </table>
       </div>
       <div class="actions">
         <label id="precision">Decimal places
@@ -108,6 +116,10 @@ const groups=[0,15,30,45];
       <h2>How to convert a column of minutes to decimal hours</h2>
       <p>Choose <a href="#column">Add a list</a> and select <strong>Whole minutes</strong>. Paste a column from Excel or Google Sheets. For 15, 20 and 45 minutes you’ll get 0.25, 0.33 and 0.75 hours at two decimal places. Copy the column into an empty column beside the original. Blank rows keep their place.</p>
       <p>For durations like 8:20:30, choose Time. That’s 8 + 20 ÷ 60 + 30 ÷ 3,600, or <strong>8.3417 hours</strong> at four decimal places. The total uses the original times. Your entries stay in this tab.</p>
+      <h2>How do I check decimal hours on a timesheet?</h2>
+      <p>Seven hours and 30 minutes is <strong>7.50 hours</strong>. If a spreadsheet says 7.30, that’s 7 hours and 18 minutes. The difference is 12 minutes.</p>
+      <p><a href="#check-times">Check two columns</a> by copying the duration and decimal hours together, without headings. Paste over the example. The checker compares each pair at your chosen precision and shows the rows that differ. Copy the expected hours into a fresh column to review them beside the originals.</p>
+      <p>Only have the decimals? Choose “Decimal hours to time” under Add a list. The converter multiplies by 60 and rounds to the nearest minute. For example, 0.75 × 60 gives 45 minutes. It also adds the decimals before rounding so you can compare totals.</p>
       <h2>How many hours is 20 minutes a day?</h2>
       <p>Over three days that’s one hour. If you round each day to 0.33 hours before adding, you get 0.99 hours. At $90 an hour, that’s 90 cents less. To charge the full $90, <a href="/invoice-generator/#hourly" data-cta="decimal_invoice">make an invoice from the original minutes</a>.</p>
       <p>For 249 days, multiply 20 × 249 to get 4,980 minutes. Divide by 60 for <strong>83 hours</strong>. Adding 0.33 hours per day gives only 82.17 hours. <button type="button" id="try-days" hidden>Try 20 minutes for 249 days</button></p>
@@ -131,8 +143,7 @@ const groups=[0,15,30,45];
         <a download href="/time-rounding.py.txt" data-cta="time_rounding_code">Python code</a>
         <a href="/research/#rounding">Cite this experiment</a>
       </div>
-      <h2>What does 7.30 mean on a time card?</h2>
-      <p>As a decimal, 7.30 hours means 7 hours and 18 minutes. For 7 hours and 30 minutes, enter 7:30 or 7.50 decimal hours. Keep the colon when adding a list of durations.</p>
+      <h2>Which tool should I use for clock times?</h2>
       <p>Have two clock times? <a href="/time-duration-calculator/">Calculate the time between them</a>. Have a start time and a goal? <a href="/clock-out-calculator/">Find your clock-out time with lunch</a>. Already finished? <a href="/time-card-calculator/">Calculate a weekly time card with breaks</a>. For job pricing, enter the resulting hours in the <a href="/contractor-estimate-template/">contractor estimate template</a>.</p>
       <p>For a spreadsheet that shows both formats together, use the <a href="/timesheet-template/">weekly or biweekly Excel timesheet</a>. It totals minutes before displaying decimal hours.</p>
     </section>
@@ -195,8 +206,11 @@ const groups=[0,15,30,45];
   const output=byId('output') as HTMLTextAreaElement;
   const format=byId('format') as HTMLSelectElement;
   const column=byId('copy-column') as HTMLButtonElement;
-  const examples=new Map([['duration',list.value],['minutes','15\n20\n45']]);
+  const examples=new Map([['duration',list.value],['minutes','15\n20\n45'],
+    ['decimal','7.30\n7.50\n0.75'],['check','7:30\t7.30\n8:15\t8.25\n0:45\t0.75']]);
   const drafts=new Map(examples);
+  const mismatches=byId('mismatches');
+  const differences=mismatches.querySelector('tbody')!;
   const actions=new Set<string>();
   function track(event:string){
     if(actions.has(event))return;
@@ -217,8 +231,14 @@ const groups=[0,15,30,45];
     column.disabled=true;
     copy.textContent=mode===2?'Copy total':'Copy result';
     copy.classList.toggle('primary',mode!==2);
-    byId('precision').hidden=mode===1;
-    byId('source-label').textContent=format.value==='minutes'?'Minutes':'Durations';
+    const checking=mode===2 && format.value==='check';
+    const reverse=mode===2 && format.value==='decimal';
+    byId('precision').hidden=mode===1||reverse;
+    byId('source-label').textContent=checking?'Time and decimal hours':reverse?'Decimal hours':format.value==='minutes'?'Minutes':'Durations';
+    byId('destination-label').textContent=reverse?'Hours and minutes':checking?'Expected hours':'Decimal hours';
+    column.textContent=checking?'Copy expected hours':'Copy column';
+    differences.replaceChildren();
+    mismatches.hidden=true;
     const label=byId('label'), amount=byId('amount'), detail=byId('detail');
     byId('feedback').textContent='';
     label.textContent=mode===1?'Hours and minutes':'Decimal hours';
@@ -253,7 +273,8 @@ const groups=[0,15,30,45];
       }else detail.textContent='Enter up to five whole digits and six decimal places.';
     }else{
       const converted=convertColumn(list.value,format.value,places);
-      label.textContent='Total decimal hours';
+      label.textContent=checking?'Rows to review':reverse?'Total hours and minutes':'Total decimal hours';
+      if(checking)byId('usage').textContent='Paste up to 500 rows from a spreadsheet, time first and decimal hours second. Skip headings.';
       output.value=converted.column??'';
       output.scrollTop=list.scrollTop;
       list.setAttribute('aria-invalid',String(Boolean(converted.error&&list.value.trim())));
@@ -261,10 +282,25 @@ const groups=[0,15,30,45];
       else{
         result=converted.total;
         column.disabled=false;
-        detail.textContent=converted.elapsed+' total. Rounding each row first gives '+converted.separate+' hours.';
+        if(checking){
+          const issues=converted.differences!;
+          amount.textContent=issues.length+' of '+converted.count;
+          detail.textContent=(issues.length?'Compare the rows below. ':'All rows match. ')+'Both columns are rounded to '+places+' decimal places. Time totals '+converted.elapsed+' ('+result+' hours).';
+          const rows=document.createDocumentFragment();
+          for(const issue of issues){
+            const row=document.createElement('tr');
+            rows.append(row);
+            for(const cell of [issue.row,issue.time,issue.entered,issue.expected])row.insertCell().textContent=String(cell);
+          }
+          differences.append(rows);
+          mismatches.hidden=!issues.length;
+          copy.textContent='Copy total hours';
+        }else if(reverse){
+          detail.textContent='Rounded to the nearest minute. Rounding each row first gives '+converted.separate+'.';
+        }else detail.textContent=converted.elapsed+' total. Rounding each row first gives '+converted.separate+' hours.';
       }
     }
-    amount.textContent=result||'—';
+    if(!checking||!result)amount.textContent=result||'—';
     copy.disabled=!result;
   }
   tabs.forEach((tab,i)=>tab.addEventListener('click',()=>{
@@ -282,7 +318,11 @@ const groups=[0,15,30,45];
   desk.addEventListener('input',e=>{
     render();
     if(result && mode===0 && !repeated.hidden && Number(count.value)>1)track('decimal_repeated');
-    if(result && e.target===list && list.value!==examples.get(format.value))track('decimal_column_used');
+    if(result && e.target===list && list.value!==examples.get(format.value)){
+      track('decimal_column_used');
+      if(format.value==='check')track('decimal_pairs_checked');
+      if(format.value==='decimal')track('decimal_column_reversed');
+    }
     if(result && e.target===byId('places'))track('decimal_precision_used');
     if(!used&&result){
       used=true;
@@ -317,13 +357,17 @@ const groups=[0,15,30,45];
     render();
   });
   function openColumn(){
-    if(location.hash!=='#column')return;
+    if(location.hash!=='#column'&&location.hash!=='#check-times')return;
+    if(location.hash==='#check-times'){
+      format.value='check';
+      list.value=drafts.get('check')!;
+    }
     tabs[2].click();
     desk.scrollIntoView({block:'start'});
   }
-  document.querySelector<HTMLAnchorElement>('a[href="#column"]')!.addEventListener('click',()=>{
-    if(location.hash==='#column')openColumn();
-  });
+  for(const link of document.querySelectorAll<HTMLAnchorElement>('a[href="#column"],a[href="#check-times"]')){
+    link.addEventListener('click',()=>{if(location.hash===link.hash)openColumn()});
+  }
   window.addEventListener('hashchange',openColumn);
   function loadReview(){
     (byId('whole') as HTMLInputElement).value='';
@@ -354,12 +398,20 @@ const groups=[0,15,30,45];
   .inputs,.result{min-width:0}
   .pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .pair input{padding-inline:8px}
-  #column,#convert{scroll-margin-top:88px}
+  #mismatches{max-height:17rem;overflow:auto;margin-bottom:18px;font-size:clamp(.8rem,3.4vw,1rem)}
+  #mismatches table{overflow:visible;table-layout:fixed;overflow-wrap:anywhere}
+  #mismatches th{padding-inline:2px;position:sticky;top:0;background:#123b32}
+  #mismatches th:first-child{width:15%}
+  #mismatches :global(td){padding:7px 2px;text-align:center;line-height:1.4}
+  #mismatches :global(tr:nth-child(even)){background:#f4f8f5}
+  #mismatches :global(td:last-child){font-weight:750;color:var(--accent)}
+  #check-times,#column,#convert{scroll-margin-top:88px}
   #precision{display:flex;align-items:center;gap:8px;margin-right:auto}
   #places{width:auto;margin:0}
   .columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
   .columns label{display:flex;flex-direction:column;justify-content:end}
-  .columns textarea{resize:none;padding:8px;line-height:1.6;overflow:auto}
+  .columns label{min-width:0}
+  .columns textarea{tab-size:7;resize:none;padding:8px;line-height:1.6;overflow:auto}
   #output{background:#edf7ee}
   #list[aria-invalid=true]{border-color:#ad3618}
   @media(max-width:450px){#precision{width:100%}.columns{gap:6px}.columns label{font-size:.86rem}.columns textarea{padding:6px}}
