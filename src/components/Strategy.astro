@@ -1,0 +1,181 @@
+---
+import {compare,mins,samples} from '../lib/strategy.mjs';
+const initial=compare(samples);
+---
+<details id="ai-strategy">
+  <summary>AI strategy consulting · Which task should I try first?</summary>
+  <p>I start by asking what a simpler change could do. In this fictional repair shop, an automatic reminder saves more time than asking AI to write one. A technician still spends six minutes on job notes with a template. That’s the task I’d test.</p>
+  <div class="planner" hidden>
+    <p>Change the shop’s estimates or try your own three tasks. Use short labels without customer details. Your entries stay in this tab.</p>
+    <p class="hint">Include reading, checking and correcting each AI draft. If there’s no simpler option, enter today’s time for the simpler change.</p>
+    <a class="jump" href="#strategy-outcome">See my plan ↓</a>
+    <div id="candidates">
+      {samples.map((row,i)=><fieldset>
+        <legend>Task {i+1}</legend>
+        <div class="inputs">
+          <label>Task name<input data-field="name" autocomplete="off" type="text" maxlength="35" value={row.name}/></label>
+          <label>Cases per week<input data-field="volume" inputmode="numeric" type="text" autocomplete="off" value={row.volume}/></label>
+          <label>Today (min)<input data-field="now" inputmode="decimal" type="text" autocomplete="off" value={row.now}/></label>
+          <label>Simpler (min)<input data-field="simple" inputmode="decimal" type="text" autocomplete="off" value={row.simple}/></label>
+          <label>AI + review (min)<input data-field="ai" inputmode="decimal" type="text" autocomplete="off" value={row.ai}/></label>
+        </div>
+        <label class="review"><input data-field="review" type="checkbox" checked={row.review}/> Someone can check every draft before it’s used</label>
+        <p id={`task-error-${i}`} class="error" hidden></p>
+        <p class="verdict">{initial.rows[i].reason}</p>
+      </fieldset>)}
+    </div>
+    <button id="strategy-reset" type="button">Restore shop example</button>
+  </div>
+  <div id="strategy-outcome" tabindex="-1" role="status" aria-atomic="true">
+    <p class="error" id="strategy-error" hidden></p>
+    <div id="strategy-result">
+      <strong>{initial.title}</strong>
+      <p>{initial.message}</p>
+      <p>{initial.fix}</p>
+    </div>
+  </div>
+  <p id="strategy-math">For {initial.rows[1].count} jobs a week, moving from six minutes with a template to three with a checked draft saves {mins(initial.rows[1].gain)}. Quote changes could save more, but nobody can check them yet.</p>
+  <p class="hint">This compares staff time. Check quality, permissions, setup and fees separately. Start with fictional requests and stop if the draft makes a promise you didn’t approve.</p>
+  <div class="links">
+    <a id="strategy-download" href="/ai-strategy-template.docx" download>Download the shop plan (Word)</a>
+    <a href="/blog/ai-readiness-assessment/" data-cta="consult_strategy_check">Check readiness for one task →</a>
+  </div>
+  <p role="status" id="strategy-status"></p>
+</details>
+<script>
+  import {compare,samples,mins,strategyPlan} from '../lib/strategy.mjs';
+  const byId=(id:string)=>document.getElementById(id)!;
+  const section=byId('ai-strategy') as HTMLDetailsElement;
+  const groups=Array.from(section.querySelectorAll('fieldset'));
+  const controls=groups.map(group=>Array.from(group.querySelectorAll('input')));
+  const result=byId('strategy-result');
+  const download=byId('strategy-download') as HTMLAnchorElement;
+  const status=byId('strategy-status');
+  const error=byId('strategy-error');
+  const sent=new Set<string>();
+  function event(name:string){
+    if(sent.has(name))return;
+    sent.add(name);
+    window.gtag?.('event','consult_strategy_'+name);
+  }
+  let current:ReturnType<typeof compare>|undefined;
+  function refresh(){
+    current=undefined;
+    groups.forEach(group=>{
+      group.querySelector<HTMLElement>('.error')!.hidden=true;
+      const invalid=group.querySelector('[aria-invalid]');
+      invalid?.removeAttribute('aria-invalid');
+      invalid?.removeAttribute('aria-describedby');
+    });
+    status.replaceChildren();
+    const data=controls.map(fields=>Object.fromEntries(fields.map(input=>[input.dataset.field!,input.type==='checkbox'?input.checked:input.value])));
+    const sample=data.every((row,i)=>Object.entries(samples[i]).every(([k,v])=>String(v)===String(row[k])));
+    byId('strategy-math').hidden=!sample;
+    try{
+      const plan=compare(data);
+      groups.forEach((group,i)=>{
+        const row=plan.rows[i];
+        const label=row.gain>0?mins(row.gain)+' a week beyond the faster non-AI option':
+          row.simpleGain>0?mins(row.simpleGain)+' a week saved without AI':'No extra time saved with AI';
+        group.querySelector('.verdict')!.textContent=row.reason+' · '+label;
+      });
+      result.querySelector('strong')!.textContent=plan.title;
+      const [message,fix]=result.querySelectorAll('p');
+      message.textContent=plan.message;
+      fix.textContent=plan.fix;
+      result.hidden=download.hidden=false;
+      error.hidden=true;
+      download.textContent=sample?'Download the shop plan (Word)':'Download my plan (Word)';
+      current=plan;
+    }catch(err){
+      const {index,field,message}=err as Error & {index:number,field:string};
+      const input=controls[index]?.find(el=>el.dataset.field===field);
+      if(input){
+        const hint=byId('task-error-'+index);
+        hint.textContent=message;
+        hint.hidden=false;
+        input.setAttribute('aria-invalid','true');
+        input.setAttribute('aria-describedby',hint.id);
+      }
+      error.textContent=input?'Task '+(index+1)+' · '+message:message;
+      error.hidden=false;
+      groups.forEach(group=>group.querySelector('.verdict')!.textContent='');
+      result.hidden=download.hidden=true;
+    }
+  }
+  section.addEventListener('input',()=>{refresh();if(current)event('edited')});
+  section.addEventListener('toggle',()=>{if(section.open)event('opened')});
+  byId('strategy-reset').onclick=()=>{
+    controls.flat().forEach(input=>{input.value=input.defaultValue;input.checked=input.defaultChecked});
+    refresh();
+  };
+  download.onclick=async e=>{
+    e.preventDefault();
+    const plan=current;
+    if(!plan)return;
+    try{
+      const {wordDocument}=await import('../lib/word-document.mjs');
+      if(plan!==current)return;
+      const bytes=wordDocument(strategyPlan(plan));
+      const link=document.createElement('a');
+      link.download='ai-strategy-plan.docx';
+      link.href=URL.createObjectURL(new Blob([new Uint8Array(bytes)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+      event('word');
+    }catch{
+      if(plan!==current)return;
+      const a=document.createElement('a');
+      a.href=download.href;
+      a.download='ai-strategy-template.docx';
+      a.textContent='Get the shop example instead.';
+      status.replaceChildren('Couldn’t prepare your file. ',a);
+    }
+  };
+  document.querySelector<HTMLAnchorElement>('a[href="#ai-strategy"]')?.addEventListener('click',()=>{section.open=true});
+  function reveal(){
+    if(location.hash==='#ai-strategy'){
+      section.open=true;
+      section.scrollIntoView({block:'start'});
+    }
+  }
+  refresh();
+  section.querySelector<HTMLElement>('.planner')!.hidden=false;
+  reveal();
+  window.addEventListener('hashchange',reveal);
+  window.addEventListener('pageshow',refresh);
+</script>
+<style>
+  #ai-strategy{margin:14px 0 18px;border-block:1px solid #b7cfc3;scroll-margin-top:90px}
+  #ai-strategy [hidden]{display:none!important}
+  summary{color:var(--accent);font-size:1.07rem;font-weight:700;line-height:1.35;cursor:pointer;padding:15px 0}
+  p{font-size:1.03rem;line-height:1.5;margin:0 0 14px}
+  .hint{font-size:.96rem;color:var(--text-muted)}
+  fieldset{min-width:0;background:white;border:1px solid var(--border);border-radius:14px;padding:12px 16px;margin:0 0 12px}
+  legend{padding:0 6px;font-weight:700}
+  .inputs{display:grid;grid-template-columns:1.7fr 1.1fr .9fr 1fr 1.2fr;gap:10px;align-items:end}
+  label{font-size:.91rem;font-weight:650;line-height:1.25;min-width:0}
+  input[type=text]{display:block;width:100%;min-width:0;margin-top:6px;min-height:44px;border:1px solid #88a69a;border-radius:9px;padding:7px;color:var(--text);font:500 1rem 'DM Sans',sans-serif}
+  .review{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;margin-top:6px}
+  input[type=checkbox]{width:19px;height:19px;flex:none;accent-color:var(--accent)}
+  .verdict{color:#15553f;line-height:1.35;font-size:.95rem;margin:4px 0}
+  .jump{margin:-10px 0 6px}
+  #strategy-outcome{scroll-margin-top:100px}
+  input[aria-invalid=true]{border-color:#9b321a}
+  #strategy-result{background:#103c32;color:white;padding:18px 20px;border-radius:14px;overflow-wrap:anywhere;margin:8px 0 16px}
+  #strategy-result strong{color:#ffde89;font-size:1.22rem;line-height:1.25}
+  #strategy-result p{color:white;margin:6px 0 0}
+  .links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:14px}
+  button,a{display:inline-flex;align-items:center;min-height:44px;font:700 1rem 'DM Sans',sans-serif;border:0;background:none;color:var(--accent);text-decoration:underline;text-underline-offset:4px;padding:0;cursor:pointer}
+  #strategy-download{border-radius:24px;background:var(--accent);color:white;padding:10px 17px;text-decoration:none}
+  #strategy-status:empty{display:none}
+  .error{font-weight:650;color:#9b321a}
+  :focus-visible{outline:3px solid #c75514;outline-offset:3px}
+  @media(max-width:750px){
+    .inputs{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 7px}
+    .inputs label{grid-column:span 2}
+    .inputs label:first-child{grid-column:span 4}
+    fieldset{padding:10px}
+    .review{margin-block:10px}
+  }
+</style>

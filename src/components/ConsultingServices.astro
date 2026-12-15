@@ -58,7 +58,10 @@ const jobs = [...categories.ai.jobs, {
       </details>
     })}
   </div>
-  <a class="plan" href="/blog/ai-readiness-assessment/" data-cta="consult_readiness">Help me pick a task →</a>
+  <div class="plan">
+    <a href="#ai-strategy" data-cta="consult_compare">Compare tasks</a>
+    <a href="/blog/ai-readiness-assessment/" data-cta="consult_readiness">Check readiness</a>
+  </div>
 </section>
 
 <script>
@@ -124,7 +127,7 @@ const jobs = [...categories.ai.jobs, {
   strong{color:var(--text)}
   .next{display:flex;flex-direction:column;align-items:flex-start;padding-bottom:12px}
   a{display:inline-flex;align-items:center;min-height:44px;line-height:1.4;font-weight:650;text-underline-offset:4px}
-  .plan{margin-top:8px}
+  .plan{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:8px}
   .next a,.plan{text-wrap:pretty}
   details[open] summary{margin-bottom:8px}
   :focus-visible{outline:3px solid #20599b;outline-offset:1px;border-radius:4px}

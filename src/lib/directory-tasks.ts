@@ -31,6 +31,7 @@ const groups:Record<string,[string, Record<string,string>]> = {
     '/visual-memory-test/#five-seconds':'Try the five-second challenge from the Short.'
   }],
   automation:['Order tracking and AI tests',{
+    '/ai-consulting-for-small-business/#ai-strategy':'Compare three tasks with simpler fixes and save an editable plan.',
     '/blog/custom-software-for-startups/#order-tracker':'Try repeat pickups in a spreadsheet before paying for an app.',
     '/ai-prompt-generator/#shelves':'Try the same customer request twice and compare replies.',
     '/blog/ai-chatbot-for-small-business/#chatbot-test':'Check how a bot handles a handoff before you launch.',
