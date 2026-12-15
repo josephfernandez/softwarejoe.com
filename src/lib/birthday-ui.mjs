@@ -1,0 +1,122 @@
+import {birthday} from './birthday.mjs';
+import {drawCard} from './birthday-card.mjs';
+import {deviceDate,allDayFile} from './date-offset.mjs';
+
+const el=id=>document.getElementById('b-'+id);
+const write=(id,v)=>{el(id).textContent=v};
+const show=(id,visible)=>{el(id).hidden=!visible};
+const value=id=>el(id).value;
+const fmt=(date,style)=>new Date(date+'T00:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',...style});
+const full=date=>fmt(date,{month:'long',day:'numeric',year:'numeric'});
+const weekday=date=>fmt(date,{weekday:'long'});
+const amount=(n,unit)=>n.toLocaleString('en-US')+' '+unit+(n===1?'':'s');
+let result, custom=false, example=false, today=deviceDate();
+const sent=new Set();
+function track(event){
+  if(sent.has(event))return;
+  sent.add(event);
+  window.gtag?.('event','birthday_'+event);
+}
+function render(){
+  const month=value('month'), date=value('day'),year=value('year').trim();
+  const asOf=custom?value('asof'):today;
+  const leap=month==='2'&&date==='29';
+  document.getElementById('february').hidden=!leap;
+  show('reference',custom);
+  el('custom').setAttribute('aria-expanded',String(custom));
+  write('custom',custom?'Return to today':'Use another date');
+  const r=birthday({month,date,year,asOf,march:leap&&value('rule')==='mar'});
+  const ok=!r.error;
+  result=ok?r:null;
+  show('error',!ok&&!!month&&!!date);
+  write('error',r.error||'');
+  show('welcome',!ok);
+  for(const id of ['answer','actions','card'])show(id,ok);
+  show('age',!!r.age);
+  show('ten',!!r.age&&r.milestone!==10000);
+  show('milestone-save',!!r.age);
+  write('message','');
+  if(!ok){
+    el('card').open=false;
+    el('picture').getContext('2d').clearRect(0,0,1200,520);
+    return;
+  }
+  write('count',r.until===0?(custom?'Birthday!':'Happy birthday!'):amount(r.until,'day')+' to go');
+  write('date',weekday(r.next)+', '+full(r.next));
+  write('from',(example?'Example · ':'')+'As of '+full(asOf));
+  if(r.age){
+    const {years,months,days}=r.age;
+    write('alive',amount(r.alive,'day')+' old');
+    write('exact',[amount(years,'year'),amount(months,'month'),amount(days,'day')].join(', '));
+    write('milestone',amount(r.milestone,'day')+' old');
+    const remaining=r.milestone-r.alive;
+    write('when',full(r.milestoneDate)+' · '+(remaining?amount(remaining,'day')+' away':'On this date'));
+    write('ten','10,000 days old on '+full(r.tenThousand)+'.');
+  }
+  drawCard(el('picture'),{weekday:weekday(r.next),full:full(r.next)});
+  el('picture').setAttribute('aria-label','My birthday, '+weekday(r.next)+', '+full(r.next));
+}
+function reference(on){
+  custom=on;
+  if(!on)el('asof').value=today=deviceDate();
+  example=false;
+  render();
+}
+function clear(){
+  for(const id of ['month','day','year'])el(id).value='';
+  el('rule').value='feb';
+  reference(false);
+  for(const id of ['count','date','from','alive','exact','milestone','when','ten'])write(id,'');
+  el('picture').setAttribute('aria-label','Birthday card preview');
+}
+function save(blob,name){
+  if(!blob){write('message','Couldn’t make this file. Please try again.');return}
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(blob);
+  link.download=name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+}
+function calendar(milestone){
+  if(!result)return;
+  const date=milestone?result.milestoneDate:result.next;
+  const label=milestone?result.milestone+' days old':'Birthday';
+  const key=milestone?'milestone-'+result.milestone:'birthday';
+  const file=allDayFile(date,key+'-'+date,label,'Saved from SoftwareJoe.com',new Date());
+  save(new Blob([file],{type:'text/calendar;charset=utf-8'}),milestone?'milestone.ics':'birthday.ics');
+  track(milestone?'milestone_save':'calendar_save');
+}
+for(const id of ['month','day','year','rule','asof']){
+  el(id).oninput=()=>{example=false;render()};
+  el(id).onchange=()=>{if(result)track('used')};
+}
+el('custom').onclick=()=>reference(!custom);
+el('save').onclick=()=>calendar(false);
+el('milestone-save').onclick=()=>calendar(true);
+el('clear').onclick=()=>{clear();el('month').focus()};
+el('download').onclick=()=>el('picture').toBlob(blob=>{
+  save(blob,'birthday-card.png');
+  if(blob)track('card_save');
+});
+el('example').onclick=()=>{
+  clear();
+  el('month').value='1';el('day').value='1';el('year').value='2000';
+  el('asof').value='2027-05-19';
+  custom=example=true;
+  render();
+  el('age').scrollIntoView({block:'center'});
+  track('example');
+};
+function refresh(){
+  if(!custom&&today!==deviceDate())reference(false);
+}
+document.addEventListener('visibilitychange',refresh);
+window.addEventListener('pageshow',refresh);
+setInterval(refresh,30000);
+clear();
+drawCard(el('welcome'));
+document.fonts.ready.then(()=>{drawCard(el('welcome'));if(result)render()});
+document.getElementById('birthday').hidden=false;
+show('example',true);

@@ -111,6 +111,11 @@ const cases={
   'how many business days in a year':'/blog/how-many-business-days-in-a-year/',
   'prd template':'/blog/prd-template/',
   'product requirements document':'/blog/prd-template/',
+  'how many days until my birthday':'/birthday-calculator/',
+  'how many days old am i':'/birthday-calculator/',
+  'how many days have i been alive':'/birthday-calculator/',
+  'age calculator':'/birthday-calculator/',
+  'birthday calculator':'/birthday-calculator/',
   '10 business days from today':'/days-from-today/',
   '30 days from today':'/days-from-today/',
   '90 days from today':'/days-from-today/',
@@ -233,7 +238,7 @@ assert.equal(searchDirectory(index,'Work out the profit on a job after a discoun
 // A user can reach each standalone tool through the same topic that its
 // visible links and structured data point back to. Validate the rendered HTML.
 const topics={
-  'time-and-dates':['days-from-today','time-zone-converter','time-card-calculator','time-duration-calculator','time-to-decimal','timesheet-template','business-days-calculator','clock-out-calculator'],
+  'time-and-dates':['birthday-calculator','days-from-today','time-zone-converter','time-card-calculator','time-duration-calculator','time-to-decimal','timesheet-template','business-days-calculator','clock-out-calculator'],
   'pricing-and-costs':['markup-calculator','google-workspace-pricing','ebay-fee-calculator','project-budget-template','invoice-generator','contractor-estimate-template'],
   'pictures':['combine-images'],
   'automation':['automation-roi-calculator','chatbot-builder','merge-excel-files']
