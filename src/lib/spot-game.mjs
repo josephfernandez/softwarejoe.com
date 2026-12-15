@@ -32,6 +32,8 @@ function intro(){
  el('today').textContent=round?'Daily · '+round.label:'Daily puzzle';
  el('today').setAttribute('aria-pressed',String(!!round));
  el('result-share').hidden=!solved();
+ const desk=document.querySelector('.desk-round');
+ desk.textContent=solved()?'Caught Bill? Try three rounds on Joe’s desk →':'What did Bill steal from Joe’s desk? →';
 }
 const msg=s=>el('response').textContent=s;
 const events=new Set();
@@ -206,6 +208,7 @@ function showMap(){
 }
 if(contexts.every(Boolean)){
  enter();
+ document.querySelector('.desk-round').addEventListener('click',()=>track('desk_open'));
  window.addEventListener('hashchange',enter);
  if(new URLSearchParams(location.search).get('via')==='card')track('card_open');
  if(location.protocol!=='file:'&&HTMLCanvasElement.prototype.toBlob){

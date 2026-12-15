@@ -51,6 +51,7 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
       <details><summary>Check the five answers</summary><ul>{answers.map(s=><li>{s[4]}</li>)}</ul></details>
     </noscript>
     <div class="more">
+      <a class="desk-round" href="/explore/#desk" data-cta="spot_desk">What did Bill steal from Joe’s desk? →</a>
       <details id="printables">
         <summary>Print the puzzles or save a picture</summary>
         <div id="current-picture" hidden>
@@ -83,7 +84,7 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
           <p id="total"></p>
           <ol id="answers"></ol>
         </div>
-        <p>Try <a href="/explore/#desk">the mystery on Joe’s desk</a> to see how moving a camera just six pixels can fool the same technique. You can also <a href="/combine-images/">check your own pictures for differences</a>.</p>
+        <p>Move the camera by six pixels and even a stationary object can light up. <a href="/combine-images/">Check your own pictures for differences</a>.</p>
       </details>
       <h2>How does the daily puzzle work?</h2>
       <p>Bill changes five things at the harbor, <a href="#space-round">in space</a> or <a href="#donut-shop">at the donut shop</a>. <a href="#daily" id="daily-link">Today’s puzzle</a> follows your device’s date. Everyone on the same date gets the same five changes. There are 378 combinations and no time limit.</p>
@@ -107,6 +108,7 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
   .chooser select{min-width:0}
   #today[aria-pressed=true],#result-share{background:#ffda77;color:#173e34;border-color:#e3bf62}
   #copy-result{font:inherit;width:100%;resize:vertical;padding:10px}
+  .desk-round{display:block;padding:12px 0 16px}
   .more h2{font-size:1.27rem;letter-spacing:-.035em;line-height:1.2;margin:22px 0 8px}
   h1{font-size:clamp(2rem,4vw,3.25rem);line-height:1.06;letter-spacing:-.055em;margin:8px 0}
   .spot a,summary{color:var(--accent);font-weight:700;text-underline-offset:4px}
