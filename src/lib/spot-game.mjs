@@ -17,6 +17,9 @@ function track(action){
  events.add(action);
  window.gtag?.('event','spot_'+action);
 }
+for(const link of document.querySelectorAll('#printables a[download]')){
+ link.addEventListener('click',()=>track(link.id==='booklet'?'pdf':'picture'));
+}
 function position(node,[x,y,r],pad=0){
  node.style.left=x/720*100+'%';
  node.style.top=y/480*100+'%';

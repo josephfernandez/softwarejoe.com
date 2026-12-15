@@ -3,10 +3,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import {scenes,puzzle} from '../lib/spot-scenes.mjs';
+import {cards} from '../lib/spot-cards.mjs';
 const first=puzzle(1);
 const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
 ---
-<BaseLayout title="Spot the Difference Game | Find 5 Changes with Bill" description="Find five differences in each pair of pictures. Play three illustrated scenes, get hints, share a puzzle and see which pixels changed. Free, no timer or login." image="/og/spot-the-difference.png">
+<BaseLayout title="Spot the Difference Game | Play or Print 3 Puzzles" description="Find five differences in each pair of pictures. Play free with hints, save a picture or print all three puzzles with an answer key. No timer or login." image="/og/spot-the-difference.png">
   <Nav/>
   <main class="spot">
     <header>
@@ -48,6 +49,20 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
       <details><summary>Check the five answers</summary><ul>{answers.map(s=><li>{s[4]}</li>)}</ul></details>
     </noscript>
     <div class="more">
+      <details id="printables">
+        <summary>Print the puzzles or save a picture</summary>
+        <p><a id="booklet" href="/spot/spot-the-difference.pdf" download>Download three printable puzzles (PDF)</a></p>
+        <p>Print pages 1–3 in landscape. The answer key is on page 4. Scan the code on a sheet to play that round with hints.</p>
+        <p>Sending a challenge to a friend? Save one of these spot the difference pictures. Each one has five changes and no spoilers.</p>
+        <div class="cards">
+          {cards.map(({src,alt},i)=>
+            <a href={src} download>
+              <img src={src} alt={alt} width="1080" height="1620" loading="lazy"/>
+              {scenes[i].name} (PNG)
+            </a>
+          )}
+        </div>
+      </details>
       <details id="words" hidden>
         <summary>Play with text or a keyboard</summary>
         <p>Compare each pair of descriptions. Choose the object if its details changed. You can also tab through the first picture and press Enter to mark a spot.</p>
@@ -112,6 +127,14 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
   summary{cursor:pointer;padding:15px 0;font-size:1.12rem;letter-spacing:-.018em}
   .more p{margin:0 0 14px}
   .more>p{margin-top:18px}
+  .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-bottom:24px}
+  .cards img{border-radius:10px;border:1px solid #b6cdc3;margin-bottom:9px}
+  .cards a{font-size:1rem;line-height:1.5}
+  @media(max-width:540px){
+    .cards{grid-template-columns:1fr;gap:12px}
+    .cards a{display:flex;align-items:center;gap:16px}
+    .cards img{width:64px;margin-bottom:0}
+  }
   #pixels{max-width:480px;border-radius:14px}
   ol,ul{margin:14px 0 20px 23px}
   #pairs{display:grid;gap:6px;margin-bottom:18px}

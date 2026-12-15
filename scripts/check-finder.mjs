@@ -21,6 +21,8 @@ for (const [url,kind,title,tags] of index) {
 const cases={
   'spot the difference':'/spot-the-difference/',
   'spot the difference games':'/spot-the-difference/',
+  'spot the difference printable':'/spot-the-difference/',
+  'spot the difference pictures':'/spot-the-difference/',
   'joe and bill':'/spot-the-difference/',
   'bill robot puzzle':'/spot-the-difference/',
   'missing donut':'/explore/#desk',

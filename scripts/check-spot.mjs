@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {cards} from '../src/lib/spot-cards.mjs';
 import {scenes,puzzle,count} from '../src/lib/spot-scenes.mjs';
 assert.equal(scenes.length,3);
 const vanity=JSON.parse(readFileSync('vercel.json','utf8')).redirects.find(r=>r.source==='/:bill([bB][iI][lL][lL])');
@@ -23,6 +24,14 @@ for(let id=1;id<=count;id++){
 assert.equal(seen.size,count);
 for(const bad of [0,-1,2.4,379,NaN,Infinity])assert.equal(puzzle(bad).id,1);
 const html=readFileSync('dist/spot-the-difference/index.html','utf8');
+assert.equal(cards.length,scenes.length);
+for(const [i,{src}] of cards.entries()){
+ assert.equal(puzzle(i+1).index,i);
+ assert(html.includes('href="'+src+'" download'));
+}
+assert(html.includes('href="/spot/spot-the-difference.pdf" download'));
+assert.equal(readFileSync('dist/spot/spot-the-difference.pdf').subarray(0,5).toString(),'%PDF-');
+assert.match(readFileSync('dist/sitemap-0.xml','utf8'),/\/spot-the-difference\/<\/loc><lastmod>/);
 for(const [i,s] of puzzle(1).spots.entries()){
  assert.equal(html.includes('>'+s[4]+'</li>'),!!(puzzle(1).mask&(1<<i)));
 }

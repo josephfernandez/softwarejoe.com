@@ -43,6 +43,6 @@ for(const [,url,block] of xml.matchAll(/<url><loc>([^<]+)<\/loc>(.*?)<\/url>/gs)
     }
   }
 }
-assert.equal(found.size,38);
+assert.equal(found.size,41);
 assert.equal(xml.match(/<image:loc>/g).length,found.size);
-console.log(found.size+' unique chart and form images verified across '+sitemapImages.size+' pages.');
+console.log(found.size+' unique chart, form and puzzle images verified across '+sitemapImages.size+' pages.');
