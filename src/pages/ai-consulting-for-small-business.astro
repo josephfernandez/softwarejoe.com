@@ -5,6 +5,7 @@ import { getCollection } from 'astro:content';
 import { newestFirst } from '../post-order';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import OrderReview from '../components/OrderReview.astro';
+import QuoteTest from '../components/QuoteTest.astro';
 import ConsultingServices from '../components/ConsultingServices.astro';
 import ConsultingCost from '../components/ConsultingCost.astro';
 import InvoicePilot from '../components/InvoicePilot.astro';
@@ -93,8 +94,9 @@ const faqs = [
       <div class="page">
         <h2>What you get from an AI assessment</h2>
         <p>I follow one job from the first request to final approval. You get my recommendation, a set of tests and a pilot plan that names the reviewer and the mistakes that would stop the trial.</p>
-        <p class="sample-link"><a href="#pilot-example" data-cta="consult_sample_report">Skip to the invoice test ↓</a></p>
+        <p class="sample-link"><a href="#quote-test">See 36 AI decisions ↓</a><a href="#pilot-example" data-cta="consult_sample_report">See the invoice test ↓</a></p>
         <OrderReview />
+        <QuoteTest />
         <InvoicePilot />
         <p>I can connect your existing tools or build a <a href="/custom-software-development/">custom review screen</a>. If a simple rule does the job, I also offer <a href="/workflow-automation-consulting/">workflow automation consulting</a>. <a href="/blog/workflow-automation/" data-cta="aiconsult_workflow">Test an approval that arrives twice.</a></p>
         <ConsultingCost />
@@ -147,6 +149,7 @@ const faqs = [
   .author small{display:block;color:var(--text-muted);font-weight:500;font-size:.9rem}
   .hero h1{font-size:clamp(2.22rem,5vw,3.22rem);margin:0 0 18px}
   .hero .subtitle{margin:0 0 14px;font-size:1.13rem}
+  .sample-link{display:flex;flex-wrap:wrap;gap:0 20px}
   .sample-link a{display:inline-flex;align-items:center;min-height:44px}
   .experience{font-size:.97rem;color:var(--text-muted)}
   .hero-cta{justify-content:flex-start;gap:14px;margin:24px 0 0}

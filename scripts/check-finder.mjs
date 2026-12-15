@@ -39,6 +39,8 @@ for(const [request,dest] of [
 assert.equal(nearbyPage([['/business-a/','','A'],['/business-b/','','B']],'businessc'),undefined);
 assert.equal(nearbyPage([['//other.site/time-card-calculator/','','Not local']],'timecardcalculator'),undefined);
 const cases={
+  'ai order change test':'/ai-consulting-for-small-business/#quote-test',
+  'qwen scorecard':'/ai-consulting-for-small-business/#quote-test',
   'merge excel files':'/merge-excel-files/',
   'compare two excel files':'/merge-excel-files/',
   'Combine these supplier lists without losing either version of a conflicting price.':'/merge-excel-files/',

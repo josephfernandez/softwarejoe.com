@@ -26,7 +26,7 @@ const examples = [
 <section id="assessment" aria-labelledby="review-title">
   <div class="caption">Sample AI assessment <span>Q-104</span></div>
   <h2 id="review-title">Would you trust this draft?</h2>
-  <p class="hint">Try three messages from a fictional installation job.</p>
+  <p class="hint">Try three made-up messages and drafts from an installation job.</p>
   <div class="choices" role="group" aria-label="Choose a message" hidden>
     {examples.map((item, i) => <button type="button" aria-pressed={i === 0}>{item.label}</button>)}
   </div>
@@ -34,7 +34,7 @@ const examples = [
     {examples.map(item => (
       <div class="sample">
         <p class="note">{item.message}</p>
-        <p class="draft"><b>Sample AI draft</b> {item.draft}</p>
+        <p class="draft"><b>Illustrative draft</b> {item.draft}</p>
         <div class="review">
           <h3>{item.decision}</h3>
           <p>{item.reason}</p>

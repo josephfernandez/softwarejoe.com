@@ -22,6 +22,7 @@ const pages = [
   ['/custom-software-development/#mvp-development', 'Service', 'MVP development services', 'founders developer hire pilot dispatch'],
   ['/workflow-automation-consulting/', 'Service', 'Automate a workflow', 'workflow automation consulting consultant services'],
   ['/ai-consulting-for-small-business/', 'Service', 'AI consulting for small businesses', 'consultant consultants implementation strategy assessment services small business entrepreneurs hire hiring compare interview questions worksheet word'],
+  ['/ai-consulting-for-small-business/#quote-test', 'Research', 'AI order change test', 'qwen qwen3 quote approved quantity shelves prompts paired requests order review test scorecard excel'],
   ['/ai-consulting-for-small-business/#quote-check', 'Tool', 'AI consulting cost calculator', 'compare ai consultant costs fees price pricing quote proposal support minimum commitment assessment audit setup months credit'],
   ['/ai-prompt-generator/', 'Tool', 'AI prompt generator', 'prompt builder generator maker writer chatgpt claude gemini free create write follow up'],
   ['/faq-page/', 'Tool', 'FAQ page examples', 'frequently asked questions accordion template free html editor builder website make how to create faq bakery home services photo studio download'],

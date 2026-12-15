@@ -3,7 +3,7 @@ title: "How to Use AI for Small Business"
 description: "Try 5 ways to use AI for business, from marketing to inventory. Copy prompts, change one fact and check both replies. Get a free team worksheet and email test."
 focusKeyword: "AI for small business"
 publishDate: 2026-06-20
-updatedDate: 2026-12-14
+updatedDate: 2026-12-15
 relatedHub: "/ai-consulting-for-small-business/"
 relatedHubLabel: "Explore AI consulting for small businesses"
 ---
@@ -137,7 +137,7 @@ If an existing assistant produces a reliable draft and a person can finish the j
 
 ## When to get help with AI implementation
 
-If corrections keep getting lost, try the [sample AI assessment](/ai-consulting-for-small-business/#assessment) with a changed order, a forwarded message and an unclear request. Decide which ones you’d let through before connecting an assistant to the order system.
+If corrections keep getting lost, try the [sample AI assessment](/ai-consulting-for-small-business/#assessment) with a changed order, a forwarded message and an unclear request. Then [see how an AI assistant handled 36 order requests](/ai-consulting-for-small-business/#quote-test). Try “Please make that three shelves” twice, once with two shelves on the quote and once with three. Only the first case needs a new price review.
 
 If you’re hiring someone, [compare two AI consultants with the same eight questions](/ai-consulting-for-small-business/#compare-consultants). Ask both to show you what happens when a customer sends the same correction twice. Before you approve setup, [check the minimum cost of each proposal](/ai-consulting-for-small-business/#quote-check).
 
