@@ -6,6 +6,7 @@ import { cards } from '../src/lib/spot-cards.mjs';
 export const sitemapImages = new Map([
   ['/spot-the-difference/', cards.map(card=>card.src)],
   ['/blog/workflow-automation/', ['/quote-approval-workflow.png']],
+  ['/blog/how-to-use-ai-in-your-business/', ['/small-business-ai-tasks.png']],
   ['/blog/ai-usage-statistics/', ['/ai-use-by-company-size.png','/ai-use-by-industry.png']],
   ['/blog/ai-adoption-business-tasks/', comparisons().map(row=>row.chart)],
   ['/time-zone-converter/', ['/pacific-eastern-india-time-chart.png','/working-hours-overlap-2027.png']],

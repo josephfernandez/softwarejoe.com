@@ -2,12 +2,19 @@
 import BusinessPrompts from './BusinessPrompts.astro';
 import EmailTrial from './EmailTrial.astro';
 import groups from '../ai-tasks.json';
+import {readFileSync} from 'node:fs';
+const rows = readFileSync('public/ai-tasks-by-team-size.csv','utf8').trim().split(/\r?\n/).slice(1).map(r=>r.split(','));
+const comparisons=[2,6,3,1,5,8,9,4,7,10].map(id=>{
+  const values=groups.map((_,index)=>rows.find(row=>row[2]==='ABCDE'[index] && row[3]==='10' && Number(row[4])===id)!);
+  return {label:values[0][5],numbers:values.map(row=>row[7]+'%')};
+});
 ---
 <p class="opening">Ask AI to draft a promotion or plan a supply order. Then change one fact and check the answer. Try these fictional examples in your AI tool.</p>
 <BusinessPrompts />
 <nav class="jump" aria-label="In this guide">
   <a href="#draft-review">Review a sample reply ↓</a>
   <a href="#ai-examples">Compare four AI tools ↓</a>
+  <a href="#ai-by-size" data-cta="ai_task_jump">See tasks by team size ↓</a>
 </nav>
 
 <EmailTrial />
@@ -34,8 +41,29 @@ import groups from '../ai-tasks.json';
     ))}
   </fieldset>
   <p class="foot">Five selected tasks. Companies could choose several. Each bar runs from 0% to 100%.</p>
-  <details>
-    <summary>Source, calculations and data download</summary>
+  <div class="slides">
+    <a class="poster" href="/small-business-ai-tasks.png" data-cta="ai_task_chart">
+      <img src="/small-business-ai-tasks.png" width="1280" height="720" loading="lazy" alt="Compare ten tasks across five team sizes. Writing or editing leads each group. Open the full chart." />
+    </a>
+    <div>
+      <strong>Take the charts to your team</strong>
+      <div class="files">
+        <a href="/small-business-ai-tasks.pptx" download data-cta="ai_task_slides">Edit in PowerPoint</a>
+        <a href="/small-business-ai-tasks.pdf" data-cta="ai_task_pdf">View PDF</a>
+      </div>
+    </div>
+  </div>
+  <details id="task-comparison">
+    <summary>Compare all 10 tasks and check sources</summary>
+    <p>Each column covers U.S. firms of that size reporting employee use of generative AI for work. A firm could report several tasks. Small differences may reflect sampling error.</p>
+    <table class="task-shares" role="table">
+      <caption>Share reporting each task, by number of employees</caption>
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Task</th>{groups.map(g=><th scope="col" role="columnheader">{g.size}</th>)}</tr></thead>
+      <tbody role="rowgroup">{comparisons.map(task=><tr role="row">
+        <th scope="row" role="rowheader">{task.label}</th>
+        {task.numbers.map(n=><td role="cell">{n}</td>)}
+      </tr>)}</tbody>
+    </table>
     <p>I compared the five U.S. employer size groups from 1 to 99 employees in the <a href="https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx">Census Bureau’s Business Trends and Outlook Survey AI supplement (Excel)</a>. The survey ran from November 17, 2025 to February 8, 2026.</p>
     <p>Question 9 covers all firms in the group. Question 10 covers only firms reporting generative AI use for work. I subtracted customer support from writing and editing within each group using the published percentages. Labels are shortened. These estimates describe adoption. They don’t tell us whether the work got faster or more accurate.</p>
     <a href="/ai-tasks-by-team-size.csv" download data-cta="ai_task_data">Download all 10 tasks, adoption rates and standard errors (CSV)</a>
@@ -48,6 +76,7 @@ import groups from '../ai-tasks.json';
   .opening{font-size:1.12rem}
   .jump{display:flex;gap:8px 24px;flex-wrap:wrap;font-weight:700}
   .jump a,#ai-by-size a{text-underline-offset:4px}
+  #ai-by-size,#task-comparison,.task-shares{scroll-margin-top:88px}
   #ai-by-size{border:1px solid var(--border);background:white;border-radius:22px;padding:clamp(16px,3vw,30px);margin:22px auto;box-shadow:0 6px #e9e5d9}
   .source{font-size:.76rem;text-transform:uppercase;letter-spacing:.08em;font-weight:750;color:var(--accent)}
   #ai-by-size h2{font-size:clamp(1.36rem,3vw,1.75rem);margin:8px 0 18px}
@@ -67,6 +96,28 @@ import groups from '../ai-tasks.json';
   .track div{height:100%;border-radius:inherit;background:#418677}
   .metric:first-of-type .track div{background:#0b5d45}
   #ai-by-size .foot{font-size:.89rem;margin:0}
+  .slides{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:22px 0 0;font-size:1rem}
+  .slides .poster{flex:0 1 146px}
+  .poster img{display:block;width:100%;height:auto;border-radius:6px;border:1px solid var(--border);margin:0}
+  .slides>div{flex:1 1 260px}
+  .files{display:flex;gap:0 18px;flex-wrap:wrap}
+  .files a{display:inline-flex;align-items:center;min-height:44px;font-weight:650}
+  #ai-by-size .task-shares{width:100%;margin:14px 0;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.92rem}
+  .task-shares caption{text-align:left;font-weight:700;margin-bottom:8px}
+  #ai-by-size .task-shares :is(th,td){padding:9px 4px;text-align:right;border-bottom:1px solid var(--border);line-height:1.3}
+  #ai-by-size .task-shares th:first-child{text-align:left}
+  #ai-by-size .task-shares thead th{background:#e6f3ec}
+  .task-shares thead{position:sticky;top:74px}
+  @media(max-width:680px){
+    .slides .poster{flex-basis:100%}
+    #ai-by-size .task-shares{display:block;font-size:clamp(.75rem,3.45vw,.94rem)}
+    .task-shares caption,.task-shares thead,.task-shares tbody{display:block}
+    .task-shares thead{position:sticky;top:64px}
+    .task-shares tr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+    #ai-by-size .task-shares :is(th,td){text-align:center;padding:7px 0}
+    #ai-by-size .task-shares th:first-child{grid-column:1/-1;font-size:.92rem;border:0;padding:10px 0 2px}
+    #ai-by-size .task-shares thead th:first-child{position:absolute;clip-path:inset(50%)}
+  }
   details{border-top:1px solid var(--border);padding-top:14px;margin-top:14px;font-size:.94rem}
   summary{font-weight:700;color:var(--accent);cursor:pointer}
   details p{margin:10px 0}

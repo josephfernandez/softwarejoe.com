@@ -158,7 +158,7 @@ export const studies = [
     finding:'83.6%', sub:'Writing or editing among the smallest teams using generative AI',
     description:'Compare ten reported tasks across five employer size groups. Among firms with one to four employees reporting generative AI use, 83.6% reported writing or editing.',
     caveat:'The task shares cover only employers reporting employee use of generative AI. Firms could select several tasks.',
-    csv:'ai-tasks-by-team-size.csv', code:'ai-tasks-analysis.py.txt', period:'2025-11-17/2026-02-08'
+    fragment:'#ai-by-size',csv:'ai-tasks-by-team-size.csv', code:'ai-tasks-analysis.py.txt', period:'2025-11-17/2026-02-08'
   }
 ];
 export function dataRecord(study: typeof studies[number]) {

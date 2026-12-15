@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {sitemapImages} from './sitemap-images.mjs';
 import {parse} from 'parse5';
+import {unzipSync,strFromU8} from 'fflate';
 
 const sha256=data=>createHash('sha256').update(data).digest('hex');
 const previews=JSON.parse(readFileSync('src/form-previews.json','utf8'));
@@ -12,6 +13,20 @@ for(const [base,item] of Object.entries(previews)){
   assert.equal(png.readUInt32BE(20),item.height);
   assert.equal(sha256(png),item.png);
   assert.equal(sha256(readFileSync('dist/'+base+'.pdf')),item.pdf,'Refresh previews using scripts/render-form-previews.py');
+}
+// Check each PowerPoint chart against the same Census extract as the guide.
+const deck=unzipSync(readFileSync('dist/small-business-ai-tasks.pptx'));
+const estimates=readFileSync('dist/ai-tasks-by-team-size.csv','utf8').trim().split(/\r?\n/).slice(1).map(line=>line.split(','));
+assert.equal(estimates.length,55);
+for(const [index,group] of [...'ABCDE'].entries()){
+  const rows=estimates.filter(row=>row[2]===group);
+  const xml=strFromU8(deck['ppt/charts/chart'+(index+1)+'.xml']);
+  const values=xml.split('<c:val>')[1].split('</c:val>')[0];
+  const percentages=Array.from(values.matchAll(/<c:v>(.+?)<\/c:v>/g),m=>(100*Number(m[1])).toFixed(1));
+  const order=[10,7,4,9,8,5,1,3,6,2];
+  assert.deepEqual(percentages,order.map(id=>rows.find(row=>row[3]==='10'&&Number(row[4])===id)[7]));
+  const slide=strFromU8(deck['ppt/slides/slide'+(index+2)+'.xml']);
+  assert(slide.includes('>'+rows.find(row=>row[3]==='9')[7]+'%<'));
 }
 function* elements(node){
   if(node.tagName==='a'||node.tagName==='img')yield Object.fromEntries(node.attrs.map(a=>[a.name,a.value]));
@@ -43,6 +58,6 @@ for(const [,url,block] of xml.matchAll(/<url><loc>([^<]+)<\/loc>(.*?)<\/url>/gs)
     }
   }
 }
-assert.equal(found.size,42);
+assert.equal(found.size,43);
 assert.equal(xml.match(/<image:loc>/g).length,found.size);
 console.log(found.size+' unique chart, form and puzzle images verified across '+sitemapImages.size+' pages.');
