@@ -281,9 +281,14 @@ const cases={
   '30 days from today':'/days-from-today/',
   '90 days from today':'/days-from-today/',
   'days between dates':'/days-from-today/#between',
-  'how many days until':'/days-from-today/#between',
+  'how many days until':'/days-until-calculator/',
+  'days until calculator':'/days-until-calculator/',
+  'how many days until my birthday':'/birthday-calculator/',
+  'days until Christmas':'/days-until-calculator/',
+  'printable countdown tracker':'/days-until-calculator/',
+  'countdown widget':'/days-until-calculator/',
   'weeks between dates':'/days-from-today/#between',
-  'days since calculator':'/days-from-today/#between',
+  'days since calculator':'/days-until-calculator/',
   'custom software development ventura county':'/software-developer-ventura-county/',
   'software developer near me':'/software-developer-ventura-county/',
   'crew dispatch checklist':'/software-developer-ventura-county/#shop-example',
@@ -413,7 +418,7 @@ assert.equal(searchDirectory(index,'Work out the profit on a job after a discoun
 // A user can reach each standalone tool through the same topic that its
 // visible links and structured data point back to. Validate the rendered HTML.
 const topics={
-  'time-and-dates':['military-time-converter','discord-timestamp-generator','birthday-calculator','days-from-today','time-zone-converter','time-card-calculator','time-duration-calculator','time-to-decimal','timesheet-template','business-days-calculator','clock-out-calculator'],
+  'time-and-dates':['days-until-calculator','military-time-converter','discord-timestamp-generator','birthday-calculator','days-from-today','time-zone-converter','time-card-calculator','time-duration-calculator','time-to-decimal','timesheet-template','business-days-calculator','clock-out-calculator'],
   'pricing-and-costs':['markup-calculator','google-workspace-pricing','ebay-fee-calculator','project-budget-template','invoice-generator','contractor-estimate-template'],
   'pictures':['combine-images','visual-memory-test'],
   'automation':['automation-roi-calculator','chatbot-builder','merge-excel-files','faq-page','ai-prompt-generator']
