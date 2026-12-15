@@ -9,6 +9,22 @@ assert.equal(vanity.permanent,false);
 assert(JSON.parse(readFileSync('vercel.json','utf8')).redirects.some(r=>r.source===vanity.source+'/'&&r.destination===vanity.destination&&r.permanent===false));
 assert.equal(puzzle(3).name,'The donut shop');
 assert.equal(count,378);
+import {dailyRound,resume,resultText} from '../src/lib/spot-daily.mjs';
+const rounds=new Set();
+for(let day=1;day<=count;day++){
+ const first=dailyRound(new Date(2027,0,day,0,1)),last=dailyRound(new Date(2027,0,day,23,59));
+ assert.deepEqual(first,last);
+ assert(!rounds.has(first.id));rounds.add(first.id);
+ const game=puzzle(first.id);
+ const hits=game.spots.flatMap((_,i)=>game.mask&(1<<i)?[i]:[]);
+ const record={day:first.day,id:first.id,found:hits,assisted:true};
+ assert.deepEqual(resume(JSON.stringify(record),first),{found:hits,assisted:true});
+ const clear={found:[],assisted:false};
+ for(const bad of [null,'invalid','{}',JSON.stringify({...record,day:first.day-1}),JSON.stringify({...record,found:[hits[0],hits[0]]}),JSON.stringify({...record,found:[game.spots.findIndex((_,i)=>!(game.mask&(1<<i)))]})])assert.deepEqual(resume(bad,first),clear);
+ assert(resultText(game,false,first).includes('without hints'));
+ assert(resultText(game,true,null).includes('with help'));
+}
+assert.equal(rounds.size,count);
 const seen=new Set();
 for(let id=1;id<=count;id++){
  const {index,spots,mask}=puzzle(id);

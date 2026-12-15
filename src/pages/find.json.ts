@@ -6,6 +6,7 @@ const pages = [
   ['/merge-excel-files/', 'Tool', 'Merge Excel files', 'combine compare two excel spreadsheets sheets xlsx match ID stack rows duplicate conflicting price supplier lists without losing either version conflicts'],
   ['/combine-images/', 'Tool', 'Combine two images', 'image combiner side by side photos pictures put two stack vertically horizontal join merge png jpg before after photo maker pixel comparison compare images change checker difference diff'],
   ['/spot-the-difference/', 'Tool', 'Spot the difference game with Joe and Bill', 'find five differences between two pictures robot puzzle harbor scenes changes donut shop game play games printable puzzles pdf answers key'],
+  ['/spot-the-difference/#daily', 'Tool', 'Daily spot the difference puzzle', 'today daily picture challenge five hidden changes'],
   ['/explore/#desk', 'Tool', 'What did Bill steal from Joe’s desk?', 'compare two images find changed pixels donut desk picture difference challenge image comparison code robot video missing object youtube'],
   ['/custom-software-development/', 'Service', 'Build a custom app with Joe', 'custom software development services hire developer app project scope web application internal small business worth'],
   ['/custom-software-development/#what-is-custom-software', 'Guide', 'What is custom software?', 'example configure connect build customer portal integration manual revisions'],

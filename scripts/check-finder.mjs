@@ -27,6 +27,8 @@ const cases={
   'before and after photo':'/combine-images/',
   'combine images':'/combine-images/',
   'spot the difference':'/spot-the-difference/',
+  'daily spot the difference':'/spot-the-difference/#daily',
+  'daily picture puzzle':'/spot-the-difference/#daily',
   'spot the difference games':'/spot-the-difference/',
   'spot the difference printable':'/spot-the-difference/',
   'spot the difference pictures':'/spot-the-difference/',

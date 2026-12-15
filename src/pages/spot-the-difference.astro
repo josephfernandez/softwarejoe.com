@@ -7,26 +7,19 @@ import {cards} from '../lib/spot-cards.mjs';
 const first=puzzle(1);
 const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
 ---
-<BaseLayout title="Spot the Difference Game | Play or Print 3 Puzzles" description="Find five differences in each pair of pictures. Play free with hints, save a picture or print all three puzzles with an answer key. No timer or login." image="/og/spot-the-difference.png">
+<BaseLayout title="Spot the Difference Game | Daily Puzzle & Printables" description="Find five changes in Bill’s daily picture puzzle. Play free with hints, challenge a friend or print three scenes with answers. No timer or login." image="/og/spot-the-difference.png">
   <Nav/>
   <main class="spot">
-    <header>
-      <div>
-        <a href="/explore/">← Explore</a>
-        <h1>Spot the difference</h1>
-        <p>Bill changed five things. Tap them in either picture.</p>
-      </div>
-      <div class="chooser" hidden>
-        <label for="scene">Scene</label>
-        <select id="scene">{scenes.map(scene=><option>{scene.name}</option>)}</select>
-        <button id="shuffle" type="button">Shuffle</button>
-      </div>
+    <header id="daily">
+      <h1>Spot the difference</h1>
+      <p id="directions">Bill hid five changes. Tap either picture.</p>
     </header>
     <div id="controls" hidden>
       <div class="tools">
         <span id="points" aria-live="polite">0 of 5</span>
         <span id="dots" aria-hidden="true">{Array.from({length:5},()=> <i></i>)}</span>
         <button type="button" id="hint">Hint</button>
+        <button type="button" id="result-share" aria-label="Share result" hidden>Share</button>
         <button type="button" id="next">Next puzzle →</button>
       </div>
     </div>
@@ -39,10 +32,17 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
         </div>
       )}
     </div>
+    <div class="chooser" hidden>
+      <label for="scene">Scene</label>
+      <select id="scene">{scenes.map(scene=><option>{scene.name}</option>)}</select>
+      <button id="shuffle" type="button">Shuffle</button>
+      <button id="today" type="button">Daily puzzle</button>
+    </div>
     <div class="under" hidden>
       <p id="response" role="status" aria-atomic="true"></p>
       <button id="share" type="button">Copy puzzle link</button>
     </div>
+    <textarea id="copy-result" rows="4" hidden readonly aria-label="Select and copy your result"></textarea>
     <input id="copy-link" readonly hidden aria-label="Select and copy this puzzle link"/>
     <noscript>
       <p>Try the harbor puzzle by eye. Turn on JavaScript to mark your finds and play other rounds.</p>
@@ -79,7 +79,9 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
         </div>
         <p>Try <a href="/explore/#desk">the mystery on Joe’s desk</a> to see how moving a camera just six pixels can fool the same technique. You can also <a href="/combine-images/">check your own pictures for differences</a>.</p>
       </details>
-      <p>Play at your own pace. Each scene has nine possible changes. Shuffle to get a new set of five or send a friend the same puzzle. There’s no time limit.</p>
+      <h2>How does the daily puzzle work?</h2>
+      <p>Bill changes five things at the harbor, in space or at the donut shop. <a href="#daily" id="daily-link">Today’s puzzle</a> follows your device’s date. Everyone on the same date gets the same five changes. There are 378 combinations and no time limit.</p>
+      <p>The daily round saves your progress in this browser when storage is available. Share a result to let a friend play the same round, even tomorrow. Your marks and the answers stay off their screen.</p>
       <p><a href="https://www.youtube.com/watch?v=m_L4s0bJjEg">Watch Joe catch Bill on camera ↗</a></p>
     </div>
   </main>
@@ -91,16 +93,20 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
 <style>
   .spot{max-width:1200px;margin:auto;padding:23px clamp(12px,3vw,34px) 64px;line-height:1.45}
   .spot [hidden]{display:none!important}
-  header,.tools,.under,.chooser{display:flex;align-items:center;gap:12px}
-  header{justify-content:space-between;align-items:flex-end;flex-wrap:wrap}
+  .tools,.under,.chooser{display:flex;align-items:center;gap:12px}
+  #daily{scroll-margin-top:86px;text-align:center}
+  .chooser{margin-top:14px;justify-content:center;flex-wrap:wrap}
+  .chooser select{min-width:0}
+  #today[aria-pressed=true],#result-share{background:#ffda77;color:#173e34;border-color:#e3bf62}
+  #copy-result{font:inherit;width:100%;resize:vertical;padding:10px}
+  .more h2{font-size:1.27rem;letter-spacing:-.035em;line-height:1.2;margin:22px 0 8px}
   h1{font-size:clamp(2rem,4vw,3.25rem);line-height:1.06;letter-spacing:-.055em;margin:8px 0}
   .spot a,summary{color:var(--accent);font-weight:700;text-underline-offset:4px}
-  header a{text-decoration:none}
   .spot p{color:var(--text-muted);font-size:1.05rem}
   button,select,input{font:inherit;min-height:44px;border-radius:12px;border:1px solid #b6cdc3;color:#124638;background:white;padding:7px 14px;font-weight:700;cursor:pointer}
   button:hover{background:#e1f2e9}
   .chooser label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .tools{margin:20px 0 10px}
+  .tools{margin:12px 0 10px}
   #points{font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
   #dots{display:flex;gap:5px;margin-right:auto}
   #dots i{width:13px;height:13px;border-radius:100%;background:#e3e7df;border:1px solid #9fb7ae}
@@ -141,12 +147,16 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
   #pairs :global(button){text-align:left;font-size:1rem}
   #pairs :global(button[aria-pressed=true]){background:#d6f2df}
   @media(max-width:760px){
-    .spot{max-width:540px;padding-top:12px}
+    .spot{max-width:540px;padding-top:8px}
     .boards{grid-template-columns:1fr;gap:7px}
     .board{border-radius:12px}
-    header{gap:10px}
-    h1{margin:4px 0}
-    .chooser{width:100%;gap:8px}
+    h1{margin:0 0 3px;font-size:clamp(1.6rem,7.4vw,2rem)}
+    .boards{width:min(100%,max(279px,calc((100svh - 196px)*.75)));margin:auto}
+    .chooser{width:100%;gap:6px;margin-top:10px}
+    .chooser :is(button,select){font-size:.93rem;padding:6px 8px}
+    .chooser select{min-width:124px}
+    #daily p{font-size:.96rem}
+    .tools{max-width:500px}
     select{flex:1;min-width:0}
     .tools{margin:8px 0;gap:7px}
     .spot p,select,button{font-size:1rem}
@@ -157,5 +167,7 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
     #response{font-size:.96rem}
     .more{margin-top:10px}
   }
-  @media(max-width:370px){#dots i{display:none}.tools{gap:4px}}
+  @media(max-width:370px){#dots i{display:none}.tools{gap:4px}.chooser select{flex-basis:100%}.chooser button{flex:1}}
+  @media(max-width:760px) and (orientation:landscape){.spot{max-width:740px}.boards{width:100%;grid-template-columns:1fr 1fr}.tools{margin-inline:auto}}
+  @media(min-width:761px) and (max-height:760px){.spot{padding-top:12px}h1{font-size:2.2rem}}
 </style>

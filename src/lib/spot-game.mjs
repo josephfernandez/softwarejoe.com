@@ -1,3 +1,4 @@
+import {dailyRound,resume,resultText} from './spot-daily.mjs';
 import {puzzle,draw,count,scenes} from './spot-scenes.mjs';
 const words=[
  [['Sun with rays','Sun without rays'],['Cloud','Clear sky'],['Red','Yellow stripes'],['Points left','Points right'],['Solid door','Round window'],['Both eyes open','One eye closed'],['Three portholes','Two portholes'],['Empty','Shovel inside'],['No mustache','Mustache']],
@@ -9,7 +10,25 @@ const boards=Array.from(document.querySelectorAll('.board'));
 const pictures=boards.map(b=>b.querySelector('canvas'));
 const contexts=pictures.map(pic=>pic.getContext('2d'));
 const found=new Set();
-let game,clue,assisted;
+let game,clue,assisted,round,finishedWithHelp;
+const key='sj-spot-daily';
+function remember(){
+ if(!round||dailyRound().day!==round.day)return;
+ try{
+  localStorage.setItem(key,JSON.stringify({day:round.day,id:game.id,found:[...found],assisted:found.size===5?finishedWithHelp:assisted}));
+ }catch{}
+}
+function assist(){
+ if(!assisted&&found.size<5){assisted=true;remember()}
+}
+function intro(){
+ const solved=found.size===5;
+ el('directions').textContent=solved?(finishedWithHelp?'All five found with help!':'All five found without hints!'):
+  round?round.label+' · Find five changes.':'Bill hid five changes. Tap either picture.';
+ el('today').textContent=round?'Daily · '+round.label:'Daily puzzle';
+ el('today').setAttribute('aria-pressed',String(!!round));
+ el('result-share').hidden=!solved;
+}
 const msg=s=>el('response').textContent=s;
 const events=new Set();
 function track(action){
@@ -31,6 +50,7 @@ function update(){
  el('points').textContent=found.size+' of 5';
  Array.from(el('dots').children).forEach((dot,i)=>dot.classList.toggle('on',i<found.size));
  el('hint').hidden=done;
+ intro();
  for(const board of boards){
   const rings=board.querySelector('.rings');
   rings.replaceChildren();
@@ -50,16 +70,29 @@ function choose(i){
  found.add(i);
  if(i===clue)clue=null;
  track('found');
+ if(found.size===5)finishedWithHelp=assisted;
+ remember();
  update();
  const answer=game.spots[i][4];
  if(found.size===5){
   msg(answer+' All five found! Try the next puzzle.');
   track(assisted?'assisted':'solved');
+  if(round)track('daily_solved');
  }else msg(answer)
 }
-function load(id){
+function load(id,daily=null){
  game=puzzle(id);
  clue=null;assisted=false;found.clear();
+ round=daily;
+ if(round){
+  try{
+   const prior=resume(localStorage.getItem(key),round);
+   for(const i of prior.found)found.add(i);
+   assisted=prior.assisted;
+  }catch{}
+ }
+ finishedWithHelp=assisted;
+ el('copy-result').hidden=true;
  el('scene').selectedIndex=game.index;
  el('solution').hidden=true;
  el('inspect').open=false;
@@ -83,18 +116,41 @@ function load(id){
   const pair=document.createElement('button');
   const [a,b]=words[game.index][i];
   pair.textContent=spot[3]+' · '+a+' → '+(game.mask&(1<<i)?b:a);
-  pair.onclick=()=>{assisted=true;choose(i)};
+  pair.onclick=()=>{assist();choose(i)};
   el('pairs').append(pair);
  });
- msg('Puzzle '+game.id+' · '+game.name);
+ msg(round?(found.size===5?'Daily puzzle complete. Come back tomorrow.':round.label+' · '+game.name):'Puzzle '+game.id+' · '+game.name);
  update();
 }
 function go(id){
  load(id);
  const url=new URL(location.href);
+ url.hash='';
  url.searchParams.set('p',String(game.id));
  history.replaceState(null,'',url);
  track('another');
+ bringIntoView();
+}
+function bringIntoView(){
+ const y=el('daily').getBoundingClientRect().top;
+ if(y<document.querySelector('nav.nav').getBoundingClientRect().bottom)el('daily').scrollIntoView({block:'start',behavior:'instant'});
+}
+function openDaily(){
+ const today=dailyRound();
+ if(round?.day!==today.day)load(today.id,today);
+ const url=new URL(location.href);
+ url.searchParams.delete('p');
+ url.hash='daily';
+ history.replaceState(history.state,'',url);
+ bringIntoView();
+ track('daily');
+}
+function enter(){
+ if(location.hash==='#daily'){
+  const today=dailyRound();
+  load(today.id,today);
+  track('daily');
+ }else load(fromURL());
 }
 function fromURL(){
  const value=new URLSearchParams(location.search).get('p');
@@ -125,10 +181,38 @@ function showMap(){
  });
  el('solution').hidden=false;
  el('reveal').hidden=true;
- assisted=true;track('map');
+ assist();track('map');
 }
 if(contexts.every(Boolean)){
- load(fromURL());
+ enter();
+ window.addEventListener('hashchange',enter);
+ el('today').onclick=openDaily;
+ el('daily-link').onclick=e=>{e.preventDefault();openDaily()};
+ el('result-share').onclick=async()=>{
+  if(found.size!==5)return;
+  const text=resultText(game,finishedWithHelp,round);
+  const url=location.origin+location.pathname+'?p='+game.id;
+  const original=game;
+  if(navigator.share){
+   try{
+    await navigator.share({title:'Spot the difference with Bill',text,url});
+    track('result_share');
+    return;
+   }catch(e){if(e.name==='AbortError'||original!==game)return}
+  }
+  const value=text+'\n'+url;
+  try{
+   await navigator.clipboard.writeText(value);
+   if(original===game)msg('Copied your result and puzzle link. No answers included.');
+   track('result_copy');
+  }catch{
+   if(original!==game)return;
+   const field=el('copy-result');
+   field.value=value;field.hidden=false;
+   field.focus();field.select();
+   msg('Select and copy your result below.');
+  }
+ };
  document.querySelectorAll('#controls,.under,.chooser,#words').forEach(n=>n.hidden=false);
  for(const pic of pictures)pic.onclick=e=>{
   const r=pic.getBoundingClientRect();
@@ -142,11 +226,11 @@ if(contexts.every(Boolean)){
   const remaining=game.spots.map((_,i)=>i).filter(i=>!found.has(i)&&(game.mask&(1<<i)));
   if(!remaining.length)return;
   clue=remaining[(remaining.indexOf(clue)+1)%remaining.length];
-  assisted=true;update();
+  assist();update();
   msg('Look closely at the '+game.spots[clue][3].toLowerCase()+'.');
   track('hint');
  };
- el('words').ontoggle=()=>{if(el('words').open)assisted=true};
+ el('words').ontoggle=()=>{if(el('words').open)assist()};
  el('reveal').onclick=showMap;
  el('share').onclick=async()=>{
   const link=location.origin+location.pathname+'?p='+game.id;
