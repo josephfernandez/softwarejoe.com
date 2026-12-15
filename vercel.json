@@ -80,6 +80,7 @@
       "destination": "https://softwarejoe.com/:path*",
       "permanent": true
     },
+    {"source":"/:bill([bB][iI][lL][lL])","destination":"/spot-the-difference/?p=3&utm_source=youtube&utm_medium=video&utm_campaign=bill_spoken","permanent":false},
     {"source":"/index.html","destination":"/","permanent":true},
     {"source":"/:page(about|ai-assistant-setup|ai-consulting-for-small-business|api-integration-services|automation-quiz|automation-roi-calculator|blog|business-days-calculator|chatbot-builder|clock-out-calculator|contractor-estimate-template|custom-software-development|customer-portal-development|data-entry-automation|days-from-today|ebay-fee-calculator|explore|final-grade-calculator|google-workspace-annual-vs-flexible|google-workspace-pricing){/index.html}?","destination":"/:page/","permanent":true},
     {"source":"/:page(invoice-automation|invoice-generator|learn|markup-calculator|project-budget-template|python-quiz|quote-automation|research|software-developer-ventura-county|spot-the-difference|sql-join-visualizer|sql-practice|time-card-calculator|time-duration-calculator|time-to-decimal|time-zone-converter|timesheet-template|tools|workflow-automation-consulting){/index.html}?","destination":"/:page/","permanent":true},

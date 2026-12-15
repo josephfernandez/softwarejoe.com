@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {scenes,puzzle,count} from '../src/lib/spot-scenes.mjs';
 assert.equal(scenes.length,3);
+const vanity=JSON.parse(readFileSync('vercel.json','utf8')).redirects.find(r=>r.source==='/:bill([bB][iI][lL][lL])');
+assert.equal(vanity.destination,'/spot-the-difference/?p=3&utm_source=youtube&utm_medium=video&utm_campaign=bill_spoken');
+assert.equal(vanity.permanent,false);
+assert.equal(puzzle(3).name,'The donut shop');
 assert.equal(count,378);
 const seen=new Set();
 for(let id=1;id<=count;id++){
