@@ -8,7 +8,7 @@ import { formats } from '../lib/clock-format.mjs';
 import { dateScript } from '../lib/date-script.mjs';
 import '../styles/hours.css';
 const title = 'Military Time Converter & Printable 24-Hour Chart | Software Joe';
-const description = 'Convert military time to regular time or paste a shift schedule. Pick any minute to save a chart with clock faces, or download the hourly PDF.';
+const description = 'Check military time now, convert a shift schedule to AM and PM or total overnight hours. Print a 24-hour chart with clock faces or save the hourly PDF.';
 const calculator = await dateScript('clock-format-ui.mjs');
 ---
 <BaseLayout title={title} description={description} image="/og/military-time-converter.png">
@@ -27,9 +27,9 @@ const calculator = await dateScript('clock-format-ui.mjs');
         <textarea id="times" rows="2" spellcheck="false" autocomplete="off" placeholder="1730, 17:30 or 5:30 PM" aria-describedby="hint times-error">1730</textarea>
         <p id="hint">Use one time or shift per line. Paste up to 100 lines.</p>
         <div class="examples">
-          <button data-clock-example="now">Now</button>
+          <button data-clock-example="now" title="Use the current time on this device">Now <span id="local-now"></span></button>
           <button data-clock-example="night">1730–0200</button>
-          <button data-clock-example="list">Try 3 shifts</button>
+          <button data-clock-example="list">3 shifts</button>
         </div>
       </div>
       <div class="output">
@@ -43,11 +43,14 @@ const calculator = await dateScript('clock-format-ui.mjs');
             <small class="note"></small>
           </div>
         </template>
+        <p id="shift-sum" role="status" hidden></p>
         <p id="rule" hidden>Earlier ends roll into tomorrow. Equal times give zero. Totals assume 24-hour days. No breaks are deducted.</p>
         <div class="copy">
           <button id="copy-times" class="primary">Copy result</button>
+          <button id="copy-card" hidden>Copy for time card</button>
           <span id="copy-status" role="status"></span>
         </div>
+        <p id="card-next" hidden><a href="/time-card-calculator/#paste" target="_blank" rel="noopener">Open time card ↗</a> and paste one shift per day. Choose the first day, then check breaks and overlaps.</p>
         <textarea id="manual-copy" aria-label="Converted times for manual copying" readonly hidden></textarea>
       </div>
     </section>
@@ -94,9 +97,12 @@ const calculator = await dateScript('clock-format-ui.mjs');
       <p>For hours 01 through 11, keep the hour and use AM. The two exceptions are 00 and 12. For example, 0015 is 12:15 AM and 1215 is 12:15 PM.</p>
       <h2>What’s 8 PM in military time?</h2>
       <p><strong>8 PM is 2000.</strong> Add 12 to the hour for 1 PM through 11 PM. Keep the minutes, even when they’re both zeros. For 8 AM, put a zero in front instead and write 0800.</p>
+      <h2>What time is it in military time right now?</h2>
+      <p>Look for <strong>Now</strong> in the converter. The four digits beside it show your device’s local time. Select it to see the AM or PM equivalent. The button updates each minute. Your entry stays put. With JavaScript off, use the chart to look up your local hour.</p>
       <h2>How long is a 1730–0200 shift?</h2>
       <p>From 5:30 PM to midnight is 6 hours 30 minutes. Add two hours after midnight for <strong>8 hours 30 minutes</strong>. For an overnight shift ending at midnight, both 1730–0000 and 1730–2400 give 6 hours 30 minutes.</p>
-      <p>Paste the two columns from a spreadsheet or type one range per line. Include AM or PM on each 12-hour reading. Your entries stay in your browser. Copying gives you tab-separated results.</p>
+      <p>Paste two columns from a spreadsheet or type one range per line. Include AM or PM on each 12-hour reading. The total adds shift lengths before breaks, even if shifts overlap.</p>
+      <p>For <strong>Copy for time card</strong>, enter up to 14 days with one shift per day. Leave a blank line for each day off. Each shift must be longer than zero and shorter than 24 hours.</p>
       <p>Did the clocks change during the shift? <a href="/time-duration-calculator/">Check elapsed hours using the actual dates and time zones</a>. To subtract lunch or total a week, use the <a href="/time-card-calculator/">time card calculator</a>.</p>
     </section>
   </main>
@@ -124,6 +130,11 @@ const calculator = await dateScript('clock-format-ui.mjs');
   .regular{font-size:clamp(1.55rem,3.2vw,2rem);color:#ffda78}
   .reading b{font-size:1.12rem}
   .copy{margin:14px 0 0}
+  #local-now{font-variant-numeric:tabular-nums}
+  #shift-sum{margin:13px 0 6px;font-weight:700;line-height:1.35}
+  #copy-card{background:transparent;border:0;padding:6px 4px;color:var(--accent);text-decoration:underline;text-underline-offset:4px;font-size:.96rem;min-height:44px}
+  #card-next{margin:10px 0;font-size:.98rem;line-height:1.5}
+  #card-next a{font-weight:700}
   #chart{margin-top:42px;scroll-margin-top:92px}
   .chart-top{justify-content:space-between}
   .chart-top h2{margin:0}
@@ -158,6 +169,7 @@ const calculator = await dateScript('clock-format-ui.mjs');
     .hours header{padding-bottom:16px}
     .examples{gap:5px}
     .examples button{font-size:.88rem;padding-inline:8px}
+    @media(max-width:370px){.examples button{font-size:.85rem;padding-inline:5px}}
     .reading{padding:16px}
     table{font-size:clamp(.83rem,3.7vw,1rem)}
   }

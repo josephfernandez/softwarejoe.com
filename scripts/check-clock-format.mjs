@@ -1,5 +1,6 @@
 import {strict as assert} from 'node:assert';
-import {clockMinutes,formats,convertSchedule,convertLine,plainText} from '../src/lib/clock-format.mjs';
+import {planPaste} from '../src/lib/paste-shifts.mjs';
+import {cardText,clockMinutes,formats,convertSchedule,convertLine,plainText} from '../src/lib/clock-format.mjs';
 import {readFileSync} from 'node:fs';
 import {chartRows} from '../src/lib/clock-chart.mjs';
 import {createHash} from 'node:crypto';
@@ -46,6 +47,20 @@ assert.equal(plainText(result.rows),'1730 – 0200\t17:30 – 02:00\t5:30 PM –
 assert.equal(convertSchedule('1730\n'.repeat(100)).rows.length,100);
 assert(convertSchedule('1730\n'.repeat(101)).error);
 assert(convertSchedule(' '.repeat(8001)).error);
+const blank=Array.from({length:14},()=>['','','']);
+const copyForCard=s=>cardText(convertSchedule(s).rows);
+const work='9 am to 5:30 pm\n\n1730–2400\n2200\t0600';
+const card=copyForCard(work);
+assert.equal(card,'0900\t1730\noff\n1730\t2400\n2200\t0600');
+assert.deepEqual(planPaste(card,blank).additions.map(a=>a.i),[0,2,3]);
+assert.equal(planPaste(card,blank).minutes,1380);
+assert.equal(planPaste(card,blank).missing.length,3);
+for(const s of ['', '2400','1230-1230','0000–2400','0730-2530','3 pm\n4 pm to 8 pm','\n'.repeat(14)+'1100-1300'])assert.equal(copyForCard(s),'');
+for(let i=0;i<1440;i++){
+  const end=(i+511)%1440;
+  const input=formats(i).regular+' to '+formats(end).regular;
+  assert.equal(planPaste(copyForCard(input),blank).minutes,511,input);
+}
 const html=readFileSync('dist/military-time-converter/index.html','utf8');
 assert.equal((html.match(/data-hour="/g)||[]).length,48);
 assert(html.includes('>1700</td>')&&html.includes('>5:00 PM</td>'));

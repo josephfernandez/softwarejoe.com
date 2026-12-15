@@ -1,6 +1,9 @@
 import {timesheet,shift} from './time.mjs';
 
-function parseClock(text){
+function parseClock(text,atEnd=false){
+  // A compact schedule needs all four digits. Only the end column may use 2400.
+  if(text==='2400'&&atEnd)return '00:00';
+  if(/^\d{4}$/.test(text))text=text.slice(0,2)+':'+text.slice(2);
   const match=/^(\d{1,2}):([0-5]\d)(?::00)?\s*(am|pm)?$/i.exec(text);
   if(!match)return null;
   let h=Number(match[1]);
@@ -13,11 +16,11 @@ function parseClock(text){
 
 // Short notes are intentionally constrained. Do not guess an unmarked hour
 // or an omitted AM/PM. Day assignment still comes from the card's dates.
-function noteTime(token){
+function noteTime(token,atEnd=false){
   if(/^noon$/i.test(token))return '12:00';
   if(/^midnight$/i.test(token))return '00:00';
   const t=token.replace(/^(\d{1,2})\s*(am|pm)$/i,'$1:00$2');
-  return parseClock(t);
+  return parseClock(t,atEnd);
 }
 function readRange(line){
   const parts=line.trim().split(/[;,\t]/);
@@ -29,7 +32,7 @@ function readRange(line){
   if(parts.length===2&&!rest)return null;
   const mode=t=>/^(?:noon|midnight)$/i.test(t)?'word':/[ap]m$/i.test(t)?'12':'24';
   if(mode(a)!==mode(b)&&![mode(a),mode(b)].includes('word'))return null;
-  const start=noteTime(a),end=noteTime(b);
+  const start=noteTime(a),end=noteTime(b,true);
   return start&&end?[start,end,rest?.[1]||'']:null;
 }
 
@@ -216,10 +219,12 @@ function planRows(text,current,offset,dates,order){
     }
     const [start,out,back,end,rest='']=lunch?cells:[cells[0],'','',cells[1],cells[2]];
     const raw=[start,end,out,back];
-    const times=raw.map(parseClock);
+    const times=raw.map((clock,j)=>parseClock(clock,j===1));
+    if(start==='2400'||out==='2400'||back==='2400')return error('Use 0000 for midnight. Only the end of a shift can use 2400.');
+    if(end==='24:00')return error('Use 2400 or 00:00 to finish at midnight.');
     const marked=raw.filter(t=>/m$/i.test(t)).length;
     if(!times[0]||!times[1]||(out&&!times[2])||(back&&!times[3])||(marked&&marked!==raw.filter(Boolean).length)){
-      return error('Use times like 08:15 and 16:45, or include AM or PM on each time. Use Date, In, Out, Minutes for dated rows.');
+      return error('Use 0815 and 1645, 08:15 and 16:45, or include AM or PM on each time. Use Date, In, Out, Minutes for dated rows.');
     }
     if(current[i].some(Boolean))return error(dated?dates[i]+' already has an entry. Remove this row to keep it.':'That day already has an entry. Leave the pasted row blank to keep it.');
     const values=[times[0],times[1],rest,times[2]||'',times[3]||''];

@@ -1,11 +1,11 @@
 // Keep existing analytics names stable when changing the order of the directory.
 export const toolGroups = [
   {id: 'time-and-dates', name: 'Time and dates', items: [
-    ["/time-card-calculator/", "Time card calculator", "Paste shifts like 9 PM to 5 AM. Check overlaps, breaks, overtime and estimated pay.", "tools_calc_timecard", "work hours time clock timesheet lunch daily shifts overtime weekly calculate total worked overnight blank break next day missing"],
+    ["/time-card-calculator/", "Time card calculator", "Paste shifts like 9 PM to 5 AM. Check overlaps, breaks, overtime and estimated pay.", "tools_calc_timecard", "work hours time clock timesheet lunch daily shifts overtime weekly calculate total worked overnight blank break next day missing military time card calculator 2200 0600"],
     ["/timesheet-template/", "Weekly and biweekly timesheets", "Download Excel sheets that add up shifts or fill in a one-page PDF.", "tools_timesheet", "weekly schedule time sheet template blank printable hours"],
     ["/time-zone-converter/", "Time zone converter", "Compare up to six cities, find shared office hours and save 12 weekly calls to your calendar.", "tools_zones", "meeting planner world time PST EST IST India New York London weekly shared office hours"],
     ["/discord-timestamp-generator/", "Discord timestamp generator", "Copy a local time or countdown. Check the date in two cities before you post.", "tools_discord", "discord time converter unix seconds timestamp format relative time code livestream"],
-    ["/military-time-converter/", "Military time converter", "Read a shift in AM and PM, paste a schedule or print a 24-hour chart.", "tools_clock_format", "military time conversion chart regular 24 hour clock 12 midnight"],
+    ["/military-time-converter/", "Military time converter", "Read a shift in AM and PM, paste a schedule or print a 24-hour chart.", "tools_clock_format", "military time conversion chart regular 24 hour clock 12 midnight current local military time right now"],
     ["/time-calculator/", "Time calculator", "Add durations, take off a break or total video clips. See when each step ends.", "tools_time_sum", "time addition adder add subtract hours minutes seconds math clip lengths"],
     ["/time-duration-calculator/", "Time duration calculator", "Count elapsed time between two clocks or dates, even across time zones.", "tools_calc_9", "hours minutes seconds elapsed difference two times clock"],
     ["/clock-out-calculator/", "Clock out calculator", "Find when your shift ends with lunch or see when you’ll reach your weekly hours.", "tools_calc_7"],

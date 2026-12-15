@@ -40,6 +40,7 @@ export function convertLine(line) {
   const duration = end - start + (end < start ? 1440 : 0);
   const overnight = end < start || end === 1440;
   return {
+    duration, start, end,
     regular: a.regular + ' – ' + b.regular,
     military: a.military + ' – ' + b.military,
     clock: a.clock + ' – ' + b.clock,
@@ -53,6 +54,17 @@ export function convertSchedule(value) {
     line.trim() ? [{ line: index + 1, ...convertLine(line) }] : []);
   if (rows.length > 100) return { error: 'Split your list into groups of up to 100 lines.' };
   return { rows };
+}
+
+// Preserve the source row numbers so a skipped day cannot move another shift.
+export function cardText(rows) {
+  if (!rows.length || rows.at(-1).line > 14 ||
+      rows.some(row => !(row.duration > 0 && row.duration < 1440))) return '';
+  const days = Array(rows.at(-1).line).fill('off');
+  for (const row of rows) {
+    days[row.line - 1] = formats(row.start).military + '\t' + formats(row.end).military;
+  }
+  return days.join('\n');
 }
 
 export function plainText(rows) {

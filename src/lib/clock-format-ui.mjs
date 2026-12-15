@@ -1,5 +1,5 @@
 import { drawChart } from './clock-chart.mjs';
-import { convertSchedule, formats, plainText } from './clock-format.mjs';
+import { cardText, convertSchedule, formats, plainText } from './clock-format.mjs';
 
 const el = id => document.getElementById(id);
 const input = el('times');
@@ -11,10 +11,13 @@ function event(action) {
   window.gtag?.('event', 'clock_format_' + action);
 }
 
-let text = '';
+let text = '', schedule = '', revision = 0;
 function show(value, used = false) {
-  text = '';
+  revision++;
+  text = schedule = '';
+  el('shift-sum').hidden = el('copy-card').hidden = el('card-next').hidden = true;
   el('manual-copy').hidden = true;
+  el('manual-copy').value = '';
   el('copy-status').textContent = '';
   const { error, rows = [] } = convertSchedule(value);
   const invalid = rows.filter(row => row.error);
@@ -26,10 +29,19 @@ function show(value, used = false) {
   if (!valid) copy.textContent = 'Copy result';
   el('readings').tabIndex = rows.length > 2 ? 0 : -1;
   el('readings').hidden = !valid;
-  el('rule').hidden = !valid || !rows.some(r => r.note?.includes(' hr '));
+  el('rule').hidden = !valid || !rows.some(r => Number.isInteger(r.duration));
   if (!valid) return;
 
   text = plainText(rows);
+  schedule = cardText(rows);
+  el('copy-card').hidden = !schedule;
+  if (rows.length > 1 && rows.every(r => Number.isInteger(r.duration))) {
+    const gross = rows.reduce((sum,r) => sum + r.duration, 0);
+    const h = Math.floor(gross/60), m = gross%60;
+    const total = m ? (h ? h+' hr ' : '') + m+' min' : h + (h===1 ? ' hour' : ' hours');
+    el('shift-sum').textContent = rows.length + ' shifts · ' + total + ' before breaks';
+    el('shift-sum').hidden = false;
+  }
   const blocks = rows.map(row => {
     const block = el('reading-template').content.cloneNode(true);
     for (const key of ['regular','military','clock','note']) {
@@ -41,14 +53,27 @@ function show(value, used = false) {
   });
   el('readings').replaceChildren(...blocks);
   copy.textContent = rows.length === 1 ? 'Copy result' : 'Copy ' + rows.length + ' rows';
-  if (used) event(rows.length > 1 ? 'list' : rows[0].note.includes(' hr ') ? 'range' : 'single');
+  if (used) event(rows.length > 1 ? 'list' : Number.isInteger(rows[0].duration) ? 'range' : 'single');
 }
 input.addEventListener('input', () => show(input.value, true));
+// Refresh only the clock label. Never change a reading the visitor is working on.
+let tick;
+function localNow() {
+  const now = new Date();
+  const value = formats(now.getHours() * 60 + now.getMinutes()).military;
+  el('local-now').textContent = value;
+  clearTimeout(tick);
+  if (!document.hidden) tick = setTimeout(localNow, 60000 - now.getSeconds()*1000 - now.getMilliseconds());
+  return value;
+}
+document.addEventListener('visibilitychange',localNow);
+window.addEventListener('pageshow',localNow);
+window.addEventListener('focus',localNow);
+localNow();
 for (const button of document.querySelectorAll('[data-clock-example]')) {
   button.addEventListener('click', () => {
-    const now = new Date();
     const options = {
-      now: formats(now.getHours() * 60 + now.getMinutes()).military,
+      now: localNow(),
       night: '1730–0200',
       list: '0730–1530\n11 AM to 7:30 PM\n1730–0200',
       clear: '',
@@ -56,19 +81,29 @@ for (const button of document.querySelectorAll('[data-clock-example]')) {
     const key = button.dataset.clockExample;
     input.value = options[key];
     show(input.value);
+    if (key === 'now') event('now');
     if (key !== 'clear') event('example');
     else input.focus();
   });
 }
-copy.addEventListener('click', async () => {
-  const original = text;
+copy.addEventListener('click', () => writeCopy(false));
+el('copy-card').addEventListener('click', () => writeCopy(true));
+async function writeCopy(forCard) {
+  const original = forCard ? schedule : text;
   if (!original) return;
+  const ticket = ++revision;
+  el('card-next').hidden = el('manual-copy').hidden = true;
+  el('copy-status').textContent = '';
+  el('manual-copy').value = '';
   try {
     await navigator.clipboard.writeText(original);
-    if (text === original) el('copy-status').textContent = 'Copied';
-    event('copy');
+    if (ticket !== revision) return;
+    el('copy-status').textContent = forCard ? 'Shifts copied' : 'Copied';
+    el('card-next').hidden = !forCard;
+    event(forCard ? 'card_copy' : 'copy');
   } catch {
-    if (text !== original) return;
+    if (ticket !== revision) return;
+    el('card-next').hidden = !forCard;
     const box = el('manual-copy');
     box.value = original;
     box.hidden = false;
@@ -76,7 +111,7 @@ copy.addEventListener('click', async () => {
     box.select();
     el('copy-status').textContent = 'Select and copy the text below.';
   }
-});
+}
 const faces=el('clock-faces'), image=el('clock-image'), save=el('save-clock');
 const hourly=image.getAttribute('src'), description=image.alt;
 function updateChart(){

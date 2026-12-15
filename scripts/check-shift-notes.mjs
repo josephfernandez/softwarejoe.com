@@ -10,6 +10,24 @@ import {planPaste,rewriteShift} from '../src/lib/paste-shifts.mjs';
 
 const empty=Array.from({length:14},()=>['','','']);
 const plan=(text,rows=empty,offset=0)=>planPaste(text,rows,offset);
+// Military times use the same overlap, date and unpaid break review as clock entries.
+for(let i=0;i<1440;i++){
+  const pad=n=>String(n).padStart(2,'0');
+  const four=m=>pad(Math.floor(m/60))+pad(m%60);
+  const a=four(i),b=four((i+485)%1440);
+  const result=plan(a+'–'+b+', 35');
+  assert.equal(result.minutes,450,a);
+  assert.deepEqual(result.additions[0].values,plan(a+'\t'+b+'\t35').additions[0].values);
+  assert.equal(result.days[0].overnight,i+485>=1440);
+}
+assert.equal(plan('2200,2345,0015,0600').minutes,450);
+assert.equal(plan('1730–2400, 0').minutes,390);
+assert.equal(plan('2359,2400,0').minutes,1);
+assert.equal(plan('2200 to 0600').missing.length,1);
+assert.equal(plan('2100-0500\n0400-1200').conflict.minutes,60);
+assert.deepEqual(plan('0830,1700,30\n\n2200,0600,0').additions.map(a=>a.i),[0,2]);
+for(const s of ['0000-2400','2400-0030','2200,2400,0015,0600','2200-2401','2360,0200','123,1530','2200,6 AM','0800–0800','23:59,24:00','8–5','0800–1700, 30.5'])assert(plan(s).error,s);
+console.log('All 1,440 military start minutes, lunch punches, conflicts and midnight limits passed.');
 const note='9 PM to 5 AM\n4 AM to noon';
 const issue=plan(note).conflict;
 assert.deepEqual([issue.start,issue.end,issue.minutes],['04:00','05:00',60]);
@@ -65,6 +83,8 @@ assert.deepEqual(plan('9 pm to 5 am',later,6).conflict.edits.map(e=>e.i),[6]);
 const dates=Array.from({length:14},(_,i)=>'2026-12-'+(14+i));
 const week=empty.slice(0,7);
 const fromNote=(text,rows=week)=>planPaste(text,rows,1,dates.slice(0,rows.length));
+assert.equal(fromNote('Mon 2200-0600, 30').minutes,450);
+assert.equal(fromNote('Date, In, Out, Minutes\n'+dates[1]+', 1730, 2400, 15').minutes,375);
 const natural='I worked 9 PM to 5 AM and 4 AM to noon the next day. My break field is blank. How many hours should I enter?';
 const parsed=fromNote(natural);
 assert.deepEqual(parsed.conflict.ranges,[[-180,300],[240,720]]);
