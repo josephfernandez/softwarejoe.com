@@ -208,10 +208,15 @@ const cases={
   'meeting calendar download':'/time-zone-converter/#overlap',
   'shared working hours':'/time-zone-converter/#overlap',
   'est to pst':'/time-zone-converter/#pacific',
-  'ist to est':'/time-zone-converter/#india',
-  'est to ist':'/time-zone-converter/#india',
+  'ist to est':'/ist-to-est/',
+  'est to ist':'/ist-to-est/',
+  'india time to est':'/ist-to-est/',
+  'edt to ist':'/ist-to-est/',
+  'new york to india time':'/ist-to-est/',
+  'ist to pst':'/time-zone-converter/#india',
   'pst to est':'/time-zone-converter/#pacific',
   'time zone converter':'/time-zone-converter/',
+  'time converter':'/time-zone-converter/',
   'time conversion chart':'/time-zone-converter/#hours',
   'time zone conversion chart':'/time-zone-converter/#hours',
   'time zone chart csv':'/time-zone-converter/#hours',
@@ -452,7 +457,7 @@ assert.equal(searchDirectory(index,'Work out the profit on a job after a discoun
 // A user can reach each standalone tool through the same topic that its
 // visible links and structured data point back to. Validate the rendered HTML.
 const topics={
-  'time-and-dates':['days-until-calculator','military-time-converter','discord-timestamp-generator','birthday-calculator','days-from-today','time-zone-converter','time-card-calculator','time-calculator','time-duration-calculator','time-to-decimal','timesheet-template','business-days-calculator','clock-out-calculator'],
+  'time-and-dates':['days-until-calculator','military-time-converter','discord-timestamp-generator','birthday-calculator','days-from-today','time-zone-converter','ist-to-est','time-card-calculator','time-calculator','time-duration-calculator','time-to-decimal','timesheet-template','business-days-calculator','clock-out-calculator'],
   'pricing-and-costs':['markup-calculator','google-workspace-pricing','ebay-fee-calculator','project-budget-template','invoice-generator','contractor-estimate-template'],
   'pictures':['spot-the-difference','combine-images','visual-memory-test','memory-card-game'],
   'automation':['automation-roi-calculator','chatbot-builder','merge-excel-files','faq-page','ai-prompt-generator']

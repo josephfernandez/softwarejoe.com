@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import ToolTrail from '../components/ToolTrail.astro';
+import ToolLoading from '../components/ToolLoading.astro';
+import {slots,stamp,dayShift} from '../lib/india-eastern.mjs';
+import '../styles/hours.css';
+import '../styles/india-eastern.css';
+const title='IST to EST Converter | India to New York Time & Back';
+const description='Convert IST to EST or EDT and Eastern time to India. Paste up to 50 meeting times, see date changes and copy both local schedules or download a CSV.';
+const samples=['12 AM','6 AM','9 AM','12 PM','5:30 PM','7:30 PM','9 PM','11:30 PM'];
+const chart=(reverse:boolean)=>samples.map(time=>{
+  const convert=(date:string)=>{
+    const {a,b}=slots(time,date,reverse).rows![0];
+    const shift=dayShift(a,b);
+    return {time:stamp(b),shift:shift==='Same day'?'':shift};
+  };
+  return [convert('2027-01-12'),convert('2027-07-12')];
+});
+---
+<BaseLayout title={title} description={description} image="/og/ist-to-est.png">
+  <Nav />
+  <main class="hours india">
+    <header>
+      <ToolTrail title="IST to EST converter" />
+      <h1>IST to EST converter</h1>
+      <p>India is <strong>10½ hours ahead of EST</strong> and 9½ hours ahead of EDT. <a href="#chart">See the chart</a></p>
+    </header>
+    <ToolLoading href="#chart">See India and Eastern times</ToolLoading>
+    <section id="time-pair" class="desk" aria-label="India and Eastern time conversion" inert>
+      <div class="clocks" aria-label="Current times">
+        <div>India now<strong id="india-now">—</strong><span id="india-day"></span></div>
+        <div>New York now<strong id="eastern-now">—</strong><span id="eastern-day"></span></div>
+      </div>
+      <div class="columns">
+        <div class="entry">
+          <div class="pair">
+            <label>From
+              <select id="direction" autocomplete="off">
+                <option value="india">India (IST)</option>
+                <option value="east">Eastern</option>
+              </select>
+            </label>
+            <label>Eastern time
+              <select id="zone-rule" autocomplete="off">
+                <option value="city">New York</option>
+                <option value="fixed">Fixed EST</option>
+              </select>
+            </label>
+          </div>
+          <label for="slot-date">Date at origin</label>
+          <input type="date" min="1970-01-01" max="2099-12-31" id="slot-date" autocomplete="off" />
+          <label for="slots" id="slot-label">India times</label>
+          <textarea id="slots" rows="2" maxlength="3200" autocomplete="off" spellcheck="false" placeholder="9 AM, 7:30 PM, 21:00" aria-describedby="format problem"></textarea>
+          <p id="format">Use commas or new lines. Dates in the list override the date above.</p>
+          <div class="actions">
+            <button type="button" id="use-now">Use now</button>
+            <button type="button" id="march-demo">Try March 8 and 15</button>
+          </div>
+        </div>
+        <div class="answer">
+          <div role="status" aria-atomic="true"><p id="problem"></p><h2 id="slot-count">Converted time</h2></div>
+          <ol id="options" aria-labelledby="slot-count"></ol>
+          <div class="actions" id="select-tools">
+            <button type="button" id="copy-slots" class="primary">Copy times</button>
+            <button type="button" id="save-slots">Save CSV ↓</button>
+          </div>
+          <p id="slot-status" role="status"></p>
+          <textarea id="manual" hidden readonly rows="4" aria-label="Schedule to copy"></textarea>
+        </div>
+      </div>
+    </section>
+    <noscript><style is:inline>#time-pair{display:none}</style>Enable JavaScript for live times, pasted lists and downloads. You can still use both charts below.</noscript>
+    <article>
+      <h2>What if the invitation says EST in July?</h2>
+      <p>I’d ask whether the organizer means the clock in New York or a fixed offset. On July 12, 2027, <strong>9 AM in New York is 6:30 PM in India</strong>. But 9 AM at a fixed UTC−5 is 7:30 PM in India. Choose <strong>Fixed EST</strong> above for the second case.</p>
+      <h2 id="chart">IST to EST and EDT chart</h2>
+      <p>Subtract 10 hours and 30 minutes for EST or 9 hours and 30 minutes for EDT. A morning call in India can land on the previous evening in the US.</p>
+      {[false,true].map(reverse=><Fragment>
+        {reverse&&<h2>EST to IST and EDT to IST chart</h2>}
+        <table>
+          <caption>{reverse?'New York to India':'India to New York'} · January 12 and July 12, 2027</caption>
+          <thead><tr><th scope="col">{reverse?'Eastern':'India (IST)'}</th><th scope="col">{reverse?'India in January':'January (EST)'}</th><th scope="col">{reverse?'India in July':'July (EDT)'}</th></tr></thead>
+          <tbody>{chart(reverse).map((row,i)=><tr>
+            <th scope="row">{samples[i]}</th>
+            {row.map(cell=><td>{cell.time}{cell.shift&&<small>{cell.shift}</small>}</td>)}
+          </tr>)}</tbody>
+        </table>
+      </Fragment>)}
+      <h2>How to send a list of interview times</h2>
+      <p>Choose where the times came from, then paste up to 50 starts. Use <strong>9 AM, 11:30 AM, 14:00</strong> for one date. For several dates, put a date before each time.</p>
+      <pre>2027-03-08 7:30 PM
+2027-03-15 7:30 PM</pre>
+      <p>Try those two Mondays from India. New York moves from <strong>9 AM to 10 AM</strong>. Copy the list with both local dates, or save the CSV to include UTC. Use <strong>Plan a meeting</strong> beside a result to <a href="/time-zone-converter/#overlap">compare more cities and check weekly calls</a>. The list stays in your browser.</p>
+      <h2>When does the time difference change?</h2>
+      <p><a href="https://www.nplindia.in/clockcode/html/index.php">Indian Standard Time</a> is UTC+5:30 in Mumbai, Delhi, Bengaluru and Kolkata. <a href="https://www.timeanddate.com/time/change/usa/new-york?year=2027">New York changes clocks on March 14 and November 7 in 2027</a>. The converter uses the time zone rules on your device for dates from 1970 through 2099. Future rules can change.</p>
+      <p>On March 14, New York skips 2:30 AM. On November 7, it has two 1:30 AM readings. Enter <strong>1:30 AM EDT</strong> for 11 AM in India or <strong>1:30 AM EST</strong> for noon. If the invitation doesn’t say which, confirm the time before booking.</p>
+      <p>Need the length of a shift across the clock change? <a href="/time-duration-calculator/#changes">Count elapsed hours with dates and cities</a>.</p>
+    </article>
+  </main>
+  <Footer />
+</BaseLayout>
+<script>
+  import '../lib/india-eastern-ui.mjs';
+</script>
