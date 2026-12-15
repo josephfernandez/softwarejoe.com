@@ -5,7 +5,7 @@ export const hitboxVideo={
   poster:'/video/hitbox.jpg',
   file:'/video/hitbox.mp4',
   captions:'/video/hitbox.en.vtt',
-  published:'2026-12-15T10:00:00-08:00',
+  published:'2026-12-15T10:00:27-08:00',
   duration:74,
   chapters:[
     {start:0,label:'The missed tap'},
