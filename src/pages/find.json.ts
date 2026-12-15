@@ -66,6 +66,7 @@ const pages = [
   ['/invoice-generator/#net-30', 'Guide', 'Net 30 payment terms and due dates', 'calculate invoice date deadline net30 meaning calendar days weekends month end'],
   ['/contractor-estimate-template/', 'Tool', 'Free estimate maker', 'contractor estimate template generator quote construction excel pdf printable convert invoice'],
   ['/markup-calculator/', 'Tool', 'Profit margin and markup calculator', 'compare offers discounts gross percentage vs versus pricing selling price mark up discount job cost labor materials contractor construction maximum cost fixed price budget target gross margin'],
+  ['/markup-calculator/#sales-mix', 'Tool', 'Sales mix calculator for two products', 'weighted gross profit margin blended combined margins product mix units price'],
   ['/automation-quiz/', 'Lesson', 'Test five AI and automation examples', 'quiz practice failures workshop slides'],
   ['/learn/', 'Lesson', 'Learn software engineering', 'practice code programming interactive examples quiz student beginners lessons'],
   ['/tools/', 'Tool', 'Browse all tools and templates', 'calculator calculators excel spreadsheets worksheets downloads free'],

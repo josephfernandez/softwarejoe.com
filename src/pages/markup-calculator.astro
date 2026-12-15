@@ -2,13 +2,14 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ReferenceChart from '../components/ReferenceChart.astro';
 import {fromMargin,fromMarkup} from '../lib/margin-chart.mjs';
+import SalesMix from '../components/SalesMix.astro';
 import ToolLoading from '../components/ToolLoading.astro';
 import ToolTrail from '../components/ToolTrail.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/hours.css';
 const title='Profit Margin & Markup Calculator | Price or Maximum Cost';
-const description='Calculate profit margin, markup and selling price. Work backward from a fixed quote to find your maximum cost, or see how a discount affects gross profit.';
+const description='Calculate gross profit margin, markup and price. Compare two products, find your maximum cost on a fixed quote or check how a discount changes profit.';
 const modes=[['sale','Selling price','Selling price ($)','100'],['margin','Target gross margin','Target margin (%)','25'],['markup','Markup on cost','Markup (%)','25']];
 ---
 <BaseLayout title={title} description={description} image="/og/markup-calculator.png">
@@ -96,6 +97,7 @@ const modes=[['sale','Selling price','Selling price ($)','100'],['margin','Targe
       </div>
       <noscript>Enable JavaScript to enter your own figures.</noscript>
     </section>
+    <SalesMix />
     <section class="notes" id="instructions">
       <a href="#chart">Jump to the printable conversion chart ↓</a>
       <h2>How to calculate gross profit margin</h2>
@@ -115,6 +117,9 @@ const modes=[['sale','Selling price','Selling price ($)','100'],['margin','Targe
       <p>Take one $45 part from that order. After 10% off, you collect $40.50. You still pay $36, so your gross profit falls from $9 to $4.50 and your margin drops to 11.11%. At that cost per piece, you’d have to sell 20 parts to earn the same $90 as the original ten.</p>
       <p>To keep a 15% margin, divide $36 by 0.85 and round up to $42.36. That leaves <strong>$2.64</strong> to take off the original price. At $42.35 the margin is just under 15%. <a href="#batch">Try the machine shop example</a>.</p>
       <p>The discount check rounds the new unit price to the nearest cent. It compares whole cents to the minimum price before rounding percentages for display. The sales comparison assumes constant cost per unit and rounds the number of units up.</p>
+      <h2 id="mix-example">How do I calculate margin across two products?</h2>
+      <p>Divide total gross profit by total sales. A $20 item that costs $10 has a 50% margin. A $100 item that costs $80 has a 20% margin. Sell five of each and you earn $150 on $600 in sales. That’s <strong>25% combined</strong>. Averaging the two percentages gives 35% because it gives the $20 item just as much weight as the $100 one.</p>
+      <p>Now sell eight of the first item and two of the second. You earn $120 on $360 in sales. Your margin rose to 33.33% but you earned $30 less. <a href="#sales-mix">Try a different sales mix</a>. The calculator checks the target before rounding percentages for display.</p>
       <h2>Markup vs. margin</h2>
       <p>On the $100 sale above, both start with the same $20 of gross profit. The difference is <a href="https://www.accountingcoach.com/blog/gross-margin-markup">which number you divide by</a>.</p>
       <ul>
@@ -224,7 +229,7 @@ const modes=[['sale','Selling price','Selling price ($)','100'],['margin','Targe
   #note{font-size:.96rem;margin:5px 0}
   .actions{margin-top:18px}
   li{margin:8px 0 8px 24px;font-size:1.05rem}
-  #pricing,#chart{scroll-margin-top:96px}
+  #pricing,#chart,#mix-example{scroll-margin-top:96px}
   .lookup+.lookup{border-top:0;margin-top:0}
   table{border-spacing:0;width:100%;background:white}
   th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--border)}

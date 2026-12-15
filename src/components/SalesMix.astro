@@ -1,0 +1,163 @@
+---
+const fields=[
+  ['cost','Unit cost ($)','10','80'],['price','Sale price ($)','20','100'],['units','Units sold','5','5']
+];
+---
+<details id="sales-mix" class="desk">
+  <summary>Compare two products <span>Sales mix calculator</span></summary>
+  <div class="mix">
+    <h2>Can a higher margin leave you with less profit?</h2>
+    <div id="mix-fields" hidden>
+      <div class="mix-grid">
+        <span></span><strong>Product A</strong><strong>Product B</strong>
+        {fields.map(([key,label,a,b])=><>
+          <span>{label}</span>
+          {[a,b].map((v,i)=><input aria-label={'Product '+(i?'B':'A')+' '+label} type="number" id={'mix-'+(i?'b':'a')+'-'+key}
+            required inputmode={key==='units'?'numeric':'decimal'} step={key==='units'?'1':'0.01'} min={key==='price'?'0.01':'0'}
+            max={key==='units'?'100000':'1000000'} value={v} />)}
+        </>)}
+      </div>
+      <label class="target">Target gross margin (%)
+        <input type="number" id="mix-target" min="0" max="100" required step="0.01" value="30" inputmode="decimal" />
+      </label>
+      <label class="split" for="mix-split"><span id="mix-a-label">5 of A</span> <span id="mix-b-label">5 of B</span></label>
+      <input aria-label="Units of product B at the same total quantity" type="range" min="0" max="10" value="5" id="mix-split" />
+    </div>
+    <div id="mix-result" role="status" aria-atomic="true">
+      <p class="warning" id="mix-error"></p>
+      <div id="mix-values">
+        <div class="mix-money">
+          <span>Gross margin<strong id="mix-pct">25%</strong></span>
+          <span>Gross profit<strong id="mix-profit">$150</strong></span>
+          <span>Sales<strong id="mix-sales">$600</strong></span>
+        </div>
+        <p id="mix-answer">To reach 30%, sell at least 8 of A out of 10. With 8 of A and 2 of B, margin rises to 33.33% while gross profit falls to $120.</p>
+      </div>
+    </div>
+    <div class="actions" id="mix-actions" hidden>
+      <button type="button" id="mix-apply" class="primary">Try this split</button>
+      <button type="button" id="mix-undo" hidden>Restore my split</button>
+      <button type="button" id="mix-reset">Reset example</button>
+    </div>
+    <noscript><p>Five of each product gives the starting totals. Each A costs $10 and sells for $20. Each B costs $80 and sells for $100. Enable JavaScript to try your own figures.</p></noscript>
+    <p class="explain">The total number of items stays fixed as you swap one product for the other. Prices and costs per item stay the same. <a href="#mix-example">See the math</a>.</p>
+  </div>
+</details>
+<script>
+  import {salesMix} from '../lib/sales-mix.mjs';
+  const panel=document.querySelector<HTMLDetailsElement>('#sales-mix')!;
+  const get=(id:string)=>panel.querySelector<HTMLElement>('#mix-'+id)!;
+  const input=(id:string)=>get(id) as HTMLInputElement;
+  const fields=Array.from(panel.querySelectorAll<HTMLInputElement>('input[type="number"]'));
+  const split=input('split');
+  const money=(n:number)=>(n/100).toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:n%100?2:0});
+  const pct=(n:number)=>n.toLocaleString('en-US',{maximumFractionDigits:2})+'%';
+  const num=(id:string)=>input(id).valueAsNumber;
+  const row=(key:string)=>({units:num(key+'-units'),price:Math.round(num(key+'-price')*100),cost:Math.round(num(key+'-cost')*100)});
+  let candidate:{a:number,b:number}|null=null;
+  let before:{a:number,b:number,profit:number}|null=null;
+  let edited=false,tried=false;
+  function render(track=false){
+    get('undo').hidden=!before;
+    const count=num('a-units')+num('b-units');
+    const bad=fields.find(f=>!f.validity.valid);
+    const wrongCount=!Number.isInteger(count)||count<1||count>100000;
+    for(const f of fields)f.setAttribute('aria-invalid',String(!f.validity.valid||(!bad&&wrongCount&&f.id.endsWith('units'))));
+    split.disabled=!!bad||wrongCount;
+    get('values').hidden=split.disabled;
+    get('apply').hidden=true;
+    candidate=null;
+    if(split.disabled){
+      get('error').textContent=bad ? (bad.getAttribute('aria-label')||'Target gross margin')+
+        ' must be between '+bad.min+' and '+Number(bad.max).toLocaleString('en-US')+
+        (bad.step==='1'?' in whole units.':' with up to two decimals.') : 'Enter 1 to 100,000 units across both products.';
+      get('a-label').textContent='A';get('b-label').textContent='B';
+      split.removeAttribute('aria-valuetext');
+      return;
+    }
+    get('error').textContent='';
+    const goal=num('target');
+    const {current,meets,range,boundary}=salesMix(row('a'),row('b'),Math.round(goal*100));
+    const {a,b,margin,profit,revenue}=current;
+    get('a-label').textContent=a+' of A';get('b-label').textContent=b+' of B';
+    split.max=String(count);split.value=String(b);
+    split.setAttribute('aria-valuetext',a+' of A and '+b+' of B');
+    get('pct').textContent=pct(margin);
+    get('profit').textContent=money(profit);
+    get('sales').textContent=money(revenue);
+    const intro=meets?'You meet '+pct(goal)+'. ':pct(margin)===pct(goal)?'Just below '+pct(goal)+' before rounding. ':'Below '+pct(goal)+'. ';
+    let message=range==='all'?'Every split meets this target.':'Neither product reaches this margin, even on its own.';
+    if(boundary){
+      const min=range==='A'?boundary.a:boundary.b;
+      message='You need at least '+min+' of '+range+' out of '+count+'.';
+      if(boundary.a===a)message+=' This is the minimum.';
+      else{
+        const delta=boundary.profit-profit;
+        message+=' With '+boundary.a+' of A and '+boundary.b+' of B, gross margin is '+pct(boundary.margin)+' and gross profit is '+money(boundary.profit)
+          +(delta?' ('+money(Math.abs(delta))+(delta<0?' less).':' more).'):' (unchanged).');
+        candidate=boundary;
+        get('apply').textContent='Try '+boundary.a+' A and '+boundary.b+' B';
+        get('apply').hidden=false;
+      }
+    }
+    if(before){
+      const change=profit-before.profit;
+      message+=' Gross profit '+(change===0?'is unchanged.':'is '+money(Math.abs(change))+(change>0?' higher':' lower')+' than before.');
+    }
+    get('answer').textContent=intro+message;
+    if(track&&!edited){edited=true;window.gtag?.('event','margin_mix_edited');}
+  }
+  get('fields').addEventListener('input',e=>{
+    before=null;
+    if(e.target===split){
+      input('a-units').value=String(Number(split.max)-split.valueAsNumber);
+      input('b-units').value=split.value;
+    }
+    render(true);
+  });
+  get('apply').addEventListener('click',()=>{
+    if(!candidate)return;
+    before=salesMix(row('a'),row('b'),Math.round(num('target')*100)).current;
+    input('a-units').value=String(candidate.a);input('b-units').value=String(candidate.b);
+    render();
+    split.focus({preventScroll:true});
+    if(!tried){tried=true;window.gtag?.('event','margin_mix_tried');}
+  });
+  get('undo').addEventListener('click',()=>{
+    if(!before)return;
+    input('a-units').value=String(before.a);input('b-units').value=String(before.b);
+    before=null;render();split.focus({preventScroll:true});
+  });
+  get('reset').addEventListener('click',()=>{before=null;for(const f of fields)f.value=f.defaultValue;render();});
+  function reveal(){if(location.hash==='#sales-mix')panel.open=true;}
+  window.addEventListener('hashchange',reveal);
+  window.addEventListener('pageshow',()=>render());
+  for(const link of document.querySelectorAll('a[href="#sales-mix"]'))link.addEventListener('click',()=>{panel.open=true;});
+  get('fields').hidden=get('actions').hidden=false;
+  reveal(); render();
+</script>
+<style>
+  #sales-mix{margin-top:16px;padding-block:0;scroll-margin-top:84px;overflow-wrap:anywhere}
+  summary{padding:16px 0;color:var(--accent);font-weight:750;cursor:pointer}
+  summary span{float:right;color:var(--text-muted);font-size:.95rem;font-weight:500}
+  .mix{max-width:640px;margin:auto;padding:6px 0 20px}
+  .mix h2{font-size:clamp(1.22rem,3.6vw,1.6rem);text-wrap:balance}
+  .mix-grid,.target{display:grid;grid-template-columns:1.25fr 1fr 1fr;align-items:center;gap:7px 10px;font-size:.95rem;font-weight:650}
+  .target{grid-template-columns:calc(69.23% - 4px) 1fr;margin-top:7px}
+  .mix-grid input,.target input{margin:0;padding-inline:8px}
+  .split{display:flex;justify-content:space-between;margin-top:14px}
+  #mix-split{accent-color:#09684e;cursor:pointer;margin:0;padding:0;border:0}
+  .mix-money{display:flex;flex-wrap:wrap;gap:12px 22px;justify-content:space-between;padding:14px;border-radius:14px;background:#123b32;color:#e6f6ed;font-size:.92rem}
+  .mix-money strong{display:block;font-size:clamp(1.2rem,4vw,1.6rem);letter-spacing:-.035em;color:white}
+  #mix-pct{color:#ffdc7a}
+  #mix-answer,.explain{margin-top:12px;line-height:1.42;color:var(--text)}
+  .actions{margin-top:12px}
+  .explain{font-size:.93rem;color:var(--text-muted)}
+  @media(max-width:540px){
+    summary span{display:none}
+    .mix-grid,.target{font-size:.89rem;gap:6px}
+    .mix-money{font-size:.82rem;gap:9px;padding:12px}
+    .actions button{font-size:.92rem;padding-inline:12px}
+  }
+  @media print{#sales-mix{display:none}}
+</style>
