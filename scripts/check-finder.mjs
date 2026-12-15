@@ -216,6 +216,11 @@ const cases={
   'military clock faces':'/military-time-converter/#chart',
   '24 hour clock converter':'/military-time-converter/',
   'military time to regular time':'/military-time-converter/',
+  'time calculator':'/time-calculator/',
+  'time addition calculator':'/time-calculator/',
+  'time adder':'/time-calculator/',
+  'add hours and minutes':'/time-calculator/',
+  'video clip lengths':'/time-calculator/',
   'elapsed time':'/time-duration-calculator/',
   'hours between times':'/time-duration-calculator/',
   'flight duration':'/time-duration-calculator/',
@@ -429,7 +434,7 @@ assert.equal(searchDirectory(index,'Work out the profit on a job after a discoun
 // A user can reach each standalone tool through the same topic that its
 // visible links and structured data point back to. Validate the rendered HTML.
 const topics={
-  'time-and-dates':['days-until-calculator','military-time-converter','discord-timestamp-generator','birthday-calculator','days-from-today','time-zone-converter','time-card-calculator','time-duration-calculator','time-to-decimal','timesheet-template','business-days-calculator','clock-out-calculator'],
+  'time-and-dates':['days-until-calculator','military-time-converter','discord-timestamp-generator','birthday-calculator','days-from-today','time-zone-converter','time-card-calculator','time-calculator','time-duration-calculator','time-to-decimal','timesheet-template','business-days-calculator','clock-out-calculator'],
   'pricing-and-costs':['markup-calculator','google-workspace-pricing','ebay-fee-calculator','project-budget-template','invoice-generator','contractor-estimate-template'],
   'pictures':['combine-images','visual-memory-test','memory-card-game'],
   'automation':['automation-roi-calculator','chatbot-builder','merge-excel-files','faq-page','ai-prompt-generator']

@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import ToolTrail from '../components/ToolTrail.astro';
+import ToolLoading from '../components/ToolLoading.astro';
+import {dateScript} from '../lib/date-script.mjs';
+import {samples} from '../lib/time-sum.mjs';
+import '../styles/hours.css';
+import '../styles/time-sum.css';
+const calculator=await dateScript('time-sum-ui.mjs');
+const title='Time Calculator | Add or Subtract Hours, Minutes & Seconds';
+const description='Add up a list of times, subtract breaks or total video clips. Get hours, minutes, seconds and decimal hours. Set a start time to see when each step ends.';
+---
+<BaseLayout title={title} description={description} image="/og/time-calculator.png">
+  <Nav />
+  <main class="hours sum">
+    <header>
+      <ToolTrail title="Time calculator" />
+      <h1>Time calculator</h1>
+      <p>Add hours, minutes and seconds. <a href="/time-duration-calculator/">Have two clock times?</a></p>
+    </header>
+    <ToolLoading href="#examples">See the math</ToolLoading>
+    <section class="desk" id="time-sum" aria-label="Time addition calculator" inert>
+      <div class="terms">
+        <div class="line"><label for="times">Type a sum or paste a list</label><button id="clear">Clear</button></div>
+        <textarea id="times" rows="3" aria-describedby="formats mistake" autocomplete="off" spellcheck="false" placeholder="1h 30m + 45m">{samples.work[0]}</textarea>
+        <p id="formats">One time per line or use + and −. A number alone means minutes.</p>
+        <div class="line format">
+          <label for="units">Read 1:30 as</label>
+          <select id="units"><option value="hours">1 hour 30 minutes</option><option value="clips">1 minute 30 seconds</option></select>
+        </div>
+        <p id="mistake" role="alert"></p>
+      </div>
+      <div class="answer">
+        <div aria-live="polite" aria-atomic="true">
+          <span id="total-label">Total · hours, minutes, seconds</span>
+          <strong id="total">2:20:00</strong>
+          <span id="detail">2.3333 hours · 140 minutes</span>
+          <b id="finish" hidden></b>
+        </div>
+        <div class="line start">
+          <label for="start">Start at <span>(optional)</span></label>
+          <input type="time" id="start" aria-label="Start time (optional)" aria-describedby="mistake" placeholder="HH:MM" />
+        </div>
+      </div>
+      <div class="try">
+        <span>Try</span>
+        <button data-sum="work">Work time</button>
+        <button data-sum="clips">Video clips</button>
+        <button data-sum="late">Past midnight</button>
+      </div>
+      <div class="actions">
+        <button class="primary" id="copy">Copy total</button>
+        <button id="print">Print</button>
+        <span role="status" id="feedback"></span>
+        <label id="manual" hidden>Copy this result<textarea rows="3" readonly></textarea></label>
+      </div>
+      <details id="steps">
+        <summary>Show each step</summary>
+        <div id="breakdown">
+          <table aria-label="Running total in hours, minutes and seconds">
+            <thead><tr><th scope="col">Step</th><th scope="col">Change</th><th scope="col">Total</th><th id="end-col" scope="col" hidden>Ends at</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <button id="timeline">Copy timeline</button>
+        </div>
+      </details>
+    </section>
+    <noscript><style is:inline>#time-sum{display:none}</style>Use the examples below to add times by hand. Enable JavaScript to calculate your own list.</noscript>
+    <script is:inline set:html={calculator} />
+    <section id="examples" class="notes">
+      <h2>How do I add hours and minutes?</h2>
+      <p>For <strong>1:45 + 0:50 − 15m</strong>, add 45 and 50 to get 95 minutes. Carry 60 minutes into the hours column. That gives you 2 hours 35 minutes. Take off the 15-minute break and you have <strong>2 hours 20 minutes</strong>.</p>
+      <p>If you’re billing for that time, divide 20 by 60. You get about 2.3333 hours. Entering 2.20 hours would leave eight minutes off your invoice. <a href="/time-to-decimal/">Check the decimal conversion</a> for a whole column.</p>
+      <h2>What if my times are video lengths?</h2>
+      <p>Choose “1 minute 30 seconds” before pasting two-part times. Three clips of 0:47, 2:18 and 1:05 add up to 4:10. Cut eight seconds with <strong>−8s</strong> and the video runs 4 minutes 2 seconds. A three-part time like 1:02:03 always means hours, minutes and seconds.</p>
+      <h2>What time will I finish?</h2>
+      <p>Start at 10:15 PM. Three 45-minute sessions and a 10-minute break take <strong>45m × 3 + 10m</strong>. You’ll finish at 12:40 AM the next day. To move backward from a deadline, use negative durations.</p>
+      <p>The calculator counts 24 hours per day. For a clock change or a flight across time zones, <a href="/time-duration-calculator/#changes">use dates and cities</a>. To log separate shifts, <a href="/time-card-calculator/">use the time card calculator</a>.</p>
+      <h2>How accurate is the total?</h2>
+      <p>I add whole seconds and round only the decimal hours shown, to four places. Use up to 200 durations, counting repeats. You can mix entries like 1.5h, 45m and 30s. Your list stays in this tab.</p>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>

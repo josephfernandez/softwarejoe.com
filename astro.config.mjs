@@ -59,6 +59,7 @@ const changed = new Map([
   ['/clock-out-calculator/', '2026-12-13'],
   ['/time-card-calculator/', '2026-12-15'],
   ['/time-zone-converter/', '2026-12-14'],
+  ['/time-calculator/', '2026-12-15'],
   ['/time-duration-calculator/', '2026-12-15'],
   ['/time-to-decimal/', '2026-12-15'],
   ['/timesheet-template/', '2026-12-14'],
