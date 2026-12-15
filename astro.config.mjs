@@ -18,6 +18,7 @@ const changed = new Map([
   ['/', '2026-12-13'],
   ['/explore/', '2026-12-14'],
   ['/ai-prompt-generator/', '2026-12-15'],
+  ['/memory-card-game/', '2026-12-15'],
   ['/visual-memory-test/', '2026-12-15'],
   ['/spot-the-difference/', '2026-12-15'],
   ['/merge-excel-files/', '2026-12-14'],

@@ -16,6 +16,7 @@ const pages = [
   ['/google-workspace-pricing/#seasonal', 'Guide', 'Why five empty chairs cost $315', 'five 5 chairs seats empty workspace google email bill unused licenses 315'],
   ['/spot-the-difference/#daily', 'Tool', 'Daily spot the difference puzzle', 'today daily picture challenge five hidden changes'],
   ['/explore/#desk', 'Tool', 'What did Bill steal from Joe’s desk?', 'compare two images find changed pixels donut doughnut desk picture difference challenge image comparison code robot video take missing object youtube shorts watch disappeared stole stolen game beat was framed sprinkles spot before mystery mysteries covered prove ate'],
+  ['/memory-card-game/', 'Tool', 'Memory card game', 'matching games match pairs concentration cards solo vs robot bill two player printable play friend'],
   ['/visual-memory-test/', 'Tool', 'Visual memory test', 'memory games remember objects desk pictures daily challenge five seconds untimed Bill play two people timer share challenge link friend account'],
   ['/visual-memory-test/#five-seconds', 'Tool', 'Which square had the donut?', 'where was memory test remember everything doughnut game Bill Joe challenge 5 five second seconds crumbs explain short youtube'],
   ['/what-is-a-hitbox/', 'Guide', 'What is a hitbox?', 'hitboxes hit box meaning game games collision detection tap tapped miss missed ring planet radius click wrong video Joe Bill puzzle watch fix'],

@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import ToolTrail from '../components/ToolTrail.astro';
+import Footer from '../components/Footer.astro';
+import {bill,icon} from '../lib/memory-art.mjs';
+import {items} from '../lib/memory.mjs';
+import '../styles/pairs.css';
+const cards=Array.from({length:16},(_,i)=>i);
+---
+<BaseLayout title="Memory Card Game | Match Pairs Solo, With a Friend or Bill" description="Play a free memory card game against Bill, solo or with a friend. Match eight picture pairs, see what the robot remembers and print the cards. No sign-up." image="/og/memory-card-game.png">
+  <Nav/>
+  <main class="pairs">
+    <ToolTrail title="Memory card game"/>
+    <h1>Memory card game</h1>
+    <section id="table" aria-label="Match eight pairs" hidden>
+      <div class="modes" role="group" aria-label="Choose players">
+        <button data-mode="bill" aria-pressed="true">Vs Bill</button>
+        <button data-mode="solo" aria-pressed="false">Solo</button>
+        <button data-mode="duo" aria-pressed="false">2 players</button>
+      </div>
+      <div class="scorebar">
+        <svg width="56" height="56" viewBox="0 0 100 100" aria-hidden="true" set:html={bill}/>
+        <div>
+          <div id="points"></div>
+          <p id="comment"></p>
+        </div>
+      </div>
+      <div id="cards" role="group" aria-label="Four rows of four cards">
+        {cards.map(i=><button type="button">
+          <span>{i+1}</span>
+          <svg viewBox="0 0 100 100" aria-hidden="true" hidden><use/></svg>
+        </button>)}
+      </div>
+      <svg class="sprites" width="0" height="0" aria-hidden="true"><defs>
+        {items.slice(0,8).map((_,i)=><g id={'pair-'+i} set:html={icon(i)}/>)}
+      </defs></svg>
+      <div class="turn">
+        <p id="cue" role="status" aria-atomic="true"></p>
+        <button id="robot" type="button" hidden>Let Bill play</button>
+      </div>
+      <details id="mind">
+        <summary>What does Bill remember?</summary>
+        <p id="slots"></p>
+        <p>He remembers four cards. Each new one pushes the oldest out. Matched cards leave his memory.</p>
+      </details>
+      <div class="menu">
+        <button id="mix">New deal</button>
+        <button id="send">Copy challenge</button>
+      </div>
+      <p id="feedback" role="status"></p>
+      <label id="copy-deal" hidden>Copy the link<input readonly type="text"/></label>
+    </section>
+    <noscript><p>Enable JavaScript to play online or print the cards below and play at a table.</p></noscript>
+    <article>
+      <h2>How to play Concentration</h2>
+      <p>Flip two cards. If the pictures match, keep the pair and go again. Otherwise, the cards stay visible until the next turn starts. Whoever finds the most pairs wins. Four each is a tie.</p>
+      <p>Take turns on one device or play solo and try to clear the board in eight guesses. There’s no timer. You can also use the arrow keys and Enter to choose a card.</p>
+      <p>Everyone starts with the same deal each day. Copy a challenge to send the starting layout and game mode to a friend. The link leaves out your moves and scores.</p>
+      <h2>Can you outsmart Bill?</h2>
+      <p>Suppose Bill has seen a mug at 3, then a key, a phone and a plant. Flip a new card and he forgets the mug. If you find the other mug now, can you still remember where the first one was?</p>
+      <p>I gave Bill a short list of cards that both players have seen. He takes a pair he remembers. Otherwise he tries a spot outside his list, then looks for a match. You can open his memory during the game and see why he misses an easy pair.</p>
+      <h2>Printable matching cards</h2>
+      <p>Print one sheet on thick paper. Cut along the lines, shuffle the 16 cards and lay them face down in four rows.</p>
+      <button id="print-cards" hidden>Print 8 picture pairs</button>
+      <p>Ready for a different challenge? <a href="/visual-memory-test/">Remember where Bill hid the donut</a> or <a href="/explore/#desk">catch him stealing something from my desk</a>.</p>
+    </article>
+    <div class="paper">
+      <h2>Joe &amp; Bill · Matching pairs</h2>
+      <p>Cut out the cards, shuffle and place them face down. Flip two at a time. Keep a matching pair and go again. If you miss, turn both back over and pass the turn. Most pairs wins.</p>
+      <div>{cards.map(i=><div><svg role="img" aria-label={items[i%8]} viewBox="0 0 100 100" set:html={icon(i%8)}/></div>)}</div>
+      <p>Play against Bill at <strong>softwarejoe.com/memory-card-game/</strong></p>
+    </div>
+  </main>
+  <Footer/>
+</BaseLayout>
+<script>import '../lib/pairs-ui.mjs';</script>

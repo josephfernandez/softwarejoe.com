@@ -75,7 +75,11 @@ const cases={
   'sprinkles':'/explore/#desk',
   'donut':'/spot-the-difference/#donut-shop',
   'five seconds':'/spot-the-difference/#harbor-short',
-  'memory game':'/visual-memory-test/',
+  'memory game':'/memory-card-game/',
+  'memory card game':'/memory-card-game/',
+  'matching pairs game':'/memory-card-game/',
+  'concentration game':'/memory-card-game/',
+  'matching games':'/memory-card-game/',
   'what disappeared':'/explore/#desk',
   'watch the desk':'/explore/#desk',
   'can you beat my code':'/explore/#desk',
@@ -423,7 +427,7 @@ assert.equal(searchDirectory(index,'Work out the profit on a job after a discoun
 const topics={
   'time-and-dates':['days-until-calculator','military-time-converter','discord-timestamp-generator','birthday-calculator','days-from-today','time-zone-converter','time-card-calculator','time-duration-calculator','time-to-decimal','timesheet-template','business-days-calculator','clock-out-calculator'],
   'pricing-and-costs':['markup-calculator','google-workspace-pricing','ebay-fee-calculator','project-budget-template','invoice-generator','contractor-estimate-template'],
-  'pictures':['combine-images','visual-memory-test'],
+  'pictures':['combine-images','visual-memory-test','memory-card-game'],
   'automation':['automation-roi-calculator','chatbot-builder','merge-excel-files','faq-page','ai-prompt-generator']
 };
 const directory=read('tools/index.html');

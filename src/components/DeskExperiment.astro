@@ -41,6 +41,7 @@
       <p>In round two you’ll see two outlines. You still need the original images to tell which came first. In round three I shift the same picture six pixels right. I leave the first six columns alone because there’s no matching detail there. Even the keyboard lights up.</p>
     </details>
     <a class="play" href="/visual-memory-test/" data-cta="desk_memory">Play Bill’s visual memory test →</a>
+    <a class="play" href="/memory-card-game/" data-cta="desk_pairs" hidden>Beat Bill at matching pairs →</a>
     <a class="play" href="/spot-the-difference/#daily">Play today’s spot the difference puzzle →</a>
     <a class="plain" href="/desk/second.png">Open the second image</a>
     <a class="plain" href="/desk/third.png">Open the third image</a>
@@ -102,6 +103,7 @@
     if(seen.size===3){
       seen.clear();
       attempts.clear();
+      root.querySelector<HTMLAnchorElement>('[data-cta="desk_pairs"]')!.hidden=true;
       select.selectedIndex=0;
     }else{
       const n=select.selectedIndex;
@@ -155,6 +157,7 @@
       score.textContent=seen.size===3?correct+' of 3 correct before the reveal':'Round '+(n+1)+' of 3';
       next.textContent=seen.size===3?'Play again':'Next round →';
       copy.hidden=seen.size<3;
+      root.querySelector<HTMLAnchorElement>('[data-cta="desk_pairs"]')!.hidden=seen.size<3;
       if(seen.size===3)once('complete');
       if(attempts.size===3)once('all_guessed');
       report.textContent=result(n)+answers[n]+' '+changed.toLocaleString('en-US')+' of 409,600 pixels changed.';
