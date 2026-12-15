@@ -30,7 +30,7 @@ const description = billing ?
     provider: business
   })} />
   <Nav />
-  <main>
+  <main class:list={{billing}}>
     <ServiceIntro heading={heading} accent="for small businesses"
       summary={billing ?
         'Give your team a draft bill with the order and delivery count side by side. Let’s catch missing items and repeat bills before anyone approves them.' :
@@ -92,6 +92,11 @@ const description = billing ?
   <Footer />
 </BaseLayout>
 <style>
+  /* Keep the invoice headline on two lines while DM Sans replaces Arial. */
+  @media(max-width:580px){
+    main.billing :global(.service-intro h1){font-size:clamp(1.65rem,8vw,3rem)}
+    main.billing :global(.service-intro header > p:not(.experience)){font-size:1.08rem}
+  }
   .page ol{padding-left:1.35rem;color:var(--text-muted);margin-bottom:1.3rem}
   .page li{margin:.6rem 0;padding-left:.3rem}
   .page li::marker{font-weight:800;color:var(--accent)}

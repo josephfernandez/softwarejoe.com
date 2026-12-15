@@ -1,5 +1,9 @@
 #py{max-width:1010px;line-height:1.5;padding-bottom:28px}
 #py [hidden]{display:none!important}
+@media screen and (scripting:enabled){
+ #py :is(#toolbar,#actions)[hidden]{display:flex!important;visibility:hidden}
+ #py #options[hidden]{display:grid!important;visibility:hidden}
+}
 #py .quiz-nav{display:flex;gap:0 22px;flex-wrap:wrap}
 #py .quiz-nav a{padding:8px 0;font-size:1rem}
 #py header{margin:clamp(24px,4vw,42px) 0 23px}
@@ -106,6 +110,9 @@
 #py .quiz-nav a{padding:8px 0;font-size:1rem}
 #py header{margin:18px 4px}
  #py #toolbar{align-items:end;margin-bottom:16px;padding-bottom:13px}
+ @media screen and (scripting:enabled){
+  #py #toolbar[hidden]{display:grid!important}
+ }
  #py #toolbar{display:grid;grid-template-columns:1fr auto;gap:7px}
  #py #toolbar label{display:contents;font-size:.9rem}
  #py #toolbar select{grid-row:2;grid-column:1/-1;width:100%}

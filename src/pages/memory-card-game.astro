@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolLoading from '../components/ToolLoading.astro';
 import Nav from '../components/Nav.astro';
 import ToolTrail from '../components/ToolTrail.astro';
 import Footer from '../components/Footer.astro';
@@ -13,6 +14,7 @@ const cards=Array.from({length:16},(_,i)=>i);
   <main class="pairs">
     <ToolTrail title="Memory card game"/>
     <h1>Memory card game</h1>
+    <ToolLoading href="#rules" label="Loading the cards…">See how to play</ToolLoading>
     <section id="table" aria-label="Match eight pairs" hidden>
       <div class="modes" role="group" aria-label="Choose players">
         <button data-mode="bill" aria-pressed="true">Vs Bill</button>
@@ -53,7 +55,7 @@ const cards=Array.from({length:16},(_,i)=>i);
     </section>
     <noscript><p>Enable JavaScript to play online or print the cards below and play at a table.</p></noscript>
     <article>
-      <h2>How to play Concentration</h2>
+      <h2 id="rules">How to play Concentration</h2>
       <p>Flip two cards. If the pictures match, keep the pair and go again. Otherwise, the cards stay visible until the next turn starts. Whoever finds the most pairs wins. Four each is a tie.</p>
       <p>Take turns on one device or play solo and try to clear the board in eight guesses. There’s no timer. You can also use the arrow keys and Enter to choose a card.</p>
       <p>Everyone starts with the same deal each day. Copy a challenge to send the starting layout and game mode to a friend. The link leaves out your moves and scores.</p>
