@@ -34,12 +34,63 @@ const calls = [
     state: 'Office manager · Check backup'
   }
 ];
+const puzzles = [
+  {
+    id:'booking-test', title:'Tuesday or Thursday?',
+    setup:'Only the dispatcher can confirm a job. One customer calls twice.',
+    prompts:['“Two shelves, Tuesday at nine.”','“Make it Thursday afternoon instead.”'],
+    question:'What goes on the calendar?',
+    options:[
+      ['Tuesday at nine','The caller withdrew Tuesday. It shouldn’t stay on the calendar.'],
+      ['Thursday afternoon','Thursday is a preference. The dispatcher hasn’t confirmed it.'],
+      ['Neither day','Right. Asking for Thursday doesn’t book a crew.']
+    ],
+    correct:2, result:'1 callback · 0 bookings',
+    detail:'Match the two calls. Update the original request to Thursday and ask the dispatcher to call back.',
+    next:'Try the outage', sample:1
+  },
+  {
+    id:'outage-test', title:'Did the message get through?',
+    setup:'The inbox connection failed. The shop’s backup voicemail still works.',
+    prompts:['“Did the office get my request for Thursday?”'],
+    question:'What would you tell the caller?',
+    options:[
+      ['“Yes, they’ll call you back.”','The inbox never confirmed delivery. You can’t promise a callback.'],
+      ['“I can’t tell. May I transfer you to voicemail?”','Right. Explain what failed and offer the working backup.'],
+      ['“No. Let’s submit it again.”','A missing receipt doesn’t prove the message was lost. Sending it twice could create two jobs.']
+    ],
+    correct:1, result:'Delivery unconfirmed',
+    detail:'Offer the transfer. Have one person check the inbox and voicemail before retrying the request.',
+    next:'Try the booking test', sample:3
+  }
+];
 ---
 <section id="call-demo" aria-labelledby="demo-title">
+  {puzzles.map(test=><span id={test.id} class="entry"></span>)}
   <div class="title">
     <ServiceIcon name="assistant" />
     <div><span>After hours · Sample calls</span><h2 id="demo-title">Try the AI receptionist</h2></div>
   </div>
+  {puzzles.map((test,i)=>(
+    <div class="quiz" data-quiz={test.id} hidden data-sample={test.sample}>
+      <h3 tabindex="-1">{test.title}</h3>
+      <p>{test.setup}</p>
+      <blockquote>{test.prompts.map(line=><p>{line}</p>)}</blockquote>
+      <p id={'ask-'+i}><b>{test.question}</b></p>
+      <div class="answers" role="group" aria-labelledby={'ask-'+i}>
+        {test.options.map(([line,why],j)=><button type="button" aria-pressed="false" data-right={j===test.correct?'yes':'no'} data-why={why}>{line}</button>)}
+      </div>
+      <div class="verdict" role="status" aria-atomic="true"></div>
+      <div class="follow" hidden>
+        <div class="handoff">
+          <b>{test.result}</b>
+          <p>{test.detail}</p>
+        </div>
+        <a href={'#'+puzzles[1-i].id}>{test.next} →</a>
+      </div>
+    </div>
+  ))}
+  <button type="button" id="see-calls" hidden>See all four sample calls</button>
   <fieldset>
     <legend>Choose a fictional call</legend>
     {calls.map((call,i) => (
@@ -61,9 +112,64 @@ const calls = [
       </Fragment>
     ))}
   </fieldset>
+  <div id="play-calls" hidden><a href="#booking-test">Booking quiz</a><a href="#outage-test">Outage quiz</a></div>
+  <noscript><p>For the booking test choose Correction. For the missed message choose Outage.</p></noscript>
   <p class="fine">Scripted examples. No microphone, live calls or customer records.</p>
 </section>
 <script>
+  const demo=document.querySelector<HTMLElement>('#call-demo')!;
+  const samples=demo.querySelector('fieldset')!;
+  const see=demo.querySelector<HTMLButtonElement>('#see-calls')!;
+  const play=demo.querySelector<HTMLElement>('#play-calls')!;
+  const quizzes=Array.from(demo.querySelectorAll<HTMLElement>('.quiz'));
+  const events=new Set<string>();
+  function measure(name:string){
+    if(events.has(name))return;
+    events.add(name);
+    (window as Window & {gtag?: (...args: string[]) => void}).gtag?.('event',name);
+  }
+  for(const quiz of quizzes){
+    const buttons=quiz.querySelectorAll<HTMLButtonElement>('.answers button');
+    for(const button of buttons)button.onclick=()=>{
+      for(const item of buttons)item.setAttribute('aria-pressed',String(item===button));
+      const verdict=quiz.querySelector<HTMLElement>('.verdict')!;
+      verdict.textContent=button.dataset.why!;
+      verdict.classList.toggle('miss',button.dataset.right!=='yes');
+      quiz.querySelector<HTMLElement>('.follow')!.hidden=false;
+      measure(quiz.dataset.quiz==='booking-test'?'receptionist_booking_answer':'receptionist_outage_answer');
+    };
+  }
+  function show(quiz?:HTMLElement,focus=false){
+    for(const box of quizzes)box.hidden=box!==quiz;
+    samples.hidden=play.hidden=!!quiz;
+    see.hidden=!quiz;
+    if(!quiz)return;
+    quiz.querySelectorAll('.answers button').forEach(el=>el.setAttribute('aria-pressed','false'));
+    quiz.querySelector('.verdict')!.textContent='';
+    quiz.querySelector<HTMLElement>('.follow')!.hidden=true;
+    if(focus)quiz.querySelector('h3')!.focus({preventScroll:true});
+    demo.scrollIntoView({block:'start',behavior:'instant'});
+  }
+  function arrival(first=false){
+    const id=location.hash.slice(1);
+    const params=new URLSearchParams(location.search);
+    const campaign=first&&(!id||id==='call-demo')&&params.get('utm_source')==='youtube'?params.get('utm_campaign'):'';
+    const target=campaign==='two_calls'?'outage-test':campaign==='lunch_quiz'?'booking-test':id;
+    const quiz=quizzes.find(box=>box.dataset.quiz===target);
+    if(quiz)show(quiz,!first);
+    else if(!id||id==='call-demo')show();
+  }
+  see.onclick=()=>{
+    const quiz=quizzes.find(box=>!box.hidden);
+    const radio=demo.querySelector<HTMLInputElement>('#case'+quiz?.dataset.sample)!;
+    radio.checked=true;
+    show();
+    history.replaceState(history.state,'','#call-demo');
+    radio.focus({preventScroll:true});
+    demo.scrollIntoView({block:'start'});
+  };
+  arrival(true);
+  window.addEventListener('hashchange',()=>arrival());
   document.querySelector('#call-demo fieldset')?.addEventListener('change', () => {
     (window as Window & {gtag?: (...args: string[]) => void}).gtag?.('event','receptionist_demo_used');
   }, {once:true});
@@ -88,6 +194,27 @@ const calls = [
   .handoff b{font-size:1.1rem;display:block;letter-spacing:-.025em;margin:3px 0}
   .handoff p{font-size:.95rem}
   .handoff small{display:block;margin-top:10px;border-top:1px dashed #8bb9aa;padding-top:9px;font-weight:650}
+  #call-demo [hidden]{display:none!important}
+  .quiz,.entry{scroll-margin-top:110px}
+  .entry{display:block}
+  .quiz{margin-top:16px}
+  .quiz h3{font-size:1.15rem;letter-spacing:-.02em;text-transform:none;color:var(--text)}
+  .quiz p{margin-top:5px;font-size:1rem}
+  .quiz blockquote{border-left:3px solid #e26a3b;padding:2px 0 2px 12px;margin:12px 0}
+  .quiz blockquote p{margin:0;font-weight:650}
+  .answers{display:grid;gap:7px;margin-top:10px}
+  .answers button,#see-calls{font:inherit;color:var(--accent);font-weight:650;cursor:pointer;min-height:44px}
+  .answers button{border:1px solid var(--border);border-radius:11px;background:#f4f6ef;text-align:left;padding:9px 12px}
+  .answers button:hover{border-color:var(--accent)}
+  .answers button[aria-pressed=true]{color:white;background:var(--accent)}
+  .answers button:focus-visible,#see-calls:focus-visible{outline:3px solid #1253b2;outline-offset:2px}
+  #see-calls,.follow a,#play-calls a{display:inline-flex;align-items:center;color:var(--accent);font-weight:700;text-underline-offset:4px;min-height:44px}
+  #see-calls{border:0;background:none;text-decoration:underline;padding:0}
+  #play-calls{display:flex;gap:0 16px;flex-wrap:wrap;font-size:.95rem}
+  .verdict:not(:empty){margin-top:12px;font-weight:650;color:var(--accent)}
+  .verdict.miss{color:#823811}
+  .follow .handoff{margin-top:8px}
+  .follow .handoff b{margin-top:0}
   .fine{color:var(--text-muted);font-size:.85rem;margin-top:12px}
   @media(max-width:445px),(min-width:826px) and (max-width:900px){label{flex-basis:44%}}
 </style>
