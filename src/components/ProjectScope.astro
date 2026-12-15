@@ -42,11 +42,13 @@ const calculator = '/blog/how-much-does-custom-software-cost/';
   ))}
   <p class="fine">Fictional budgets for comparison. I quote each project separately.</p>
   <div class="files" hidden>
-    <button type="button" hidden data-cta="customsw_brief">Sample brief (.txt)</button>
-    <a href="/launch-internal.xlsx" download data-cta="customsw_launch">Launch checklist (.xlsx)</a>
+    <a href="/brief-internal.docx" download data-cta="customsw_word">Project brief (Word)</a>
+    <button type="button" hidden data-cta="customsw_brief">Text</button>
+    <a href="/launch-internal.xlsx" download data-cta="customsw_launch">Checklist (Excel)</a>
   </div>
   <noscript>
-    <p>Download a launch checklist for your project.</p>
+    <p>Download a Word project brief and Excel launch checklist.</p>
+    {projects.map(p=><p>{p.name} brief · <a href={'/brief-'+p.id+'.docx'} download>With integration</a> or <a href={'/brief-'+p.id+'-manual.docx'} download>manual</a></p>)}
     {projects.map(p => <p>{p.name} · <a href={'/launch-'+p.id+'.xlsx'} download>With integration</a> or <a href={'/launch-'+p.id+'-manual.xlsx'} download>manual</a></p>)}
   </noscript>
   <noscript>See <a href={calculator}>all three budgets and assumptions</a> in the cost guide.</noscript>
@@ -70,7 +72,12 @@ const calculator = '/blog/how-much-does-custom-software-cost/';
   function display() {
     const index = picker.selectedIndex;
     const choice = projects[index];
-    launch.href = '/launch-' + choice.id + (toggles[index].checked ? '' : '-manual') + '.xlsx';
+    const version=choice.id+(toggles[index].checked?'':'-manual');
+    const brief=root.querySelector<HTMLAnchorElement>('[data-cta="customsw_word"]')!;
+    brief.href='/brief-'+version+'.docx';
+    brief.setAttribute('aria-label','Project brief (Word) for '+choice.name);
+    download.setAttribute('aria-label','Project brief (plain text) for '+choice.name);
+    launch.href = '/launch-' + version + '.xlsx';
     launch.setAttribute('aria-label', 'Launch checklist (.xlsx) for ' + choice.name + (toggles[index].checked ? ' with integration' : ' with manual entry'));
     panels.forEach((panel,i) => {
       panel.hidden = i !== picker.selectedIndex;

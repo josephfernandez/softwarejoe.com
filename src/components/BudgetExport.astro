@@ -4,11 +4,38 @@
   const sample=form.querySelector<HTMLAnchorElement>('#budget-example')!;
   const feedback=form.querySelector<HTMLElement>('#budget-message')!;
   const fields=Array.from(form.querySelectorAll('input'));
+  const brief=form.querySelector<HTMLButtonElement>('#budget-brief')!;
   let working=false;
+  brief.addEventListener('click',async()=>{
+    const values=fields.map(f=>f.valueAsNumber);
+    const id=form.dataset.project;
+    const edited=form.dataset.edited==='true';
+    if(!id||fields.some(f=>!f.validity.valid))return;
+    working=true;
+    refresh();
+    try{
+      const {projectBrief}=await import('../lib/project-brief.mjs');
+      const bytes=projectBrief(id,values,edited);
+      const link=document.createElement('a');
+      link.download='project-brief-'+id+'.docx';
+      link.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+      feedback.textContent='Word brief prepared. Replace the sample workflow and tests with your own.';
+      window.gtag?.('event','software_budget_word');
+    }catch{
+      feedback.textContent='Couldn’t prepare the brief. Check your figures and try again.';
+    }finally{
+      working=false;
+      button.disabled=brief.disabled=fields.some(field=>!field.validity.valid);
+    }
+  });
   function refresh(){
     feedback.textContent='';
     sample.hidden=true;
-    button.disabled=working||fields.some(field=>!field.validity.valid);
+    button.disabled=brief.disabled=working||fields.some(field=>!field.validity.valid);
   }
   button.addEventListener('click',async()=>{
     const values=fields.map(field=>field.valueAsNumber);
@@ -33,11 +60,11 @@
       sample.hidden=false;
     }finally{
       working=false;
-      button.disabled=fields.some(field=>!field.validity.valid);
+      button.disabled=brief.disabled=fields.some(field=>!field.validity.valid);
     }
   });
   form.addEventListener('budgetchange',refresh);
   window.addEventListener('pageshow',refresh);
   refresh();
-  button.hidden=false;
+  button.hidden=brief.hidden=false;
 </script>

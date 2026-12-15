@@ -68,7 +68,11 @@
       window.gtag?.('event', 'software_estimate_used');
     }
   }
+  root.dataset.project='internal';
+  root.addEventListener('input',()=>{root.dataset.edited='true'});
   function loadExample(index, manual = false) {
+    root.dataset.project=['internal','mvp','portal'][index];
+    delete root.dataset.edited;
     fields.forEach((field,j) => { field.value = manual && j === 1 ? 0 : samples[index][j]; });
   }
   const params = new URLSearchParams(window.location.search);
@@ -83,6 +87,7 @@
   if (comparison) {
     comparison.querySelector('#rate-apply').addEventListener('click', () => {
       const rate = root.querySelector('#build-rate');
+      root.dataset.edited='true';
       rate.value = (Number(prices[1].dataset.cents) / 100).toFixed(2);
       onEdit();
       rate.focus({preventScroll:true});

@@ -7,8 +7,10 @@
 #software-estimate .budget-result{margin:0 0 16px;padding:14px 16px}
 #budget-template{margin:0 0 1.5rem}
 #budget-template summary{cursor:pointer;color:var(--accent);font-weight:700;padding:9px 0}
-#software-estimate #budget-excel{margin-top:14px;background:var(--accent);color:white}
-#budget-excel:disabled{opacity:.55;cursor:default}
+#software-estimate .budget-files{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#software-estimate .budget-files button{min-height:44px;font-size:.96rem;padding:10px 14px}
+#software-estimate #budget-excel{background:var(--accent);color:white}
+#budget-excel:disabled,#budget-brief:disabled{opacity:.55;cursor:default}
 #software-estimate [hidden],#budget-message:empty{display:none}
 #software-estimate #budget-message{font-size:1rem;margin:.6rem 0 0}
 #developer-rates .rate-chart{margin:20px 0;background:white;border:1px solid var(--border);border-radius:16px;padding:clamp(12px,3vw,24px);font-size:1rem;font-variant-numeric:tabular-nums}

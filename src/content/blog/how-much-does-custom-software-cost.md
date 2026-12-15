@@ -36,13 +36,16 @@ At $125 an hour, my sample builds cost **$9,000 for an internal tool, $25,000 fo
     <label>Monthly costs ($)<input type="number" id="monthly-costs" min="0" max="1000000" step="0.01" value="125" required inputmode="decimal"></label>
   </div>
   <p id="cost-detail">Integration work accounts for $1,500 of the upfront cost.</p>
-  <button type="button" id="budget-excel" hidden>Download my budget (Excel)</button>
+  <div class="budget-files">
+    <button type="button" id="budget-excel" hidden>My budget (Excel)</button>
+    <button type="button" id="budget-brief" hidden>Project brief (Word)</button>
+  </div>
   <p id="budget-message" role="status"></p>
   <a id="budget-example" href="/software-budget.xlsx" download>Download the sample Excel budget</a>
 </section>
 <script src="/software-estimate.js" defer></script>
 
-Choose a sample and adjust the numbers. Include planning and design in core hours. For the hourly rate, use your quote or [try rates from 222 federal listings](#developer-rates).
+Choose a sample and adjust the numbers. The Word brief pairs your budget with the sample workflow and acceptance test. Edit both before sharing it. Include planning and design in core hours. For the hourly rate, use your quote or [try rates from 222 federal listings](#developer-rates).
 
 Monthly costs include hosting, support and any new subscriptions. If you pay by the seat, [calculate your subscription costs](/google-workspace-pricing/) or [see how hiring dates change the bill](/google-workspace-annual-vs-flexible/).
 
