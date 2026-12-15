@@ -1,6 +1,6 @@
 ---
 title: "How Much Does Custom Software Cost? Free Calculator"
-description: "Compare per-user software pricing with a custom build. Estimate your first year, download an Excel budget and see rates from 222 federal listings."
+description: "See what $9,000, $25,000 and $50,000 buy in three sample builds. Estimate first-year costs, compare per-user pricing and download your budget in Excel."
 focusKeyword: "custom software cost"
 publishDate: 2026-06-20
 updatedDate: 2026-12-15
@@ -8,7 +8,7 @@ relatedHub: "/custom-software-development/"
 relatedHubLabel: "Explore custom software projects"
 ---
 
-At $25 per user per month, a team of 10 pays **$3,000 a year**. My sample custom tool costs **$10,500 in year one** ($9,000 upfront plus $125 a month).
+At $125 an hour, my sample builds cost **$9,000** for an order tracker, **$25,000** for a dispatch app and **$50,000** for a customer portal. Hosting and support are extra.
 
 <details id="per-user" class="guide-tool">
   <summary>Compare per-user pricing</summary>
@@ -17,7 +17,7 @@ At $25 per user per month, a team of 10 pays **$3,000 a year**. My sample custom
     <label>Monthly price per user ($)<input id="seat-price" type="number" value="25" required min="0" max="100000" step="0.01" inputmode="decimal"></label>
   </div>
   <div role="status" aria-atomic="true">
-    <p id="seat-bill">The subscription costs $250 a month or $3,000 a year.</p>
+    <p id="seat-bill">At $25 per user, 10 users cost $250 a month or $3,000 a year.</p>
     <p id="seat-gap">Over three years the subscription costs $9,000 and the build costs $13,500. The subscription costs $4,500 less.</p>
     <p id="seat-threshold">At 15 users the costs tie. From 16 users, the build costs less over three years.</p>
   </div>
@@ -33,8 +33,8 @@ Connecting two apps? [Compare a $1,500 import with a $4,000 two-way sync](#integ
 <section id="software-estimate" class="guide-tool" aria-label="Project cost worksheet">
   <div class="budget-controls" hidden>
     <div class="presets" role="group" aria-label="Sample budgets">
-      <button type="button" data-sample="0" aria-pressed="true">Internal tool</button>
-      <button type="button" data-sample="1" aria-pressed="false">Startup MVP</button>
+      <button type="button" data-sample="0" aria-pressed="true">Order tracker</button>
+      <button type="button" data-sample="1" aria-pressed="false">Dispatch app</button>
       <button type="button" data-sample="2" aria-pressed="false">Customer portal</button>
     </div>
   </div>
@@ -43,6 +43,7 @@ Connecting two apps? [Compare a $1,500 import with a $4,000 two-way sync](#integ
     <strong id="year-cost">$10,500</strong>
     <span id="cost-parts">72 hours · $9,000 upfront + $1,500 recurring</span>
   </div>
+  <button type="button" id="budget-switch" hidden aria-describedby="cost-detail"></button>
   <div class="budget-fields" hidden>
     <label>Core hours<input type="number" id="core-hours" min="0" max="100000" step="1" value="48" required inputmode="numeric"></label>
     <label>Integration hours<input type="number" id="link-hours" min="0" max="100000" step="1" value="12" required inputmode="numeric"></label>
@@ -61,7 +62,9 @@ Connecting two apps? [Compare a $1,500 import with a $4,000 two-way sync](#integ
 </section>
 <script src="/software-estimate.js" defer></script>
 
-My [sample builds](#three-sample-software-budgets) run from $9,000 for an internal tool to $25,000 for an MVP and $50,000 for a portal at $125 an hour. Choose one and adjust the numbers. The Word brief pairs your budget with the sample workflow and acceptance test. Edit both before sharing it. Include planning and design in core hours. For the hourly rate, use your quote or [try rates from 222 federal listings](#developer-rates).
+[See what each sample includes](#three-sample-software-budgets). For the order tracker, I’d ask how often orders come in. Typing five orders a week might be easy. Typing five an hour could make the $1,500 import worthwhile.
+
+Include planning and design in core hours. Use the hourly rate on your quote or [try rates from 222 federal listings](#developer-rates). The Word brief includes a sample workflow and acceptance test. Edit both before sharing it.
 
 Monthly costs include hosting, support and any new subscriptions. If you pay by the seat, [calculate your subscription costs](/google-workspace-pricing/) or [see how hiring dates change the bill](/google-workspace-annual-vs-flexible/).
 
@@ -129,8 +132,8 @@ For an iPhone or Android launch, [compare mobile app costs with a website](/blog
 
 [Build a sample project brief](/custom-software-development/#project-scope) to compare these budgets with and without the integration. You can download the scope and acceptance test to share with a developer.
 
-- **Internal tool.** A shop needs one screen to review incoming orders. Allow 48 hours for the core tool, 12 to read orders from an existing system and 12 to test and train. At the example rate, that’s $9,000 upfront. With $125 a month, year one comes to **$10,500**.
-- **Startup MVP.** Customers submit a request, and a dispatcher assigns it to a worker. Allow 140 core hours, 32 for integrations and 28 for testing. The build is $25,000. With $200 a month, year one comes to **$27,400**. Try the [startup scope worksheet](/blog/custom-software-for-startups/) to decide what can stay manual.
+- **Internal tool (order tracker).** A shop needs one screen to review incoming orders. Allow 48 hours for the core tool, 12 to read orders from an existing system and 12 to test and train. At the example rate, that’s $9,000 upfront. With $125 a month, year one comes to **$10,500**.
+- **Startup MVP (dispatch app).** Customers submit a request, and a dispatcher assigns it to a worker. Allow 140 core hours, 32 for integrations and 28 for testing. The build is $25,000. With $200 a month, year one comes to **$27,400**. Try the [startup scope worksheet](/blog/custom-software-for-startups/) to decide what can stay manual.
 - **Customer portal.** Customers sign in, upload documents and approve revised estimates. Allow 260 core hours, 60 for integrations and 80 for testing access and approvals. The build is $50,000. With $400 a month, year one comes to **$54,800**. [Try the customer portal demo](/customer-portal-development/) to see what happens when the price changes.
 
 The numbers are examples you can edit. A supplier’s bid may also cover migration, support, licensing or training. Check the exclusions, especially who cleans existing data and who pays for changes to a connected system.

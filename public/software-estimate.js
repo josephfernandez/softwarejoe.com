@@ -8,6 +8,14 @@
     [140, 32, 28, 125, 0, 200],
     [260, 60, 80, 125, 0, 400]
   ];
+  const toggle = root.querySelector('#budget-switch');
+  const tasks = [
+    ['Enter orders by hand', 'Import orders automatically'],
+    ['Update the calendar by hand', 'Sync the calendar'],
+    ['Upload estimates by hand', 'Import revised estimates']
+  ];
+  let project = 0;
+  let savedHours = samples[0][1];
   const total = root.querySelector('#year-cost');
   const parts = root.querySelector('#cost-parts');
   const detail = root.querySelector('#cost-detail');
@@ -31,10 +39,14 @@
   }
   function update() {
     const values = fields.map(input => input.valueAsNumber);
-    buttons.forEach((button,i) => button.setAttribute('aria-pressed',
-      String(samples[i].every((v,j) => values[j] === v))));
+    buttons.forEach((button,i) => {
+      const selected = samples[i].every((v,j) => values[j] === v ||
+        (j === 1 && values[j] === 0 && i === project && !root.dataset.edited));
+      button.setAttribute('aria-pressed', String(selected));
+    });
     const invalid = fields.filter(input => !input.validity.valid);
     for (const input of fields) input.setAttribute('aria-invalid', String(invalid.includes(input)));
+    if (toggle) toggle.hidden = invalid.length > 0;
     if (invalid.length) {
       compareRates();
       delete root.dataset.setupCents;
@@ -55,9 +67,16 @@
     root.dataset.monthlyCents = String(recurring / 12);
     total.textContent = money(upfront + recurring);
     parts.textContent = hours + (hours === 1 ? ' hour' : ' hours') + ' · ' + money(upfront) + ' upfront + ' + money(recurring) + ' recurring';
-    detail.textContent = total.textContent + ' in year one' + (rateCents === 0
+    if (integration) savedHours = integration;
+    if (toggle) {
+      const actions = root.dataset.edited ? ['Remove integration hours', 'Add integration hours'] : tasks[project];
+      const delta = rateCents ? money(savedHours * rateCents) : savedHours + (savedHours === 1 ? ' hour' : ' hours');
+      toggle.textContent = integration ? actions[0] + ' · −' + delta : actions[1] + ' · +' + delta;
+    }
+    detail.textContent = total.textContent + ' in year one' + (!rateCents
       ? ' from setup and monthly fees alone.'
-      : ', including ' + money(integration * rateCents) + ' for integration work.');
+      : integration ? ', including ' + money(integration * rateCents) + ' for integration work.'
+      : ' without integration. Allow for the time your team will spend doing the work by hand.');
   }
   let used = false;
   function onEdit() {
@@ -71,6 +90,8 @@
   root.dataset.project='internal';
   root.addEventListener('input',()=>{root.dataset.edited='true'});
   function loadExample(index, manual = false) {
+    project = index;
+    savedHours = samples[index][1];
     root.dataset.project=['internal','mvp','portal'][index];
     delete root.dataset.edited;
     fields.forEach((field,j) => { field.value = manual && j === 1 ? 0 : samples[index][j]; });
@@ -83,6 +104,10 @@
     loadExample(i);
     onEdit();
   }));
+  toggle?.addEventListener('click', () => {
+    fields[1].value = fields[1].valueAsNumber ? 0 : savedHours;
+    onEdit();
+  });
   root.addEventListener('input', onEdit);
   if (comparison) {
     comparison.querySelector('#rate-apply').addEventListener('click', () => {
