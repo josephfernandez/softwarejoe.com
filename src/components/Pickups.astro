@@ -4,10 +4,20 @@ import {analyze,examples,signals} from '../lib/pickups.mjs';
 const start=analyze('AAB');
 ---
 <ProposalReview />
-<p>Bring one real task to a <a href="#book" data-cta="startup_scope_intro">free 30-minute call</a>. I’ll help you decide what to build first and how to test it.</p>
+<p class="rule"><a href="/custom-software-development/#what-is-custom-software" data-cta="startup_custom_example">Custom software</a> is a program built around your business’s rules. Here’s one I’d test before paying for a build.</p>
+<div class="alert-test">
+  <p id="alert-prompt">An order needs both counters. North scans it twice. South hasn’t scanned it yet. <strong>Is it ready?</strong></p>
+  <div class="alert-choices" role="group" aria-labelledby="alert-prompt" hidden>
+    <button type="button" data-answer="send" aria-pressed="false">Send pickup alert</button>
+    <button type="button" data-answer="wait" aria-pressed="false">Wait</button>
+  </div>
+  <div role="status" aria-atomic="true">
+    <p id="alert-result" hidden><strong></strong> Two scans can come from the same counter. I’d have the app check off each location once. <a href="#pickup-lab" data-cta="startup_scan_replay">Replay the three scans →</a></p>
+  </div>
+  <noscript>Wait for South. <a href="#pickup-lab">See why.</a></noscript>
+</div>
 <section class="choices" aria-labelledby="when-startups-actually-need-custom-software">
   <h2 id="when-startups-actually-need-custom-software">When is a custom build worth it?</h2>
-  <p>I’d build <a href="/custom-software-development/#what-is-custom-software" data-cta="startup_custom_example">custom software</a> when an existing app can’t enforce a rule your customers count on.</p>
   <details name="startup-choice" data-route="demand">
     <summary>We’re still looking for repeat buyers</summary>
     <p><strong>Test demand.</strong> Take the next order by hand. Track who comes back without a discount. A <a href="/blog/minimum-viable-product/">manual MVP</a> can show whether a second sale is likely before you pay for a checkout flow.</p>
@@ -24,12 +34,13 @@ const start=analyze('AAB');
   </details>
   <details name="startup-choice" data-route="build">
     <summary>The software gets our rule wrong</summary>
-    <p><strong>Prototype just that rule.</strong> A pickup can span two counters. A second scan at the first counter must never stand in for the other one. Run the <a href="#pickup-lab">pickup test</a> in your current tool. If it fails, ask a developer to show the correct decision alongside the old one before switching on customer alerts.</p>
+    <p><strong>Prototype just that rule.</strong> Run the <a href="#pickup-lab">pickup test</a> in your current tool. If it fails, ask a developer to show the correct decision alongside the old one before switching on customer alerts.</p>
+    <p>Bring one tricky order to a <a href="#book" data-cta="startup_scope_intro">free 30-minute call</a>. Remove customer details first. I’ll help you turn it into a test a developer can run.</p>
   </details>
   <p class="proposals"><a href="#how-to-compare-mvp-development-proposals">Compare two developer quotes →</a></p>
 </section>
 <p><a href="#startup-example">Check your break-even point</a>. My $7,500 example needs <strong>40 orders a week</strong> to cover costs in year one after an eight-week build.</p>
-<p>A customer has to collect items at two counters. If one counter scans twice, the customer gets a pickup alert while half the order is missing. Try the test or <a href="/startup-mvp-kit.zip" download data-cta="pickup_kit">download the MVP test kit</a>.</p>
+<p>I tried 1,364 sequences of pickup updates. Counting scans gave the wrong answer in <strong>522 test cases</strong>. Try a case below or <a href="/startup-mvp-kit.zip" download data-cta="pickup_kit">download the MVP test kit</a>.</p>
 <section id="pickup-lab" class="guide-tool" aria-labelledby="pickup-title">
   <span class="kicker">Working prototype · Fictional orders</span>
   <h2 id="pickup-title">Is order 42 ready?</h2>
@@ -90,6 +101,19 @@ const start=analyze('AAB');
   const prior=new URLSearchParams(location.search).get('pickups');
   let code=prior&&valid(prior)?prior:'AAB';
   const track=(name:string)=>(window as any).gtag?.('event',name);
+  const choices=document.querySelector<HTMLElement>('.alert-choices')!;
+  const buttons=Array.from(choices.querySelectorAll('button'));
+  const result=get('alert-result');
+  let answered=false;
+  for(const button of buttons){
+    button.onclick=()=>{
+      for(const b of buttons)b.setAttribute('aria-pressed',String(b===button));
+      result.querySelector('strong')!.textContent=button.dataset.answer==='wait'?'Right. Wait for South.':'That alert goes out too soon.';
+      result.hidden=false;
+      if(!answered){answered=true;track('startup_scan_answered')}
+    };
+  }
+  choices.hidden=false;
   let used=false;
   const make=(tag:string,text:string)=>{
     const el=document.createElement(tag);
@@ -126,6 +150,11 @@ const start=analyze('AAB');
     get('copy-result').replaceChildren();
     if(interactive&&!used){track('pickup_test_used');used=true}
   }
+  result.querySelector('a')!.addEventListener('click',event=>{
+    if(event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){
+      render('AAB',false);
+    }
+  });
   select.onchange=()=>render(select.value);
   adds.forEach(b=>b.onclick=()=>{if(code.length<5)render(code+b.dataset.add!)});
   get('clear-pickups').onclick=()=>render('');
@@ -164,6 +193,15 @@ const start=analyze('AAB');
   window.addEventListener('pageshow',()=>render(code,false));
 </script>
 <style>
+  .rule,.alert-test p{font-size:1.04rem;line-height:1.5;margin:0 0 .8rem}
+  .alert-test{padding-left:16px;border-left:3px solid #ed693e}
+  .alert-test [hidden]{display:none!important}
+  .alert-test .alert-choices:not([hidden]){display:flex;flex-wrap:wrap;gap:9px}
+  .alert-test button{font:inherit;font-size:.96rem;font-weight:700;line-height:1.25;border:1px solid var(--accent);border-radius:24px;color:var(--accent);padding:9px 16px;min-height:44px;background:transparent;cursor:pointer}
+  .alert-test button:hover{background:var(--accent-dim)}
+  .alert-test button[aria-pressed="true"]{background:var(--accent);color:white}
+  .alert-test button:focus-visible{outline:3px solid #be4c0d;outline-offset:3px}
+  .alert-test #alert-result{margin:.75rem 0}
   .choices h2{font-size:1.36rem;margin:1.2rem 0 .5rem}
   .choices p{font-size:1.04rem;line-height:1.5;margin:0 0 1rem}
   .choices details{border-top:1px solid var(--border)}
