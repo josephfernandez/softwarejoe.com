@@ -53,9 +53,13 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
     <div class="more">
       <details id="printables">
         <summary>Print the puzzles or save a picture</summary>
+        <div id="current-picture" hidden>
+          <button id="save-puzzle" type="button">Save this puzzle (PNG)</button>
+          <p id="card-status" role="status"></p>
+        </div>
         <p><a id="booklet" href="/spot/spot-the-difference.pdf" download>Download three printable puzzles (PDF)</a></p>
         <p>Print pages 1–3 in landscape. The answer key is on page 4. Scan the code on a sheet to play that round with hints.</p>
-        <p>Sending a challenge to a friend? Save one of these spot the difference pictures. Each one has five changes and no spoilers.</p>
+        <p>Or choose a starter picture. Each has five changes and no spoilers.</p>
         <div class="cards">
           {cards.map(({src,alt},i)=>
             <a href={src} download>
@@ -83,7 +87,7 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
       </details>
       <h2>How does the daily puzzle work?</h2>
       <p>Bill changes five things at the harbor, <a href="#space-round">in space</a> or <a href="#donut-shop">at the donut shop</a>. <a href="#daily" id="daily-link">Today’s puzzle</a> follows your device’s date. Everyone on the same date gets the same five changes. There are 378 combinations and no time limit.</p>
-      <p>The daily round saves your progress in this browser when storage is available. Share a result to let a friend play the same round, even tomorrow. Your marks and the answers stay off their screen.</p>
+      <p>The daily round saves your progress in this browser when storage is available. Share a result to let a friend play the same round, even tomorrow. You can also save any round as a picture. A friend can scan the code to play with hints. Your marks and the answers stay off their screen.</p>
       <p>Want a quick round? <a href="#harbor-short">Find the two changes from the harbor Short</a>.</p>
       <p><a href="https://www.youtube.com/watch?v=m_L4s0bJjEg">Watch Joe catch Bill on camera ↗</a></p>
     </div>
@@ -139,6 +143,10 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
   summary{cursor:pointer;padding:15px 0;font-size:1.12rem;letter-spacing:-.018em}
   .more p{margin:0 0 14px}
   .more>p{margin-top:18px}
+  #printables{scroll-margin-top:88px}
+  #current-picture{padding-bottom:2px}
+  #current-picture p{margin-top:7px;font-size:.98rem}
+  #save-puzzle{border-color:#16483a}
   .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-bottom:24px}
   .cards img{border-radius:10px;border:1px solid #b6cdc3;margin-bottom:9px}
   .cards a{font-size:1rem;line-height:1.5}

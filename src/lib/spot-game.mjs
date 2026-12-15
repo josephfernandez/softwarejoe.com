@@ -88,6 +88,10 @@ function choose(i){
 }
 function load(id,daily=null){
  game=id==='short'?harborShort():puzzle(id);
+ const save=el('save-puzzle');
+ save.disabled=false;
+ save.textContent=game.short?'Save the harbor challenge (PNG)':'Save puzzle #'+game.id+' (PNG)';
+ el('card-status').textContent='Send this round with a code to play it. No marks or answers.';
  el('next').textContent=game.short?'Donut shop →':'Next puzzle →';
  clue=null;assisted=false;found.clear();
  round=daily;
@@ -133,6 +137,7 @@ function go(id){
  load(id);
  const url=new URL(location.href);
  url.hash='';
+ url.searchParams.delete('via');
  url.searchParams.set('p',String(game.id));
  history.replaceState(null,'',url);
  track('another');
@@ -147,13 +152,18 @@ function openDaily(){
  if(round?.day!==today.day)load(today.id,today);
  const url=new URL(location.href);
  url.searchParams.delete('p');
+ url.searchParams.delete('via');
  url.hash='daily';
  history.replaceState(history.state,'',url);
  bringIntoView();
  track('daily');
 }
 function enter(){
- if(location.hash==='#daily'){
+ if(location.hash==='#printables'){
+  if(!game)load(fromURL());
+  el('printables').open=true;
+  el('printables').scrollIntoView({behavior:'instant'});
+ }else if(location.hash==='#daily'){
   const today=dailyRound();
   load(today.id,today);
   track('daily');
@@ -197,6 +207,33 @@ function showMap(){
 if(contexts.every(Boolean)){
  enter();
  window.addEventListener('hashchange',enter);
+ if(new URLSearchParams(location.search).get('via')==='card')track('card_open');
+ if(location.protocol!=='file:'&&HTMLCanvasElement.prototype.toBlob){
+  el('current-picture').hidden=false;
+  el('save-puzzle').onclick=async()=>{
+   const original=game,save=el('save-puzzle'),status=el('card-status');
+   save.disabled=true;
+   status.textContent='Preparing your picture…';
+   try{
+    const {challenge}=await import('./spot-challenge.mjs');
+    const file=await challenge(original);
+    if(original!==game)return;
+    const url=URL.createObjectURL(file);
+    const link=document.createElement('a');
+    link.href=url;
+    link.download='spot-the-difference-'+(game.short?'harbor-bonus':game.id)+'.png';
+    document.body.append(link);
+    link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    status.textContent='Picture ready. Scan the code to replay this round.';
+    track('card_save');
+   }catch{
+    if(original===game)status.textContent='Couldn’t create the picture. Try again or use Copy puzzle link.';
+   }finally{
+    if(original===game)save.disabled=false;
+   }
+  };
+ }
  el('today').onclick=openDaily;
  el('daily-link').onclick=e=>{e.preventDefault();openDaily()};
  el('result-share').onclick=async()=>{

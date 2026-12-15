@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {cards} from '../src/lib/spot-cards.mjs';
 import {scenes,puzzle,count,harborShort} from '../src/lib/spot-scenes.mjs';
 assert.equal(scenes.length,3);
@@ -9,6 +10,9 @@ assert.equal(vanity.permanent,false);
 assert(JSON.parse(readFileSync('vercel.json','utf8')).redirects.some(r=>r.source===vanity.source+'/'&&r.destination===vanity.destination&&r.permanent===false));
 assert.equal(puzzle(3).name,'The donut shop');
 assert.equal(count,378);
+const codes=readFileSync('src/assets/spot-codes.bin');
+assert.equal(codes.length,172*(count+1));
+assert.equal(createHash('sha256').update(codes).digest('hex'),'060edbaaccc15993a72265ad016d8f56bf174faf607750de65dfa0ae7e33083e');
 import {dailyRound,resume,resultText} from '../src/lib/spot-daily.mjs';
 const short=harborShort();
 assert.deepEqual(short.spots.filter((_,i)=>short.mask&(1<<i)).map(s=>s[3]),['Sailboat flag','Crab']);
