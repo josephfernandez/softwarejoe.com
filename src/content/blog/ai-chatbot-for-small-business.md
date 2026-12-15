@@ -3,7 +3,7 @@ title: "Small Business AI Chatbot Cost Calculator"
 description: "Compare chatbot pricing by conversation or outcome. Include setup, review and repeat calls, then use the free Excel worksheet to audit 100 chats."
 focusKeyword: "AI chatbot for small business"
 publishDate: 2026-06-20
-updatedDate: 2026-12-14
+updatedDate: 2026-12-15
 relatedHub: "/ai-assistant-setup/"
 relatedHubLabel: "See how I set up an AI assistant"
 ---
@@ -93,7 +93,7 @@ For a crew in the field, I’d test one more thing. Send a change through chat, 
 
 ## Off-the-shelf vs. custom
 
-I’d start with an existing tool for routine website questions. Consider a custom connection when a useful answer requires reading a live schedule or checking a record in another system. Ask the developer to show what happens when that system is unavailable.
+I’d start with an existing tool for routine website questions. Consider a custom connection when a useful answer requires reading a live schedule or checking a record in another system. A single chat can trigger several lookups. [Try an API call twice](/blog/what-is-an-api/#api-demo) and see what happens when a reply goes missing.
 
 The [custom software cost calculator](/blog/how-much-does-custom-software-cost/#software-estimate) lets you isolate integration work. If the only goal is to pass a message to the right inbox, try the simplest route first.
 

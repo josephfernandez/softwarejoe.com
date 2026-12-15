@@ -1,12 +1,14 @@
 ---
 import {locations,city,officeYear} from '../lib/office-year.mjs';
 import {key,endpoint,summary} from '../lib/hours-api.mjs';
+import {examples} from '../lib/office-examples.mjs';
+const code=examples('new-york','london');
 const sample=summary(officeYear('America/New_York','Europe/London'));
 const initial=endpoint('new-york','london');
 const options=locations.map(zone=>({zone,name:city(zone),value:key(zone)})).sort((a,b)=>a.name.localeCompare(b.name));
 ---
 <p><strong>API stands for application programming interface.</strong> It’s a set of rules for using a piece of software from another program. The rules tell you what you can ask for, how to ask and what you’ll get back.</p>
-<p>Pick two cities. Your browser can ask my website how many hours their offices share in 2027.</p>
+<p>How many hours can two teams work together in 2027? Send the request twice. What changes each time?</p>
 <section id="api-demo" aria-label="Office hours API example">
   <div class="top">
     <div class="controls" hidden>
@@ -22,6 +24,7 @@ const options=locations.map(zone=>({zone,name:city(zone),value:key(zone)})).sort
     </div>
     <noscript>New York and London share 798 office hours in 2027. Open the JSON below to read the raw result. Enable JavaScript to change cities.</noscript>
     <p class="address"><b>GET</b><a id="endpoint" href={initial}>{initial}</a></p>
+    <small id="calls" role="status" hidden>0 calls from this demo</small>
   </div>
   <div class="reply" aria-live="polite" aria-atomic="true">
     <small id="response">Example response · New York and London</small>
@@ -36,8 +39,21 @@ const options=locations.map(zone=>({zone,name:city(zone),value:key(zone)})).sort
     <summary>See the JSON response</summary>
     <pre id="result">{JSON.stringify(sample,null,2)}</pre>
   </details>
+  <details id="api-code">
+    <summary>Use this request in code</summary>
+    <div class="code-actions" hidden>
+      <label>Example
+        <select id="language">{Object.keys(code).map(name=><option>{name}</option>)}</select>
+      </label>
+      <button id="copy-api" type="button">Copy code</button>
+    </div>
+    <small id="code-status" role="status"></small>
+    <pre id="snippet" tabindex="0" role="region" aria-label="Example code. Scroll horizontally for long lines.">{code.JavaScript}</pre>
+    <p id="run-tip">Save as hours.mjs and run <code>node hours.mjs</code> with Node.js 22 or later. The result is in hours.</p>
+  </details>
 </section>
 <script>
+  import {examples} from '../lib/office-examples.mjs';
   import {endpoint,describe} from '../lib/hours-api.mjs';
   const root=document.getElementById('api-demo')!;
   const el=(query:string)=>root.querySelector<HTMLElement>(query)!;
@@ -59,6 +75,42 @@ const options=locations.map(zone=>({zone,name:city(zone),value:key(zone)})).sort
   }
   const active=(s:HTMLSelectElement)=>s.selectedOptions[0];
   function label(){return active(from).text+' and '+active(to).text}
+  const language=el('#language') as HTMLSelectElement;
+  const snippet=el('#snippet');
+  const feedback=el('#code-status');
+  const jsTip=el('#run-tip').textContent;
+  function updateCode(){
+    const code=examples(from.value,to.value);
+    snippet.textContent=code[language.value as keyof typeof code];
+    feedback.textContent='';
+    el('#run-tip').textContent=language.value==='Python'
+      ? 'Save as hours.py and run it with Python 3. The result is in hours.'
+      : language.value==='curl' ? 'Run in a terminal with curl. The JSON gives shared_minutes in minutes.' : jsTip;
+  }
+  language.onchange=updateCode;
+  el('#copy-api').onclick=async()=>{
+    const text=snippet.textContent!;
+    try {
+      await navigator.clipboard.writeText(text);
+      if(snippet.textContent===text)feedback.textContent='Code copied.';
+      track('code_copied');
+    } catch {
+      if(snippet.textContent!==text)return;
+      snippet.focus();
+      window.getSelection()?.selectAllChildren(snippet);
+      feedback.textContent='Select the code and use Copy on your device.';
+    }
+  };
+  const addresses=new Set<string>();
+  let calls=0;
+  function countCall(){
+    calls++;
+    if(addresses.has(link.href))track('repeat_call');
+    addresses.add(link.href);
+    const n=addresses.size;
+    el('#calls').textContent=calls+(calls===1?' call':' calls')+' from this demo · '+n+(n===1?' address':' addresses');
+    if(n===2)track('second_address');
+  }
   let ticket=0;
   let controller:AbortController|undefined;
   function cancel(){
@@ -77,6 +129,7 @@ const options=locations.map(zone=>({zone,name:city(zone),value:key(zone)})).sort
     const url=endpoint(from.value,to.value);
     link.href=url;
     link.textContent=url;
+    updateCode();
     show('Ready · '+label(),'Send the request','The two city names in the address tell the server which result to return.','No response yet.');
   }
   function unavailable(message:string){
@@ -93,6 +146,7 @@ const options=locations.map(zone=>({zone,name:city(zone),value:key(zone)})).sort
     el('.reply').setAttribute('aria-busy','true');
     show('Request sent · '+label(),'Waiting for a reply…','Reading the office hours file.','Waiting for a response.');
     try {
+      countCall();
       const response=await fetch(link.href,{signal:pending.signal,credentials:'omit',cache:'no-store'});
       if(id!==ticket)return;
       if(!response.ok) {unavailable('HTTP '+response.status+' · '+label());return;}
@@ -123,6 +177,9 @@ const options=locations.map(zone=>({zone,name:city(zone),value:key(zone)})).sort
   el('#lost').onclick=()=>{cancel();unavailable('Simulated loss · '+label());track('simulated')};
   el('#zero').onclick=()=>{from.value='new-york';to.value='tokyo';choose(from);send()};
   el('#inspect').addEventListener('toggle',()=>{if(el('#inspect').hasAttribute('open'))track('inspected')});
+  updateCode();
+  el('#calls').hidden=false;
+  el('.code-actions').hidden=false;
   el('.controls').hidden=false;
   el('.actions').hidden=false;
 </script>
@@ -146,10 +203,18 @@ const options=locations.map(zone=>({zone,name:city(zone),value:key(zone)})).sort
   #hours{display:block;font-size:clamp(1.6rem,5vw,2.35rem);color:#ffdf8b;letter-spacing:-.04em;line-height:1.15;margin:7px 0}
   .actions{display:flex;gap:0 22px;flex-wrap:wrap;padding:8px 22px}
   .actions button{text-align:left;text-decoration:underline;text-underline-offset:4px}
-  #inspect{margin:0;border:none;border-top:1px solid #d9e3dc;padding:0 22px}
-  #inspect summary{cursor:pointer;min-height:50px;padding:14px 0;font-weight:700}
-  #result{font:500 .91rem/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:0;color:#163e34;background:transparent}
-  @media(max-width:680px){.api-fields{grid-template-columns:repeat(2,minmax(0,1fr))}#send{grid-column:1/-1}.top,.reply{padding:16px}.actions,#inspect{padding-inline:16px}}
+  #calls{font-variant-numeric:tabular-nums;color:#416659}
+  .code-actions{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:end}
+  #copy-api{text-decoration:underline;text-underline-offset:4px}
+  #api-demo #snippet{background:#f4f7f4;padding:14px;border-radius:10px;white-space:pre;overflow-x:auto;margin:12px 0}
+  #snippet:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  #run-tip{font:inherit;font-size:.95rem}
+  #code-status:empty{display:none}
+  #inspect,#api-code{margin:0;border:none;border-top:1px solid #d9e3dc;padding:0 22px}
+  #inspect summary,#api-code summary{cursor:pointer;min-height:50px;padding:14px 0;font-weight:700}
+  #result,#api-demo #snippet{font:500 .91rem/1.55 ui-monospace,Consolas,monospace;color:#163e34}
+  #result{white-space:pre-wrap;overflow-wrap:anywhere;padding:0;background:transparent}
+  @media(max-width:680px){.api-fields{grid-template-columns:repeat(2,minmax(0,1fr))}#send{grid-column:1/-1}.top,.reply{padding:16px}.actions,#inspect,#api-code{padding-inline:16px}}
   @media(max-width:460px){#api-demo .address{font-size:.84rem;gap:9px}}
   @media(max-width:365px){.api-fields{grid-template-columns:1fr;gap:8px}}
 </style>

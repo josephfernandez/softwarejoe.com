@@ -286,6 +286,8 @@ const cases={
   'invoice due date':'/invoice-generator/#net-30',
   'api meaning':'/blog/what-is-an-api/',
   'api examples':'/blog/what-is-an-api/',
+  'API call example':'/blog/what-is-an-api/',
+  'API endpoint':'/blog/what-is-an-api/',
   'how do APIs work':'/blog/what-is-an-api/',
   'api integration services':'/api-integration-services/',
   'custom integration cost':'/blog/how-much-does-custom-software-cost/#integration-cost',

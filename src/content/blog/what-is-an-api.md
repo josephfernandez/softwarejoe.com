@@ -3,19 +3,35 @@ title: "What Is an API? Try a Real Request"
 description: "API means application programming interface. Send a real request, read the JSON reply and see why zero is different from no answer. No account or API key needed."
 focusKeyword: "what is an api"
 publishDate: 2026-12-14
+updatedDate: 2026-12-15
 relatedHub: "/api-integration-services/"
 relatedHubLabel: "See how I connect business apps"
 ---
 
 ## How does an API work?
 
-When you press **Send request**, three things happen.
+An **API call** is one request a program makes. A web **API endpoint** is the address it contacts for a particular operation. Here, the address ends in `new-york/london.json`. Each press of **Send request** asks for that same file until you change a city.
 
 1. **Your browser asks for data.** The HTTP method `GET` means “read this.” The address identifies an endpoint, the place that accepts the request. Changing London to Tokyo changes that address.
 2. **The server replies.** A successful request here returns a status of `200 OK` and a small document in JSON, a text format for exchanging data. Open **See the JSON response** to read it.
 3. **The app interprets the answer.** The number next to `shared_minutes` for New York and London is 47,880. The page divides it by 60 and displays **798 shared hours**. A calendar app could use the same reply to suggest a meeting time.
 
 Who decided the numbers would be in minutes? I did when I designed this API. If I silently changed that field to seconds, the app would show a plausible number in the wrong unit. That agreement about field names, meanings and units is part of the interface.
+
+## What counts as an API call?
+
+Start with a fresh page. I’ve included the first answer in the page itself, so the demo starts at zero calls.
+
+| Your action | Calls so far | Different addresses |
+| --- | --- | --- |
+| Send New York and London twice | 2 | 1 |
+| Select Tokyo without sending | 2 | 1 |
+| Send New York and Tokyo | 3 | 2 |
+| Simulate a lost reply | 3 | 2 |
+
+The counter tracks requests this demo starts, even if they fail. The simulation skips the network. Opening a JSON link yourself or running the code elsewhere is outside the counter.
+
+Imagine a chatbot checking an order. If it checks twice, that’s two calls even if you only sent one message. Ask your developer what each check does and which calls the provider bills for.
 
 ## Can an API return zero and still work?
 
@@ -33,25 +49,11 @@ Other API examples include a weather app requesting tomorrow’s forecast, a sto
 
 ## Try the same API in JavaScript
 
-This example reads the same public file. The response status matters because `fetch` can return a response even for a missing file. The check for an integer also keeps a missing value from turning into a misleading zero.
+Choose your cities in the [request demo](#api-demo), then open **Use this request in code**. The JavaScript and Python examples turn the returned minutes into hours. Choose curl for the original JSON. All three use the address shown in the demo.
 
-```js
-async function sharedHours() {
-  const url = "https://softwarejoe.com/hours/2027/new-york/london.json"
-  const response = await fetch(url)
-  if (!response.ok) throw new Error("HTTP " + response.status)
-  const data = await response.json()
-  const minutes = data.shared_minutes
-  if (!Number.isInteger(minutes) || minutes < 0) {
-    throw new Error("Missing or invalid minutes")
-  }
-  return minutes / 60
-}
+With New York and London, expect **798 hours**. With New York and Tokyo, expect **0**. In JavaScript, check `response.ok` because `fetch` can return a response for a missing file. Check that the minutes are an integer before dividing by 60. Otherwise, a value like `null` can look like zero hours.
 
-sharedHours().then(console.log).catch(console.error)
-```
-
-Replace `london` with `tokyo` to get zero. You can also open the [London response](/hours/2027/new-york/london.json) or [Tokyo response](/hours/2027/new-york/tokyo.json) directly. This read-only example needs no key. Other APIs can require credentials and limit who may read or change records.
+You can also open the [London response](/hours/2027/new-york/london.json) or [Tokyo response](/hours/2027/new-york/tokyo.json) directly. This read-only example needs no key. Other APIs can require credentials and limit who may read or change records.
 
 ## Where do the numbers come from?
 

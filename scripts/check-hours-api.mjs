@@ -1,10 +1,16 @@
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {key,describe,endpoint} from '../src/lib/hours-api.mjs';
+import {examples} from '../src/lib/office-examples.mjs';
 const seen = new Set();
+assert.throws(()=>examples('london','london'));
+assert.throws(()=>examples('london','invalid city'));
 for(const row of readFileSync('public/office-overlap-2027.csv','utf8').trim().split(/\r?\n/).slice(1)){
   const [from,to,days,minutes,zero,,,,a,b]=row.split(',');
   const file=endpoint(key(from),key(to));
+  const snippets=examples(key(from),key(to));
+  assert.deepEqual(Object.keys(snippets),['JavaScript','Python','curl']);
+  for(const text of Object.values(snippets))assert(text.includes('"https://softwarejoe.com'+file+'"'));
   const body=JSON.parse(readFileSync('dist'+file,'utf8'));
   assert.deepEqual(body,{year:2027,from,to,weekdays:+days,shared_minutes:+minutes,days_without_overlap:+zero,
     first_30_min_start:a||null,last_30_min_start:b||null});
@@ -23,5 +29,6 @@ for(const change of [{year:2026},{weekdays:260},{shared_minutes:0},{days_without
 }
 const page=readFileSync('dist/blog/what-is-an-api/index.html','utf8');
 assert(page.includes('id="api-demo"') && page.includes('application programming interface'));
+assert(page.includes('id="snippet"') && page.includes('id="calls"'));
 assert(!readFileSync('dist/sitemap-0.xml','utf8').includes('/hours/2027/'));
 console.log('Verified 240 published office hours responses against the original CSV, plus invalid data checks.');

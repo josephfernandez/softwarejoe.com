@@ -92,7 +92,7 @@ const extras: Record<string,string> = {
   'data-mapping': 'field mapping example source target transformation API data map spreadsheet xlsx shipping ZIP',
   'how-to-use-ai-in-your-business': 'chatgpt for small business AI prompts for small business customer service ten email templates draft reply test scorecard marketing prompts sales customer reviews inventory examples sales reports team worksheet',
   'workflow-automation': 'workflow automation examples template map design trigger reminders personal tests flowchart workflow diagram PNG SVG signed quote job approval revised price',
-  'what-is-an-api': 'api examples meaning simple terms explained how do apis work HTTP GET endpoint fetch JSON response JavaScript integration example web requests playground',
+  'what-is-an-api': 'api examples meaning simple terms explained how do apis work HTTP GET endpoint fetch JSON response JavaScript integration example web requests playground API call Python curl',
   'what-is-a-token-in-ai': 'AI tokens calculator counter tokenizer count GPT emoji words prompt length token IDs cl100k_base o200k_base text encodings csv vs json token counts tables formats tiktoken',
   'what-are-ai-agents': 'how do ai agents work agentic artificial intelligence explained movie tickets seats booking budget simulator tools vs chatbot workflow small business examples',
   'how-does-ai-work': 'how ai works artificial intelligence explained generative language models llm tokens predict predictor prediction next word machine learning text playground experiment moon cheese chatbot invent delivery date hallucination hallucinations generate reply attention llms large learn context',
