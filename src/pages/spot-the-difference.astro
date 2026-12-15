@@ -20,6 +20,36 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
         }
       }
     </script>
+    <section id="hard" aria-labelledby="hard-title" hidden>
+      <div class="memory-heading">
+        <strong>Bill’s hard mode</strong>
+        <a id="classic-link" href="#daily">Two pictures</a>
+      </div>
+      <h2 id="hard-title" tabindex="-1">Spot the difference from memory</h2>
+      <p id="memory-instruction" role="status">Study this picture. Bill will change five things.</p>
+      <div class="memory-controls">
+        <button id="memory-turn" type="button">Show changes</button>
+        <span id="memory-score">0 of 5</span>
+        <button id="memory-next" type="button">New round</button>
+      </div>
+      <div class="memory-board">
+        <canvas id="memory-picture" width="1440" height="960" role="img" aria-label="Picture to remember"></canvas>
+        <div class="rings" aria-hidden="true"></div>
+      </div>
+      <p id="memory-response" role="status" aria-atomic="true"></p>
+      <div class="memory-options">
+        <button id="memory-share" type="button">Challenge a friend</button>
+        <button id="memory-again" type="button" hidden>Try again</button>
+      </div>
+      <textarea id="memory-copy" hidden readonly rows="4" aria-label="Copy the memory challenge"></textarea>
+      <p id="memory-status" role="status"></p>
+      <details id="memory-description">
+        <summary>Play with object descriptions</summary>
+        <div id="memory-names"></div>
+      </details>
+      <p>Try to find all five with no peeks or misses. Take as long as you like. Tab to an object and press Enter to check it, or tap it in the picture.</p>
+    </section>
+    <div id="classic">
     <header id="daily">
       <span id="harbor-short"></span><span id="space-round"></span><span id="donut-shop"></span>
       <h1>Spot the difference</h1>
@@ -48,6 +78,7 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
         </div>
       )}
     </div>
+    <a id="next-hard" href="#hard" hidden>Can you find five from memory? Try hard mode →</a>
     <div class="chooser" hidden>
       <label for="scene">Scene</label>
       <select id="scene">{scenes.map(scene=><option>{scene.name}</option>)}</select>
@@ -117,6 +148,8 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
         </div>
         <p>Move the camera by six pixels and even a stationary object can light up. <a href="/combine-images/">Check your own pictures for differences</a>.</p>
       </details>
+      <h2>How do I play hard mode?</h2>
+      <p><a href="#hard" id="try-hard">Try spot the difference from memory</a>. Study the scene, then let Bill change five things. Can you catch him without looking back? Send a friend the same round to compare misses and peeks. This mode requires JavaScript.</p>
       <h2>How does the daily puzzle work?</h2>
       <p>Bill changes five things at the harbor, <a href="#space-round">in space</a> or <a href="#donut-shop">at the donut shop</a>. <a href="#daily" id="daily-link">Today’s puzzle</a> follows your device’s date. Everyone on the same date gets the same five changes. There are 378 combinations and no time limit.</p>
       <p>The daily round saves your progress in this browser when storage is available. Share a result to let a friend play the same round, even tomorrow. You can also save any round as a picture. A friend can scan the code to play with hints. Your marks and the answers stay off their screen.</p>
@@ -124,6 +157,7 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
       <p>I tapped a planet’s ring and the game said I missed. <a href="/what-is-a-hitbox/">Watch the replay and change the hitbox</a>.</p>
       <p><a href="https://www.youtube.com/watch?v=m_L4s0bJjEg">Watch Joe catch Bill on camera ↗</a></p>
       <ToolTrail title="Spot the difference" />
+    </div>
     </div>
   </main>
   <Footer/>
@@ -170,17 +204,45 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
   #next{background:#103f33;color:white;border-color:#103f33}
   #next:hover{background:#0b5e46}
   .boards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .board{position:relative;border-radius:18px;overflow:hidden;background:#f1e3c9;isolation:isolate;aspect-ratio:3/2}
-  .board::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 1.5px #122b3c66;border-radius:inherit;pointer-events:none}
+  .board,.memory-board{position:relative;border-radius:18px;overflow:hidden;background:#f1e3c9;isolation:isolate;aspect-ratio:3/2}
+  .board::after,.memory-board::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 1.5px #122b3c66;border-radius:inherit;pointer-events:none}
   .spot :is(canvas,img){display:block;width:100%;height:auto}
   .board .fallback{position:absolute;inset:0;display:grid;place-items:center}
   @media (scripting:none){.board .fallback{display:none}}
   .board canvas{cursor:crosshair;touch-action:manipulation}
   .rings{pointer-events:none}
-  .board :global(.mark){position:absolute;border:3px solid white;outline:2px solid #11392f;box-shadow:inset 0 0 0 2px #11392f;aspect-ratio:1;border-radius:100%;transform:translate(-50%,-50%)}
+  :is(.board,.memory-board) :global(.mark){position:absolute;border:3px solid white;outline:2px solid #11392f;box-shadow:inset 0 0 0 2px #11392f;aspect-ratio:1;border-radius:100%;transform:translate(-50%,-50%)}
   .board :global(.clue){border:4px dashed #ffed6b;outline:0;box-shadow:none;filter:drop-shadow(0 1px 2px #142f2b)}
-  .board :global(.target){position:absolute;transform:translate(-50%,-50%);min-height:0;padding:0;border:0;background:none;pointer-events:none;aspect-ratio:1;border-radius:50%}
-  .board :global(.target:focus-visible){outline:4px dashed white;box-shadow:0 0 0 8px #142f2b}
+  :is(.board,.memory-board) :global(.target){position:absolute;transform:translate(-50%,-50%);min-height:0;padding:0;border:0;background:none;pointer-events:none;aspect-ratio:1;border-radius:50%}
+  :is(.board,.memory-board) :global(.target:focus-visible){outline:4px dashed white;box-shadow:0 0 0 8px #142f2b}
+  #next-hard{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:7px;text-align:center}
+  #hard{max-width:670px;margin:auto;scroll-margin-top:88px}
+  .memory-heading,.memory-controls,.memory-options{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .memory-heading{justify-content:space-between;min-height:44px}
+  .memory-heading strong{color:#784200;background:#ffdf91;padding:4px 10px;border-radius:24px;font-size:.94rem}
+  .memory-heading a{display:inline-flex;align-items:center;min-height:44px}
+  #hard-title{font-size:clamp(1.55rem,5vw,2.15rem);line-height:1.09;letter-spacing:-.04em;margin:6px 0 8px}
+  #memory-instruction{min-height:2.9em}
+  #memory-turn{min-width:7.2rem}
+  @media(max-width:360px){#memory-turn{min-width:6.3rem}}
+  .memory-controls{margin:12px 0;justify-content:space-between}
+  #memory-turn,#memory-share{background:#103f33;color:white}
+  #memory-turn:hover,#memory-share:hover{background:#0b5e46}
+  #memory-score{font-weight:750;font-variant-numeric:tabular-nums}
+  .memory-board canvas{touch-action:manipulation}
+  #hard[data-stage="find"] canvas{cursor:crosshair}
+  #memory-response{margin:12px 0;font-size:1.02rem;font-weight:650;color:#103f33}
+  #memory-description{margin:16px 0}
+  #memory-names{display:grid;gap:6px}
+  #memory-names :global(button){text-align:left}
+  #memory-names :global(button[aria-pressed=true]){background:#d6f2df}
+  #memory-copy{width:100%;padding:9px;font:inherit}
+  #memory-status:not(:empty){margin-top:10px}
+  @media(max-width:420px){
+    #hard button{font-size:.92rem;padding:6px 9px}
+    #hard :is(.memory-controls,.memory-options){gap:4px}
+    #hard p{font-size:.98rem}
+  }
   .under{justify-content:space-between;min-height:68px}
   #response{color:#174b3c;font-weight:650}
   #share,#reveal{border:0;color:var(--accent);background:transparent;padding-inline:0;text-decoration:underline;text-underline-offset:4px}

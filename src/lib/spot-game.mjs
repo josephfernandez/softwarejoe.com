@@ -1,3 +1,4 @@
+import {setupMemory} from './spot-memory-ui.mjs';
 import {dailyRound,resume,resultText} from './spot-daily.mjs';
 import {puzzle,draw,count,scenes,harborShort} from './spot-scenes.mjs';
 import {words,markBoards,createTargets,bindPictures} from './spot-board.mjs';
@@ -6,6 +7,7 @@ const el=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const fromChannel=document.querySelector('main.spot').hasAttribute('data-channel');
 const boards=Array.from(document.querySelectorAll('.board'));
+const memoryRoute=setupMemory(track);
 const pictures=boards.map(b=>b.querySelector('canvas'));
 const contexts=pictures.map(pic=>pic.getContext('2d'));
 const found=new Set();
@@ -31,6 +33,9 @@ function intro(){
  el('today').textContent=round?'Daily · '+round.label:'Daily puzzle';
  el('today').setAttribute('aria-pressed',String(!!round));
  el('result-share').hidden=!solved();
+ el('next-hard').hidden=!solved();
+ const harder='#hard-'+(game.id%count+1);
+ el('next-hard').href=el('try-hard').href=harder;
  const desk=document.querySelector('.desk-round');
  if(fromChannel){
   desk.textContent='Joe’s desk';
@@ -60,7 +65,7 @@ function update(){
  el('hint').hidden=solved();
  intro();
  markBoards(boards,game,found,clue);
- document.querySelectorAll('.target,#pairs button').forEach((b,i)=>b.setAttribute('aria-pressed',String(found.has(i%9))));
+ document.querySelectorAll('#classic .target,#pairs button').forEach((b,i)=>b.setAttribute('aria-pressed',String(found.has(i%9))));
 }
 function choose(i){
  if(solved())return;
@@ -194,6 +199,7 @@ function openDaily(){
  track('daily');
 }
 function enter(){
+ if(memoryRoute())return;
  if(location.hash==='#puzzle-embed'){
   if(!game)load(fromURL());
   panel.open=true;

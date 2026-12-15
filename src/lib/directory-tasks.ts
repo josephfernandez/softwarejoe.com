@@ -32,6 +32,7 @@ const groups:Record<string,[string, Record<string,string>]> = {
     '/blog/how-much-does-custom-software-cost/#software-estimate':'Price a custom software project and take the estimate into Excel.'
   }],
   pictures:['Puzzles from the videos and printables',{
+    '/spot-the-difference/#hard':'Study one picture. Find five changes from memory and challenge a friend.',
     '/spot-the-difference/#donut-shop':'Find what changed before Bill gets away with the donut.',
     '/spot-the-difference/#harbor-short':'Look for the two changes in the harbor.',
     '/spot-the-difference/#space-round':'Replay the space puzzle from Joe and Bill’s video.',
