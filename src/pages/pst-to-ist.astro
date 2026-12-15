@@ -1,0 +1,155 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import ToolTrail from '../components/ToolTrail.astro';
+import ToolLoading from '../components/ToolLoading.astro';
+import {plan,dateOf} from '../lib/pacific-shift.mjs';
+import {clock} from '../lib/zone-converter.mjs';
+import '../styles/hours.css';
+const title='PST to IST Converter | California to India Time & Shifts';
+const description='Convert PST or PDT to India time and IST back to California. See both dates, count weekend hours and save a Monday to Friday schedule as a CSV or calendar file.';
+const samples=['00:00','06:00','08:00','09:00','10:30','12:00','17:00','21:00'];
+const table=(reverse:boolean)=>samples.map(start=>['2027-01-15','2027-07-16'].map(day=>{
+  const {a,x}=plan({day,start,reverse}).rows![0];
+  return {from:clock(a),to:clock(x),shift:dateOf(x)===dateOf(a)?'':reverse?'previous day':'next day'};
+}));
+---
+<BaseLayout title={title} description={description} image="/og/pst-to-ist.png">
+  <Nav/>
+  <main class="hours pacific">
+    <header>
+      <ToolTrail title="PST to IST converter"/>
+      <h1>PST to IST converter</h1>
+      <p>India is <strong>13½ hours ahead of PST</strong> and 12½ hours ahead of PDT. <a href="#chart">See both charts</a></p>
+    </header>
+    <ToolLoading href="#chart">See Pacific and India times</ToolLoading>
+    <section class="desk" id="shift" aria-label="Pacific and India converter" inert>
+      <div class="modes" role="group" aria-label="Convert">
+        <button id="single" aria-pressed="true">One time</button>
+        <button id="range" aria-pressed="false">Shift</button>
+        <button id="week" aria-pressed="false">Mon–Fri</button>
+      </div>
+      <div class="layout">
+        <div class="inputs">
+          <div class="fields">
+            <label>From
+              <select id="from" autocomplete="off"><option value="west">Pacific</option><option value="india">India (IST)</option></select>
+            </label>
+            <label>Pacific clock
+              <select id="rule" autocomplete="off"><option value="city">Los Angeles</option><option value="fixed">Fixed PST</option></select>
+            </label>
+            <label><span id="date-label">Date at origin</span>
+              <input id="day" type="date" min="1970-01-01" max="2099-12-31" autocomplete="off"/>
+            </label>
+            <label><span id="time-label">Pacific time</span>
+              <input id="start" type="time" value="09:00" autocomplete="off"/>
+            </label>
+            <label hidden>End time<input id="end" type="time" value="17:00" autocomplete="off"/></label>
+            <label hidden>Ends on<select id="end-day" autocomplete="off"><option value="same">Same day</option><option value="next">Next day</option></select></label>
+          </div>
+          <label hidden>Which start?<select id="first"></select></label>
+          <label hidden>Which end?<select id="last"></select></label>
+          <div class="examples actions">
+            <button id="now">Use now</button>
+            <button id="winter">Try a 9–5 week</button>
+          </div>
+        </div>
+        <div class="result">
+          <div class="output" role="status" aria-atomic="true">
+            <h2 id="label">India time</h2>
+            <strong id="answer">—</strong>
+            <p id="target"></p>
+            <p id="origin"></p>
+            <p id="note"></p>
+          </div>
+          <div class="actions" id="exports">
+            <button id="copy">Copy</button>
+            <button id="csv">Save CSV</button>
+            <button id="calendar" hidden>Calendar</button>
+          </div>
+        </div>
+      </div>
+      <p id="feedback" role="status"></p>
+      <textarea id="manual" hidden readonly rows="5" aria-label="Schedule to copy"></textarea>
+      <ol id="schedule" hidden></ol>
+      <p id="assumptions" hidden>Shifts repeat on the selected week’s Monday through Friday at the origin. Weekend hours count time at the destination. No holidays or breaks are deducted.</p>
+    </section>
+    <noscript><style is:inline>#shift,.try-shift{display:none}</style>Use the charts below or turn on JavaScript to convert your own times.</noscript>
+    <article class="notes">
+      <h2 id="chart">What time is 9 AM Pacific in India?</h2>
+      <p>9 AM PST is <strong>10:30 PM IST</strong> on the same day. At 9 AM PDT it’s 9:30 PM IST. A 5 PM finish in California lands on the following morning in India.</p>
+      {[false,true].map(reverse=><table>
+        <caption>{reverse?'IST to PST and PDT':'PST and PDT to IST'}</caption>
+        <thead><tr>{(reverse?['India','PST','PDT']:['Pacific','IST from PST','IST from PDT']).map(s=>
+          <th scope="col">{s}</th>)}</tr></thead>
+        <tbody>{table(reverse).map(pair=><tr><th scope="row">{pair[0].from}</th>
+          {pair.map(v=><td>{v.to}{v.shift&&<small>{v.shift}</small>}</td>)}
+        </tr>)}</tbody>
+      </table>)}
+      <h2>How much of a 9-to-5 week falls on the weekend?</h2>
+      <p>On Friday, January 15, 2027, a shift from 9 AM to 5 PM in Los Angeles runs from <strong>10:30 PM Friday to 6:30 AM Saturday</strong> in India. That puts 6½ hours of the 40-hour workweek on Saturday. In July the same shift puts 5½ hours on Saturday.</p>
+      <p>Reverse it and 9 AM Monday in Bengaluru falls on Sunday in California. On January 11, 2027, the California team starts at 7:30 PM Sunday and finishes at 3:30 AM Monday.</p>
+      <div class="actions try-shift"><button id="summer">Try July in California</button><button id="reverse-week">Start in India</button></div>
+      <h2>Should I choose Los Angeles or fixed PST?</h2>
+      <p>Use Los Angeles for California or Seattle. The <a href="https://www.nist.gov/pml/time-and-frequency-division/local-time-faqs">Pacific clock</a> follows PST (UTC−8) in standard time and PDT (UTC−7) during daylight saving time. Use fixed PST only for a schedule that stays at UTC−8 all year. Here IST means <a href="https://www.nplindia.in/clockcode/html/index.php">Indian Standard Time</a> (UTC+5:30).</p>
+      <p>For overnight shifts select <strong>Next day</strong>. When <a href="https://www.nist.gov/pml/time-and-frequency-division/popular-links/daylight-saving-time-dst">US clocks change</a>, midnight to 8 AM in Los Angeles can take seven or nine hours. The converter checks both endpoints and asks which occurrence you mean when an hour repeats.</p>
+      <p>Calendar files use fixed instants and open in your calendar’s own time zone. Review the dates before importing. For other teams, <a href="/ist-to-est/">convert a list of India and New York times</a>, <a href="/pst-to-est/">compare both US coasts</a> or <a href="/time-zone-converter/#overlap">find shared office hours</a>.</p>
+    </article>
+  </main>
+  <Footer/>
+</BaseLayout>
+<script>import '../lib/pacific-shift-ui.mjs';</script>
+<style>
+  .pacific header{padding:20px 0}
+  .pacific h1{font-size:clamp(1.95rem,5vw,3.5rem)}
+  .layout,.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+  .fields{gap:14px}
+  .inputs>label{margin-top:12px}
+  .inputs input,.inputs select{max-width:100%;min-height:46px}
+  .modes{display:flex;gap:2px;border-radius:28px;padding:4px;background:#e6f1e9;width:fit-content;margin-bottom:18px}
+  .modes button{border:0;background:transparent}
+  .modes button[aria-pressed=true]{background:#104f3c;color:white}
+  #shift .actions{margin-top:12px;gap:7px}
+  #shift button{padding-inline:12px}
+  .examples button{background:none;border:none;text-underline-offset:4px;text-decoration:underline}
+  .output{padding:21px;border-radius:18px;background:#103e33;color:white;overflow-wrap:anywhere}
+  .output h2{font-size:1.04rem;color:#cde9d9;letter-spacing:0;margin:0}
+  .output strong{display:block;font-size:clamp(1.65rem,4vw,2.28rem);line-height:1.16;letter-spacing:-.04em;color:#ffda77;margin:5px 0}
+  .output p{color:#f6fdf9;font-size:.99rem;line-height:1.4;margin-top:6px}
+  #origin{border-top:1px solid #50796c;padding-top:9px}
+  #shift p:empty{display:none}
+  #feedback,#assumptions{font-size:.96rem;margin-top:12px}
+  #schedule{padding:0;list-style:none;margin:18px 0 0}
+  #schedule :global(li){display:grid;grid-template-columns:1fr 1fr;gap:10px 20px;padding:12px;border-top:1px solid var(--border);line-height:1.48}
+  #schedule :global(li span:nth-child(2)){font-weight:680}
+  #schedule :global(li.weekend){background:#fff4d4}
+  #schedule :global(small){grid-column:1/-1}
+  #chart{scroll-margin-top:96px}
+  table{width:100%;border-collapse:collapse;margin-top:26px}
+  th,td{text-align:left;padding:9px 12px}
+  caption{font-weight:740;text-align:left;margin-bottom:10px}
+  td small{display:block;font-size:.82rem;color:#43594d}
+  thead th{background:#103e33;color:white}
+  tbody tr:nth-child(even){background:#e6f1e9}
+  @media(max-width:760px){
+    .pacific header{padding:12px 0}
+    .layout{grid-template-columns:minmax(0,1fr);gap:10px}
+    .modes{width:100%;margin-bottom:12px}
+    .fields{gap:9px}
+    #shift label{font-size:.9rem}
+    #shift :is(select,input){padding:6px 5px;min-width:0}
+    #shift .actions{gap:3px;margin-top:6px}
+    #shift button{padding-inline:9px;font-size:.92rem}
+    #shift .modes button{flex:1;padding:5px 2px}
+    .output{padding:15px}
+    #schedule :global(li){grid-template-columns:1fr;gap:3px;font-size:.96rem}
+    th,td{font-size:.92rem;padding:8px 4px}
+    .pacific header p{font-size:.98rem}
+  }
+  @media(max-width:360px){
+    #shift{padding:10px}
+    #shift select{padding-inline:2px}
+    #shift button{padding-inline:7px}
+  }
+</style>

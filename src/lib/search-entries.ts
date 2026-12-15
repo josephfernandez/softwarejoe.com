@@ -56,6 +56,7 @@ const pages = [
   ['/time-zone-converter/#event-time', 'Tool', 'Share an event in local time', 'event time announcer zone converter widget embed website calendar link webinar guest local time meeting invite New York'],
   ['/time-zone-converter/#hours', 'Tool', 'Hourly time zone conversion chart', 'cities quarter hour 15 30 45 minutes half past compare CSV download UTC offsets'],
   ['/time-zone-converter/#zone-chart', 'Tool', 'Pacific, Eastern and India time chart', 'time chart printable pdf png pst est ist pdt edt daylight saving India US Los Angeles New York hourly spreadsheet csv'],
+  ['/pst-to-ist/', 'Tool', 'PST to IST converter · California and India time', 'IST to PST Pacific time India to California time to India shift schedule weekend Seattle San Francisco Los Angeles Mumbai Bangalore Bengaluru New Delhi PDT to IST California to India time workweek CSV calendar'],
   ['/pst-to-est/', 'Tool', 'PST to EST and EST to PST converter', 'Pacific to Eastern time Eastern to Pacific time PDT EDT PT ET Los Angeles LA California New York live event hour chart broadcast fixed standard time'],
   ['/time-zone-converter/', 'Tool', 'Time zone converter', 'time conversion chart hourly world time zones meeting planner multiple cities compare multi city pacific eastern pdt edt daylight saving utc london new york weekly call'],
   ['/military-time-converter/', 'Tool', 'Military time converter', '24 hour clock converter to 12 hour am pm regular time convert shifts schedule 1730 0000 2400 midnight noon current local military time right now'],
