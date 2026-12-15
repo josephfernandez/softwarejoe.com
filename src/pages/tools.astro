@@ -7,8 +7,10 @@ import Booking from '../components/Booking.astro';
 import CalculatorWidgets from '../components/CalculatorWidgets.astro';
 import sheets from '../worksheets.json';
 import { toolGroups } from '../lib/tool-directory.mjs';
+import { directoryTasks } from '../lib/directory-tasks';
 import { tools } from '../lib/tool-releases.mjs';
 
+const tasks=await directoryTasks();
 const feeds = [
   ['tools', 'Free tools', '/tools.xml'],
   ['articles', 'Articles and research', '/rss.xml'],
@@ -40,6 +42,13 @@ const groups = [...new Set(sheets.map(s=>s.group))];
           {section.items.map(([url,label,note,event,hint])=>
             <a href={url} data-cta={event} data-hint={hint}><strong>{label}</strong><span>{note}</span></a>)}
         </div>
+        {tasks[section.id] && <details class="more-tools">
+          <summary>{tasks[section.id].summary}</summary>
+          <div class="grid">
+            {tasks[section.id].links.map(({href,title,hint,note})=>
+              <a href={href} data-hint={hint}><strong>{title}</strong><span>{note}</span></a>)}
+          </div>
+        </details>}
       </section>)}
     </div>
     <section id="sheets" data-topic="Worksheets">
@@ -129,6 +138,12 @@ const groups = [...new Set(sheets.map(s=>s.group))];
   section[hidden]{display:none!important}
   h2{font-size:1.48rem;line-height:1.23;letter-spacing:-.036em;margin-bottom:14px}
   .catalog{margin-bottom:34px;scroll-margin-top:96px}
+  .more-tools summary{cursor:pointer;color:var(--accent);font-weight:700;padding:14px 0;min-height:48px;line-height:1.35}
+  .more-tools summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  .more-tools[open] summary{border-bottom:1px solid var(--border)}
+  .more-tools .grid a{padding-block:12px}
+  .more-tools .grid strong{font-size:1rem}
+  .more-tools .grid span{font-size:.94rem}
   .catalog h2{margin:0;border-bottom:2px solid #23493f;padding-bottom:12px}
   p,.grid span{color:var(--text-muted);line-height:1.5}
   a:not(.cta-button){color:var(--accent);text-underline-offset:4px;font-weight:650}

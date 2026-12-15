@@ -83,6 +83,7 @@ export function searchDirectory(index, input) {
     ['what is an ai','/blog/how-does-ai-work/'],
     ['time clock calculator','/time-card-calculator/'],
     ['time clock conversion chart','/time-to-decimal/'],
+    ['weekly schedule','/timesheet-template/'],
     ['time card calculator','/time-card-calculator/'],
     ['how many hours did i work','/time-card-calculator/'],
     ['how many hours did i work today','/time-card-calculator/'],

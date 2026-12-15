@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
+import ToolTrail from '../components/ToolTrail.astro';
 import Footer from '../components/Footer.astro';
 import {scenes,puzzle} from '../lib/spot-scenes.mjs';
 import {cards} from '../lib/spot-cards.mjs';
@@ -113,6 +114,7 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
       <p>Want a quick round? <a href="#harbor-short">Find the two changes from the harbor Short</a> or <a href="/visual-memory-test/" data-cta="spot_memory">try Bill’s visual memory test</a>.</p>
       <p>I tapped a planet’s ring and the game said I missed. <a href="/what-is-a-hitbox/">Watch the replay and change the hitbox</a>.</p>
       <p><a href="https://www.youtube.com/watch?v=m_L4s0bJjEg">Watch Joe catch Bill on camera ↗</a></p>
+      <ToolTrail title="Spot the difference" />
     </div>
   </main>
   <Footer/>

@@ -65,9 +65,17 @@ function show(){
     const description=document.createElement('span');
     description.textContent=note;
     link.append(heading,description);
-    link.onclick=()=>log(link.hasAttribute('download')?'download':'open');
+    link.onclick=()=>{
+      log(link.hasAttribute('download')?'download':'open');
+      if(original?.closest('.more-tools'))log('section');
+    };
     list.append(link);
   }
+}
+for(const panel of document.querySelectorAll<HTMLDetailsElement>('.more-tools')){
+  panel.addEventListener('click',event=>{
+    if((event.target as Element).closest('a'))log('browse');
+  });
 }
 topics.addEventListener('topicreset',reset);
 node('reset-tools').onclick=browse;

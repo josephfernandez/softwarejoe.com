@@ -56,8 +56,16 @@ const {title,subtitle,kind}=Astro.props;
   header:has(#task-search:not([hidden])) p{display:none}
   header:has(#task-search:not([hidden])) label[for=topic-filter]{position:absolute;clip-path:inset(50%)}
   @media(max-width:620px){
-    header:has(#task-search:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(109px,40%);gap:16px 9px}
-    header:has(#task-search:not([hidden])) select{width:100%;padding-inline:8px}
+    header:has(#task-search:not([hidden])){grid-template-columns:minmax(0,1fr) auto;gap:12px 8px;padding:18px 0 22px}
+    header:has(#task-search:not([hidden]))>div:first-child{grid-column:1}
+    header:has(#task-search:not([hidden])) h1{font-size:clamp(1.55rem,8vw,2.4rem)}
+    header:has(#task-search:not([hidden])) .filter{grid-column:2;grid-row:1}
+    header:has(#task-search:not([hidden])) select{padding-inline:8px;flex:none}
+    header :global(#task-search){grid-column:1/-1}
+  }
+  @media(max-width:359px){
+    header:has(#task-search:not([hidden])) h1{font-size:7vw}
+    header:has(#task-search:not([hidden])) select{font-size:.93rem;padding-inline:4px}
   }
   @media(max-width:715px){p{font-size:1rem}header{padding-bottom:25px}.filter{width:100%}select{flex:1}}
 </style>

@@ -217,6 +217,8 @@ const cases={
   '24 hour clock converter':'/military-time-converter/',
   'military time to regular time':'/military-time-converter/',
   'time calculator':'/time-calculator/',
+  'weekly schedule':'/timesheet-template/',
+  'weekly Discord schedule':'/discord-timestamp-generator/#weekly',
   'time addition calculator':'/time-calculator/',
   'time adder':'/time-calculator/',
   'add hours and minutes':'/time-calculator/',
@@ -436,10 +438,24 @@ assert.equal(searchDirectory(index,'Work out the profit on a job after a discoun
 const topics={
   'time-and-dates':['days-until-calculator','military-time-converter','discord-timestamp-generator','birthday-calculator','days-from-today','time-zone-converter','time-card-calculator','time-calculator','time-duration-calculator','time-to-decimal','timesheet-template','business-days-calculator','clock-out-calculator'],
   'pricing-and-costs':['markup-calculator','google-workspace-pricing','ebay-fee-calculator','project-budget-template','invoice-generator','contractor-estimate-template'],
-  'pictures':['combine-images','visual-memory-test','memory-card-game'],
+  'pictures':['spot-the-difference','combine-images','visual-memory-test','memory-card-game'],
   'automation':['automation-roi-calculator','chatbot-builder','merge-excel-files','faq-page','ai-prompt-generator']
 };
 const directory=read('tools/index.html');
+const jumps=[...directory.matchAll(/<details class="more-tools".*?<\/details>/gs)];
+assert.equal(jumps.length,4);
+const destinations=new Set();
+for(const [html] of jumps){
+  const links=[...html.matchAll(/<a href="([^"]+)".*?><strong[^>]*>([^<]+)<\/strong>/g)];
+  assert(links.length);
+  for(const [,url,title] of links){
+    assert(!destinations.has(url),url);
+    destinations.add(url);
+    assert(index.some(([href,,name])=>href===url && name===title),url);
+    const [path,id]=url.split('#');
+    assert(id&&read(path.slice(1)+'index.html').includes('id="'+id+'"'),url);
+  }
+}
 const base='https://softwarejoe.com';
 for(const [id,slugs] of Object.entries(topics)){
   const section=directory.split('id="'+id+'"')[1]?.split('</section>')[0];

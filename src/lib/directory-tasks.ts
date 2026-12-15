@@ -1,0 +1,57 @@
+import { searchEntries } from './search-entries';
+
+// Reuse the destination, title and search terms from the site-wide finder.
+// Each description explains what visitors can do at that specific section.
+const groups:Record<string,[string, Record<string,string>]> = {
+  'time-and-dates':['Schedules, time charts and dates',{
+    '/time-card-calculator/#one-shift':'Subtract several breaks from one shift.',
+    '/time-card-calculator/#check-shifts':'See whether two entries count the same time twice.',
+    '/blog/how-many-hours-in-a-month/#month-plan':'Set your workweek and download the remaining schedule.',
+    '/time-zone-converter/#overlap':'Find a meeting time that works for more than one office.',
+    '/time-zone-converter/#event-time':'Send one link so guests see the start in their own time zone.',
+    '/discord-timestamp-generator/#weekly':'Copy a series of stream times that display in each viewer’s time zone.',
+    '/military-time-converter/#chart':'Choose a minute and save matching 12-hour and 24-hour clocks.',
+    '/days-from-today/#between':'Count the days and weeks between any two dates.',
+    '/birthday-calculator/#difference':'Compare two birthdays in years, months and days.',
+    '/birthday-calculator/#photo':'Check your age on the date a picture was taken.'
+  }],
+  'pricing-and-costs':['More ways to compare costs',{
+    '/markup-calculator/#sales-mix':'Check how a change in the number of units sold affects your margin.',
+    '/google-workspace-pricing/#plan-check':'Check your team’s storage and meeting requirements.',
+    '/ai-consulting-for-small-business/#quote-check':'Compare setup fees and ongoing support.',
+    '/api-integration-services/#connection-cost':'Compare a daily file import, a connector and a custom API.',
+    '/blog/how-much-does-custom-software-cost/#per-user':'Compare the cost of software seats with a custom build.',
+    '/blog/how-much-does-custom-software-cost/#software-estimate':'Price a custom software project and take the estimate into Excel.'
+  }],
+  pictures:['Puzzles from the videos and printables',{
+    '/spot-the-difference/#donut-shop':'Find what changed before Bill gets away with the donut.',
+    '/spot-the-difference/#harbor-short':'Look for the two changes in the harbor.',
+    '/spot-the-difference/#space-round':'Replay the space puzzle from Joe and Bill’s video.',
+    '/spot-the-difference/#printables':'Download picture puzzles and their answer keys.',
+    '/visual-memory-test/#five-seconds':'Try the five-second challenge from the Short.'
+  }],
+  automation:['Order tracking and AI tests',{
+    '/blog/custom-software-for-startups/#order-tracker':'Try repeat pickups in a spreadsheet before paying for an app.',
+    '/ai-prompt-generator/#shelves':'Try the same customer request twice and compare replies.',
+    '/blog/ai-chatbot-for-small-business/#chatbot-test':'Check how a bot handles a handoff before you launch.',
+    '/ai-assistant-setup/#booking-test':'Decide what to record after a caller changes plans.',
+    '/ai-assistant-setup/#outage-test':'Check what happens when a message fails to reach the dispatcher.'
+  }]
+};
+
+interface TaskGroup {
+  summary:string;
+  links:{href:string; title:string; note:string; hint:string}[];
+}
+
+export async function directoryTasks(): Promise<Record<string, TaskGroup>> {
+  const entries=new Map((await searchEntries()).map(([url,,title,hint])=>[url,{title,hint}]));
+  return Object.fromEntries(Object.entries(groups).map(([id,[summary,tasks]])=>[id,{
+    summary,
+    links:Object.entries(tasks).map(([href,note])=>{
+      const entry=entries.get(href);
+      if(!entry)throw new Error('Missing tool in site search: '+href);
+      return {href,note,...entry};
+    })
+  }]));
+}
