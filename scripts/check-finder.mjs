@@ -39,6 +39,7 @@ for(const [request,dest] of [
 assert.equal(nearbyPage([['/business-a/','','A'],['/business-b/','','B']],'businessc'),undefined);
 assert.equal(nearbyPage([['//other.site/time-card-calculator/','','Not local']],'timecardcalculator'),undefined);
 const cases={
+  'embed a daily picture puzzle':'/spot-the-difference/#puzzle-embed',
   'pizza timer':'/time-to-decimal/#pizza',
   'pizza test':'/time-to-decimal/#pizza',
   'time to decimal':'/time-to-decimal/',

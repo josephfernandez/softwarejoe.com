@@ -6,6 +6,7 @@ const pages = [
   ['/merge-excel-files/', 'Tool', 'Merge Excel files', 'combine compare two excel spreadsheets sheets xlsx match ID stack rows duplicate conflicting price supplier lists without losing either version conflicts'],
   ['/combine-images/', 'Tool', 'Combine two images', 'image combiner side by side photos pictures put two stack vertically horizontal join merge png jpg before after photo maker pixel comparison compare images change checker difference diff'],
   ['/spot-the-difference/', 'Tool', 'Spot the difference game with Joe and Bill', 'find five differences between two pictures robot puzzle harbor scenes changes game play games printable puzzles pdf answers key'],
+  ['/spot-the-difference/#puzzle-embed', 'Tool', 'Embed a puzzle on your site', 'free daily picture spot the difference game widget html website offline download'],
   ['/spot-the-difference/#printables', 'Tool', 'Printable spot the difference pictures', 'printable puzzles download PNG QR code replay PDF answer key share save'],
   ['/spot-the-difference/#donut-shop', 'Tool', 'Find five changes in the donut shop', 'bill robot game doughnut doughnuts donuts shop puzzle softwarejoe com bill youtube five changes'],
   ['/spot-the-difference/#harbor-short', 'Tool', 'Crab game from the Short', 'crab flag harbor game moustache mustache two changes both 5 seconds five seconds youtube short spot the difference can you find both'],

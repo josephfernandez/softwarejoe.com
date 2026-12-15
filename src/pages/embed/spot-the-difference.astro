@@ -1,0 +1,63 @@
+---
+import {dateScript as inlineBundle} from '../../lib/date-script.mjs';
+const js=await inlineBundle('spot-widget-game.mjs');
+---
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8" />
+ <meta name="viewport" content="width=device-width,initial-scale=1" />
+ <meta name="robots" content="noindex" />
+ <meta name="referrer" content="no-referrer" />
+ <title>Spot the difference with Bill | Software Joe</title>
+ <style is:inline>
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:transparent;color:#123e34;font:16px/1.32 system-ui,sans-serif}
+  main{background:#fffcf5;max-width:1020px;margin:auto;padding:12px;border:1px solid #c6d6cb;border-radius:18px}
+  header,footer{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;justify-content:space-between}
+  h1{font-size:clamp(1.16rem,3vw,1.6rem);letter-spacing:-.035em;line-height:1.14;margin:0}
+  #round{margin:3px 0 0;font-size:.88rem;color:#486058}
+  #score{background:#123e34;color:white;padding:6px 12px;border-radius:24px;font-weight:700}
+  #feedback{margin:9px 0;font-size:.95rem;font-weight:600}
+  #boards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .board{position:relative;aspect-ratio:3/2}
+  .board canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipulation;border-radius:12px}
+  .rings{pointer-events:none}
+  .mark,.target{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
+  .mark{border:3px solid white;outline:2px solid #11392f;box-shadow:inset 0 0 0 2px #11392f}
+  .target{border:0;background:none;padding:0;min-height:0}
+  .target:focus-visible{outline:4px dashed white;box-shadow:0 0 0 8px #142f2b}
+  footer{margin-top:8px}
+  a,button{color:#075a47;font:650 .92rem/1.3 system-ui,sans-serif;min-height:44px;cursor:pointer}
+  a{display:inline-flex;align-items:center;text-underline-offset:3px}
+  button{padding:7px 10px;border:1px solid #7d9e90;background:#fff;border-radius:12px}
+  :focus-visible{outline:3px solid #164e98;outline-offset:2px}
+  #descriptions{display:grid;gap:4px;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr))}
+  #descriptions button{text-align:left}
+  #descriptions [aria-pressed=true]{background:#c7f4d8}
+  #descriptions [aria-pressed=true]::before{content:'✓ '}
+  @media(max-width:650px){
+   main{max-width:358px;padding:9px}
+   #boards{grid-template-columns:minmax(0,1fr)}
+   a,button{font-size:.875rem}
+   #switch{padding-inline:5px}
+   #feedback{min-height:2.65em;margin:6px 0}
+  }
+  @media(max-width:334px){#score{padding:5px 8px;font-size:.9rem}#round{font-size:.8rem}footer{gap:2px}a{font-size:.82rem}}
+ </style>
+</head>
+<body>
+ <main>
+  <header><div><h1>Spot the difference</h1><p id="round"></p></div><span id="score"></span></header>
+  <div id="play" hidden>
+   <p id="feedback" role="status"></p>
+   <div id="boards">{[0,1].map(()=><div class="board"><canvas role="img" width="1080" height="720"></canvas><div class="rings"></div></div>)}</div>
+   <div id="descriptions" hidden></div>
+  </div>
+  <noscript>Enable JavaScript to play, or open the full puzzle for the printable pictures.</noscript>
+  <footer><a id="more" href="https://softwarejoe.com/spot-the-difference/" target="_blank" rel="nofollow noopener noreferrer">Play at Software Joe ↗</a><button id="switch" hidden type="button">Text clues</button></footer>
+ </main>
+ <script is:inline set:html={js}></script>
+</body>
+</html>

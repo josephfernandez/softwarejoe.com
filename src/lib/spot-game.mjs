@@ -1,10 +1,7 @@
 import {dailyRound,resume,resultText} from './spot-daily.mjs';
 import {puzzle,draw,count,scenes,harborShort} from './spot-scenes.mjs';
-const words=[
- [['Sun with rays','Sun without rays'],['Cloud','Clear sky'],['Red','Yellow stripes'],['Points left','Points right'],['Solid door','Round window'],['Both eyes open','One eye closed'],['Three portholes','Two portholes'],['Empty','Shovel inside'],['No mustache','Mustache']],
- [['Ring','No ring'],['Tail','No tail'],['Full','Crescent'],['Empty','Passenger'],['Five lights','Four lights'],['Smile','Round mouth'],['Bare','Flower'],['Red ribbon','No ribbon'],['Star','Heart']],
- [['Minute hand up','Minute hand right'],['Cream stripe','Green stripe'],['Glowing','Dark'],['Heart','Plain'],['Visible','Sunglasses'],['Three lights','Two lights'],['Sprinkles','No sprinkles'],['Plain','Cherry'],['Empty','Coin inside']]
-];
+import {words,markBoards,createTargets,bindPictures} from './spot-board.mjs';
+import {widgetSource} from './spot-widget.mjs';
 const el=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const fromChannel=params.get('utm_source')==='youtube'&&params.get('utm_medium')==='profile'&&params.get('utm_campaign')==='joe_puzzle_profile';
@@ -54,12 +51,6 @@ function track(action){
 for(const link of document.querySelectorAll('#printables a[download]')){
  link.addEventListener('click',()=>track(link.id==='booklet'?'pdf':'picture'));
 }
-function position(node,[x,y,r],pad=0){
- node.style.left=x/720*100+'%';
- node.style.top=y/480*100+'%';
- node.style.width=(r+pad)/360*100+'%';
- return node;
-}
 function update(){
  el('points').textContent=found.size+' of '+goal();
  Array.from(el('dots').children).forEach((dot,i)=>{
@@ -68,16 +59,7 @@ function update(){
  });
  el('hint').hidden=solved();
  intro();
- for(const board of boards){
-  const rings=board.querySelector('.rings');
-  rings.replaceChildren();
-  game.spots.forEach((spot,i)=>{
-   if(!found.has(i)&&clue!==i)return;
-   const ring=position(document.createElement('i'),spot,clue===i?14:1);
-   ring.className=clue===i?'mark clue':'mark';
-   rings.append(ring)
-  })
- }
+ markBoards(boards,game,found,clue);
  document.querySelectorAll('.target,#pairs button').forEach((b,i)=>b.setAttribute('aria-pressed',String(found.has(i%9))));
 }
 function choose(i){
@@ -97,8 +79,55 @@ function choose(i){
   if(round)track('daily_solved');
  }else msg(answer)
 }
+const panel=el('puzzle-embed'),mode=el('widget-mode'),code=el('widget-code'),notice=el('widget-status');
+function widget(){
+ const fixed=mode.value==='fixed';
+ const src=widgetSource(fixed?game:null);
+ // Stacked boards need the full 640px. Above 650px, size the frame for one
+ // row of 3:2 pictures plus controls. Older hosts retain the height attribute.
+ code.value='<div style="container-type:inline-size;max-width:1020px">\n'+
+  '<iframe title="Spot the difference" src="'+src+'" loading="lazy" referrerpolicy="no-referrer" width="100%" height="640" style="display:block;border:0;max-height:max(190px + 34cqw, (660px - 100cqw) * 70)"></iframe>\n</div>';
+ el('widget-view').href=src;
+ el('widget-choice').textContent=fixed?(game.short?'Two changes from the harbor Short.':'Puzzle #'+game.id+' · '+game.name+'. Everyone gets the same five changes.'):'Everyone on the same calendar date gets the same five changes.';
+ notice.textContent='';
+}
+mode.onchange=widget;
+panel.ontoggle=()=>{if(panel.open){widget();track('embed_open')}};
+el('widget-copy').onclick=async()=>{
+ const html=code.value;
+ try{
+  await navigator.clipboard.writeText(html);
+  if(code.value===html)notice.textContent='Puzzle HTML copied.';
+  track('embed_copy');
+ }catch{
+  if(code.value!==html)return;
+  code.focus();code.select();
+  notice.textContent='Copy the selected HTML.';
+ }
+};
+el('widget-file').onclick=async e=>{
+ e.preventDefault();
+ try{
+  const link=el('widget-file');
+  const response=await fetch(link.href,{credentials:'omit'});
+  if(!response.ok)throw Error('Puzzle unavailable');
+  const html=await response.text();
+  if(!html.includes('id="boards"')||!html.includes('name="robots" content="noindex"'))throw Error('Unexpected file');
+  const file=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+  const a=document.createElement('a');
+  a.download=link.download;a.href=file;
+  document.body.append(a);
+  a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(file),60000);
+  notice.textContent='Daily puzzle ready for download.';
+  track('embed_file');
+ }catch{
+  notice.textContent='Couldn’t save the daily puzzle. Check your connection and try again.';
+ }
+};
 function load(id,daily=null){
  game=id==='short'?harborShort():puzzle(id);
+ widget();
  const save=el('save-puzzle');
  save.disabled=false;
  save.textContent=game.short?'Save the harbor challenge (PNG)':'Save puzzle #'+game.id+' (PNG)';
@@ -128,13 +157,8 @@ function load(id,daily=null){
   pictures[i].setAttribute('aria-label',game.name+(i?', changed picture':', original picture'));
  }
  el('pairs').replaceChildren();
- boards[0].querySelectorAll('.target').forEach(n=>n.remove());
+ createTargets(boards,game,choose);
  game.spots.forEach((spot,i)=>{
-  const target=position(document.createElement('button'),spot);
-  target.className='target';
-  target.setAttribute('aria-label','Check '+spot[3]);
-  target.onclick=()=>choose(i);
-  boards[0].append(target);
   const pair=document.createElement('button');
   const [a,b]=words[game.index][i];
   pair.textContent=spot[3]+' · '+a+' → '+(game.mask&(1<<i)?b:a);
@@ -170,7 +194,11 @@ function openDaily(){
  track('daily');
 }
 function enter(){
- if(location.hash==='#printables'){
+ if(location.hash==='#puzzle-embed'){
+  if(!game)load(fromURL());
+  panel.open=true;
+  panel.scrollIntoView({behavior:'instant'});
+ }else if(location.hash==='#printables'){
   if(!game)load(fromURL());
   el('printables').open=true;
   el('printables').scrollIntoView({behavior:'instant'});
@@ -216,6 +244,8 @@ function showMap(){
  assist();track('map');
 }
 if(contexts.every(Boolean)){
+ panel.hidden=false;
+ if(params.get('via')==='widget')track('embed_visit');
  if(fromChannel){
   const choices=el('video-rounds');
   choices.prepend(document.querySelector('.desk-round'));
@@ -280,11 +310,7 @@ if(contexts.every(Boolean)){
   }
  };
  document.querySelectorAll('#controls,.under,.chooser,#words').forEach(n=>n.hidden=false);
- for(const pic of pictures)pic.onclick=e=>{
-  const r=pic.getBoundingClientRect();
-  const x=(e.clientX-r.left)*720/r.width,y=(e.clientY-r.top)*480/r.height;
-  choose(game.spots.findIndex(([cx,cy,radius])=>Math.hypot(x-cx,y-cy)<=Math.max(radius,Math.min(57,22*720/r.width))))
- };
+ bindPictures(pictures,()=>game,choose);
  el('scene').onchange=()=>go(game.id-game.index+el('scene').selectedIndex);
  el('next').onclick=()=>go(game.short?3:game.id%count+1);
  el('shuffle').onclick=()=>go((game.id-1+scenes.length*(1+Math.floor(Math.random()*(count/scenes.length-1))))%count+1);

@@ -74,6 +74,23 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
           )}
         </div>
       </details>
+      <details id="puzzle-embed" hidden>
+        <summary>Put a puzzle on your website</summary>
+        <p>Give readers a new challenge each day or keep this round for everyone. The game runs without ads, analytics or saved progress.</p>
+        <label for="widget-mode">Puzzle to show</label>
+        <select id="widget-mode">
+          <option value="daily">Daily puzzle</option>
+          <option value="fixed">Current puzzle</option>
+        </select>
+        <p id="widget-choice"></p>
+        <textarea id="widget-code" rows="4" readonly aria-label="HTML to embed the puzzle"></textarea>
+        <div class="widget-actions">
+          <button id="widget-copy" type="button">Copy HTML</button>
+          <a id="widget-view" target="_blank" rel="noopener noreferrer" href="/embed/spot-the-difference/">Preview ↗</a>
+        </div>
+        <p id="widget-status" role="status"></p>
+        <p><a id="widget-file" href="/embed/spot-the-difference/" download="daily-picture-puzzle.html">Download the daily game (HTML)</a> to play offline. It picks a round using your device’s date each time you open it.</p>
+      </details>
       <details id="words" hidden>
         <summary>Play with text or a keyboard</summary>
         <p>Compare each pair of descriptions. Choose the object if its details changed. You can also tab through the first picture and press Enter to mark a spot.</p>
@@ -156,7 +173,15 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
   summary{cursor:pointer;padding:15px 0;font-size:1.12rem;letter-spacing:-.018em}
   .more p{margin:0 0 14px}
   .more>p{margin-top:18px}
-  #printables{scroll-margin-top:88px}
+  #printables,#puzzle-embed{scroll-margin-top:88px}
+  #puzzle-embed label{font-weight:650;margin-right:10px}
+  #puzzle-embed select{max-width:100%}
+  #widget-code{width:100%;padding:12px;border:1px solid #89a49d;border-radius:10px;font: .9rem/1.4 monospace;resize:vertical}
+  .widget-actions{display:flex;align-items:center;flex-wrap:wrap;gap:18px;margin:12px 0}
+  .widget-actions a{display:inline-flex;align-items:center;min-height:44px}
+  #widget-copy{background:#103f33;color:white}
+  #puzzle-embed #widget-choice{margin:12px 0}
+  #widget-status:empty{display:none}
   #current-picture{padding-bottom:2px}
   #current-picture p{margin-top:7px;font-size:.98rem}
   #save-puzzle{border-color:#16483a}

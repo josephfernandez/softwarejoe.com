@@ -18,6 +18,24 @@ const short=harborShort();
 assert.deepEqual(short.spots.filter((_,i)=>short.mask&(1<<i)).map(s=>s[3]),['Sailboat flag','Crab']);
 assert.match(resultText(short,false,null),/2 of 2 without hints/);
 assert(!/crab|flag|mustache/i.test(resultText(short,true,null)));
+import {widgetRound,widgetSource,fullGame} from '../src/lib/spot-widget.mjs';
+const frame=readFileSync('dist/embed/spot-the-difference/index.html','utf8');
+assert(frame.includes('name="robots" content="noindex"'));
+assert(!/src=|localStorage|sessionStorage|document\.cookie|fetch\(|gtag|tracking\.js|<iframe|<link /.test(frame));
+assert(!readFileSync('dist/sitemap-0.xml','utf8').includes('/embed/spot-the-difference/'));
+for(const hash of ['','#p=-1','#p=379','#p=0','#p=5x','#p=99999','#p=<script>']){
+ const date=new Date(2026,11,15);
+ assert.equal(widgetRound(hash,date).game.id,dailyRound(date).id);
+}
+for(const game of [short,...Array.from({length:count},(_,i)=>puzzle(i+1))]){
+ const url=new URL(widgetSource(game));
+ assert.deepEqual(widgetRound(url.hash).game,game);
+ const before=new URL(fullGame(game,false)),after=new URL(fullGame(game,true));
+ assert.equal(after.searchParams.get('p'),String(game.short?3:game.id%count+1));
+ assert.equal(before.searchParams.get('via'),'widget');
+ if(game.short)assert.equal(before.hash,'#harbor-short');
+ else assert.equal(before.searchParams.get('p'),String(game.id));
+}
 const rounds=new Set();
 for(let day=1;day<=count;day++){
  const first=dailyRound(new Date(2027,0,day,0,1)),last=dailyRound(new Date(2027,0,day,23,59));
