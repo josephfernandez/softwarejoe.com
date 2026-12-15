@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {strFromU8,unzipSync} from 'fflate';
+import {align,groupRows,report,sample} from '../src/lib/merge-lists.mjs';
+import {workbook} from '../src/lib/merge-book.mjs';
+
+const list=align(sample);
+const groups=groupRows(list,0);
+const changed=groups.find(g=>g.changed);
+assert.equal(changed.id,'0072');
+assert.deepEqual(changed.changed,[false,false,true]);
+let result=report(list,groups);
+assert.deepEqual(result.Review.slice(1).map(r=>r.at(-1)),[18,21]);
+assert.deepEqual(result.Merged.slice(1).map(r=>r[0]),['0071','0073','0074']);
+changed.choice=1;
+result=report(list,groups);
+assert.equal(result.Merged[2][2],21);
+assert.equal(result.Log.length,7);
+assert.equal(result.Review.length,1);
+assert.equal(report(list,groupRows(list,-1)).Merged.length,7);
+const dirty=align([{name:'A',header:['ID','Price'],rows:[['01',0],['01',3],['',5],['a',1]]},
+  {name:'B',header:['price',' id '],rows:[[1,'01'],[1,'A'],['=1+1','1']]}]);
+const flagged=report(dirty,groupRows(dirty,0));
+assert.deepEqual(flagged.Merged.slice(1).map(r=>r[0]),['a','A','1']);
+assert.equal(flagged.Review.length,5);
+assert.throws(()=>align([sample[0],{...sample[1],header:['sku','SKU','z']}]),/unique/);
+assert.throws(()=>align([sample[0],{...sample[1],header:['sku','price','z']}]),/same column/);
+const archive=unzipSync(workbook(flagged));
+const merged=strFromU8(archive['xl/worksheets/sheet1.xml']);
+assert.ok(merged.includes('=1+1') && !merged.includes('<f>'));
+assert.ok(strFromU8(archive['xl/workbook.xml']).includes('name="Review"'));
+const html=readFileSync('dist/merge-excel-files/index.html','utf8');
+assert.ok(html.includes('How to merge two Excel files'));
+assert.ok(readFileSync('dist/blog/data-mapping/index.html','utf8').includes('href="/merge-excel-files/"'));
+console.log('Checked Excel merge, ambiguity, literal strings, review log and guide.');

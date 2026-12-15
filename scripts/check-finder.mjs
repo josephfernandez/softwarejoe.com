@@ -19,6 +19,9 @@ for (const [url,kind,title,tags] of index) {
   if (fragment) assert(html.includes('id="'+fragment+'"'));
 }
 const cases={
+  'merge excel files':'/merge-excel-files/',
+  'compare two excel files':'/merge-excel-files/',
+  'Combine these supplier lists without losing either version of a conflicting price.':'/merge-excel-files/',
   'image combiner':'/combine-images/',
   'put two pictures side by side':'/combine-images/',
   'before and after photo':'/combine-images/',
@@ -231,7 +234,7 @@ const topics={
   'time-and-dates':['days-from-today','time-zone-converter','time-card-calculator','time-duration-calculator','time-to-decimal','timesheet-template','business-days-calculator','clock-out-calculator'],
   'pricing-and-costs':['markup-calculator','google-workspace-pricing','ebay-fee-calculator','project-budget-template','invoice-generator','contractor-estimate-template'],
   'pictures':['combine-images'],
-  'automation':['automation-roi-calculator','chatbot-builder']
+  'automation':['automation-roi-calculator','chatbot-builder','merge-excel-files']
 };
 const directory=read('tools/index.html');
 const base='https://softwarejoe.com';

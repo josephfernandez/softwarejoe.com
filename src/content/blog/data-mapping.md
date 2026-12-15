@@ -35,6 +35,8 @@ Use **Blank map** for your own project. Here’s how I’d fill it out with the 
 
 If the store can change a product from 12 mugs per case to six, I’d add a fourth test. Reprint an old order after the change. Does it still say 24 mugs? To preserve that result, record the pack size on the order when the sale happens.
 
+Once the column names agree, [compare two Excel files by ID](/merge-excel-files/). Check that 0072 still has its leading zeros and review any changes before combining the rows.
+
 ## What changes when you map data for an API?
 
 The map explains what the values mean. The API gives the apps a way to exchange them. For a file import, you might match the column named “Shipping ZIP” to “Delivery ZIP.” For an API, you might read that same value from a nested object.

@@ -30,6 +30,7 @@ export const toolGroups = [
     ["/explore/#desk", "Image comparison challenge", "Find what disappeared from Joe’s desk, then move the camera six pixels.", "tools_desk"],
   ]},
   {id: 'automation', name: 'Automation', items: [
+    ["/merge-excel-files/", "Merge Excel files", "Stack two lists or compare prices by ID. Keep both versions of disputed rows.", "tools_merge", "combine supplier lists match duplicate conflicts spreadsheet xlsx sheets compare two files"],
     ["/blog/data-mapping/", "Data mapping template", "Fix a shipment and use a blank Excel map to plan the fields in your own app.", "tools_mapping"],
     ["/chatbot-builder/", "Free chatbot builder", "Customize three replies and a handoff. Copy the widget or save the HTML.", "tools_chat_builder", "website chat widget example script add FAQ"],
     ["/invoice-automation/#three-way-match", "Three-way invoice matching", "Check prices and quantities across split deliveries. Take your numbers into Excel.", "tools_match", "3 way match accounts payable calculator"],

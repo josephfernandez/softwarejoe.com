@@ -1,0 +1,147 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import ToolTrail from '../components/ToolTrail.astro';
+import Footer from '../components/Footer.astro';
+const title='Merge Excel Files Online Free | Compare by ID or Stack Rows';
+const description='Combine two Excel files in your browser. Stack rows or match by ID, review conflicting prices side by side and download an XLSX with both originals in the log.';
+---
+<BaseLayout title={title} description={description} image="/og/data-mapping.png">
+  <Nav/>
+  <main>
+    <ToolTrail title="Merge Excel files"/>
+    <h1>Merge Excel files</h1>
+    <p class="lead">Stack two lists or check what changed, row by row. Your files stay on this device.</p>
+    <noscript>Enable JavaScript to compare spreadsheets in this browser.</noscript>
+    <section id="merger" hidden aria-label="Excel merger">
+      <div class="top">
+        <input type="file" id="pick" accept=".xlsx" multiple hidden />
+        <button id="choose">Choose two files</button>
+        <span class="muted">.xlsx · 5 MB each</span>
+        <button id="reset" class="plain">Reset example</button>
+      </div>
+      <div id="inputs" hidden>
+        {['First','Second'].map((name,i)=><label>{name} sheet <span id={'file'+i}></span><select id={'sheet'+i}></select></label>)}
+      </div>
+      <p id="pending" class="muted" hidden></p>
+      <p id="issue" role="alert" hidden></p>
+      <div id="work">
+        <div class="bar">
+          <strong id="mode"></strong>
+          <label>Combine by <select id="key"></select></label>
+        </div>
+        <div id="comparison">
+          <div class="navline">
+            <h2 id="identifier"></h2>
+            <div id="steps">
+              <button id="prev" aria-label="Previous difference">←</button>
+              <span id="position"></span>
+              <button id="next" aria-label="Next difference">→</button>
+            </div>
+          </div>
+          <div id="values"></div>
+          <div class="choices">
+            <button id="first">Keep first</button>
+            <button id="second">Keep second</button>
+          </div>
+          <div class="status">
+            <span id="decision" aria-live="polite"></span>
+            <button class="plain" id="undo" hidden>Undo choice</button>
+          </div>
+        </div>
+        <p id="explain"></p>
+        <div class="bottom">
+          <div aria-live="polite"><strong id="counts"></strong><p class="muted" id="details"></p></div>
+          <button id="export" class="primary">Download Excel</button>
+        </div>
+        <details id="peek"><summary>Preview merged rows</summary><div tabindex="0" id="scroll"><table id="preview"></table></div></details>
+      </div>
+    </section>
+    <p class="note">Use the same column names in row 1. Columns can be in any order. Up to 2,000 data rows and 30 columns per sheet. <a href="#limits">File tips</a></p>
+    <article>
+      <h2>How to merge two Excel files</h2>
+      <ol>
+        <li><strong>Select two .xlsx files together or one at a time.</strong> Choose one sheet from each. Check which file appears first.</li>
+        <li><strong>Pick a column or stack the rows.</strong> Choose a shared ID like SKU to compare two versions of a list. Choose “Stack all rows” for separate batches of orders, where the same customer might buy twice.</li>
+        <li><strong>Review the highlighted cells.</strong> Keep one whole row or leave both for review. Use the arrows to move between differences. Changing sheets or the matching column clears your choices.</li>
+        <li><strong>Download the workbook.</strong> Merged contains the rows you can use. Review holds unresolved rows. Log keeps every input row, its source and your decision, so you can recover a discarded value.</li>
+      </ol>
+      <h2>What happens to duplicate IDs?</h2>
+      <p>In the example, Joe and Bill both list a box of glazed doughnuts as SKU 0072. Joe has $18 and Bill has $21. That’s a $300 difference on 100 boxes. Check the quote before picking either price.</p>
+      <p>A row found in only one list goes straight into Merged. Identical rows with the same ID across lists count once. A blank ID or an ID repeated within either sheet sends every affected row to Review. Stacking keeps every data row, including duplicates.</p>
+      <details id="limits">
+        <summary>Which Excel files work here?</summary>
+        <p>Use two plain .xlsx tables. Copy formulas as values first. Convert dates, percentages and formatted IDs to text. The tool reads stored numbers, so currency symbols, colors and most display formats disappear. Simple zero padding such as 0000 is supported.</p>
+        <p>Column names ignore capitalization and outer spaces. IDs match by text after trimming outer spaces and keep their case. Differences in spaces or data types still appear for review. Hidden and filtered rows are included. Completely empty rows are skipped.</p>
+        <p>Avoid merged cells and password protection. Each file must fit within 12 MB expanded and 500 internal parts. Each selected sheet can contain up to 600,000 characters. For mismatched headings, try the <a href="/blog/data-mapping/">data mapping template</a>.</p>
+      </details>
+      <details>
+        <summary>Can I combine more than two files in Excel?</summary>
+        <p>For a recurring monthly report, use <a href="https://learn.microsoft.com/en-us/power-query/append-queries">Power Query’s Append</a> to stack tables by column name. To add fields from a different table using a common key, use <a href="https://learn.microsoft.com/en-us/power-query/merge-queries-overview">Merge Queries</a>.</p>
+      </details>
+    </article>
+  </main>
+  <Footer/>
+</BaseLayout>
+<script>
+  import '../lib/merge-ui.mjs';
+</script>
+<style>
+  main{max-width:900px;padding-bottom:64px}
+  h1{font-size:clamp(2rem,5.5vw,3.7rem);line-height:1.05;letter-spacing:-.052em;margin:22px 0 10px}
+  .lead{font-size:1.12rem;margin-bottom:24px;color:var(--text-muted)}
+  #merger{padding:clamp(14px,3.5vw,30px);background:white;border:1px solid var(--border);border-radius:24px;box-shadow:0 8px 28px #14362c0a}
+  .top,.bottom,.navline,.status,.bar,#steps{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .bar,.bottom,.navline{justify-content:space-between}
+  .top{padding-bottom:18px;border-bottom:1px solid var(--border)}
+  .bar{margin:18px 0 12px}
+  button,select{font:inherit;font-size:.95rem;font-weight:700;color:var(--accent);border:1px solid #acc7bb;border-radius:12px;background:white;padding:9px 15px;cursor:pointer;min-height:44px;line-height:1.2;max-width:100%}
+  button:hover,select:hover{border-color:var(--accent)}
+  .primary,#choose{border-radius:30px;padding-inline:20px}
+  .primary,button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}
+  .primary:hover{background:var(--accent-hover)}
+  button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #b6621d;outline-offset:3px}
+  .plain{border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;padding-inline:0}
+  #reset{margin-left:auto}
+  #pending{overflow-wrap:anywhere;margin-top:10px}
+  .muted,.note,#position,.bar,label,.status,#explain{font-size:.92rem;color:var(--text-muted)}
+  #mode{color:var(--accent)}
+  label, #identifier,#decision{overflow-wrap:anywhere;min-width:0}
+  #inputs,.choices,#values :global(.pair){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  #inputs{margin-top:12px}
+  #inputs select{width:100%;display:block}
+  [hidden]{display:none!important}
+  #comparison{background:#f5f8f6;padding:clamp(12px,2vw,20px);border-radius:16px}
+  #identifier{font-size:1.15rem;line-height:1.35;margin:0}
+  #values :global(.pair){padding:8px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+  #values :global(.source){font-size:.86rem;color:var(--text-muted)}
+  #values :global(.field){font-size:.84rem;color:#455750;margin-top:5px}
+  #values :global(.change span){background:#ffedc8;color:#68370a;border-radius:10px;padding:7px 12px;font-size:1.25rem;font-weight:700}
+  .choices{margin:10px 0 0}
+  .status{min-height:44px;padding-top:6px}
+  #explain,#issue{margin:14px 0 0}
+  #issue{color:#90380e}
+  .bottom{margin-top:20px}
+  #details{margin:0}
+  .note{margin:14px auto 38px}
+  article{max-width:720px;margin:auto}
+  article h2{font-size:1.55rem;line-height:1.25;letter-spacing:-.035em;margin:32px 0 12px}
+  article li{margin:10px 0}
+  details{margin-top:16px;border-top:1px solid var(--border);padding-top:12px}
+  summary{font-weight:700;cursor:pointer;color:var(--accent)}
+  #scroll{overflow:auto;max-height:300px}
+  #preview{font-size:.9rem;text-align:left;width:100%;border-collapse:collapse}
+  #preview :global(:is(td,th)){border-bottom:1px solid var(--border);padding:7px;min-width:100px;overflow-wrap:anywhere;white-space:pre-wrap}
+  @media(max-width:550px){
+    main{padding-inline:14px}
+    .top,.bar,.bottom,.navline,.status{gap:6px 10px}
+    .top .muted{order:3;width:100%}
+    .top button,.choices button{font-size:.86rem;padding-inline:8px}
+    .bar label,.primary{width:100%}
+    .bar label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .bar select{flex:1;min-width:110px}
+    #inputs{grid-template-columns:1fr}
+    #values :global(.change span){padding:7px}
+    #reset{margin:0}
+  }
+</style>
