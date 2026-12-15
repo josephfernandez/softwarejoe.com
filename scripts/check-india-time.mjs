@@ -44,3 +44,33 @@ for(const file of ['time-zone-converter/index.html','tools/index.html','sitemap-
 const page=read('ist-to-est/index.html');
 for(const text of ['10:30 PM EST','11:30 PM EDT','Previous day','Next day','/time-zone-converter/#overlap','/og/ist-to-est.png'])assert(page.includes(text),text);
 console.log('India and Eastern times checked across 2,304 round trips, dates, seasonal changes, meeting links, list validation and CSV.');
+
+import {optionsHash,readOptions,editable,reply} from '../src/lib/india-options.mjs';
+for(const reverse of [false,true]){
+  for(const fixed of [false,true]){
+    for(const date of ['1970-01-01','1999-12-31','2027-03-14','2027-11-07','2028-02-29','2099-12-31']){
+      const times=Array.from({length:50},(_,i)=>[0,6,12,15,23][i%5]+':'+String(i).padStart(2,'0'));
+      const original=slots(times.join(','),date,reverse,fixed).rows;
+      const hash=optionsHash(original,reverse,fixed);
+      assert(hash.length<=560&&!hash.includes(' '));
+      const shared=readOptions(hash);
+      assert.equal(shared.reverse,reverse);
+      assert.equal(shared.fixed,fixed);
+      assert.equal(schedule(shared.rows),schedule(original));
+      const parsed=slots(editable(shared.rows),'',reverse,fixed);
+      assert.equal(schedule(parsed.rows),schedule(original));
+      assert.equal(optionsHash(parsed.rows,reverse,fixed),hash);
+    }
+  }
+}
+const repeated=readOptions('#repeat').rows;
+assert.equal(readOptions(optionsHash([...repeated,...repeated],true,false)).rows.length,2);
+assert.equal(+repeated[1].b.epochMilliseconds-repeated[0].b.epochMilliseconds,3600000);
+assert.match(reply(repeated),/These times work for me.\n.*1:30 AM EDT.*11:00 AM IST\n.*1:30 AM EST.*12:00 PM IST/);
+assert(!reply(repeated.slice(1)).includes('EDT'));
+assert.equal(reply([]),'');
+assert.equal(readOptions('#chart'),null);
+for(const hash of ['#times','#times=','#times=00.','#times=00.0.0','#times=10.01','#times=10.-0','#times=10.1e3','#times=22.0','#times=01.99999999','#times=00.-123456789',
+  '#times=00.'+Array.from({length:51},(_,i)=>i).join('.'),'#times=00.%3Cscript%3E','#times=00.'+'0'.repeat(700)])assert(readOptions(hash).error,hash);
+for(const path of ['about','time-duration-calculator'])assert(read(path+'/index.html').includes('href="/ist-to-est/#repeat"'));
+console.log('1,200 shared slots, repeated hours, duplicate removal, replies, private links and malformed fragments passed.');

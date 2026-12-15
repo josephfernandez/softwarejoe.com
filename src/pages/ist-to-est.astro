@@ -27,6 +27,21 @@ const chart=(reverse:boolean)=>samples.map(time=>{
       <h1>IST to EST converter</h1>
       <p>India is <strong>10½ hours ahead of EST</strong> and 9½ hours ahead of EDT. <a href="#chart">See the chart</a></p>
     </header>
+    <section id="repeat" class="desk" hidden aria-labelledby="offer-title">
+      <h2 id="offer-title">Which times work for you?</h2>
+      <p id="offer-note"></p>
+      <fieldset id="offers">
+        <legend>Choose one or more times</legend>
+        <div id="time-choices"></div>
+      </fieldset>
+      <div class="actions">
+        <button type="button" class="primary" id="reply-copy" disabled>Copy my reply</button>
+        <a href="#time-pair" id="offer-convert">Open converter →</a>
+      </div>
+      <p role="status" id="reply-status"></p>
+      <textarea id="reply-text" readonly rows="4" hidden aria-label="Reply to copy"></textarea>
+    </section>
+    <noscript><p>On November 7, 2027 in New York, 1:30 AM EDT is 11 AM in India. The second 1:30 AM, EST, is noon in India.</p></noscript>
     <ToolLoading href="#chart">See India and Eastern times</ToolLoading>
     <section id="time-pair" class="desk" aria-label="India and Eastern time conversion" inert>
       <div class="clocks" aria-label="Current times">
@@ -65,7 +80,9 @@ const chart=(reverse:boolean)=>samples.map(time=>{
           <div class="actions" id="select-tools">
             <button type="button" id="copy-slots" class="primary">Copy times</button>
             <button type="button" id="save-slots">Save CSV ↓</button>
+            <button type="button" id="share-slots" aria-describedby="share-note">Copy link</button>
           </div>
+          <p id="share-note">Anyone with the link can see the dates and times and copy a reply. Duplicate times appear once.</p>
           <p id="slot-status" role="status"></p>
           <textarea id="manual" hidden readonly rows="4" aria-label="Schedule to copy"></textarea>
         </div>
@@ -92,10 +109,10 @@ const chart=(reverse:boolean)=>samples.map(time=>{
       <p>Choose where the times came from, then paste up to 50 starts. Use <strong>9 AM, 11:30 AM, 14:00</strong> for one date. For several dates, put a date before each time.</p>
       <pre>2027-03-08 7:30 PM
 2027-03-15 7:30 PM</pre>
-      <p>Try those two Mondays from India. New York moves from <strong>9 AM to 10 AM</strong>. Copy the list with both local dates, or save the CSV to include UTC. Use <strong>Plan a meeting</strong> beside a result to <a href="/time-zone-converter/#overlap">compare more cities and check weekly calls</a>. The list stays in your browser.</p>
+      <p>Try those two Mondays from India. New York moves from <strong>9 AM to 10 AM</strong>. Copy the list with both local dates, or save the CSV to include UTC. Use <strong>Plan a meeting</strong> beside a result to <a href="/time-zone-converter/#overlap">compare more cities and check weekly calls</a>. The calculator runs in your browser. <strong>Copy link</strong> shares dates, times and zones. Recipients choose what works and paste their reply into a message. Nothing is sent or booked automatically.</p>
       <h2>When does the time difference change?</h2>
       <p><a href="https://www.nplindia.in/clockcode/html/index.php">Indian Standard Time</a> is UTC+5:30 in Mumbai, Delhi, Bengaluru and Kolkata. <a href="https://www.timeanddate.com/time/change/usa/new-york?year=2027">New York changes clocks on March 14 and November 7 in 2027</a>. The converter uses the time zone rules on your device for dates from 1970 through 2099. Future rules can change.</p>
-      <p>On March 14, New York skips 2:30 AM. On November 7, it has two 1:30 AM readings. Enter <strong>1:30 AM EDT</strong> for 11 AM in India or <strong>1:30 AM EST</strong> for noon. If the invitation doesn’t say which, confirm the time before booking.</p>
+      <p>On March 14, New York skips 2:30 AM. On November 7, it has two 1:30 AM readings. Enter <strong>1:30 AM EDT</strong> for 11 AM in India or <strong>1:30 AM EST</strong> for noon. <a href="#repeat">Try choosing between the two starts</a>.</p>
       <p>Need the length of a shift across the clock change? <a href="/time-duration-calculator/#changes">Count elapsed hours with dates and cities</a>.</p>
     </article>
   </main>

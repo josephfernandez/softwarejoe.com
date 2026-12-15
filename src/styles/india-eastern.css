@@ -1,3 +1,28 @@
+.india #time-pair,.india #repeat{scroll-margin-top:84px}
+.india #repeat{margin-bottom:18px;background:#eff6ef}
+.india #repeat h2{margin:0 0 6px}
+.india #repeat p,.india #share-note{font-size:.94rem;line-height:1.43}
+.india #share-note{margin-top:9px}
+.india #offers{border:0;padding:0;margin:18px 0 0;min-width:0}
+.india #offers legend{font-weight:700;margin-bottom:10px}
+.india #time-choices{display:grid;gap:7px;max-height:45svh;overflow:auto}
+.india #time-choices label{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:12px;cursor:pointer;background:white;border:1px solid #a3bcad;padding:14px;border-radius:12px}
+.india #time-choices label:has(:checked){background:#123d32;color:white;border-color:#123d32}
+.india #time-choices label:focus-within{box-shadow:inset 0 0 0 3px #1e79cc}
+.india #time-choices input{min-height:0;height:20px;width:20px;margin:0;accent-color:#07724e;padding:0}
+.india #time-choices small{color:inherit;font-weight:500;margin-top:3px}
+.india #time-choices b{font-size:clamp(.92rem,3.6vw,1.25rem);letter-spacing:-.02em}
+.india #repeat .actions{align-items:center;gap:6px 18px}
+.india #offer-convert{display:inline-flex;align-items:center;min-height:44px}
+.india #reply-status:not(:empty){margin-top:8px}
+@media(max-width:480px){
+  .india #time-choices label{gap:8px;padding:12px 8px}
+  .india #time-choices small{font-size:.8rem}
+  .india #time-choices b{font-size:.91rem}
+  .india #select-tools{gap:6px}
+  .india #select-tools button{font-size:.91rem;padding:9px 10px}
+}
+@media(max-width:359px){.india #time-choices b{font-size:.84rem}}
 .india .clocks,.india .pair,.india .columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .india .clocks{margin-bottom:24px;padding-bottom:22px;border-bottom:1px solid var(--border);font-size:.95rem;color:var(--text-muted);font-weight:650}
 .india .clocks strong{display:block;color:var(--text);font-size:clamp(1.15rem,3.7vw,2rem);letter-spacing:-.04em;line-height:1.28;margin:3px 0}
