@@ -5,6 +5,7 @@ assert.equal(scenes.length,3);
 const vanity=JSON.parse(readFileSync('vercel.json','utf8')).redirects.find(r=>r.source==='/:bill([bB][iI][lL][lL])');
 assert.equal(vanity.destination,'/spot-the-difference/?p=3&utm_source=youtube&utm_medium=video&utm_campaign=bill_spoken');
 assert.equal(vanity.permanent,false);
+assert(JSON.parse(readFileSync('vercel.json','utf8')).redirects.some(r=>r.source===vanity.source+'/'&&r.destination===vanity.destination&&r.permanent===false));
 assert.equal(puzzle(3).name,'The donut shop');
 assert.equal(count,378);
 const seen=new Set();
