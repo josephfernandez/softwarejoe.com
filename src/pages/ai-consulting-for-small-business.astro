@@ -90,16 +90,16 @@ const faqs = [
       <ConsultingServices />
     </div>
 
-    <section class="section" id="process">
+    <section class="section" id="consulting-guide">
       <div class="page">
-        <h2>What you get from an AI assessment</h2>
+        <ConsultingCost />
+        <h2 id="process">What you get from an AI assessment</h2>
         <p>I follow one job from the first request to final approval. You get my recommendation, a set of tests and a pilot plan that names the reviewer and the mistakes that would stop the trial.</p>
-        <p class="sample-link"><a href="#quote-test">See 36 AI decisions ↓</a><a href="#pilot-example" data-cta="consult_sample_report">See the invoice test ↓</a></p>
+        <p class="sample-link"><a href="#quote-test">Check 36 AI replies ↓</a><a href="#pilot-example" data-cta="consult_sample_report">Try the invoice test ↓</a></p>
         <OrderReview />
         <QuoteTest />
         <InvoicePilot />
         <p>I can connect your existing tools or build a <a href="/custom-software-development/">custom review screen</a>. If a simple rule does the job, I also offer <a href="/workflow-automation-consulting/">workflow automation consulting</a>. <a href="/blog/workflow-automation/" data-cta="aiconsult_workflow">Test an approval that arrives twice.</a></p>
-        <ConsultingCost />
         <section id="compare-consultants" aria-labelledby="compare-title">
           <h2 id="compare-title">How to compare AI consultants</h2>
           <p>If you work alone, ask <strong>“Could I fix this with a tool I already have?”</strong> If customers keep leaving out a delivery date, try a required field before paying someone to read every message with AI.</p>
@@ -155,7 +155,8 @@ const faqs = [
   .hero-cta{justify-content:flex-start;gap:14px;margin:24px 0 0}
   .hero-cta a{text-align:center}
   .hero-cta .cta-secondary{display:inline-flex;min-height:44px;align-items:center;font-weight:700;color:var(--accent)}
-  #process{padding:34px 0 8px}
+  #consulting-guide{padding:24px 0 8px}
+  #process{scroll-margin-top:92px;margin-top:2.5rem}
   .page a{color:var(--accent);text-underline-offset:3px;font-weight:650}
   #compare-consultants{scroll-margin-top:92px}
   .interview{display:inline-flex;align-items:center;gap:8px;min-height:44px}

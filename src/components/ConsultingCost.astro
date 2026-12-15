@@ -11,14 +11,22 @@ const fields=[
 ---
 <section id="consulting-cost" aria-labelledby="consulting-price-title">
   <h2 id="consulting-price-title">How much does AI consulting cost?</h2>
-  <p>My first 30-minute call is free. I quote paid work separately. Before you hire anyone, ask what you’ll own if you stop after the first payment.</p>
-  <p>I checked three providers’ public prices on December 14, 2026. One lists <strong>$299 for a working session</strong>, another charges <strong>$1,500 for a written plan</strong> and a third lists <strong>$2,500 to $3,500 for a starter project</strong>. Each buys something different.</p>
+  <p>My first 30-minute call is free. Bring one task your team repeats and we’ll pick a way to test it. I quote paid work separately.</p>
+  <table class="examples">
+    <caption>Prices from other providers · Dec 15, 2026</caption>
+    <thead><tr><th scope="col">What you get</th><th scope="col">Price (USD)</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">One hour building a workflow<small>Twin Summit AI</small></th><td>$299</td></tr>
+      <tr><th scope="row">90 minutes and a written plan<small>Pocket Square</small></th><td>$1,500</td></tr>
+      <tr><th scope="row">Starter project over about 30 days<small>Sidecar Advisory</small></th><td>$2,500–$3,500</td></tr>
+    </tbody>
+  </table>
   <details id="consulting-prices">
-    <summary>What those three prices cover</summary>
+    <summary>Sources, credits and ongoing costs</summary>
     <ul>
-      <li><a href="https://twinsummit.ai/solutions/ai-consulting">Twin Summit AI</a> lists $299 for an hour building a workflow together, with 14 days of email support.</li>
-      <li><a href="https://pocketsquare.ai/small-business">Pocket Square</a> lists $1,500 for a 90-minute session and a written plan. It credits that payment toward installation within 60 days. At the $5,000 starting price, that leaves $3,500 to pay if the credit applies.</li>
-      <li><a href="https://www.sidecaradvisory.com/faq/">Sidecar Advisory</a> lists a starter project at $2,500 to $3,500. Optional monthly support starts at $750. Keeping that support for a year adds $9,000.</li>
+      <li><a href="https://twinsummit.ai/solutions/ai-consulting">Twin Summit AI</a> includes 14 days of email support after the session.</li>
+      <li><a href="https://pocketsquare.ai/small-business">Pocket Square</a> credits the $1,500 toward installation within 60 days. At the $5,000 starting price, you’d owe another $3,500 if you qualify.</li>
+      <li><a href="https://www.sidecaradvisory.com/faq/">Sidecar Advisory</a> offers optional support from $750 a month. A full year at that rate adds $9,000, bringing a $2,500 project to $11,500.</li>
     </ul>
     <p>These examples are from providers who publish prices. They don’t establish a market average. Check current terms and exclusions before comparing bids.</p>
   </details>
@@ -125,6 +133,14 @@ const fields=[
 </script>
 <style>
   section,details{scroll-margin-top:92px}
+  .examples{border-collapse:collapse;width:100%;text-align:left;line-height:1.35;font-size:1rem;margin:1.25rem 0 0}
+  .examples caption{text-align:left;font-size:.94rem;color:var(--text-muted);margin-bottom:10px}
+  .examples th,.examples td{padding:11px 0;border-top:1px solid var(--border);vertical-align:top}
+  .examples thead th{font-size:.9rem}
+  .examples tbody th{font-weight:600}
+  .examples small{display:block;font-size:.88rem;color:var(--text-muted);font-weight:450;margin-top:3px}
+  .examples tr>:last-child{text-align:right;white-space:nowrap;padding-left:12px;font-weight:700;font-variant-numeric:tabular-nums}
+  @media(max-width:400px){.examples{font-size:.94rem}.examples tr>:last-child{padding-left:6px}}
   details{border-bottom:1px solid var(--border)}
   #consulting-prices,#quote-questions{border-top:1px solid var(--border)}
   summary{cursor:pointer;font-size:1.08rem;font-weight:700;letter-spacing:-.02em;padding:15px 0;line-height:1.4}
