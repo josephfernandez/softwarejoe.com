@@ -3,18 +3,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import ToolTrail from '../components/ToolTrail.astro';
-const title='Birthday Calculator | Days Until My Birthday & Days Alive';
-const description='Count the days until your birthday without a birth year. Add the year to find your age in days and your 10,000-day milestone. Save a free birthday card.';
+const title='Birthday & Age Calculator | How Old Am I on Any Date?';
+const description='Find your exact age in years, months and days today or on a date from a photo. Count down to your birthday and save your 10,000-day milestone.';
 const months=Array.from({length:12},(_,i)=>new Date(2000,i,1).toLocaleString('en-US',{month:'long'}));
 ---
 <BaseLayout title={title} description={description} image="/og/birthday-calculator.png">
   <Nav/>
   <main>
-    <ToolTrail title="Birthday calculator"/>
-    <h1>Birthday calculator</h1>
-    <p class="intro">Count down to your next birthday. Add a birth year to find your age in days.</p>
+    <ToolTrail title="Birthday and age calculator"/>
+    <h1>Birthday and age calculator</h1>
+    <p class="intro">Count down to your birthday or find your age on any date.</p>
     <noscript>Enable JavaScript for the countdown or see the example below.</noscript>
-    <section id="birthday" hidden aria-label="Birthday countdown">
+    <section id="birthday" hidden aria-label="Age and birthday countdown">
+      <span id="photo" aria-hidden="true"></span>
       <div class="fields">
         <label>Month<select id="b-month" autocomplete="off"><option value="">Month</option>{months.map((m,i)=><option value={i+1}>{m}</option>)}</select></label>
         <label>Day<select id="b-day" autocomplete="off"><option value="">Day</option>{Array.from({length:31},(_,i)=><option value={i+1}>{i+1}</option>)}</select></label>
@@ -24,22 +25,28 @@ const months=Array.from({length:12},(_,i)=>new Date(2000,i,1).toLocaleString('en
         <select id="b-rule"><option value="feb">February 28</option><option value="mar">March 1</option></select>
       </label>
       <div class="controls">
-        <button id="b-custom" aria-expanded="false" aria-controls="b-reference">Use another date</button>
+        <button id="b-custom" aria-expanded="false" aria-controls="b-reference">Use another date or photo</button>
         <button id="b-clear">Clear</button>
       </div>
       <div id="b-reference" hidden>
         <label>Calculate as of<input type="date" min="1900-01-01" max="2200-12-31" id="b-asof" autocomplete="off"/></label>
-        <span id="b-ref-note">Use a past or future date.</span>
+        <input type="file" id="b-file" accept="image/jpeg,.jpg,.jpeg" hidden/>
+        <button id="b-photo" type="button" aria-describedby="b-ref-note">Choose a JPEG</button>
+        <p id="b-ref-note" role="status"></p>
       </div>
       <p id="b-error" role="alert" hidden></p>
       <div aria-live="polite" aria-atomic="true">
         <div id="b-answer" tabindex="-1" hidden>
+          <div id="b-years" hidden>
+            <strong id="b-exact"></strong>
+            <span id="b-alive"></span>
+          </div>
           <strong id="b-count"></strong>
           <span id="b-date"></span>
           <span id="b-from"></span>
         </div>
         <div id="b-age" hidden>
-          <div><strong id="b-alive"></strong><span id="b-exact"></span></div>
+          <div><strong id="b-months"></strong><span id="b-weeks"></span></div>
           <div><strong id="b-milestone"></strong><span id="b-when"></span></div>
         </div>
       </div>
@@ -58,8 +65,15 @@ const months=Array.from({length:12},(_,i)=>new Date(2000,i,1).toLocaleString('en
       <canvas id="b-welcome" width="1200" height="520" aria-hidden="true"></canvas>
       <p id="b-message" role="status"></p>
     </section>
-    <p class="privacy">Dates stay in your browser. Calendar downloads save one all-day event.</p>
+    <p class="privacy">Your photo and dates stay in this browser. A saved milestone can reveal your birth date.</p>
     <article>
+      <h2>How old was I in this photo?</h2>
+      <p>Enter your birth date, then <a href="#photo">use the date from a JPEG</a> or type the date yourself. A photo taken on June 10, 2018 shows someone born on June 12, 1990 at age <strong>27 years, 11 months and 29 days</strong>. Subtracting the years alone gives 28, two days too early.</p>
+      <details>
+        <summary>Which date does the calculator use?</summary>
+        <p>I look for the original capture date in the JPEG’s Exif information. Check the camera date before you rely on it. A scan might show when the picture was scanned. If the date is missing, enter it yourself. The calculator ignores the file’s last edit date.</p>
+        <p>Making a then-and-now picture? You can <a href="/combine-images/">put two photos side by side</a> and label each with your age.</p>
+      </details>
       <h2>When will I be 10,000 days old?</h2>
       <p>Born on January 1, 2000? Your 10,000-day birthday falls on <strong>Wednesday, May 19, 2027</strong>. That’s 27 years, 4 months and 18 days after you were born.</p>
       <button id="b-example" hidden>Try the 10,000-day example</button>
@@ -99,7 +113,17 @@ const months=Array.from({length:12},(_,i)=>new Date(2000,i,1).toLocaleString('en
   button,summary{background:none;border:0;font:inherit;color:var(--accent);font-weight:700;font-size:.95rem;padding:10px 0;min-height:44px}
   button:hover,summary:hover{text-decoration:underline;text-underline-offset:4px}
   #b-reference{align-items:end;margin-bottom:15px}
-  #b-ref-note{font-size:.9rem;color:var(--text-muted);padding:6px 0}
+  #b-ref-note{font-size:.9rem;color:var(--text-muted);flex-basis:100%;margin:0}
+  #birthday{scroll-margin-top:76px}
+  #photo{position:absolute;scroll-margin-top:96px}
+  #b-reference{background:#f1f6f2;border-radius:14px;padding:12px 14px}
+  #b-reference label{min-width:0;max-width:100%}
+  #b-photo{text-decoration:underline;text-underline-offset:4px}
+  #b-years{display:grid;gap:4px;width:100%;border-bottom:1px solid #ffffff36;padding-bottom:12px;margin-bottom:10px}
+  #b-exact{font-size:clamp(1.26rem,4.8vw,2rem);line-height:1.2;letter-spacing:-.03em;color:#ffda78;text-wrap:balance}
+  #b-alive{font-weight:650}
+  #b-years:not([hidden])~#b-count,#b-years:not([hidden])~#b-date{font-size:1rem;line-height:1.4;letter-spacing:0;font-weight:550;color:#fff6d9;margin:0}
+  #b-from{order:-1;margin-bottom:6px}
   #february{margin:15px 0 0}
   #b-answer{background:#103d36;color:#fff6d9;display:flex;flex-direction:column;align-items:center;text-align:center;border-radius:16px;padding:21px 10px}
   #b-answer:focus-visible{outline-offset:4px}
@@ -125,6 +149,11 @@ const months=Array.from({length:12},(_,i)=>new Date(2000,i,1).toLocaleString('en
   article p{margin:14px 0}
   details{margin-top:15px;border-top:1px solid var(--border);padding-top:6px}
   @media(max-width:530px){
+    h1{font-size:clamp(1.5rem,6.7vw,2rem);text-wrap:balance;margin-top:15px}
+    .intro{font-size:1rem;margin-bottom:16px}
+    #b-reference{padding:10px 12px;gap:6px 10px}
+    #b-photo{font-size:.9rem}
+    #b-exact{font-size:clamp(1rem,5.1vw,1.32rem)}
     main{padding-inline:14px}
     .fields{grid-template-columns:1.45fr 1fr;gap:9px}
     .fields label:last-child{grid-column:span 2}

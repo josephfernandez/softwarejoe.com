@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import './check-photo-date.mjs';
 import {birthday} from '../src/lib/birthday.mjs';
 
 const calc=(year,month,date,asOf,march=false)=>birthday({year,month,date,asOf,march});
@@ -28,6 +29,7 @@ for(const [year,month,date] of [[1996,2,29],[1995,12,31],[1994,1,31],[1999,6,3]]
   count++;
  }
 }
+assert.deepEqual(calc(1990,6,12,'2018-06-10').age,{years:27,months:11,days:29});
 const page=readFileSync('dist/birthday-calculator/index.html','utf8');
 assert(page.includes('May 19, 2027')&&page.includes('10,000 days old'));
 assert(readFileSync('dist/days-from-today/index.html','utf8').includes('href="/birthday-calculator/"'));
