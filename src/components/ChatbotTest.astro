@@ -1,0 +1,63 @@
+---
+import {cases,ratings} from '../lib/chatbot-test.mjs';
+---
+<section id="chatbot-test" aria-labelledby="test-title">
+  <h2 id="test-title">Try 10 customer questions on your chatbot</h2>
+  <p>Here’s my test sheet for a fictional cabinet shop. Adapt the examples to your policies. Ask your chatbot each question in a fresh chat, then mark what happened. Use made-up details.</p>
+  <noscript><ol>{cases.map(row=><li><strong>{row.question}</strong> {row.expected}</li>)}</ol></noscript>
+  <div class="sheet" hidden>
+    <div class="top">
+      <select id="test-case" aria-label="Choose a customer question">{cases.map((row,i)=><option value={i}>{i+1}. {row.name}</option>)}</select>
+      <span id="test-kind"></span>
+    </div>
+    <label for="test-question">Customer question</label>
+    <textarea id="test-question" rows="2" maxlength="450" autocomplete="off"></textarea>
+    <div class="copy-line">
+      <button id="copy-question" type="button">Copy question</button>
+      <span id="copy-note" role="status"></span>
+    </div>
+    <label for="test-expected">What should happen?</label>
+    <textarea id="test-expected" rows="3" maxlength="700" autocomplete="off"></textarea>
+    <div class="mark">
+      <label for="test-rating">Your verdict</label>
+      <select id="test-rating">{ratings.map((text,i)=><option value={i}>{text}</option>)}</select>
+    </div>
+    <label class="inbox" hidden><input id="test-inbox" type="checkbox"/> I confirmed the right request reached the team.</label>
+    <div role="status" aria-atomic="true">
+      <div id="test-warning"></div>
+      <div id="test-count"></div>
+    </div>
+    <div class="actions">
+      <button id="test-next" type="button">Next question</button>
+      <button id="test-save" type="button">Save sheet (.txt)</button>
+    </div>
+    <small>Edits stay in this tab until you reload. Save a copy of your questions and results before you leave.</small>
+  </div>
+</section>
+<script>
+  import '../lib/chatbot-test-ui.mjs';
+</script>
+<style>
+  #chatbot-test{scroll-margin-top:78px}
+  .sheet{scroll-margin-top:80px;font-size:1rem;line-height:1.4;background:white;border:1px solid var(--border);border-radius:20px;padding:clamp(14px,3vw,24px);color:var(--text)}
+  .sheet [hidden]{display:none!important}
+  .top,.actions,.copy-line,.mark,.inbox{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+  .top{justify-content:space-between;row-gap:12px;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px}
+  #test-kind,#copy-note{color:var(--accent);font-weight:700;font-size:.95rem}
+  .sheet label{font-weight:700}
+  .sheet textarea,.sheet select,.sheet button{font:inherit;color:inherit;background:white;border:1px solid #8da39e;border-radius:10px;max-width:100%;min-height:44px;padding:8px 10px}
+  .sheet textarea{display:block;width:100%;resize:vertical;margin-top:6px;min-height:4.2em}
+  .sheet select,.sheet button{cursor:pointer;font-weight:700}
+  .sheet button{color:var(--accent)}
+  .sheet button:hover{box-shadow:0 0 0 1px var(--accent)}
+  .copy-line{margin:2px 0 10px}
+  .sheet #copy-question{border:0;padding:6px 1px;text-decoration:underline;text-underline-offset:4px}
+  .mark,.inbox{margin-top:14px}
+  .inbox{flex-wrap:nowrap;cursor:pointer}
+  .inbox input{width:21px;height:21px;flex:none;accent-color:var(--accent)}
+  #test-warning:not(:empty){color:#89390c;margin-top:10px}
+  #test-count{font-weight:700;background:#eef6ef;border-radius:10px;padding:12px;margin:16px 0;text-wrap:balance}
+  .sheet #test-next{background:var(--accent);border-color:var(--accent);color:white}
+  .sheet small{display:block;margin-top:12px;font-size:.92rem;color:var(--text-muted)}
+  @media(max-width:450px){.actions button,.top select,.mark select{width:100%}}
+</style>

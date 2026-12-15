@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {checks,report,result,summary} from '../src/lib/chatbot-test.mjs';
 import {balance, dollars, estimate, example, fields, threshold} from '../src/lib/chatbot-cost.mjs';
 
 const base=example();
@@ -52,8 +53,28 @@ for(let i=1;i<=1500;i++){
   const k=BigInt(b.needed);
   assert(k*annualPerChat>=annual&&(k-1n)*annualPerChat<annual);
 }
+const tests=checks();
+assert.deepEqual(['Answer','Ask a follow-up','Bring in a person'].map(k=>tests.filter(t=>t.kind===k).length),[5,3,2]);
+assert.equal(summary(tests).checked,0);
+assert.equal(new Set(tests.map(row=>row.question)).size,10);
+for(const test of tests)test.rating=1;
+assert.equal(summary(tests).checked,8);
+assert.equal(result(tests[8]),'Check inbox');
+tests[8].inbox=true;
+tests[9].rating=3;
+tests[0].rating=2;
+assert.equal(summary(tests).correct,8);
+assert.equal(summary(tests).checked,10);
+assert.equal(summary(tests).review,9);
+assert.match(report(tests),/Inbox verified/);
+assert.match(report(tests),/Missed handoff/);
+tests[6].expected=' ';
+assert.equal(summary(tests).checked,9);
+assert.equal(summary(tests).pending,6);
+assert.equal(summary(checks()).checked,0);
 const path='blog/ai-chatbot-for-small-business/';
 const html=readFileSync('dist/'+path+'index.html','utf8');
+for(const id of ['chatbot-test','test-case','test-question','test-rating','test-inbox','test-save'])assert(html.includes('id="'+id+'"'));
 assert(html.includes('id="chatbot-cost"')&&html.includes('/chatbot-cost-audit.xlsx'));
 assert.ok(readFileSync('dist/chatbot-cost-audit.xlsx').subarray(0,2).toString()==='PK');
 console.log('10,201 chatbot billing and savings pairs, 1,500 fractional thresholds and quote edge cases passed.');

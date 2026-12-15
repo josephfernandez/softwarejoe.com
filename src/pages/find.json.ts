@@ -120,6 +120,9 @@ export const GET: APIRoute = async () => {
     const path = '/blog/' + id + '/';
     const title = id==='custom-software-for-startups' ? 'Custom software development for startups and MVP planning' : data.title;
     const entries = [[path, 'Guide', title, [data.description, extras[id]].join(' ')]];
+    if (id==='ai-chatbot-for-small-business') {
+      entries.push([path+'#chatbot-test', 'Tool', 'Test a chatbot with 10 customer questions', 'chatbot tests checklist example scripts handoff service inbox support bot evaluation sheet small business AI launch before test cases']);
+    }
     if (id==='how-many-hours-in-a-month') {
       entries.push([path+'#how-many-business-days-are-in-a-month', 'Guide', 'Business days in a month', 'how many weekdays per month average monthly work days']);
     }

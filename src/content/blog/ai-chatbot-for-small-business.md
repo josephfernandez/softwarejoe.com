@@ -1,6 +1,6 @@
 ---
-title: "Small Business AI Chatbot Cost Calculator"
-description: "Compare chatbot pricing by conversation or outcome. Include setup, review and repeat calls, then use the free Excel worksheet to audit 100 chats."
+title: "AI Chatbot for Small Business – Costs and Tests"
+description: "Compare two quotes with the chatbot cost calculator. Try 10 customer questions, check what reaches your team and audit 100 chats in Excel."
 focusKeyword: "AI chatbot for small business"
 publishDate: 2026-06-20
 updatedDate: 2026-12-15
@@ -81,7 +81,7 @@ Use the [automation ROI calculator](/automation-roi-calculator/) to change the a
 
 ## Test ten customer questions before launch
 
-Write down five routine questions, three requests that need a follow-up question and two that must go to a person. Remove any identifying details. Write the expected response first, then ask a teammate to try each one in different words.
+Use the [chatbot test sheet](#chatbot-test) to try five routine questions, three that need a follow-up and two that must go to a person. Remove any identifying details. Write the expected response first, then ask a teammate to try each one in different words.
 
 For each answer, mark **correct**, **needs editing** or **should have gone to a person**. Check the receiving inbox too. A visitor can have a lovely chat and still leave your team with no way to call back.
 

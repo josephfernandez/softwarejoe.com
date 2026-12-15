@@ -14,6 +14,7 @@ import WorkflowPlan from '../../components/WorkflowPlan.astro';
 import CinemaAgent from '../../components/CinemaAgent.astro';
 import MoonModel from '../../components/MoonModel.astro';
 import SmallBusinessAI from '../../components/SmallBusinessAI.astro';
+import ChatbotTest from '../../components/ChatbotTest.astro';
 import ChatbotCost from '../../components/ChatbotCost.astro';
 import BuildBuy from '../../components/BuildBuy.astro';
 import UsageStats from '../../components/UsageStats.astro';
@@ -82,6 +83,7 @@ const followUp=(Object.keys(tests) as Kind[]).find(k=>tests[k].slug===post.id);
   {post.id === 'how-much-does-it-cost-to-make-an-app' && <AppCost />}
   {post.id === 'data-mapping' && <DataMapping />}
   <Content />
+  {post.id === 'ai-chatbot-for-small-business' && <ChatbotTest />}
   {post.id === 'how-much-does-custom-software-cost' && <BudgetExport />}
   {post.id === 'what-is-a-token-in-ai' && <FormatStudy />}
 </ArticleLayout>
