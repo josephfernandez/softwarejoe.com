@@ -128,7 +128,7 @@ export function mountHours({append,record,changed}){
   fromLink();
   return {reset,pending,review(){
     panel.open=true;
-    message.textContent='Add the charge to your invoice or clear the time before previewing.';
+    message.textContent='Add the charge to your invoice or clear the time before saving or previewing.';
     panel.querySelector('summary').focus();
     panel.scrollIntoView({block:'start'});
   }};

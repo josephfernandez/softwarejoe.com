@@ -6,7 +6,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 
 const title = 'Free Invoice Generator | Print or Save as PDF | Software Joe';
-const description = 'Make an invoice without signing up. Bill by the minute, open a time card CSV or add items and deduct deposits. Save a PDF. Your entries stay in your browser.';
+const description = 'Make a free invoice, bill hourly work and subtract deposits. Save an editable draft, reuse the customer next time or print a PDF. No sign-up or uploads.';
 ---
 <BaseLayout title={title} description={description} image="/og/invoice-generator.png">
   <Nav />
@@ -14,7 +14,7 @@ const description = 'Make an invoice without signing up. Bill by the minute, ope
     <header>
       <ToolTrail title="Free invoice generator" />
       <h1>Free invoice generator</h1>
-      <p>Make a US dollar invoice and save it as a PDF. No sign-up. Your entries stay in your browser.</p>
+      <p>Make a US dollar invoice, save a draft or print a PDF. No sign-up. Your entries stay on your device.</p>
     </header>
     <BillingSheet />
     <noscript><p>Enable JavaScript to fill out the invoice here or print this page for a blank invoice.</p></noscript>
@@ -23,6 +23,9 @@ const description = 'Make an invoice without signing up. Bill by the minute, ope
         <p>Prefer to write by hand? <a download href="/blank-invoice.pdf" data-cta="invoice_blank_pdf">Download a blank invoice template</a> with ten lines for items.</p>
         <p>Add your details and the customer’s, then give the invoice a number. For a flat fee, use a quantity of 1. For an hourly job, <a href="#hourly">calculate your billable hours</a> or enter an exact decimal quantity like 1.5 for 90 minutes.</p>
         <p>Use positive amounts for credits. Enter any tax you’ve calculated in dollars and put deposits and other payments together under “Already paid.” Check the preview, choose “Print or save PDF” and select “Save as PDF” if your device offers it. Turn off browser headers and footers for a clean copy. Nothing gets emailed.</p>
+        <h2 id="invoice-draft">How to save an invoice and reuse the customer</h2>
+        <p>Choose <strong>Save editable draft</strong> even if you’re still waiting on a price. Keep the .json file private. It contains customer details, notes and pending items. For the customer, use the PDF.</p>
+        <p>Next time, choose <strong>Open a saved invoice or estimate</strong> and select your file. To bill the same customer again, preview the invoice and choose <strong>New invoice for this customer</strong>. You’ll keep both addresses and your payment terms. Check the new dates, add a new number and enter only this job’s charges and payments.</p>
         <h2 id="net-30">How do I calculate a Net 30 due date?</h2>
         <p>When your agreement gives the customer <a href="https://stripe.com/resources/more/how-to-offer-net-30-terms-a-guide-to-this-common-payment-term">30 days from the invoice date</a>, choose <a href="#payment-terms">Net 30</a>. I count the next day as day one and include weekends. An invoice issued on January 31, 2027 is due on March 2, 2027. February has only 28 days that year.</p>
         <p>Check the <a href="/days-from-today/#plan=2027-01-31,30,0">30 calendar days against 30 business days</a>. If your agreement starts the clock on receipt or moves a weekend deadline, set the due date by hand. You can save that date to your own calendar from the preview.</p>
@@ -31,7 +34,7 @@ const description = 'Make an invoice without signing up. Bill by the minute, ope
         <p>Choose <a href="#hourly">Bill by the hour</a> and try the example. To bill several shifts, download a CSV from the <a href="/time-card-calculator/">time card calculator</a>. Open it here, choose the shifts for this client and leave off any extra minutes you can’t bill. Breaks are already deducted.</p>
         <p>Add the result as one item. The description shows the hours, minutes and rate. To change the time or rate, add the corrected charge and remove the old one. Check the rate and any rounding rules you agreed on with your client.</p>
         <h2>From a contractor estimate to a final invoice</h2>
-        <p>Already have an approved estimate? Choose “Open a saved estimate” above and select the editable file from the <a href="/contractor-estimate-template/#sheet">estimate maker</a>. Check the items and tax before adding payments. The invoice keeps a reference to the estimate.</p>
+        <p>Already have an approved estimate? Choose “Open a saved invoice or estimate” above and select the editable file from the <a href="/contractor-estimate-template/#sheet">estimate maker</a>. Check the items and tax before adding payments. The invoice keeps a reference to the estimate.</p>
         <p>Try the example above. The <a href="/contractor-estimate-template/">original estimate</a> covers installation, ten shelf sets and delivery for $3,200. The customer approved $360 in extra work and picked up the shelves, so you owe them a $60 delivery credit.</p>
         <p><strong>$3,200 + $360 − $60 − $500 paid = $3,000 due.</strong> The optional $90 finish is still pending. Switch it to “Approved extra” to see the balance rise to $3,090. If the customer hasn’t decided, keep the request on a <a href="/blog/change-order-template/">change order</a> until they do.</p>
     </section>

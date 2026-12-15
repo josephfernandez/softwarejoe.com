@@ -15,9 +15,9 @@ const {estimate=false} = Astro.props;
           <button type="button" id="clear">Clear</button></div>
         </div>
         <details id="files">
-          <summary>Open a saved estimate</summary>
-          <p>Choose a Software Joe estimate file (.json) from your device. Check every item and confirm approval with your customer before billing.</p>
-          <input type="file" id="load" accept=".json,application/json" aria-label="Choose estimate file" />
+          <summary>Open a saved invoice or estimate</summary>
+          <p>Choose a Software Joe file (.json) from your device. Open only your own files. Check items, payment instructions and customer approval before billing.</p>
+          <input type="file" id="load" accept=".json,application/json" aria-label="Choose invoice or estimate file" />
           <p id="load-status" role="status"></p>
         </details>
         <p id="converted" hidden></p>
@@ -66,17 +66,18 @@ const {estimate=false} = Astro.props;
           <div class="bar"><strong id="balance">Balance due</strong><output></output></div>
         </div>
         <div class="bar">
-          <small>Save a copy before leaving. This page doesn’t store drafts.</small>
+          <small id="estimate-save-note">Save a copy before leaving. This page doesn’t store drafts.</small>
+          <div class="draft-action" id="draft-action">
+            <button type="button" id="save-draft">Save editable draft (.json) ↓</button>
+            <small>Private file with customer details. Nothing is saved automatically.</small>
+            <small id="draft-note" role="status"></small>
+          </div>
           <button class="primary" type="submit" id="review">Preview invoice</button>
         </div>
       </form>
   </div>
     <div id="preview" hidden>
       <div class="bar"><button type="button" id="edit">← Edit invoice</button><button class="primary" id="print" data-cta={estimate ? "estimate_print":"invoice_print"}>Print or save PDF</button></div>
-      <div id="calendar-file" hidden>
-        <button type="button" id="save-due">Save due date (.ics)</button>
-        <small>One all-day calendar event. No names, invoice number or amounts.</small>
-      </div>
       {estimate && <div id="next">
         <p>Keep the editable file for yourself. It contains customer details. Give your customer the PDF.</p>
         <div class="bar">
@@ -98,6 +99,20 @@ const {estimate=false} = Astro.props;
       <div id="totals">Tax ______________<br />{!estimate && <>Paid ______________<br /></>}{estimate ? 'Estimated total' : 'Balance'} (USD) ______________</div>
       <p id="memo"></p>
     </article>
+    <div id="invoice-actions">
+      <div id="invoice-files" hidden>
+        <div class="bar">
+          <button type="button" id="save-invoice">Save editable invoice (.json) ↓</button>
+          <button type="button" id="next-invoice">New invoice for this customer</button>
+        </div>
+        <small>Keep the editable file private. It includes pending items and customer details. Give your customer the PDF.</small>
+        <small id="invoice-note" role="status"></small>
+      </div>
+      <div id="calendar-file" hidden>
+        <button type="button" id="save-due">Save due date (.ics)</button>
+        <small>One all-day calendar event. No names, invoice number or amounts.</small>
+      </div>
+    </div>
     <p id="incomplete" hidden>Complete the invoice and check the preview before printing.</p>
 </div>
 <script>
@@ -105,6 +120,7 @@ const {estimate=false} = Astro.props;
   import {fromDateLink,invoiceDate,invoiceEvent} from '../lib/invoice-dates.mjs';
   import {mountHours} from '../lib/hourly-editor.mjs';
   import {readEstimate} from '../lib/estimate-file.mjs';
+  import {draftFormat,fileLimit,readInvoice,nextInvoice} from '../lib/invoice-file.mjs';
   const get = (selector:string) => document.querySelector<HTMLElement>(selector)!;
   const field = (id:string) => document.getElementById(id) as HTMLInputElement;
   const form = document.querySelector<HTMLFormElement>('#editor form')!;
@@ -128,6 +144,8 @@ const {estimate=false} = Astro.props;
   const dueFormat = new Intl.DateTimeFormat('en-US',{dateStyle:'full',timeZone:'UTC'});
   function setMode(estimate:boolean) {
     estimating = estimate;
+    get('#estimate-save-note').hidden = !estimate;
+    get('#draft-action').hidden = get('#invoice-files').hidden = estimate;
     get('#payment-terms').hidden = estimate;
     term.value = '';
     reference = '';
@@ -179,6 +197,7 @@ const {estimate=false} = Astro.props;
     return row;
   }
   function update() {
+    get('#draft-note').textContent = get('#invoice-note').textContent = '';
     const rows = list();
     const full = rows.length >= limit;
     field('add').disabled = full;
@@ -235,7 +254,7 @@ const {estimate=false} = Astro.props;
     }
     get('#editor output').textContent = due === undefined ? '—' : cash(due);
     get('#breakdown').textContent = errors.length
-      ? (!edited ? 'Enter a price to see the total.' : errors[0][2])
+      ? (errors[0][0]==='price' && !cell(rows[errors[0][1]],'price').value.trim() ? 'Enter a price to see the total.' : errors[0][2])
       : [cash(totals.charge)+' in charges',totals.addition && cash(totals.addition)+' extra',totals.credit && cash(totals.credit)+' credit',totals.pending && cash(totals.pending)+' pending (excluded)'].filter(Boolean).join(' · ');
     return result;
   }
@@ -327,6 +346,7 @@ const {estimate=false} = Astro.props;
   form.onsubmit = event => {
     event.preventDefault();
     if (hoursPanel?.pending()) { hoursPanel.review(); return; }
+    revision++;
     if (!render()) { form.reportValidity(); return; }
     record(estimating ? 'estimate_preview' : 'invoice_preview');
     get('main').setAttribute('data-reviewing','');
@@ -342,6 +362,58 @@ const {estimate=false} = Astro.props;
     get('#review').focus();
   };
   get('#print').onclick = () => { record(estimating ? 'estimate_print_requested' : 'invoice_print_requested'); window.print(); };
+  function invoiceInputs() {
+    return {
+      format:draftFormat, sender:field('sender').value, customer:field('customer').value,
+      number:field('number').value, issued:field('issued').value, due:field('due').value,
+      notes:field('notes').value, tax:field('tax').value, paid:field('paid').value, term:term.value, reference,
+      rows:list().map(row=>['item','quantity','price','kind'].map(key=>cell(row,key).value))
+    };
+  }
+  function saveInvoice(status:HTMLElement) {
+    if (estimating) return;
+    if (hoursPanel?.pending()) { hoursPanel.review(); return; }
+    if (field('issued').validity.badInput || field('due').validity.badInput) {
+      status.textContent = 'Complete or clear the unfinished date before saving.';
+      return;
+    }
+    try {
+      const data = readInvoice(JSON.stringify(invoiceInputs()));
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+      link.download='softwarejoe-invoice.json';
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+      status.textContent='To edit later, choose “Open a saved invoice or estimate” and select your downloaded file.';
+      record('invoice_draft_saved');
+    } catch {
+      status.textContent='Check for special formatting, tabs in single-line fields or dates without a four-digit year.';
+    }
+  }
+  get('#save-draft').onclick=()=>saveInvoice(get('#draft-note'));
+  get('#save-invoice').onclick=()=>saveInvoice(get('#invoice-note'));
+  function restoreInvoice(data:ReturnType<typeof readInvoice>, fresh=false) {
+    revision++;
+    form.reset();
+    hoursPanel?.reset();
+    setMode(false);
+    for (const id of ['sender','customer','number','issued','due','notes','tax','paid'] as const) field(id).value=data[id];
+    term.value=data.term;
+    reference=data.reference;
+    const note=get('#converted');
+    note.hidden=false;
+    note.textContent=fresh?'New invoice. Check the date and terms, then enter a new number and items.':
+      (reference?'Based on estimate #'+reference+'. ':'')+'Reopened invoice. Check charges, payments and instructions before sharing a PDF.';
+    lines.replaceChildren();
+    data.rows.forEach((row:string[])=>add(row));
+    showEditor();
+    if(fresh)field('number').focus({preventScroll:true});
+    record(fresh?'invoice_same_customer':'invoice_draft_opened');
+  }
+  get('#next-invoice').onclick=()=>{
+    if(estimating||!confirm('Start another invoice? Save your current invoice first. Only your details, customer and payment terms will carry over.'))return;
+    restoreInvoice(nextInvoice(invoiceInputs(),localDate()),true);
+  };
   function currentEstimate() {
     return readEstimate(JSON.stringify({
       format:'softwarejoe-estimate-1', sender:field('sender').value, customer:field('customer').value,
@@ -371,6 +443,11 @@ const {estimate=false} = Astro.props;
     }
     lines.replaceChildren();
     quote.rows.forEach((row:string[])=>add(row));
+    showEditor();
+    record(asInvoice ? 'estimate_to_invoice' : 'estimate_opened');
+  }
+  function showEditor() {
+    get('main').removeAttribute('data-reviewing');
     edited = true;
     update();
     fileStatus.textContent = '';
@@ -379,7 +456,6 @@ const {estimate=false} = Astro.props;
     get('#preview').hidden = true;
     get('#heading').focus({preventScroll:true});
     get('#sheet').scrollIntoView({behavior:'instant'});
-    record(asInvoice ? 'estimate_to_invoice' : 'estimate_opened');
   }
   field('load').onchange = async () => {
     const file = field('load').files?.[0];
@@ -388,13 +464,17 @@ const {estimate=false} = Astro.props;
     const ticket = ++revision;
     fileStatus.textContent = '';
     try {
-      if (file.size > 64000) throw new Error();
-      const quote = readEstimate(await file.text());
+      if (file.size > fileLimit) throw new Error();
+      const text = await file.text();
       if (revision !== ticket || get('#editor').hidden) return;
-      if (edited && !confirm('Replace this draft with the selected estimate? Unsaved changes will be lost.')) return;
-      loadQuote(quote,!estimating);
+      const isInvoice = JSON.parse(text)?.format === draftFormat;
+      const data = isInvoice ? {invoice:readInvoice(text)} : {estimate:readEstimate(text)};
+      if ((edited || hoursPanel?.pending()) && !confirm('Replace this draft with the selected file? Unsaved changes will be lost.')) return;
+      if (data.invoice) restoreInvoice(data.invoice);
+      else loadQuote(data.estimate,!estimating);
     } catch {
-      fileStatus.textContent = 'Couldn’t open this file. Choose the editable .json estimate saved here, up to 64 KB.';
+      if (revision === ticket && !get('#editor').hidden)
+        fileStatus.textContent = 'Couldn’t open this file. Choose an editable Software Joe invoice or estimate (.json), up to 64 KB.';
     }
   };
   if (maker) {
@@ -454,6 +534,12 @@ const {estimate=false} = Astro.props;
   #files input{margin-bottom:10px}
   #files[open]{padding-bottom:10px}
   #load-status{font-weight:650}
+  .draft-action{flex:1 1 18rem}
+  #draft-action small,#invoice-files small{display:block;line-height:1.45}
+  #draft-note:not(:empty),#invoice-note:not(:empty){margin-top:6px;font-weight:650;color:#175541}
+  #invoice-files{margin-top:10px;padding:8px 16px 14px;border-radius:14px;background:#eaf3ed}
+  #invoice-files button{margin:0;text-align:left}
+  #invoice-files .bar{gap:0 16px}
   #files[open] summary{margin-bottom:6px}
   h2{font-size:1.35rem;letter-spacing:-.035em;line-height:1.2}
   p{line-height:1.6;font-size:1.075rem;color:var(--text-muted)}
@@ -470,6 +556,7 @@ const {estimate=false} = Astro.props;
   .dates{grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:8px}
   #payment-terms{scroll-margin-top:100px}
   #term-note{margin:-12px 0 0;font-size:.96rem;line-height:1.4}
+  #preview[hidden] ~ #invoice-actions{display:none}
   #calendar-file small{display:block}
   @media(min-width:641px){
     .dates:has(#payment-terms:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -527,7 +614,7 @@ const {estimate=false} = Astro.props;
   }
   @media print {
     @page{margin:16mm}
-    :global(body > :not(main)),:global(main > :not(#sheet)),#preview,#editor{display:none!important}
+    :global(body > :not(main)),:global(main > :not(#sheet)),#preview,#editor,#invoice-actions{display:none!important}
     :global(body),:global(main),#paper{background:white!important;margin:0;padding:0;max-width:none;border:0}
     #paper{font-size:10.5pt;color:black}
     #paper :global(tr),.parties,#memo{break-inside:avoid}

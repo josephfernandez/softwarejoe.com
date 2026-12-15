@@ -19,6 +19,41 @@ assert.throws(()=>invoice(Array(limit+1).fill(rows[0])));
 assert.equal(invoice(Array(limit).fill(['charge','9999.99','999999.99'])).due,39999959600000);
 console.log('Invoice calculations passed.');
 
+import {draftFormat,readInvoice,nextInvoice} from '../src/lib/invoice-file.mjs';
+const draft={
+  format:draftFormat,number:'INV-12',sender:'J & Co.\nUnit 5',customer:'<Studio> 🌷',
+  issued:'2028-02-01',due:'2028-03-02',term:'30',reference:'Q-1',
+  notes:'Check pending hours\nDo not charge.',tax:'4',paid:'500',rows:example
+};
+const open=changes=>readInvoice(JSON.stringify({...draft,...changes}));
+assert.deepEqual(open({}),draft);
+assert.equal(invoice(open({}).rows.map(([,q,p,k])=>[k,q,p]),draft.tax,draft.paid).due,300400);
+const partial={...draft,number:'',issued:'',due:'',rows:[['','1','','charge'],['work','2','','pending']]};
+assert.deepEqual(open(partial),partial);
+const blank=nextInvoice(draft,'2028-02-29');
+assert.deepEqual(blank,{format:draftFormat,number:'',sender:draft.sender,customer:draft.customer,
+  issued:'2028-02-29',due:'2028-03-30',term:'30',reference:'',notes:'',tax:'',paid:'',rows:[['','1','','charge']]});
+assert.equal(nextInvoice({...draft,term:''},'2028-02-29').due,'');
+for(const n of terms){
+  const term=String(n);
+  for(const issued of ['2026-12-31','2027-01-31','2028-02-29','2030-03-10']){
+    const next=nextInvoice({...draft,term},issued);
+    assert.deepEqual(open(next),next);
+    assert.equal(next.due,invoiceDate(issued,term));
+  }
+}
+const max=Array.from({length:limit},()=>['棚'.repeat(180),'1','12.50','charge']);
+assert.deepEqual(open({rows:max}).rows,max);
+for(const change of [{format:'softwarejoe-estimate-1'},{total:0},{number:'a\nb'},{sender:[]},{notes:'a\u202eb'},
+  {reference:'0'.repeat(41)},{customer:null},{term:30},{term:'31'},{issued:'2026-02-29'},
+  {due:'2028-03-03'},{rows:[]},{rows:[...max,max[0]]},{rows:[['abc','1','4','unknown']]},
+  {rows:[['a','1',0,'charge']]},{rows:[['x','2','','charge','extra']]},{tax:1},{paid:false}]){
+  assert.throws(()=>open(change));
+}
+assert.throws(()=>readInvoice(' '.repeat(64000)+JSON.stringify(draft)));
+assert.throws(()=>readInvoice('invalid'));
+console.log('Draft fields, incomplete items, 32 payment dates, 40 lines and customer reuse passed.');
+
 import {invoiceDate,invoiceEvent,fromDateLink,terms} from '../src/lib/invoice-dates.mjs';
 
 let dateCases=0;
