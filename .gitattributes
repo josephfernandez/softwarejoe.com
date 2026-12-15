@@ -3,3 +3,7 @@
 *.pptx binary
 *.ipynb text eol=lf
 public/*.txt text eol=lf
+public/*.md text eol=lf
+public/*.sql text eol=lf
+public/*.svg text eol=lf
+src/lib/world-places.json text eol=lf
