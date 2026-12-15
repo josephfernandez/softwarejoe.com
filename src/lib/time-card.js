@@ -322,6 +322,7 @@ const panel=el('paste-box'), pasted=el('paste-data'), first=el('paste-day');
 const order=el('paste-order');
 const checks=el('paste-check'),undo=el('paste-undo');
 const edits=[];
+let previewFromNote=false;
 let sampleCheck=false;
 function resetEdits(){
   edits.length=0;
@@ -333,14 +334,14 @@ function showReview(){
   el('paste-msg').scrollIntoView({block:'center'});
 }
 function updateNote(next){
-  edits.push(pasted.value);
+  edits.push({text:pasted.value,note:previewFromNote});
   undo.hidden=false;
   pasted.value=next;
   showReview();
 }
 undo.onclick=()=>{
   if(!edits.length)return;
-  pasted.value=edits.pop();
+  pasted.value=edits.pop().text;
   undo.hidden=!edits.length;
   showReview();
 };
@@ -362,19 +363,42 @@ function explain(message){
   note.textContent=message;
   checks.append(note);
 }
-function reviewConflict({index,start,end,minutes,edits:choices},list){
+function reviewConflict({index,start,end,minutes,ranges,edits:choices},list,source){
   const day=i=>dayLabel.format(list[i]);
-  explain(day(index)+' · '+start+'–'+end+' appears twice ('+minutes+' min). Check your records before changing either time.');
+  const left=ranges[0][0], right=Math.max(ranges[0][1],ranges[1][1]);
+  const span=right-left, pct=n=>100*n/span+'%';
+  const time=n=>clock((n+1440)%1440).padStart(5,'0');
+  explain(day(index)+' · '+start+'–'+end+' appears twice ('+minutes+' min).');
+  const graph=document.createElement('figure');
+  graph.className='overlap';
+  for(const [row,[a,b]] of ranges.entries()){
+    const label=document.createElement('span');
+    label.textContent=day(index-1+row)+' · '+time(a)+'–'+time(b)+(b>=1440||a<0?' (+1)':'');
+    const track=document.createElement('span');
+    track.className='track';
+    track.setAttribute('aria-hidden','true');
+    for(const [from,width] of [[a,b-a],[ranges[1][0],minutes]]){
+      const bar=document.createElement('i');
+      bar.style.left=pct(from-left);
+      bar.style.width=pct(width);
+      track.append(bar);
+    }
+    graph.append(label,track);
+  }
+  checks.append(graph);
+  const duration=span%60===0?(span/60)+(span===60?' hour':' hours'):
+    (span>=60?Math.floor(span/60)+' h ':'')+span%60+' min';
+  explain('Count the striped time once for '+duration+' before breaks. Check your records before editing.');
   const actions=document.createElement('div');
   for(const {field,values,line} of choices){
-    action(actions,(field?'End earlier shift at ':'Start later shift at ')+values[field],()=>{
-      updateNote(rewriteShift(pasted.value,line,values));
+    action(actions,(field?'End first shift at ':'Start second at ')+values[field],()=>{
+      updateNote(rewriteShift(source,line,values));
     });
   }
   if(choices.length)checks.append(actions);
   else explain('Edit the source times above or check the existing card. No entries have changed.');
 }
-function reviewBreaks(missing,list){
+function reviewBreaks(missing,list,source){
   explain('Enter unpaid minutes for each blank break. Use 0 if you took no unpaid break.');
   const inputs=missing.map(({i})=>{
     const label=document.createElement('label');
@@ -394,7 +418,7 @@ function reviewBreaks(missing,list){
   checks.append(fields,actions);
   function apply(zero){
     if(!zero&&inputs.some(({field})=>!field.reportValidity()))return;
-    let next=pasted.value;
+    let next=source;
     missing.forEach(({line,values},i)=>{
       const fixed=values.slice();
       fixed[2]=zero?'0':String(inputs[i].field.valueAsNumber);
@@ -423,18 +447,18 @@ function preview(){
   checks.replaceChildren();
   checks.hidden=true;
   el('paste-add').disabled=true;
-  el('paste-example').disabled=!!pasted.value;
+  el('paste-example').hidden=!!pasted.value;
   const plan=!valid?{error:'Choose a valid first day above.'}:pasted.value.trim()?
     planPaste(pasted.value,Array.from({length:count()},(_,i)=>read(i)),Number(first.value),list.map(iso),order.value):null;
+  previewFromNote=!!plan?.noteRows;
   first.parentElement.hidden=!!plan?.dated;
   el('paste-by-date').hidden=!plan?.dated||plan.needsOrder;
-  el('paste-example').hidden=!!plan?.dated;
   order.parentElement.hidden=!plan?.needsOrder;
   if(!plan?.needsOrder)order.value='';
   msg.toggleAttribute('data-error',!!plan?.error);
   if(!plan||plan.error){
     msg.textContent=plan?.error||'';
-    if(plan?.conflict)reviewConflict(plan.conflict,list);
+    if(plan?.conflict)reviewConflict(plan.conflict,list,plan.noteRows??pasted.value);
     return;
   }
   for(const {i,values:[start,end,rest]} of plan.additions){
@@ -447,7 +471,7 @@ function preview(){
   }
   if(plan.missing.length){
     msg.textContent='Check '+plan.missing.length+' blank break'+(plan.missing.length===1?'':'s')+' before adding shifts.';
-    reviewBreaks(plan.missing,list);
+    reviewBreaks(plan.missing,list,plan.noteRows??pasted.value);
     return;
   }
   msg.textContent='Time to add · '+clock(plan.minutes)+' ('+decimal(plan.minutes)+' hours)';
@@ -520,6 +544,7 @@ el('paste-add').onclick=()=>{
     setRow(i,values);
   }
   const sample=sampleCheck||pasted.value.trim()===exampleShifts;
+  if(!sample&&(plan.noteRows||edits.some(edit=>edit.note)))track('time_card_note_added');
   if(edits.length&&!sample)track('time_card_review_applied');
   el('paste-cancel').click();
   refresh();

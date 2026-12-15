@@ -10,7 +10,7 @@ import Footer from '../components/Footer.astro';
 import '../styles/hours.css';
 
 const title='Free Time Card Calculator With Lunch Breaks | Software Joe';
-const description='Paste shifts from Excel or Google Sheets. Match dates, check overlaps and lunch breaks, then total weekly or biweekly hours and overtime. Print or save a CSV.';
+const description='Paste shifts from notes, Excel or Google Sheets. Check overlaps and lunch breaks. Total weekly or biweekly hours and overtime, then print or save a CSV.';
 ---
 <BaseLayout title={title} description={description} image="/og/time-card-calculator.png">
   <Nav />
@@ -64,7 +64,7 @@ const description='Paste shifts from Excel or Google Sheets. Match dates, check 
           <button type="button" id="paste-example">Try two shifts</button>
         </div>
         <label for="paste-data">One shift per day</label>
-        <p id="paste-help">Type <strong>9 AM to 5 PM, 30 min</strong> or paste In, Out and unpaid minutes. Add dates in the first column or leave a blank line for each day off.</p>
+        <p id="paste-help">Try <strong>Mon 9 AM to 5 PM, 30 min</strong> for one week. Or paste In, Out and unpaid minutes. Without dates or weekdays, leave a blank line for each day off.</p>
         <textarea id="paste-data" rows="3" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="paste-help paste-msg" placeholder="08:15, 16:45, 45"></textarea>
         <p id="paste-msg" tabindex="-1" role="status" aria-atomic="true"></p>
         <ul id="paste-rows" aria-label="Shifts to add"></ul>
@@ -149,6 +149,7 @@ const description='Paste shifts from Excel or Google Sheets. Match dates, check 
       <button id="check-example" type="button" hidden>Try the overlapping shifts</button>
       <h2 id="spreadsheet">Can I paste a timesheet from Excel or Google Sheets?</h2>
       <p>Yes. Choose the first day of your week and select <a href="#paste">Paste shifts</a>. Copy Date, In, Out and unpaid minutes. Use dates like 2026-12-14 or choose the order for dates like 12/14/2026. Tabs and commas work. Leave out total rows.</p>
+      <p>For a one-week card, you can also paste a message like <strong>Monday 9 AM to 5 PM with a 30-minute unpaid break</strong> and <strong>Wed 8 AM to noon, 0</strong> on separate lines. You’ll see 11 hours and 30 minutes. Check the dates before adding them. For two weeks, include the dates so it’s clear which Monday you mean.</p>
       <p>Say you worked Monday and Wednesday. With dates, you can paste those two rows in either order. Tuesday stays empty. Without dates, start on Monday and keep a blank line for Tuesday. Review the dates before you add shifts. The calculator leaves existing entries in place.</p>
       <button id="paste-dates" type="button" hidden>Try two shifts with a day off</button>
       <p>Using my <a href="/timesheet-template/">Excel timesheet</a>? Copy A7 through D13. For dates like Mon, Dec 14, the calculator checks the weekday, month and day against your card. Check the year in the preview.</p>
@@ -230,6 +231,10 @@ const description='Paste shifts from Excel or Google Sheets. Match dates, check 
   #paste-dates{margin:0 0 14px}
   #spreadsheet,#check-shifts,#paste-msg{scroll-margin-top:100px}
   #paste-check{padding:12px;background:white;border:1px solid #c6d8ce;border-radius:12px;margin-top:12px}
+  #paste-check :global(.overlap){display:grid;gap:5px;margin:12px 0;color:var(--text);font-size:.9rem;font-variant-numeric:tabular-nums}
+  #paste-check :global(.track){display:block;position:relative;height:13px;background:#edf1ee;border-radius:3px;overflow:hidden}
+  #paste-check :global(.track i){position:absolute;inset-block:0;background:#177762}
+  #paste-check :global(.track i:last-child){min-width:1px;background:repeating-linear-gradient(-45deg,#ffc656 0 4px,#774619 4px 6px)}
   #paste-check :global(div){display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
   #paste-check :global(button),#paste-undo{padding:6px 12px;font-size:.94rem}
   #paste-check :global(input){width:6rem;padding:7px}

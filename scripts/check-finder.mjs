@@ -195,6 +195,7 @@ const cases={
   'hire Joe':'/#book',
   'about':'/about/',
   'paste shifts from excel':'/time-card-calculator/',
+  'weekday shift notes':'/time-card-calculator/',
   'google sheets time card':'/time-card-calculator/',
   'excel timesheet':'/timesheet-template/',
   'calculators':'/tools/',

@@ -30,6 +30,39 @@ assert.equal(next.edits[0].i,7);
 const later=structuredClone(empty);
 later[7]=['04:00','12:00','0'];
 assert.deepEqual(plan('9 pm to 5 am',later,6).conflict.edits.map(e=>e.i),[6]);
+
+const dates=Array.from({length:14},(_,i)=>'2026-12-'+(14+i));
+const week=empty.slice(0,7);
+const fromNote=(text,rows=week)=>planPaste(text,rows,1,dates.slice(0,rows.length));
+const natural='I worked 9 PM to 5 AM and 4 AM to noon the next day. My break field is blank. How many hours should I enter?';
+const parsed=fromNote(natural);
+assert.deepEqual(parsed.conflict.ranges,[[-180,300],[240,720]]);
+assert.equal(parsed.conflict.minutes,60);
+for(const edit of parsed.conflict.edits){
+  const amended=fromNote(rewriteShift(parsed.noteRows,edit.line,edit.values));
+  assert.equal(amended.minutes,900);
+  assert.equal(amended.missing.length,2);
+}
+const twoDays='Monday 9 AM to 5 PM with a 30-minute unpaid break and Wed 8 AM to noon, 0';
+assert.deepEqual(fromNote(twoDays).additions.map(a=>a.i),[0,2]);
+assert.equal(fromNote(twoDays).minutes,690);
+assert.match(fromNote(twoDays,empty).error,/two-week/);
+assert.equal(fromNote('I worked from noon to 5 PM with no unpaid break.').missing.length,0);
+assert.equal(fromNote('9am to 5pm with a 30 minute unpaid break').minutes,450);
+assert.equal(fromNote('MON: 21:00–05:00\nTue, 04:00–06:00').conflict.minutes,60);
+assert.equal(fromNote('Fri 9 pm to 1 am\nSun noon to 9 pm').missing.length,2);
+for(const bad of ['Mon 9 to 5','Mon 09:00 to 17:00, 0\n9am to noon','Mon 9am to noon\nMonday noon to 5pm',
+  'I worked 9am to noon and 3pm to 5pm','Yesterday 9am to 5pm','I worked 9am to noon. I took 30 min.',
+  'Mon 9am to 5pm with 30 min paid break','Mon 9am to 5pm, -30 min','I worked 9am to 5pm with 1.5 hour break',
+  'Monday 9am to noon, 30 min\nTuesday off?\nWed noon to midnight'])assert(fromNote(bad).error,bad);
+for(let start=0;start<7;start++){
+  const list=dates.slice(start,start+7);
+  for(const [i,day] of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].entries()){
+    const result=planPaste(day+' 09:00–17:00, 0',week,0,list);
+    assert.equal(result.additions[0].i,(7+i-start)%7);
+  }
+}
+
 const fmt=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
 let cases=0;
 for(let end=1;end<=720;end++){
@@ -38,6 +71,7 @@ for(let end=1;end<=720;end++){
     const result=plan(raw,empty,6);
     if(start>=end){assert(!result.error);continue}
     assert.equal(result.conflict.minutes,end-start);
+    assert.deepEqual(result.conflict.ranges,[[-180,end],[start,1020]]);
     assert.equal(result.conflict.edits.length,2);
     for(const edit of result.conflict.edits){
       const approved=plan(rewriteShift(raw,edit.line,edit.values),empty,6);

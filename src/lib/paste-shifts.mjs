@@ -123,13 +123,70 @@ function overlapReview(rows,days,index,additions){
     if(adjusted.error||adjusted.minutes>=days[i].minutes)continue;
     edits.push({i,line:addition.line,field,values});
   }
-  return {index,minutes,start:rows[index][0],end:day.overnight||day.end>=prev.end?rows[index-1][1]:rows[index][1],edits};
+  // Put both ranges on the same axis with midnight at zero, before breaks.
+  const ranges=[[prev.start-1440,prev.end],[day.start,day.end+(day.overnight?1440:0)]];
+  return {index,minutes,ranges,start:rows[index][0],end:day.overnight||day.end>=prev.end?rows[index-1][1]:rows[index][1],edits};
 }
 
-// Undated rows use the selected day and keep leading gaps. Dated rows use
-// the card's calendar. Preserve input line numbers for edits in either mode.
+// Accept complete short notes only. Never pull isolated times out of prose.
+// Convert them to the same rows as a spreadsheet so the checks stay identical.
+const weekdays=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+function noteRows(text,dates){
+  if(text.includes('\t'))return null;
+  const lines=text.replace(/\r\n?/g,'\n').split('\n');
+  const output=[];
+  let named=false,relative=false;
+  for(const raw of lines){
+    if(!raw.trim()){output.push('');continue}
+    let line=raw.trim().replace(/^I worked\s+/i,'')
+      .replace(/[.?]\s*how many hours (?:did I work|is that|should I (?:enter|log|record))\??$/i,'')
+      .replace(/\.\s*(?:my |the )?break(?: field)? is (?:blank|empty|missing)\.?$/i,'')
+      .replace(/\.$/,'');
+    const parts=line.split(/\s+(?:and|then)\s+/i);
+    if(parts.length>2)return null;
+    for(const [n,part] of parts.entries()){
+      let range=part;
+      const day=/^([a-z]+)[:,]?\s+/i.exec(range)?.[1]?.toLowerCase();
+      const weekday=weekdays.findIndex(w=>w===day||w.slice(0,3)===day);
+      let date='';
+      if(weekday!==-1){
+        named=true;
+        const matches=dates.filter(d=>new Date(d+'T00:00:00Z').getUTCDay()===weekday);
+        if(matches.length!==1)return {error:'For a two-week card, use dates like 2026-12-14 instead of weekday names.'};
+        date=matches[0]+', ';
+        range=range.replace(/^[a-z]+[:,]?\s+/i,'');
+      }else{
+        relative=true;
+        if(n===1){
+          const before=range;
+          range=range.replace(/^(?:the )?next day,?\s+|\s+(?:the )?next day$/i,'');
+          if(range===before)return {error:'Use a weekday on each shift or put each day on its own line.'};
+        }
+      }
+      if(named&&relative)return {error:'Include a weekday on every shift or leave them all out.'};
+      range=range.replace(/^from\s+/i,'')
+        .replace(/(?:, *| +with +)(?:a +)?(\d{1,4})[ -]?(?:min|mins|minutes?)(?: +unpaid)? +break$/i,', $1 min')
+        .replace(/(?:, *| +with +)no (?:unpaid )?break$/i,', 0');
+      const values=readRange(range);
+      if(!values)return null;
+      output.push(date+printValues(values));
+    }
+  }
+  return {rows:output.join('\n')};
+}
+
 export function planPaste(text,current,offset=0,dates=[],order=''){
   if(text.length>4096)return {error:'Copy just the dates and shift columns for up to 14 days.'};
+  const original=planRows(text,current,offset,dates,order);
+  if(!original.error||original.dated||original.conflict)return original;
+  const note=noteRows(text,dates);
+  if(!note)return original;
+  if(note.error)return note;
+  return {...planRows(note.rows,current,offset,dates,order),noteRows:note.rows};
+}
+
+// Undated rows keep leading gaps. Dated rows use the card's calendar.
+function planRows(text,current,offset,dates,order){
   const lines=text.replace(/\r\n?/g,'\n').split('\n');
   if(lines.at(-1)==='')lines.pop();
   if(!Number.isInteger(offset)||offset<0||offset>=current.length)return {error:'Select a day on this card.'};
