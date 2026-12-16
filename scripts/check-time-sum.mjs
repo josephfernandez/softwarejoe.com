@@ -1,3 +1,4 @@
+import {readRows,splitChange} from '../src/lib/time-sum-rows.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {calculate,duration,clock,decimal,samples} from '../src/lib/time-sum.mjs';
@@ -40,6 +41,25 @@ for(let i=0;i<86400;i++){
   assert.equal(clock(i+86400),text+' · next day');
   const a=i%83, b=i%59, c=i%10+1;
   assert.equal(calculate(a+'m × '+c+' − '+stamp+' + '+b+'s').total,60*a*c-i+b);
+}
+const row=(h,m,s,negative=false)=>({parts:[h,m,s],negative});
+const empty=row('','','');
+assert.deepEqual(readRows([empty,empty]).calculation.rows,[]);
+const mixed=readRows([row('1','90','60'),empty,row('','45','30',true)]);
+assert.equal(mixed.calculation.total,6330);
+assert.deepEqual(calculate(mixed.text,true),mixed.calculation);
+for(const [bad,unit] of [[row('','0.5',''),'minutes'],[row('1e3','',''),'hours'],[row('','','-5'),'seconds'],[row('0000001','',''),'hours']]){
+  assert.throws(()=>readRows([empty,bad]),new RegExp('Row 2.*'+unit));
+}
+assert.throws(()=>readRows([row('999999','',''),row('','','1')]),/Row 2.*999,999/);
+for(const value of [0,1,-1,3599,-3600,86400,3599996400,-3599996400]){
+  assert.equal(readRows([splitChange(value)]).calculation.total,value);
+}
+for(const [source,clips] of [...Object.values(samples),['−1s + 2s × 199',true],['1.5h − 90m + 0s',false]]){
+  const original=calculate(source,clips);
+  const roundtrip=readRows(original.rows.map(({change})=>splitChange(change)));
+  assert.deepEqual(roundtrip.calculation,original);
+  assert.deepEqual(calculate(roundtrip.text,!clips),original);
 }
 const html=readFileSync('dist/time-calculator/index.html','utf8');
 assert(html.includes('id="time-sum"')&&html.includes('href="/time-duration-calculator/"'));
