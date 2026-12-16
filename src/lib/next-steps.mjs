@@ -92,6 +92,10 @@ export const nextSteps={
     guide('webhook-retries','Run the same delivery failure against four designs'),
     guide('workflow-automation','Test an approval after the customer changes a quote')
   ],
+  'ai-automation':[
+    guide('how-does-ai-work','Change what a tiny model learns about the Moon'),
+    tool('automation-roi-calculator','Compare the time saved with the cost of checking mistakes')
+  ],
   'what-are-ai-agents':[
     guide('how-does-ai-work','Teach a tiny language model to predict the next word'),
     guide('ai-voice-agent-testing','See how a second voice changes an appointment')

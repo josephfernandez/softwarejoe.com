@@ -3,7 +3,7 @@ title: "What Is Workflow Automation? Examples & Free Template"
 description: "See how workflow automation works from quote to invoice. Edit six examples, download your own flowchart and test duplicate approvals or unexpected costs."
 focusKeyword: "workflow automation"
 publishDate: 2026-12-12
-updatedDate: 2026-12-14
+updatedDate: 2026-12-15
 relatedHub: "/workflow-automation-consulting/"
 relatedHubLabel: "Explore workflow automation services"
 ---
@@ -101,6 +101,8 @@ Pick a recent job that needed someone to step in. Remove customer details, then 
 | Who resolves the problem? | The coordinator checks the job and contacts the estimator. |
 
 Try the rules in a copy of your spreadsheet or a test account. Run a routine order, a correction and a duplicate. Then have a teammate book the visit by phone. Check the number of jobs, the approved amount and the reminders still waiting to go out. [Try a canceled pickup reminder](/blog/given-when-then-examples/#case-reminder) to see why a scheduled message needs a final check.
+
+Try a different kind of input in [my AI automation experiment](/blog/ai-automation/). The word “the” changes where a pizza shop sends a billing complaint. Try routing messages with conflicting clues to a person and check how many mistakes get through.
 
 If the order arrives as free text, an AI tool could suggest which fields changed. Try [my sample AI assessment](/ai-consulting-for-small-business/#assessment) to see how a plausible draft can miss the quantity. Once the numbers are confirmed, a simple comparison can check the revision.
 

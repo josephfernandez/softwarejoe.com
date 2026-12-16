@@ -1,0 +1,95 @@
+---
+import {cases,evaluateBatch,training} from '../lib/pizza-inbox.mjs';
+import {dateScript} from '../lib/date-script.mjs';
+const script=await dateScript('pizza-ui.mjs');
+const initial=evaluateBatch(false);
+---
+<p><strong>AI automation uses a trained model to make a prediction and software to act on it.</strong> My model sends a billing complaint to the delivery team. Can you fix it by ignoring one word?</p>
+<section id="inbox" aria-label="Pizza shop inbox experiment">
+  <div class="shop">
+    <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <path d="M4 10Q18 0 32 10L18 33Z" fill="#ffd06e" stroke="#ffdf98" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M4 10Q18 0 32 10" stroke="#dd8c44" stroke-width="5" stroke-linecap="round"/>
+      <g fill="#b74524"><circle cx="13" cy="13" r="3"/><circle cx="23" cy="14" r="3"/><circle cx="18" cy="22" r="3"/></g>
+    </svg>
+    <strong>Joe’s Pizza</strong><span id="ticket" aria-live="polite">1 of {cases.length}</span>
+    <select id="ticket-select" aria-label="Jump to a message" hidden>
+      {cases.map((_,i)=><option value={i+1}>{i+1} of {cases.length}</option>)}
+    </select>
+  </div>
+  <div class="paper">
+    <div id="message" aria-live="polite">“{cases[0][0]}”</div>
+    <div id="verdict" role="status" aria-atomic="true">
+      <div class="route"><span id="route-label">Wrong team</span><strong id="sent" data-match="false">Delivery</strong></div>
+      <p id="reason">{cases[0][2]}</p>
+    </div>
+    <div id="clues">
+      <div><b>Delivery</b> <span id="d-words">the, driver, pizza, the, address</span></div>
+      <div><b>Billing</b> <span id="b-words">why, was, i, charged, twice</span></div>
+    </div>
+    <div id="options" hidden>
+      <label><input type="checkbox" id="skip-the"/>Ignore the word “the”</label>
+      <label><input type="checkbox" id="hold-mixed"/>Review messages with clues for both teams</label>
+    </div>
+    <div class="switches" hidden>
+      <button id="previous-ticket" aria-label="Previous message">←</button>
+      <button id="next-ticket">Next message →</button>
+    </div>
+  </div>
+  <div class="batch">
+    <strong>All 20 messages</strong>
+    <div class="counts" role="status" aria-atomic="true">
+      <div><b id="good">{initial.correct}</b>Right team</div>
+      <div><b id="bad">{initial.wrong}</b>Wrong team</div>
+      <div><b id="held">{initial.review}</b>For review</div>
+    </div>
+    <details id="audit">
+      <summary>Check each decision</summary>
+      <p>My answer key sends compliments, menu questions, opening hours, food quality and requests for both teams to a person. Review always counts separately.</p>
+      <ol>{initial.results.map(r=><li>{r.text}<small>Key · {r.target} &nbsp; Result · <b>{r.action}</b></small></li>)}</ol>
+    </details>
+    <a href="/pizza-inbox.csv" download data-cta="pizza_cases">Download examples and results (CSV)</a>
+  </div>
+</section>
+<script is:inline set:html={script} />
+<details id="pizza-training">
+  <summary>Read the 16 training messages</summary>
+  {Object.entries(training).map(([label,lines])=><div><strong>{label}</strong><ul>{lines.map(t=><li>{t}</li>)}</ul></div>)}
+</details>
+<style>
+  #inbox{border:1px solid #d8dcd1;border-radius:20px;overflow:hidden;margin:24px 0 10px;background:#fff;color:#122f2b;font:500 1rem/1.44 'DM Sans',sans-serif;scroll-margin-top:90px}
+  #inbox [hidden]{display:none}
+  .shop,.route,.switches{display:flex;align-items:center;gap:10px}
+  .shop{background:#133d32;color:#fff;padding:9px clamp(14px,4vw,28px);font-size:1.14rem}
+  #inbox .shop strong{color:inherit}
+  #ticket{margin-left:auto;font-size:.94rem;color:#ecf6e7}
+  #ticket-select{margin-left:auto;border:1px solid #7ca799;border-radius:10px;padding:4px 6px;background:#f4faf5;color:#133d32;min-height:44px;font:600 1rem 'DM Sans',sans-serif}
+  @media(max-width:365px){.shop{font-size:1rem;gap:6px}.shop svg{width:25px}.shop strong{letter-spacing:-.04em}}
+  .paper,.batch{padding:20px clamp(14px,4vw,28px)}
+  #message{font-size:clamp(1.2rem,3vw,1.6rem);letter-spacing:-.025em;line-height:1.3;font-weight:700}
+  .route{margin:16px 0 6px;font-size:.96rem}
+  #sent{padding:3px 12px;background:#d8f5e6;color:#0f553e;border-radius:25px}
+  #sent[data-match=false]{background:#ffe6d5;color:#902e0c}
+  #sent[data-match=hold]{background:#ffeeb7;color:#654b13}
+  #inbox p{font:inherit;color:inherit;margin:0 0 8px}
+  #clues{margin:14px 0 0;font-size:.93rem;color:#41554e}
+  #clues b{display:inline-block;min-width:70px;color:#193c35}
+  #options{border-top:1px dashed #b6c6bb;margin:16px 0 10px;padding-top:7px}
+  #inbox label{display:flex;align-items:center;gap:11px;min-height:44px;padding:4px 0;font-weight:650;cursor:pointer}
+  #inbox input{margin:0;width:21px;height:21px;flex:none;accent-color:#085b42}
+  #inbox button{background:#115644;color:#fff;border:0;border-radius:28px;padding:10px 20px;font:700 1rem/1.4 'DM Sans',sans-serif;min-height:46px;cursor:pointer}
+  #inbox button:hover{background:#0b392e}
+  #inbox #previous-ticket{padding:0;min-width:46px;background:#e9f3ec;color:#0e4437;font-size:1.35rem}
+  #inbox :focus-visible,#pizza-training summary:focus-visible{outline:3px solid #e37324;outline-offset:3px}
+  .batch{background:#edf5ef}
+  .counts{display:grid;grid-template-columns:repeat(3,1fr);margin:12px 0;text-align:center;font-size:.94rem;gap:4px}
+  .counts b{display:block;font-size:1.8rem;font-weight:800;line-height:1.25}
+  #bad{color:#923310}
+  #inbox summary,#pizza-training summary{cursor:pointer;font-weight:700;padding:10px 0;color:#105944}
+  #inbox ol{padding-left:25px}
+  #inbox li{margin:0 0 12px;font:inherit}
+  #inbox small{display:block;font-size:.92rem;color:#355449}
+  #inbox a{font-size:.95rem;display:inline-block;padding-top:6px}
+  #pizza-training{margin:0 0 20px}
+  @media(max-width:420px){.counts{font-size:.83rem}.paper,.batch{padding-block:15px}#inbox label{font-size:.96rem}}
+</style>

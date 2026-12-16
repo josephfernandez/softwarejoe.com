@@ -2,6 +2,7 @@ import {parseFragment} from 'parse5';
 
 // A few guides start with an activity instead of a heading.
 const activities = new Map([
+  ['inbox','Sort the pizza shop inbox'],
   ['casebook','Try six acceptance tests'],
   ['product-brief','Download the PRD template'],
   ['token-counter','Count tokens'],

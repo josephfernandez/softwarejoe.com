@@ -11,6 +11,7 @@ import MonthPlan from '../../components/MonthPlan.astro';
 import WorkYear from '../../components/WorkYear.astro';
 import Acceptance from '../../components/Acceptance.astro';
 import WorkflowPlan from '../../components/WorkflowPlan.astro';
+import PizzaInbox from '../../components/PizzaInbox.astro';
 import CinemaAgent from '../../components/CinemaAgent.astro';
 import MoonModel from '../../components/MoonModel.astro';
 import SmallBusinessAI from '../../components/SmallBusinessAI.astro';
@@ -70,6 +71,7 @@ const followUp=(Object.keys(tests) as Kind[]).find(k=>tests[k].slug===post.id);
   {post.id === 'ai-adoption-business-tasks' && <AdoptionStudy />}
   {['ventura-county-technology-report','cost-of-manual-data-entry','ai-adoption-barriers'].includes(post.id) && <FieldResearch slug={post.id} />}
   {followUp && <><Recovery kind={followUp}/><h2 id="first-test">The original test · December 12, 2026</h2><Benchmark slug={post.id} /></>}
+  {post.id === 'ai-automation' && <PizzaInbox />}
   {post.id === 'what-are-ai-agents' && <CinemaAgent />}
   {post.id === 'how-does-ai-work' && <MoonModel />}
   {post.id === 'workflow-automation' && <WorkflowPlan />}
