@@ -21,6 +21,7 @@ const pages = [
   ['/memory-card-game/', 'Tool', 'Memory card game', 'matching games match pairs concentration cards solo vs robot bill two player printable play friend'],
   ['/visual-memory-test/', 'Tool', 'Visual memory test', 'memory games remember objects desk pictures daily challenge five seconds untimed Bill play two people timer share challenge link friend account'],
   ['/visual-memory-test/#five-seconds', 'Tool', 'Which square had the donut?', 'where was memory test remember everything doughnut game Bill Joe challenge 5 five second seconds crumbs explain short youtube'],
+  ['/visual-memory-test/#cups', 'Tool', 'Cup shuffle · Follow the donut', 'three cups which cup game shuffle find hidden under swaps moving track robot Joe Bill doughnut'],
   ['/what-is-a-hitbox/', 'Guide', 'What is a hitbox?', 'hitboxes hit box meaning game games collision detection tap tapped miss missed ring planet radius click wrong video Joe Bill puzzle watch fix'],
   ['/how-image-comparison-works/', 'Guide', 'How image comparison works', 'video watch pixel difference image subtraction RGB color camera slip Joe Bill desk experiment offline lab'],
   ['/custom-software-development/', 'Service', 'Build a custom app with Joe', 'custom software development services hire developer app project scope web application internal small business worth'],

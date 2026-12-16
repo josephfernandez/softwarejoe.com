@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import ToolTrail from '../components/ToolTrail.astro';
+import CupShuffle from '../components/CupShuffle.astro';
 import {items} from '../lib/memory.mjs';
 import {bill,icon} from '../lib/memory-art.mjs';
 const heading='Visual memory test';
@@ -49,7 +50,11 @@ const preview=[0,1,2,3,4,5,6,7,8];
       <label id="manual" hidden>Copy this challenge link<input type="text" readonly /></label>
       <p id="copied" role="status"></p>
     </section>
-    <a id="switch-game" href="#five-seconds" hidden>Play Bill’s 5-second challenge →</a>
+    <CupShuffle />
+    <nav id="memory-games" aria-label="More memory games" hidden>
+      <a id="switch-game" href="#five-seconds" hidden>Play Bill’s 5-second challenge →</a>
+      <a href="#cups">Cup shuffle →</a>
+    </nav>
     <article>
       <h2>How to play the daily memory game</h2>
       <p>You start with three objects on a nine-square desk. After five seconds, Bill covers them. He might ask where the mug was. Tap its square or press the number on it. You get one guess and one point for a correct answer. There’s no time limit on your guess.</p>
@@ -59,6 +64,12 @@ const preview=[0,1,2,3,4,5,6,7,8];
       <details>
         <summary>How do two devices get the same game?</summary>
         <p>I use the date on your device as a starting number. Each shuffle follows the same steps from that number. A challenge link carries its own starting number, so you can play a friend’s game even after midnight. The score just counts correct guesses in this game.</p>
+      </details>
+      <details id="cup-rules">
+        <summary>How does the cup shuffle work?</summary>
+        <p>Bill hides a donut under one of three cups. Follow the swaps, then pick a cup. Each round adds a swap and speeds things up. Choose <strong>Read moves without animation</strong> to play at your own pace.</p>
+        <p>I keep the cups in a list. If the donut starts in the middle and cups 1 and 2 swap, the donut moves to 1. Swap 2 and 3 next and it stays at 1. After you guess, select <strong>Review moves</strong> to see the donut’s path.</p>
+        <p>Copy a challenge after any round. Your friend gets the same five shuffles from the beginning. Your score and guesses stay on this device.</p>
       </details>
       <p>Try a <a href="/memory-card-game/">memory card game against Bill</a>, <a href="/explore/#desk">find what vanished from the desk</a> or <a href="/spot-the-difference/#daily">spot five changes in today’s pictures</a>. For a harder round, <a href="/spot-the-difference/#hard">find five changes from memory</a>.</p>
     </article>
@@ -73,7 +84,9 @@ const preview=[0,1,2,3,4,5,6,7,8];
   h1{text-align:center;font-size:clamp(1.85rem,5vw,2.65rem);line-height:1.05;letter-spacing:-.055em;margin:10px auto 23px}
   #game{margin:auto;max-width:430px;scroll-margin-top:75px}
   #five-seconds,#five-seconds-free{position:absolute;scroll-margin-top:69px}
-  #switch-game:not([hidden]){display:flex;justify-content:center;align-items:center;text-align:center;min-height:46px;margin:9px auto 0;width:fit-content;font-size:1rem;text-wrap:balance}
+  #memory-games:not([hidden]){display:flex;justify-content:center;flex-wrap:wrap;gap:0 22px;margin:9px auto 0;font-size:1rem}
+  #memory-games a:not([hidden]){display:flex;align-items:center;min-height:46px}
+  #memory-games:has(#switch-game[hidden]){display:none}
   #game [hidden]{display:none!important}
   header{display:flex;gap:12px;align-items:center}
   header div{flex:1;min-width:0}
@@ -105,6 +118,7 @@ const preview=[0,1,2,3,4,5,6,7,8];
   #manual{display:block;font-size:.93rem;margin-top:12px}
   input{display:block;width:100%;cursor:text;font-weight:500;padding:6px}
   article{margin:20px auto 0;padding-top:2px;border-top:1px solid var(--border)}
+  article.cup-view>:not(#cup-rules){display:none}
   p{font-size:1.06rem;line-height:1.6;margin:10px 0}
   summary,a{font-weight:700;color:var(--accent);cursor:pointer;text-underline-offset:4px}
   summary{padding:12px 0}

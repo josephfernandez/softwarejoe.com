@@ -1,0 +1,89 @@
+---
+import {bill,icon} from '../lib/memory-art.mjs';
+---
+<section id="cups" aria-labelledby="cup-title" hidden>
+  <header>
+    <svg width="57" height="57" viewBox="0 0 100 100" aria-hidden="true" set:html={bill}/>
+    <div>
+      <div class="line"><span id="cup-round">Round 1 of 5</span><span id="cup-score"></span></div>
+      <h2 id="cup-title" tabindex="-1">Follow the donut</h2>
+    </div>
+  </header>
+  <div class="scene">
+    <svg viewBox="0 0 420 288" aria-hidden="true">
+      <defs>
+        <pattern id="cloth" width="32" height="32" patternUnits="userSpaceOnUse" patternTransform="skewX(-14) scale(1 .55)">
+          <path fill="#216852" d="M0 0h16v16H0zm16 16h16v16H16z"/>
+        </pattern>
+        <g id="cover" stroke="#132f39" stroke-width="4.5" stroke-linejoin="round">
+          <path fill="#ff845d" d="M-35-85Q0-95 35-85L51 0Q0 21-51 0Z"/>
+          <path fill="#cd4738" stroke="none" d="M17-82L32-83L48-1Q30 6 19 5Q37-30 17-82"/>
+          <path d="M-27-64L-34-24" stroke="#ffcb94" stroke-width="7" stroke-linecap="round"/>
+          <ellipse cy="-85" rx="35" ry="9" fill="#ffdfac"/>
+          <path d="M-52-6Q0 11 52-6Q61-3 55 6Q0 25-55 6Q-61-3-52-6Z" fill="#fff4d7"/>
+          <path d="M0-62L8-48L24-45L12-33L15-17L0-24L-15-17L-12-33L-24-45L-8-48Z" fill="#ffda57" stroke-width="3.5"/>
+          <path stroke-linecap="round" stroke-width="3.5" d="M-5-41v3m10-3v3m-8 5q3 3 6 0" fill="none"/>
+        </g>
+      </defs>
+      <rect width="420" height="288" fill="#164e40"/>
+      <rect width="420" height="288" fill="url(#cloth)" opacity=".53"/>
+      <path d="M0 22H420M0 276H420" fill="none" stroke="#ffe5a7" opacity=".48" stroke-width="2" stroke-dasharray="7 7"/>
+      {[0,1,2].map(i=><ellipse cx={70+140*i} cy="187" rx="61" ry="25" fill="none" stroke="#abedd8" opacity=".48" stroke-dasharray="5 5" stroke-width="2"/>)}
+      <g id="cup-shadows">{[0,1,2].map(()=><ellipse rx="56" ry="20" fill="#092f2b" opacity=".65"/>)}</g>
+      <g id="cup-treat">
+        <ellipse cy="7" rx="38" ry="25" fill="#0d332d"/>
+        <g transform="scale(.93 .72) translate(-50 -48)" set:html={icon(0)}/>
+      </g>
+      <g id="cup-shells">{[0,1,2].map(()=><use href="#cover"/>)}</g>
+    </svg>
+    <div id="cup-picks" role="group" aria-label="Where is the donut?">
+      {[1,2,3].map(i=><button type="button" aria-label={'Cup '+i} disabled><span>{i}</span></button>)}
+    </div>
+  </div>
+  <p id="cup-hint" role="status" aria-atomic="true"></p>
+  <div class="controls">
+    <button id="cup-action" type="button">Start shuffle</button>
+    <button id="cup-replay" type="button" hidden>Review moves</button>
+    <button id="cup-copy" type="button" hidden>Copy challenge</button>
+  </div>
+  <label id="cup-mode"><input type="checkbox" id="cup-steps"/> Read moves without animation</label>
+  <p id="cup-status" role="status"></p>
+  <input type="text" id="cup-manual" aria-label="Copy this challenge link" readonly hidden/>
+  <a href="#game">Return to the desk game</a>
+</section>
+<script>
+  import '../lib/cup-ui.mjs';
+</script>
+<style>
+  #cups{max-width:430px;margin:auto;text-align:center;scroll-margin-top:190px}
+  header,.line,.controls,label{display:flex;align-items:center;gap:10px}
+  header{text-align:left;margin-bottom:14px}
+  header div{flex:1}
+  .line{justify-content:space-between;color:var(--accent);font-weight:700;font-size:.95rem}
+  h2{margin:2px 0 0;font-size:clamp(1.35rem,5vw,1.65rem);letter-spacing:-.04em;line-height:1.15}
+  h2:focus{outline:none}
+  .scene{position:relative;overflow:hidden;border-radius:22px;box-shadow:0 5px #0c352f;isolation:isolate}
+  .scene svg{display:block;width:100%}
+  #cup-picks{position:absolute;inset:32% 0 5%;display:grid;grid-template-columns:repeat(3,1fr)}
+  button{font:700 1rem 'DM Sans',sans-serif;min-height:46px;padding:9px 16px;cursor:pointer;border:1px solid #8cad9e;color:var(--accent);background:white;border-radius:13px}
+  button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #1253b2;outline-offset:3px}
+  #cup-picks button{display:flex;justify-content:center;align-items:flex-end;padding:0 0 3%;border:0;background:transparent}
+  #cup-picks span{display:grid;place-items:center;color:white;font-size:1.17rem;width:clamp(30px,10vw,40px);aspect-ratio:1;border-radius:50%}
+  #cup-picks button:disabled{cursor:default;opacity:1}
+  #cup-picks button:not(:disabled) span{background:white;color:#15463d}
+  #cup-picks button:hover:not(:disabled) span,#cup-picks button:focus-visible span,#cup-picks .hit span{background:#ffdc59;color:#132f39}
+  #cup-picks button:focus-visible{outline-color:#ffdc59;outline-offset:-6px}
+  #cup-picks .miss span{background:#ffb394;color:#422319}
+  #cup-picks[data-moving] span{visibility:hidden}
+  p{font-size:1.04rem;line-height:1.4;margin:18px auto 12px;text-wrap:balance}
+  #cup-hint{min-height:2.8em}
+  #cup-status:empty{display:none}
+  .controls,label{justify-content:center;flex-wrap:wrap}
+  #cup-action{background:var(--accent);border-color:var(--accent);color:white;min-width:42%}
+  label{margin-top:10px;min-height:44px;font-size:.95rem;cursor:pointer}
+  label input{accent-color:var(--accent);width:20px;height:20px}
+  #cup-manual{font:inherit;padding:8px;width:100%;margin:12px auto}
+  a{display:inline-block;color:var(--accent);font-weight:650;padding:12px 0;text-underline-offset:4px}
+  #cups [hidden]{display:none!important}
+  @media(max-width:380px){button{font-size:.93rem;padding:7px 10px}label{font-size:.88rem}}
+</style>

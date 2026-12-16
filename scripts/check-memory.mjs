@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {gameRounds,boards,dayKey,items,options,sizes} from '../src/lib/memory.mjs';
 import {icon} from '../src/lib/memory-art.mjs';
+import {cupRounds,cupSeed,motion,pairs} from '../src/lib/cup-shuffle.mjs';
 import {readFileSync} from 'node:fs';
 const redirects=JSON.parse(readFileSync('vercel.json','utf8')).redirects;
 for(const end of ['', '/']){
@@ -46,3 +47,42 @@ for(let seed=1;seed<=4096;seed++){
 }
 assert.equal(combinations.size,4096);
 console.log('4,096 five-round games, matching links, invalid seeds, distinct objects and all nine icons passed.');
+
+assert.equal(cupSeed('#cups'),0);
+for(const hash of ['#cups-0','#cups-01','#cups-4294967296','#cups-8-free','#play-6','#cups-4?score=5','#five-seconds']){
+  assert.equal(cupSeed(hash),null);
+}
+for(const bad of [0,-1,0.5,4294967296])assert.throws(()=>cupRounds(bad),RangeError);
+const answers=Array.from({length:5},()=>[0,0,0]);
+for(let seed=1;seed<=4096;seed++){
+  const rounds=cupRounds(seed);
+  assert.deepEqual(rounds,cupRounds(cupSeed('#cups-'+seed)));
+  for(const [i,r] of rounds.entries()){
+    let position=r.start;
+    assert.equal(r.swaps.length,3+i);
+    assert.equal(r.ms,850-100*i);
+    for(const [step,change] of r.swaps.entries()){
+      assert.notEqual(change,r.swaps[step-1]);
+      const [left,right]=pairs[change];
+      position=position===left?right:position===right?left:position;
+      assert.equal(r.positions[step+1][position],r.start);
+      if(seed<=20){
+        for(let k=0;k<=50;k++){
+          const frame=motion(r,step+k/50);
+          for(const [n,cup] of frame.entries()){
+            assert(cup.x>=60&&cup.x<=360&&cup.y>=125&&cup.y<=245);
+            for(const other of frame.slice(n+1)){
+              assert(other.z>=cup.z);
+              assert(Math.hypot(cup.x-other.x,cup.z-other.z)>116);
+            }
+          }
+        }
+        assert.equal(motion(r,step+1).find(c=>c.id===r.start).x,70+140*position);
+      }
+    }
+    assert.equal(position,r.answer);
+    answers[i][position]++;
+  }
+}
+for(const distribution of answers)assert(distribution.every(count=>count>1100&&count<1600));
+console.log('20,480 cup rounds, replay, distance between cups and shared layouts passed.');

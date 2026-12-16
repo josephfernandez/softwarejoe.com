@@ -39,7 +39,8 @@ const groups:Record<string,[string, Record<string,string>]> = {
     '/spot-the-difference/#harbor-short':'Look for the two changes in the harbor.',
     '/spot-the-difference/#space-round':'Replay the space puzzle from Joe and Bill’s video.',
     '/spot-the-difference/#printables':'Download picture puzzles and their answer keys.',
-    '/visual-memory-test/#five-seconds':'Try the five-second challenge from the Short.'
+    '/visual-memory-test/#five-seconds':'Try the five-second challenge from the Short.',
+    '/visual-memory-test/#cups':'Follow the donut under three cups. Review every swap after you guess.'
   }],
   automation:['Order tracking and AI tests',{
     '/blog/workflow-automation/#workflow-plan':'Map a workflow or edit six examples and a blank slide in PowerPoint.',

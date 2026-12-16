@@ -1,4 +1,5 @@
 import {items, gameRounds, options} from './memory.mjs';
+import {cupSeed} from './cup-shuffle.mjs';
 const el=id=>document.getElementById(id);
 const game=el('game'), play=el('play'), limit=el('limit'), copy=el('copy');
 const cells=Array.from(el('board').querySelectorAll('button'));
@@ -39,6 +40,8 @@ function stop(){
 }
 function reset(shuffle=false){
   stop();
+  game.hidden=el('memory-games').hidden=cupSeed(location.hash)!==null;
+  if(game.hidden){phase='idle';return}
   phase='ready';
   index=score=0;
   config=options(location.hash);
@@ -154,8 +157,10 @@ copy.onclick=async()=>{
   }
 };
 window.addEventListener('hashchange',()=>{
+  const returning=game.hidden;
   reset();
-  play.focus({preventScroll:true});
+  if(returning&&!game.hidden)window.scrollTo({top:0,behavior:'instant'});
+  if(!game.hidden)play.focus({preventScroll:true});
 });
 reset();
 el('moves').hidden=false;
