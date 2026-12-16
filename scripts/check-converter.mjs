@@ -8,7 +8,43 @@ const east='America/New_York',west='America/Los_Angeles',london='Europe/London';
 import {places,zoneFor,locationIndex,searchPlaces} from '../src/lib/zone-places.mjs';
 const india=zoneFor('city:mumbai');
 assert.equal(india,'Asia/Kolkata');
-import {hourlyRows,hourlyCSV} from '../src/lib/zone-chart.mjs';
+import {hourlyRows,hourlyCSV,callRows,callCSV} from '../src/lib/zone-chart.mjs';
+{
+  const guests=[london,'Australia/Sydney','Asia/Kathmandu',west,'UTC'];
+  const source=convert('2027-03-08','09:00',east,london).source;
+  const rows=callRows(source,guests);
+  assert.equal(rows.length,12);
+  for(const [i,{times}] of rows.entries()){
+    assert.equal(times[0].hour,9);
+    assert(times.every(t=>t.epochMilliseconds===Date.UTC(2027,2,8+i*7,i?13:14)));
+    assert.equal(times[1].hour,i===1||i===2?13:14);
+    assert.equal(times[2].dayOfWeek,i<4?2:1);
+    assert.equal(times[2].hour,i===0?1:i<4?0:23);
+    assert.equal(times[3].minute,45);
+  }
+  const csv=callCSV(source,[east,...guests],rows).trim().split('\r\n');
+  assert.equal(csv.length,13);
+  assert(csv.every(line=>line.split(',').length===13));
+  assert(csv[2].includes('"2027-03-16 00:00","UTC+11:00"'));
+  for(const [day,time,issue] of [['2027-03-07','02:30','Skipped'],['2027-10-31','01:30','Repeated']]){
+    const host=convert(day,time,east,london).source;
+    const weeks=callRows(host,[london]);
+    assert.equal(weeks[1].issue,issue);
+    assert.equal(weeks[1].times,undefined);
+    assert.equal(weeks[2].times.length,2);
+    assert(callCSV(host,[east,london],weeks).split('\r\n')[2].endsWith('"'+issue+'","",""'));
+  }
+  for(const choice of ['0','1']){
+    const host=convert('2027-11-07','01:30',east,london,choice).source;
+    assert.equal(callRows(host,[london])[0].times[1].hour,5+Number(choice));
+  }
+  assert.equal(callRows(convert('2099-12-31','09:00',east,london).source,[london]).length,1);
+  const hash=meetingHash(new Date(source.epochMilliseconds),east,london,true,guests.slice(1),true);
+  assert.equal(readMeeting(hash).weeks,true);
+  assert.equal(readMeeting(hash+'&weeks=12').invalid,true);
+  assert.equal(readMeeting(hash.replace('weeks=12','weeks=13')).invalid,true);
+  console.log('Weekly share links and spreadsheets checked for six cities, a skipped hour, both repeated hours and the final supported date.');
+}
 {
   const ids=[west,east,india,london,'Asia/Kathmandu','Pacific/Auckland'];
   const csv=date=>hourlyCSV(date,ids,hourlyRows(date,ids)).trim().split('\r\n');

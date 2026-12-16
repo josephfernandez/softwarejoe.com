@@ -93,6 +93,17 @@ const examples = [
           <h2 id="weekly"></h2>
           <ul id="schedule"></ul>
         </div>
+        <details id="call-dates">
+          <summary>See each weekly call</summary>
+          <div id="call-grid" tabindex="0" role="region" aria-label="Weekly calls by city">
+            <table>
+              <thead><tr id="call-cities"></tr></thead>
+              <tbody id="call-weeks"></tbody>
+            </table>
+          </div>
+          <p id="call-note"></p>
+          <button id="call-file" type="button">Save weekly calls (CSV)</button>
+        </details>
         <div class="actions">
           <button id="copy" class="primary">Copy times</button>
           <button id="link">Copy link</button>
@@ -224,7 +235,7 @@ const examples = [
       <p>Open <strong>Find shared working hours</strong> to check a different schedule. Choose a start and select <strong>Use time</strong> to see all 12 dates grouped by local time. Shared links include the start and selected cities. Your office hours stay in this tab.</p>
       <p>Enter the date and time in the first city. The converter finds that instant in UTC and displays it on both clocks. Swap cities to keep the same instant and plan from the other side.</p>
       <p>Use <strong>Copy link</strong> to share a comparison of all the cities. For a webinar, <a href="#event-time">create an event time link</a> or put the local time widget on your site. A guest in Mumbai sees 11:30 PM for a <a href="/embed/event-time/#start=1804528800&amp;host=America%2FNew_York&amp;minutes=60&amp;title=Product+demo" target="_blank" rel="noopener noreferrer">1 PM New York demo on March 8, 2027</a>. The same 1 PM start on March 15 is 10:30 PM in Mumbai.</p>
-      <p>For weekly calls, I check that same local time on 12 dates, starting with the one you picked. If a clock skips an hour or repeats it, check the invitation before you schedule that week. The hourly chart shows both readings of a repeated hour with their UTC offsets.</p>
+      <p>Open <strong>See each weekly call</strong> for up to 12 dates at the same local time in the first city. Save the dates and UTC offsets as a spreadsheet or use <strong>Copy link</strong> while the table is open to share it. If a future time in the first city is skipped or repeated, choose the time for that week separately.</p>
       <p>Use the search button beside either city to find over 31,000 cities and towns. Include a state or country to narrow the list, like Portland, Maine or London, Canada. Search runs on your device using <a href="/place-data.txt">city data from GeoNames</a>.</p>
       <p>Calculations use your browser’s time zone data and <a href="/time-libraries.txt">Temporal</a>. The planner checks source dates from 1970 through 2099. Future rules can change. <a href="https://github.com/josephfernandez/softwarejoe.com/blob/master/src/lib/zone-converter.mjs">Read the code</a>.</p>
       <p>Announcing a livestream? Use the <a href="/discord-timestamp-generator/">Discord time converter</a> to preview both the local date and a countdown. For a series, <a href="/discord-timestamp-generator/#weekly">copy a weekly Discord schedule</a>.</p>
@@ -270,6 +281,22 @@ const examples = [
   #gap{grid-column:1/-1;margin-top:14px;padding-top:12px;border-top:1px solid #ffffff42;font-weight:650}
   #weekly{text-wrap:balance;font-size:1.17rem;letter-spacing:-.025em;margin-bottom:6px}
   #schedule{list-style:none;line-height:1.55;padding:0;margin:0}
+  #call-dates{margin:4px 0 0;border:0;scroll-margin-top:86px}
+  #call-dates summary{padding:10px 0;min-height:44px}
+  #call-grid{overflow:auto;max-height:56vh;border:1px solid var(--border);border-radius:12px}
+  #call-grid table{table-layout:fixed;font-size:.93rem;line-height:1.32}
+  #call-grid :global(:is(th,td)){padding:9px 8px;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+  #call-grid :global(th){position:sticky;background:#f1f7f3}
+  #call-grid :global(thead th){top:0;background:#dfefe5;z-index:1}
+  #call-grid :global(th:first-child){left:0;box-shadow:1px 0 var(--border)}
+  #call-grid :global(thead th:first-child){z-index:2}
+  #call-grid :global(:is(b,small)){display:block}
+  #call-grid :global(small){color:var(--text-muted);font-size:.84rem;font-weight:500}
+  #call-grid :global(.move){background:#fff3d4}
+  #call-grid :global(.move b){color:#713e04}
+  #call-dates p{font-size:.92rem;margin:10px 0;line-height:1.45}
+  #call-dates+.actions{margin-top:6px}
+  @media print{#call-dates{display:none}}
   details{border-top:1px solid var(--border);margin-top:18px}
   summary{font-weight:750;color:var(--accent);cursor:pointer;padding-top:15px}
   table{width:100%;border-collapse:collapse;font-size:1rem;text-align:left}

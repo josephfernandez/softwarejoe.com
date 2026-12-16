@@ -1,6 +1,6 @@
 import {directory,registerCities,isWorldCity,worldIndex} from './world-index.mjs';
 import {places,cityName,zoneFor,locationIndex,searchPlaces,clean} from './zone-places.mjs';
-import {hourlyRows,hourlyCSV} from './zone-chart.mjs';
+import {hourlyRows,hourlyCSV,callRows,callCSV} from './zone-chart.mjs';
 import {convert,weekly,clock,inZone} from './zone-converter.mjs';
 import {meetingOptions,meetingCalendar} from './team-meeting.mjs';
 import {span} from './duration.mjs';
@@ -266,6 +266,67 @@ function drawChart(){
   }
 }
 
+const calls=el('call-dates');
+function drawCalls(){
+  if(!result||result.error)return;
+  const cities=ids(),rows=callRows(result.source,cities.slice(1).map(zoneFor));
+  const header=el('call-cities'),body=el('call-weeks');
+  header.replaceChildren();
+  body.replaceChildren();
+  el('call-grid').querySelector('table').style.minWidth=cities.length>2?cities.length*132+'px':'';
+  for(const id of cities){
+    const th=document.createElement('th');
+    th.scope='col';
+    th.textContent=city(id);
+    header.append(th);
+  }
+  let changed=false;
+  const first=rows[0].times;
+  for(const {date:week,times,issue} of rows){
+    const row=body.insertRow();
+    const host=document.createElement('th');
+    host.scope='row';
+    row.append(host);
+    if(issue){
+      host.textContent=day(week)+' · '+reading(result.source);
+      const warning=row.insertCell();
+      warning.colSpan=cities.length-1;
+      warning.textContent=issue+' time in '+city(cities[0])+'. Check this call separately.';
+      continue;
+    }
+    times.forEach((t,i)=>{
+      const cell=i?row.insertCell():host;
+      const label=document.createElement('b'),offset=document.createElement('small');
+      const moved=t.dayOfWeek!==first[i].dayOfWeek||!t.toPlainTime().equals(first[i].toPlainTime());
+      if(moved){
+        changed=true;
+        cell.className='move';
+      }
+      label.textContent=reading(t)+(moved?' *':'');
+      offset.textContent='UTC'+t.offset;
+      cell.append(day(t),label,offset);
+    });
+  }
+  text('call-note',[
+    rows.length<12?'Dates stop at the end of 2099.':'',
+    changed?'* Different time or weekday from the first call.':'',
+    cities.length>2?'Scroll across for more cities.':'',
+    'Copy link shares this table.'
+  ].filter(Boolean).join(' '));
+}
+calls.ontoggle=()=>{
+  if(!calls.open)return;
+  drawCalls();
+  track('weekly_dates');
+};
+el('call-file').onclick=()=>{
+  if(!result||result.error)return;
+  const selected=ids();
+  const dates=callRows(result.source,selected.slice(1).map(zoneFor));
+  saveCSV('weekly-calls',callCSV(result.source,selected.map(city),dates));
+  track('weekly_csv');
+};
+
 function render(interacted=false){
   text('message','');
   el('manual').hidden=true;
@@ -342,6 +403,7 @@ function render(interacted=false){
   showOverlap();
   copyText=output.join('\n');
   if(el('hours').open)drawChart();
+  if(calls.open)drawCalls();
   if(interacted)track('converted');
 }
 
@@ -400,7 +462,7 @@ el('pst').onclick=()=>example('-08:00','-05:00','09:00');
 el('est').onclick=()=>example('-05:00','-08:00','17:00');
 
 function meetingURL(){
-  const hash=meetingHash(new Date(result.source.epochMilliseconds),from.value,to.value,el('format').checked,more.map(item=>item.id));
+  const hash=meetingHash(new Date(result.source.epochMilliseconds),from.value,to.value,el('format').checked,more.map(item=>item.id),calls.open);
   return location.origin+location.pathname+hash;
 }
 async function copy(link){
@@ -410,8 +472,9 @@ async function copy(link){
   text('message','');
   try{
     await navigator.clipboard.writeText(value);
-    if(result===current)text('message',link?'Link copied with time and zones':'Times copied');
+    if(result===current)text('message',link?(value.includes('&weeks=12')?'Weekly schedule link copied':'Link copied with time and zones'):'Times copied');
     track(link?'link_copied':'copied');
+    if(link&&value.includes('&weeks=12'))track('weekly_link');
   }catch{
     if(result!==current)return;
     el('manual').value=value;
@@ -425,15 +488,18 @@ el('zone-csv').onclick=()=>{
   if(!result||result.error)return;
   const selected=ids();
   const csv=hourlyCSV(date.value,selected.map(city),chartRows());
+  saveCSV('time-zones',csv);
+  track('hourly_csv');
+};
+function saveCSV(prefix,csv){
   const link=document.createElement('a');
-  link.download='time-zones-'+date.value+'.csv';
+  link.download=prefix+'-'+date.value+'.csv';
   link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
   document.body.append(link);
   link.click();
   link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),30000);
-  track('hourly_csv');
-};
+}
 el('open-chart').href='#hours';
 el('open-chart').onclick=e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
@@ -539,10 +605,15 @@ async function openMeeting(){
   if(others.length)track('team_opened');
   el('format').checked=!!military;
   chartMinute.value=t.minute%15===0?String(t.minute).padStart(2,'0'):'00';
+  calls.open=!!request.weeks;
   setTime(t);
   const here=inZone(seconds,local);
   text('device','Your device · '+city(local)+' · '+day(here)+' · '+reading(here));
   el('device').hidden=ids().some(id=>zoneFor(id)===local);
+  if(request.weeks){
+    calls.scrollIntoView({block:'start',behavior:'instant'});
+    track('weekly_shared');
+  }
   if(repeated){
     el('hours').open=true;
     el('converter').scrollIntoView({behavior:'instant'});
