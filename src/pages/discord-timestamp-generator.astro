@@ -1,4 +1,5 @@
 ---
+import DiscordAgenda from '../components/DiscordAgenda.astro';
 import ToolLoading from '../components/ToolLoading.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
@@ -7,7 +8,7 @@ import ToolTrail from '../components/ToolTrail.astro';
 import {styles} from '../lib/discord-time.mjs';
 import '../styles/hours.css';
 const title='Discord Timestamp Generator & Time Converter | Software Joe';
-const description='Make a Discord timestamp, countdown or weekly schedule. Preview up to 12 dates in two time zones and copy the tags into one message.';
+const description='Generate a Discord timestamp or countdown, compare time zones and copy a weekly schedule. Paste an announcement to move several timestamps at once.';
 ---
 <BaseLayout title={title} description={description} image="/og/discord-timestamp-generator.png">
   <Nav/>
@@ -65,6 +66,7 @@ const description='Make a Discord timestamp, countdown or weekly schedule. Previ
           <small>Paste all the tags into one message. This won’t send reminders or create events.</small>
         </div>
       </details>
+      <DiscordAgenda />
       <details id="decoder">
         <summary>Convert an existing Discord timestamp</summary>
         <label>Paste a tag or Unix seconds<input id="tag" type="text" maxlength="80" placeholder="&lt;t:1804980600:F&gt;" autocomplete="off" spellcheck="false"/></label>
@@ -82,6 +84,9 @@ const description='Make a Discord timestamp, countdown or weekly schedule. Previ
       <h2>Can I make a recurring Discord timestamp?</h2>
       <p>A timestamp points to one instant. For a weekly stream, <a href="#weekly" id="try-weekly">try the weekly schedule example</a>. I keep the start time fixed in the host’s time zone and check each date for clock changes.</p>
       <p>Take that Saturday stream at 11:30 PM in London. Tokyo sees <strong>8:30 AM on Sunday, March 28, 2027</strong>. A week later, Tokyo sees <strong>7:30 AM on April 4</strong> because London has switched to summer time. Adding 168 hours to the old timestamp would put the stream an hour late.</p>
+      <h2>How do I change several Discord timestamps at once?</h2>
+      <p>Suppose the doors opened on time but the stream is running 30 minutes late. <a href="#agenda">Paste the announcement</a> and set <strong>Move from</strong> to the original stream time. Enter <strong>30</strong>. An 11:30 PM start becomes midnight the next day. The doors stay put, and the countdown and later events move with the stream.</p>
+      <p>The converter changes every matching timestamp code from that moment onward, including examples in backticks. Check any written dates, links or mentions yourself before pasting the result back into Discord.</p>
       <h2>What happens when the clocks change?</h2>
       <p>On November 1, 2026, Los Angeles had two starts at 1:30 AM. The first was 08:30 UTC and the second was 09:30 UTC. <a href="#repeat" id="try-repeat">Try both times</a> and switch between First and Second. Watch the New York preview change by an hour.</p>
       <p>If a clock skips your time entirely, choose another start. Need a better time? <a href="/time-zone-converter/#overlap">Find shared working hours for the next 12 weeks</a>.</p>

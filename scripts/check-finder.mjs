@@ -398,6 +398,8 @@ const cases={
   'ten thousand days':'/birthday-calculator/',
   'discord timestamp':'/discord-timestamp-generator/',
   'discord time converter':'/discord-timestamp-generator/',
+  'move discord timestamps':'/discord-timestamp-generator/#agenda',
+  'bulk discord timestamps':'/discord-timestamp-generator/#agenda',
   'discord countdown':'/discord-timestamp-generator/',
   'weekly discord timestamps':'/discord-timestamp-generator/#weekly',
   'recurring Discord events':'/discord-timestamp-generator/#weekly',

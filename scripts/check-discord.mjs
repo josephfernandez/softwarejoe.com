@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {readAgenda,moveAgenda} from '../src/lib/discord-agenda.mjs';
 import {stamp,parseStamp,preview,styles,localOptions,weeklyMessage} from '../src/lib/discord-time.mjs';
 
 assert.deepEqual(Object.keys(styles).sort(),['D','F','R','S','T','both','d','f','s','t']);
@@ -37,6 +38,25 @@ assert.match(fromNY('2027-01-01','10:00:25').text,/:S>\n<.*:S>$/);
 assert.match(weeklyMessage(4102444799,'UTC','UTC',4).error,/2099/);
 assert.throws(()=>weeklyMessage(1804980600,'UTC','UTC',13));
 assert.equal(weeklyMessage(1804980600,'UTC','UTC',12).rows.length,12);
+const message='Final <t:1804983300>\nDoors <t:1804978800:t>\n🎙️ Live <t:1804980600:F> (<t:1804980600:R>)';
+const agenda=readAgenda(message);
+assert.deepEqual(agenda.times,[1804978800,1804980600,1804983300]);
+assert.deepEqual(moveAgenda(agenda,1804980600,30),{
+  text:'Final <t:1804985100>\nDoors <t:1804978800:t>\n🎙️ Live <t:1804982400:F> (<t:1804982400:R>)',
+  moved:[1804978800,1804982400,1804985100]
+});
+assert.equal(moveAgenda(agenda,1804980600,0).text,message);
+assert.equal(moveAgenda(agenda,1804980600,-29).moved[1],1804978860);
+for(const n of [-30,-31,10081,-10081,Infinity,NaN,1.4])assert(moveAgenda(agenda,1804980600,n).error);
+for(const bad of ['','Hello','<t:1>\n<t:foo>','<t:4:X>','<t:2','<t:4102444800>','<t:4102444799000>','x'.repeat(4000)+'<t:5>'])assert(readAgenda(bad).error);
+assert.match(readAgenda('Meeting <t:1>\n<p> <t:bad>').error,/line 2/);
+assert(moveAgenda(readAgenda('<t:0>'),0,-1).error);
+assert(moveAgenda(readAgenda('<t:4102444799>'),4102444799,1).error);
+assert(moveAgenda(readAgenda('x'.repeat(3995)+'<t:1>'),1,1).error);
+for(const format of ['','F','f','R','s','S','t','T','D','d']){
+  const tag='<t:1000'+(format?':'+format:'')+'>';
+  assert.equal(moveAgenda(readAgenda(tag),1000,1).text,tag.replace('1000','1060'));
+}
 const path='/discord-timestamp-generator/';
 for(const page of ['tools','time-zone-converter'])assert(readFileSync('dist/'+page+'/index.html','utf8').includes('href="'+path+'"'));
 assert(readFileSync('dist/sitemap-0.xml','utf8').includes('https://softwarejoe.com'+path));

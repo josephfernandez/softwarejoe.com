@@ -1,3 +1,4 @@
+import {setupAgenda} from './discord-agenda-ui.mjs';
 import {stamp,parseStamp,preview,localOptions,weeklyMessage} from './discord-time.mjs';
 import {clock,inZone} from './zone-converter.mjs';
 
@@ -199,6 +200,7 @@ function start(){
 }
 el('maker').hidden=false;
 start();
+setupAgenda({zones,city,local,track});
 window.addEventListener('hashchange',()=>{if(/^#(unix=|weekly$|livestream$|repeat(?:=|$))/.test(location.hash))start()});
 setInterval(()=>{if(!document.hidden&&['both','R'].includes(style.value))paint()},10000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)paint()});

@@ -51,6 +51,7 @@ const pages = [
   ['/sql-practice/', 'Lesson', 'SQL practice problems', 'online editor playground exercises questions answers beginner beginners learn database sqlite group by window functions coding query queries challenges debugging joins'],
   ['/discord-timestamp-generator/', 'Tool', 'Discord timestamp generator', 'discord time converter countdown unix seconds timestamp format code relative local time stream event'],
   ['/discord-timestamp-generator/#livestream', 'Tool', 'Livestream time in Discord', 'post London Saturday Tokyo guests time preview livestream date Sunday stream March'],
+  ['/discord-timestamp-generator/#agenda', 'Tool', 'Move Discord timestamps', 'bulk multiple timestamps converter convert several tags paste announcement message event delay reschedule stream later earlier agenda'],
   ['/discord-timestamp-generator/#weekly', 'Tool', 'Weekly Discord schedule', 'recurring timestamps generator series stream weekly copy multiple dates time zones daylight saving events clocks'],
   ['/time-zone-converter/#office-chart', 'Research', 'Working hours overlap chart', '2027 shared hours by city 16 offices printable PDF time zone matrix daily call times'],
   ['/time-zone-converter/#year', 'Research', '2027 office hours across 16 cities', 'annual shared working hours office schedules overlap time zone comparison weekday data csv meetings London New York Auckland'],

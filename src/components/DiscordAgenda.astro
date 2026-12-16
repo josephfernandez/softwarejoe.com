@@ -1,0 +1,52 @@
+<details id="agenda">
+  <summary>Convert or move timestamps</summary>
+  <p>Paste an announcement to see all its times. If you’re running late, move just the events that are still ahead.</p>
+  <label for="agenda-input">Original Discord message</label>
+  <textarea id="agenda-input" rows="4" placeholder="Doors &lt;t:1804978800:t&gt;&#10;Live &lt;t:1804980600:F&gt; (&lt;t:1804980600:R&gt;)" spellcheck="false" autocomplete="off" aria-describedby="agenda-note"></textarea>
+  <small id="agenda-note">Use the original &lt;t:…&gt; codes. Your message stays in this tab.</small>
+  <div class="actions">
+    <button id="agenda-example">Try a 30-minute delay</button>
+    <button id="agenda-clear" hidden>Clear message</button>
+  </div>
+  <div id="agenda-fields" tabindex="-1" hidden>
+    <label>Preview in<select id="agenda-zone"></select></label>
+    <div class="adjust">
+      <label>Move from<select id="agenda-from"></select></label>
+      <label>Minutes<input type="number" step="1" min="-10080" max="10080" value="0" id="agenda-minutes"/></label>
+    </div>
+    <small>Enter 15 for later or −15 for earlier. Zero keeps all times as written.</small>
+  </div>
+  <p class="warning" id="agenda-error" role="alert"></p>
+  <div id="agenda-result" hidden>
+    <p id="agenda-status" role="status"></p>
+    <table aria-label="Original and revised times">
+      <thead><tr><th scope="col">Original</th><th scope="col">After change</th></tr></thead>
+      <tbody id="agenda-rows"></tbody>
+    </table>
+    <label>Message to paste<textarea readonly id="agenda-text" rows="4" spellcheck="false"></textarea></label>
+    <small id="agenda-review"></small>
+    <div class="actions">
+      <button id="agenda-copy" class="primary">Copy message</button>
+      <span id="agenda-saved" role="status"></span>
+    </div>
+  </div>
+</details>
+<style>
+  #agenda{border-top:1px solid var(--border);margin-top:16px;scroll-margin-top:94px}
+  summary{font-weight:700;cursor:pointer;padding:15px 0 4px;color:var(--accent)}
+  #agenda p:not(:empty){margin:12px 0;line-height:1.45;font-size:1rem}
+  #agenda-fields{scroll-margin-top:94px}
+  #agenda-fields:focus-visible{outline-offset:5px}
+  #agenda textarea{resize:vertical;font-weight:500;line-height:1.45}
+  #agenda :is(input,select){max-width:100%;text-overflow:ellipsis}
+  #agenda small{display:block;color:var(--text-muted);margin-top:6px;font-size:.9rem;line-height:1.45}
+  .actions{margin:12px 0}
+  .adjust{display:grid;grid-template-columns:minmax(0,1fr) 7.5rem;gap:12px;margin-top:12px}
+  #agenda-status{font-weight:700;color:var(--accent)}
+  table{width:100%;text-align:left;border-collapse:collapse;table-layout:fixed;margin:0 0 18px}
+  th,tbody :global(td){border-bottom:1px solid var(--border);padding:10px 6px;line-height:1.45;vertical-align:top;overflow-wrap:anywhere}
+  tbody :global(strong){display:block}
+  tbody :global(.moved){background:#e3f3ea;color:#123b32}
+  #agenda-text{background:#f5f8f5}
+  @media(max-width:550px){.adjust{grid-template-columns:1fr}table{font-size:.9rem}}
+</style>
