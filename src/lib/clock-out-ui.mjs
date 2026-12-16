@@ -14,20 +14,51 @@ function track(event) {
 
 let weekly=false, timed=false, current, fileVersion=0;
 const key='softwarejoe.shift.v1';
+const list=el('break-list');
+function renumber(){
+  [...list.children].forEach((row,i)=>{
+    const n=i+2;
+    const [from,back]=row.querySelectorAll('input');
+    from.id='out-'+n;back.id='back-'+n;
+    const labels=row.querySelectorAll('span');
+    labels[0].textContent='Break '+n;labels[1].textContent='Back '+n;
+    row.querySelector('button').setAttribute('aria-label','Remove break '+n);
+  });
+}
+function appendBreak(out='',back=''){
+  const row=el('break-row').content.firstElementChild.cloneNode(true);
+  const [from,to]=row.querySelectorAll('input');
+  from.value=out;to.value=back;
+  row.querySelector('button').onclick=()=>{
+    const next=row.nextElementSibling?.querySelector('input')||el('add-break');
+    row.remove();renumber();update();next.focus();
+  };
+  list.append(row);
+  renumber();
+  return from;
+}
+el('add-break').onclick=()=>{const input=appendBreak();update();input.focus()};
+list.oninput=()=>update();
 const shiftFields=()=>({start:el('start').value,goal:el('daily').value,rest:el('rest').value,
-  ...(timed?{lunchOut:el('lunch-out').value,lunchIn:el('lunch-in').value}:{})});
+  ...(timed?{lunchOut:el('lunch-out').value,lunchIn:el('lunch-in').value,
+    extraBreaks:[...list.children].map(row=>[...row.querySelectorAll('input')].map(field=>field.value))}:{})});
 function breakMode(value) {
   timed=value;
   el('rest').hidden=el('break-presets').hidden=el('unpaid-label').hidden=timed;
-  el('lunch-times').hidden=el('punch-label').hidden=!timed;
+  el('extra-breaks').hidden=el('lunch-times').hidden=el('punch-label').hidden=!timed;
   el('change-break').setAttribute('aria-expanded',String(timed));
-  el('change-break').textContent=timed?'Use minutes':'Use lunch times';
+  el('change-break').textContent=timed?'Use minutes':'Use break times';
 }
 function breakdown(p){
   if(!p.lunch)return displayTime(p.at)+' + '+clock(p.needed)+' work + '+clock(p.rest)+' unpaid.';
-  if(!p.rest)return 'You reach the goal by the start of lunch. No break deducted.';
+  if(!p.rest)return 'You reach the goal before taking a break. No break deducted.';
+  if(p.ranges.length>1){
+    const taken=p.ranges.filter(r=>r.from<p.needed+p.rest);
+    return clock(p.needed)+' work + '+p.rest+' min unpaid ('+taken.map(r=>r.to-r.from).join(' + ')+').'+
+      (taken.length<p.ranges.length?' Later breaks don’t count.':'');
+  }
   const {out,back}=p.lunch;
-  return clock(out)+' worked before lunch. '+clock(p.rest)+' unpaid. '+clock(p.needed-out)+
+  return clock(out)+' worked before the break. '+clock(p.rest)+' unpaid. '+clock(p.needed-out)+
     ' to work after '+displayTime(p.at+back)+(p.at+back>=1440?' (next day)':'')+'.';
 }
 function showComparison() {
@@ -47,8 +78,9 @@ function update(interaction=true) {
   if(weekly){data.goal=el('week').value;data.already=el('already').value;}
   current=plan(data);
   const {field,error,needed,end,rest,target,before}=current;
+  const extraFields=[...list.querySelectorAll('input')].map(input=>input.id);
   const waiting=weekly&&field==='already'&&!data.already;
-  for (const id of ['start','daily','week','already','rest','lunch-out','lunch-in']) {
+  for (const id of ['start','daily','week','already','rest','lunch-out','lunch-in',...extraFields]) {
     el(id).setAttribute('aria-invalid',String(!waiting&&id===field));
   }
   for (const button of breaks) button.setAttribute('aria-pressed',String(data.rest!==''&&+button.dataset.break===Number(data.rest)));
@@ -78,6 +110,7 @@ function update(interaction=true) {
   if(interaction&&end!==undefined) {
     track('clock_out_used');
     if(current.lunch)track('clock_out_lunch');
+    if(current.ranges?.length>1)track('clock_out_multiple');
   }
 }
 function clearFile() {
@@ -146,7 +179,7 @@ el('file').onchange=async()=>{
 };
 
 const message=el('saved');
-const hint='Remember your start, hours and break in this browser, including lunch times if entered.';
+const hint='Remember your start, hours and unpaid breaks in this browser.';
 function saved(data) {
   el('forget').hidden=false;
   message.textContent='Saved here for next time · '+displayTime(data.at)+' · '+clock(data.target)+' work · '+data.rest+' min unpaid.';
@@ -154,7 +187,7 @@ function saved(data) {
 el('save').onclick=()=>{
   try{
     const data=shiftFields();
-    if(current.lunch)data.rest=String(current.lunch.back-current.lunch.out);
+    if(current.lunch)data.rest=String(current.rest);
     localStorage.setItem(key,JSON.stringify(data));
     saved(current);
     track('clock_out_saved');
@@ -167,7 +200,9 @@ el('forget').onclick=()=>{
     message.textContent='Saved shift removed from this browser.';
   }catch{message.textContent='Your browser couldn’t remove this shift.';}
 };
-function loadShift({start,goal,rest,lunchOut,lunchIn}) {
+function loadShift({start,goal,rest,lunchOut,lunchIn,extraBreaks=[]}) {
+  list.replaceChildren();
+  for(const [out,back] of extraBreaks)appendBreak(out,back);
   breakMode(lunchOut!==undefined);
   el('lunch-out').value=lunchOut??'';
   el('lunch-in').value=lunchIn??'';
@@ -182,11 +217,21 @@ el('reset').onclick=()=>{
   mode(false,false);
   el('start').focus();
 };
+el('night').hidden=false;
+el('night').onclick=()=>{
+  loadShift({start:'21:00',goal:'8',rest:'45',lunchOut:'23:45',lunchIn:'00:15',extraBreaks:[['02:30','02:45']]});
+  mode(false,false);
+  el('leave').value='02:35';
+  showComparison();
+  track('clock_out_night');
+  el('start').focus({preventScroll:true});
+  el('planner').scrollIntoView({block:'start'});
+};
 message.textContent=hint;
 try{
   const data=JSON.parse(localStorage.getItem(key));
   if(data&&['start','goal','rest'].every(k=>typeof data[k]==='string')){
-    const value=plan({start:data.start,goal:data.goal,rest:data.rest,lunchOut:data.lunchOut,lunchIn:data.lunchIn});
+    const value=plan({start:data.start,goal:data.goal,rest:data.rest,lunchOut:data.lunchOut,lunchIn:data.lunchIn,extraBreaks:data.extraBreaks});
     if(value.end!==undefined){loadShift(data);saved(value);}
   }
 }catch{ /* The calculator also works with storage disabled. */ }

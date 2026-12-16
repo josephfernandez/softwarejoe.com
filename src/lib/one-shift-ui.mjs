@@ -1,7 +1,7 @@
 import {oneShift} from './one-shift.mjs';
 import {clock,decimal} from './time.mjs';
 
-export function mountShift(box,review){
+export function mountShift(box,review,project){
   const get=s=>box.querySelector(s);
   const list=get('.os-list'), total=get('.os-total'),bar=get('.os-bar');
   const [start,end]=box.querySelectorAll('input');
@@ -21,6 +21,7 @@ export function mountShift(box,review){
     }
     get('.os-math').textContent=r.error||clock(r.gross)+' elapsed − '+r.unpaid+' min unpaid'+(r.overnight?' · Overnight':'');
     if(button)button.disabled=!!r.error;
+    if(project)project(r,start.value);
     return r;
   }
   function label(){

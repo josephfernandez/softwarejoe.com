@@ -20,6 +20,7 @@ const {standalone=false}=Astro.props;
     <strong></strong><span></span>
     <div class="os-bar" aria-hidden="true"></div>
     <div class="os-math">Enter your times to see the total.</div>
+    {!standalone && <div class="os-projection" hidden></div>}
   </div>
   <div class="os-controls">
     {!standalone && <button type="button" class="os-review">Review for weekly card</button>}

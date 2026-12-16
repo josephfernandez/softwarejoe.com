@@ -1,8 +1,9 @@
 import {draftKey, encodeDraft, decodeDraft} from './shift-draft.mjs';
 import {reviewPair} from './shift-pair.mjs';
 import {planPaste,rewriteShift} from './paste-shifts.mjs';
+import {displayTime,finishAfterBreaks} from './clock-out.mjs';
 import {mountShift} from './one-shift-ui.mjs';
-import {clock, decimal, timesheet, compareWeeks} from './time.mjs';
+import {clock, decimal, timesheet, compareWeeks, readTime} from './time.mjs';
 import {exportCard, importCard, invalidFile, maxBytes, nextPeriod, validStart} from './time-card-file.mjs';
 
 const el = id=>document.getElementById(id);
@@ -739,6 +740,16 @@ mountShift(single,row=>{
   first.value=String(Math.max(0,available));
   showReview();
   track('time_card_shift_review');
+},(r,start)=>{
+  const hint=single.querySelector('.os-projection');
+  hint.hidden=true;
+  hint.textContent='';
+  if(r.error||r.minutes>=480)return;
+  const duration=finishAfterBreaks(480,r.ranges);
+  if(duration>=1440)return;
+  const end=readTime(start)+duration;
+  hint.textContent='For 8 hours with these breaks, finish at '+displayTime(end)+(end>=1440?' the next day.':'.');
+  hint.hidden=false;
 });
 single.hidden=false;
 single.addEventListener('toggle',()=>{if(single.open)track('time_card_shift_open')});

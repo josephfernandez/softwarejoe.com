@@ -2,6 +2,38 @@ import assert from 'node:assert/strict';
 import {displayTime, timeValue, compare, plan} from '../src/lib/clock-out.mjs';
 import {clock, shift} from '../src/lib/time.mjs';
 
+const night={start:'21:00',goal:'8',lunchOut:'23:45',lunchIn:'00:15',extraBreaks:[['02:30','02:45']]};
+const full=plan(night);
+assert.equal(displayTime(full.end),'5:45 AM');
+assert.equal(compare(full,'02:35').minutes,300);
+assert.equal(compare(full,'02:35').unpaid,35);
+assert.equal(plan({...night,goal:'40',already:'35'}).end,1590);
+assert.equal(plan({...night,goal:'40',already:'35:01'}).end,1589);
+assert.equal(plan({...night,goal:'40',already:'34:59'}).end,1606);
+for(const extraBreaks of [[['00:14','00:20']],[['11:00','10:00']],[['','00:30']],[['01:00','21:00']],['bad']]){
+  assert(plan({...night,extraBreaks}).error);
+}
+// Independent minute walk. Check every departure including mid-break and
+// compare the first minute the target is reached across midnight.
+let multiple=0;
+for(let at=0;at<1440;at+=13){
+  const intervals=[[34,44],[180,217],[217,230],[525,565],[1015,1050]];
+  const pairs=intervals.map(pair=>pair.map(n=>timeValue(at+n)));
+  const fields={start:timeValue(at),lunchOut:pairs[0][0],lunchIn:pairs[0][1],extraBreaks:pairs.slice(1)};
+  const planned=plan({...fields,goal:'8'});
+  let worked=0;
+  for(let n=1;n<1440;n++){
+    const actual=compare(planned,timeValue(at+n));
+    if(!intervals.some(([a,b])=>a<n&&n<=b)){
+      worked++;
+      assert.equal(plan({...fields,goal:clock(worked)}).end,at+n);
+    }
+    assert.equal(actual.minutes,worked);
+    assert.equal(actual.unpaid,n-worked);
+    multiple++;
+  }
+}
+console.log(multiple,'multi-break departures verified minute by minute.');
 const example={start:'09:00',goal:'40',rest:'30',already:'34:45'};
 const week=plan(example);
 assert.equal(displayTime(week.end),'2:45 PM');

@@ -148,7 +148,7 @@ const description='Paste shifts from notes, Excel or Google Sheets. Check overla
       <h2>How to calculate time worked with a lunch break</h2>
       <p>Clock in at 8:15 AM and out at 4:45 PM. Lunch from noon to 12:45 PM leaves <strong>7 hours and 45 minutes, or 7.75 hours</strong>. Enter 45 break minutes or turn on Lunch times and enter when you left and returned. With punches on, an extra 15 unpaid minutes brings the total to 7.5 hours.</p>
       <h3>How do I subtract several breaks in one shift?</h3>
-      <p>From 9 PM to 5 AM you have eight hours. A break from 11:45 PM to 12:15 AM and another from 2:30 to 2:45 AM take out 45 minutes. That leaves <strong>7 hours 15 minutes, or 7.25 hours</strong>.</p>
+      <p>From 9 PM to 5 AM you have eight hours. A break from 11:45 PM to 12:15 AM and another from 2:30 to 2:45 AM take out 45 minutes. That leaves <strong>7 hours 15 minutes, or 7.25 hours</strong>. For a full eight hours, finish at <strong>5:45 AM</strong>. <a href="/clock-out-calculator/#multiple-breaks">What if you leave during the second break?</a></p>
       <p>Open <a href="#one-shift">one shift</a> and choose <strong>Night example</strong>. Change any punch. The gold gaps show unpaid time. Choose <strong>Review for weekly card</strong> to check the date and combined break minutes before adding the row. The weekly card keeps the total break minutes only.</p>
       <details class="share-shift">
         <summary>Download or embed the work hours calculator</summary>
@@ -206,6 +206,7 @@ const description='Paste shifts from notes, Excel or Google Sheets. Check overla
   import '../lib/time-card.js';
 </script>
 <style>
+  #one-shift :global(.os-projection){margin-top:8px;color:#ffdc7a;font-weight:650}
   #one-shift{margin-top:5px;scroll-margin-top:90px}
   #one-shift summary,.share-shift summary{font-weight:720;color:var(--accent);cursor:pointer;padding:10px 0}
   #one-shift[open],.share-shift[open]{max-width:650px;padding:6px clamp(10px,3vw,24px) 16px;background:#fff;border:1px solid var(--border);border-radius:18px;margin:10px auto}

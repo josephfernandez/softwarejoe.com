@@ -124,6 +124,8 @@ export function searchDirectory(index, input) {
     ['ai receptionist for small business','/ai-assistant-setup/'],
     ['ai for small businesses','/blog/how-to-use-ai-in-your-business/'],
     ['ai adoption','/blog/ai-usage-statistics/'],
+    ['clock out','/clock-out-calculator/'], ['clock out calculator','/clock-out-calculator/'],
+    ['multiple breaks','/time-card-calculator/#one-shift'],
     ['date calculator','/days-from-today/'], ['delivery date','/days-from-today/'],
     ['age calculator','/birthday-calculator/'],
     ['business days calculator','/business-days-calculator/'],

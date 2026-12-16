@@ -4,6 +4,7 @@ import type { searchEntries } from './search-entries';
 // Each description explains what visitors can do at that specific section.
 const groups:Record<string,[string, Record<string,string>]> = {
   'time-and-dates':['Schedules, time charts and dates',{
+    '/clock-out-calculator/#multiple-breaks':'Find your finish time with two overnight breaks.',
     '/time-card-calculator/#one-shift':'Subtract several breaks from one shift.',
     '/time-card-calculator/#check-shifts':'See whether two entries count the same time twice.',
     '/blog/how-many-hours-in-a-month/#month-plan':'Set your workweek and download the remaining schedule.',

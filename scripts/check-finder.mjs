@@ -319,6 +319,7 @@ const cases={
   'chatbot checklist':'/blog/ai-chatbot-for-small-business/#chatbot-test',
   'ai chatbot for small business':'/blog/ai-chatbot-for-small-business/',
   'chatbot pricing':'/blog/ai-chatbot-for-small-business/',
+  'clock out with multiple breaks':'/clock-out-calculator/#multiple-breaks',
   'clock out after lunch':'/clock-out-calculator/',
   'when can I leave work':'/clock-out-calculator/',
   'clock out':'/clock-out-calculator/',

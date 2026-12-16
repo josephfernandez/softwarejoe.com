@@ -8,7 +8,7 @@ import {displayTime, plan, timeValue} from '../lib/clock-out.mjs';
 import '../styles/hours.css';
 
 const title='Clock Out Calculator With Lunch & Weekly Hours | Software Joe';
-const description='Enter a clock-in time and lunch punches or break minutes. Find when to leave for an 8-hour shift or a 40-hour week and check an earlier departure.';
+const description='Find when to clock out for an 8-hour shift or a 40-hour week. Enter multiple unpaid breaks and check how much time you worked if you leave early.';
 const rows=[6,7,8,9,10,14,22].map(h=>[displayTime(h*60), ...[0,30,60].map(rest=>{
   const {end}=plan({start:timeValue(h*60),goal:'8',rest:String(rest)});
   return displayTime(end)+(end>=1440?'*':'');
@@ -47,12 +47,23 @@ const rows=[6,7,8,9,10,14,22].map(h=>[displayTime(h*60), ...[0,30,60].map(rest=>
         <p id="format">Use 7:30 or 7.5 for seven and a half hours.</p>
         <div class="break-mode">
           <label for="rest" id="unpaid-label">Break (min)</label>
-          <span id="punch-label" hidden>Unpaid lunch</span>
-          <button type="button" id="change-break" aria-expanded="false" aria-controls="lunch-times">Use lunch times</button>
+          <span id="punch-label" hidden>Unpaid breaks</span>
+          <button type="button" id="change-break" aria-expanded="false" aria-controls="lunch-times extra-breaks">Use break times</button>
         </div>
         <div class="pair" id="lunch-times" hidden>
-          <label>Lunch out<input id="lunch-out" type="time" /></label>
+          <label>First break<input id="lunch-out" type="time" /></label>
           <label>Back in<input id="lunch-in" type="time" /></label>
+        </div>
+        <div id="extra-breaks" hidden>
+          <div id="break-list"></div>
+          <template id="break-row">
+            <div class="pair extra-row">
+              <label><span></span><input type="time" /></label>
+              <label><span></span><input type="time" /></label>
+              <button type="button">×</button>
+            </div>
+          </template>
+          <button type="button" id="add-break">+ Add break</button>
         </div>
         <input id="rest" type="text" inputmode="numeric" value="30" />
         <div id="break-presets" class="presets" role="group" aria-label="Set break minutes">
@@ -86,7 +97,7 @@ const rows=[6,7,8,9,10,14,22].map(h=>[displayTime(h*60), ...[0,30,60].map(rest=>
     <noscript>Enable JavaScript to customize your shift or use the eight-hour chart below.</noscript>
     <section class="notes" id="instructions">
       <h2>When does an 8-hour shift end?</h2>
-      <p>Clock in at <strong>8 AM</strong> and work eight hours. You finish at <strong>4 PM</strong> with no unpaid break, <strong>4:30 PM</strong> with a 30-minute unpaid lunch or <strong>5 PM</strong> with an hour off the clock. Add multiple unpaid breaks together.</p>
+      <p>Clock in at <strong>8 AM</strong> and work eight hours. You finish at <strong>4 PM</strong> with no unpaid break, <strong>4:30 PM</strong> with a 30-minute unpaid lunch or <strong>5 PM</strong> with an hour off the clock. For several breaks, choose <strong>Use break times</strong> and enter each pair in order.</p>
       <table>
         <caption>Clock-out time by unpaid break length</caption>
         <thead><tr><th scope="col">Start</th><th scope="col">None</th><th scope="col">30 min</th><th scope="col">60 min</th></tr></thead>
@@ -95,8 +106,11 @@ const rows=[6,7,8,9,10,14,22].map(h=>[displayTime(h*60), ...[0,30,60].map(rest=>
       <p>* The shift ends the next day. Times follow the clock. If the clocks change, <a href="/time-duration-calculator/">check elapsed time with dates and zones</a>. Each shift must be shorter than 24 hours. A departure earlier than clock-in counts as the next day.</p>
       <h2>What time do I clock out after lunch?</h2>
       <p>Start at 8 AM, take lunch at 12:10 PM and return at 12:52 PM. You’ve worked 4 hours 10 minutes. Add the remaining 3 hours 50 minutes to your return time and you’ll finish eight hours at <strong>4:42 PM</strong>. Leaving at 4:30 PM gives you 7 hours 48 minutes, or 7.8 hours.</p>
-      <p>Choose <strong>Use lunch times</strong> for one unpaid break. On a night shift starting at 10 PM, lunch from 11:50 PM to 12:20 AM puts your eight-hour finish at <strong>6:30 AM</strong> the next day. Times earlier than clock-in count as the next day.</p>
-      <p>Comparing an earlier departure? The calculator deducts only the lunch minutes before you leave. If you enter a single break total instead, it deducts that whole amount. For completed shifts, <a href="/time-card-calculator/#lunch">add up your week with lunch punches</a>.</p>
+      <p>Choose <strong>Use break times</strong> for exact punches. On a night shift starting at 10 PM, lunch from 11:50 PM to 12:20 AM puts your eight-hour finish at <strong>6:30 AM</strong> the next day. Times earlier than clock-in count as the next day.</p>
+      <h2 id="multiple-breaks">When do I clock out with two breaks?</h2>
+      <p>Clock in at 9 PM and take two unpaid breaks, 11:45 PM to 12:15 AM and 2:30 to 2:45 AM. Eight hours of work ends at <strong>5:45 AM</strong>. Leave at 2:35 AM and only five minutes of the second break count. You’ve worked exactly <strong>5 hours</strong>.</p>
+      <button id="night" type="button" hidden>Try this night shift</button>
+      <p>With break times, only the part before you leave counts. Enter a single break total and the calculator deducts it all. For completed shifts, <a href="/time-card-calculator/#one-shift">check the night shift on a time card</a> or <a href="/time-card-calculator/#lunch">add up your week with lunch punches</a>.</p>
       <h2>How do I finish a 40-hour week?</h2>
       <p>Subtract completed hours from your goal. If you have 34 hours and 45 minutes, you need <strong>5 hours and 15 minutes</strong>. Start at 9 AM and take a 30-minute unpaid lunch to finish at <strong>2:45 PM</strong>. Leave at 2:30 PM instead and your week totals 39 hours and 45 minutes.</p>
       <p>Use a single week’s hours. If a shift crosses your weekly cutoff, split the time at that cutoff before planning the next week.</p>
@@ -120,6 +134,14 @@ const rows=[6,7,8,9,10,14,22].map(h=>[displayTime(h*60), ...[0,30,60].map(rest=>
   .break-mode{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;font-size:.94rem;font-weight:680;margin:-8px 0 -12px}
   .hours #change-break{background:transparent;border:0;border-radius:6px;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:4px;font-size:.94rem}
   #rest{margin-top:0}
+  .extra-row{grid-template-columns:repeat(2,minmax(0,1fr)) 44px;align-items:end;margin-bottom:8px}
+  .extra-row button{font-size:1.4rem;padding:0}
+  .extra-row input{padding-inline:4px}
+  #planner,#multiple-breaks{scroll-margin-top:88px}
+  #add-break{border:none;text-decoration:underline;text-underline-offset:4px;padding:4px}
+  #night{margin-bottom:8px}
+  @media(max-width:400px){.extra-row{gap:4px;grid-template-columns:repeat(2,minmax(0,1fr)) 38px}.extra-row label{font-size:.85rem}}
+  @media print{#night,#add-break,.extra-row button{display:none}}
   #format,.presets{margin-top:-6px}
   .presets{display:flex;gap:6px}
   .presets button{flex:1;padding:8px 2px;font-size:.94rem;min-height:42px}
