@@ -168,7 +168,7 @@ export async function searchEntries() {
       entries.push([path+'#work-by-month','Tool','Business days by month','working days hours monthly task minutes schedule federal holidays 2026 2027 2028']);
     }
     if (id==='how-much-does-custom-software-cost') {
-      entries.push([path+'#per-user', 'Tool', 'Per-user software subscription cost calculator', 'per user software pricing licenses seats monthly cost annual subscription vs custom build']);
+      entries.push([path+'#per-user', 'Tool', 'Per-user software subscription cost calculator', 'per user software pricing licenses seats monthly cost annual subscription vs custom build base fee included users extra seats']);
       entries.push([path+'#integration-cost', 'Guide', 'Custom integration cost', 'one way import vs two way sync how much estimates sample price bids job board']);
       entries.push([path+'#compare-quotes', 'Tool', 'Software total cost of ownership calculator', 'tco calculator compare bids quotes staff hours fees break even one way two way sync']);
       entries.push([path+'#software-estimate', 'Tool', 'Custom software development cost calculator', 'software development budget in Excel project cost estimation startup template calculator tracking invoices spreadsheet xlsx']);

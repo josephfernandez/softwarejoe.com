@@ -129,6 +129,7 @@ const cases={
   'what is custom software':'/custom-software-development/#what-is-custom-software',
   'software subscription cost calculator':'/blog/how-much-does-custom-software-cost/#per-user',
   'monthly software cost':'/blog/how-much-does-custom-software-cost/#per-user',
+  'base fee included users':'/blog/how-much-does-custom-software-cost/#per-user',
   'per user software pricing':'/blog/how-much-does-custom-software-cost/#per-user',
   'software development budget excel':'/blog/how-much-does-custom-software-cost/#software-estimate',
   'ai adoption slide':'/blog/ai-usage-statistics/#usage-history',

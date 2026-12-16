@@ -9,6 +9,11 @@
   const seats = document.querySelector<HTMLDetailsElement>('#per-user')!;
   const users = seats.querySelector<HTMLInputElement>('#seat-count')!;
   const price = seats.querySelector<HTMLInputElement>('#seat-price')!;
+  const bundle = seats.querySelector<HTMLInputElement>('#seat-bundle')!;
+  const base = seats.querySelector<HTMLInputElement>('#seat-base')!;
+  const included = seats.querySelector<HTMLInputElement>('#seat-included')!;
+  const options = seats.querySelector<HTMLElement>('#seat-options')!;
+  const label = seats.querySelector('#seat-label')!;
   const bill = seats.querySelector('#seat-bill')!;
   const gap = seats.querySelector('#seat-gap')!;
   const threshold = seats.querySelector('#seat-threshold')!;
@@ -17,16 +22,30 @@
   let tracked = false;
   function compareSeats(edited = false) {
     gap.textContent = threshold.textContent = '';
-    for (const f of [users,price]) f.setAttribute('aria-invalid',String(!f.validity.valid));
-    if (!users.validity.valid || !price.validity.valid) {
-      bill.textContent = !users.validity.valid ? 'Enter 1 to 100,000 whole users.' : 'Enter $0 to $100,000 with up to two decimal places.';
+    options.hidden = base.disabled = included.disabled = !bundle.checked;
+    label.textContent = bundle.checked ? 'Monthly price per extra user ($)' : 'Monthly price per user ($)';
+    const inputs = [users,price,base,included];
+    for (const f of inputs) f.setAttribute('aria-invalid',String(!f.disabled && !f.validity.valid));
+    const invalid = inputs.find(f => !f.disabled && !f.validity.valid);
+    if (invalid) {
+      bill.textContent = invalid === users ? 'Enter 1 to 100,000 whole users.'
+        : invalid === included ? 'Enter 0 to 100,000 whole users included in the plan.'
+        : 'Enter $0 to $100,000 with up to two decimal places.';
       return;
     }
     const {setupCents, monthlyCents} = form.dataset;
-    const totals = seatCost(users.valueAsNumber, Math.round(price.valueAsNumber * 100),
+    const baseCents = bundle.checked ? Math.round(base.valueAsNumber * 100) : 0;
+    const covered = bundle.checked ? included.valueAsNumber : 0;
+    const unit = Math.round(price.valueAsNumber * 100);
+    const extra = Math.max(0, users.valueAsNumber - covered);
+    const totals = seatCost(users.valueAsNumber, unit,
       setupCents === undefined ? undefined : Number(setupCents),
-      monthlyCents === undefined ? undefined : Number(monthlyCents));
-    bill.textContent = 'The subscription costs ' + dollars(totals.monthly) + ' a month or ' + dollars(totals.annual) + ' a year.';
+      monthlyCents === undefined ? undefined : Number(monthlyCents), baseCents, covered);
+    const breakdown = !bundle.checked ? 'The subscription costs '
+      : !extra ? 'All users are included. You pay '
+      : !unit ? 'Extra users are free. You pay '
+      : dollars(baseCents) + ' + ' + extra.toLocaleString('en-US') + ' × ' + dollars(unit) + ' = ';
+    bill.textContent = breakdown + dollars(totals.monthly) + ' a month or ' + dollars(totals.annual) + ' a year.';
     if (edited && !tracked) {
       tracked = true;
       window.gtag?.('event','software_subscription_used');
@@ -41,14 +60,17 @@
       : 'Over three years the subscription costs ' + dollars(subscription) + ' and the build costs ' + dollars(build) + '. '
         + (diff > 0 ? 'The subscription' : 'The build') + ' costs ' + dollars(Math.abs(diff)) + ' less.';
     threshold.textContent = first === null
-      ? (build ? 'A free subscription costs less at any team size.' : 'Both are free at any team size.')
+      ? (build === subscription ? (build ? 'The costs tie at any team size.' : 'Both are free at any team size.')
+        : (baseCents ? 'This flat fee costs less at any team size.' : 'A free subscription costs less at any team size.'))
       : first === 1 ? 'The build costs less even for one user over three years.'
+      : tie === covered && covered > 1 ? 'The costs tie through ' + people(covered) + '. From ' + people(first) + ', the build costs less over three years.'
       : (tie ? 'At ' + people(tie) + ' the costs tie. ' : '') + 'From ' + people(first) + ', the build costs less over three years.';
   }
   const openComparison = () => { if (location.hash === '#per-user') seats.open = true; };
   openComparison();
   window.addEventListener('hashchange', openComparison);
   seats.querySelector<HTMLElement>('.budget-fields')!.hidden = false;
+  seats.querySelector<HTMLElement>('#seat-plan')!.hidden = false;
   seats.addEventListener('input', () => compareSeats(true));
   form.addEventListener('budgetchange', () => compareSeats());
   window.addEventListener('pageshow', () => compareSeats());

@@ -20,6 +20,32 @@ for (let n=1;n<=5000;n++){
   assert(first*36*p>build && (first-1)*36*p<=build);
   assert.equal(tie,(first-1)*36*p===build?first-1:null);
 }
+assert.deepEqual(seatCost(10,2500,900000,12500,5000,5),{
+  monthly:17500, annual:210000, subscription:630000, build:1350000, first:19, tie:18
+});
+for(const [base,included] of [[-1,1],[1,-1],[0,0.1],[2.5,1],[0,100001],[10000001,1]]) {
+  assert.throws(()=>seatCost(1,0,0,0,base,included),RangeError);
+}
+assert.equal(seatCost(100000,10000000,0,0,10000000,0).subscription,36000360000000);
+// Independently price one person at a time, including zero rates and ties for a range of team sizes.
+for (const base of [0,1,499,500,501]) for (const included of [0,1,2,5,10,30]) {
+  for (const unit of [0,1,100,499,500,501]) for (const delta of [-1,0,1,36,180,3600]) {
+    const build = Math.max(0,36*base+delta);
+    const bills = [];
+    let monthly = base;
+    for (let users=1;users<=135;users++) {
+      if (users>included) monthly+=unit;
+      bills.push(monthly*36);
+      const result=seatCost(users,unit,build,0,base,included);
+      assert.equal(result.monthly,monthly);
+      assert.equal(result.annual,monthly*12);
+      assert.equal(result.subscription,monthly*36);
+    }
+    const {first,tie}=seatCost(1,unit,build,0,base,included);
+    assert.equal(first,bills.findIndex(b=>b>build)+1||null);
+    assert.equal(tie,unit ? bills.lastIndexOf(build)+1||null : null);
+  }
+}
 const guide=readFileSync('dist/blog/how-much-does-custom-software-cost/index.html','utf8');
 assert(guide.includes('id="per-user"')&&guide.includes('At 15 users the costs tie.')&&guide.includes('id="three-sample-software-budgets"'));
 assert(guide.includes('id="budget-excel"')&&guide.includes('href="/software-budget.xlsx"'));

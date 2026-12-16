@@ -13,14 +13,20 @@ At $125 an hour, my sample builds cost **$9,000** for an order tracker, **$25,00
 <details id="per-user" class="guide-tool">
   <summary>Compare per-user pricing</summary>
   <div class="budget-fields" hidden>
-    <label>Paid users<input id="seat-count" type="number" value="10" required min="1" max="100000" step="1" inputmode="numeric"></label>
-    <label>Monthly price per user ($)<input id="seat-price" type="number" value="25" required min="0" max="100000" step="0.01" inputmode="decimal"></label>
+    <label>Team size<input id="seat-count" type="number" value="10" required min="1" max="100000" step="1" inputmode="numeric"></label>
+    <label><span id="seat-label">Monthly price per user ($)</span><input id="seat-price" type="number" value="25" required min="0" max="100000" step="0.01" inputmode="decimal"></label>
+  </div>
+  <label id="seat-plan" hidden><input type="checkbox" id="seat-bundle" aria-controls="seat-options">Plan has a base fee or included users</label>
+  <div id="seat-options" class="budget-fields" hidden>
+    <label>Monthly base fee ($)<input id="seat-base" type="number" value="50" required min="0" max="100000" step="0.01" inputmode="decimal"></label>
+    <label>Included users<input id="seat-included" type="number" value="5" required min="0" max="100000" step="1" inputmode="numeric"></label>
   </div>
   <div role="status" aria-atomic="true">
     <p id="seat-bill">At $25 per user, 10 users cost $250 a month or $3,000 a year.</p>
     <p id="seat-gap">Over three years the subscription costs $9,000 and the build costs $13,500. The subscription costs $4,500 less.</p>
     <p id="seat-threshold">At 15 users the costs tie. From 16 users, the build costs less over three years.</p>
   </div>
+  <noscript><p>A $50 monthly plan that includes five users and charges $25 for each extra user costs $175 a month for ten people.</p></noscript>
   <p>I’m assuming both do the same job. Prices and team size stay flat, the subscription has no setup fee and the build supports extra users for free. Staff time is excluded. <a href="#software-estimate">Edit the build estimate</a> or <a href="#compare-quotes">include setup and staff time</a>.</p>
 </details>
 
