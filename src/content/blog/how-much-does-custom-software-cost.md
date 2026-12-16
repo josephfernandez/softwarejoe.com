@@ -120,7 +120,7 @@ Already paid a deposit? Use my [project budget template for Excel](/project-budg
       <p>Changing the hours or fees above updates all three totals. The button changes only the hourly rate.</p>
     </div>
   </div>
-  <p>Consider a bid for 100 hours at $105.06 and another for 65 hours at $152.63. The first comes to $10,506 and the second to $9,920.95. The higher hourly rate gives you a <strong>$585.05 lower build cost</strong> if the hours hold. Ask both teams to show where those 35 hours went. Does one already have an import tool? Did one leave testing to you?</p>
+  <p>Consider a bid for 100 hours at $105.06 and another for 65 hours at $152.63. The first comes to $10,506 and the second to $9,920.95. The higher hourly rate gives you a <strong>$585.05 lower build cost</strong> if the hours hold. Ask both teams where those 35 hours went. Who handles testing? For a fixed bid, <a href="/hourly-rate-calculator/#quote">try adding three hours of revisions</a> to see what the developer earns per hour.</p>
   <details>
     <summary>How I counted repeated rates and checked the result</summary>
     <p>I downloaded all 222 exact-title rows from <a href="https://open.gsa.gov/api/dx-calc-api/">GSA CALC+</a>. The snapshot includes different experience requirements, service categories and worksites. I used the current-year price, kept all rows and calculated inclusive quartiles by interpolating between sorted prices. I rounded each quartile to cents before calculating project costs.</p>
@@ -259,7 +259,7 @@ In this example, A costs $1,500 less to launch. B saves $225 each month, so it p
 
 Ask each developer to walk you through the work left after a typical order. For a week, track the time spent checking orders and fixing exceptions. Use a [weekly timesheet](/timesheet-template/) on paper or [total the review time online](/time-card-calculator/) if you work in one block a day.
 
-Suppose the new tool still needs three hours of review every Wednesday. With 52 reviews a year, that averages **13 hours a month**. At $30 an hour, budget $390 a month. Enter 13 hours and $30 in the comparison above to count that cost once.
+Suppose Wednesday’s review takes 95 minutes for orders, 55 for corrections and 30 for follow-up. [Add the three blocks in the time calculator](/time-calculator/#review-time) to get **3 hours**. With 52 reviews a year, that averages **13 hours a month**. At $30 an hour, budget $390 a month. Enter 13 hours and $30 in the comparison above to count that cost once.
 
 For staffing, [try the Wednesday schedule in the monthly hours calculator](/blog/how-many-hours-in-a-month/?plan=review#month-plan). February 2027 has four Wednesdays and March has five. That’s **$360 in February and $450 in March** at the same hourly rate. If you skip a review, select that date to remove it.
 

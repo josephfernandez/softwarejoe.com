@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCall from '../components/ProjectCall.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import ToolTrail from '../components/ToolTrail.astro';
@@ -17,6 +18,7 @@ const hour=(h:number)=>(h%12||12)+' '+(h%24<12?'AM':'PM');
       <h1>PST to EST converter</h1>
       <p>Add <strong>3 hours</strong> for PST to EST. Going west? Subtract 3. <a href="#chart">Hourly chart</a></p>
     </header>
+    <ProjectCall />
     <ToolLoading href="#chart">See the hourly chart</ToolLoading>
     <section class="desk" id="event" aria-label="Pacific and Eastern event times" inert>
       <div class="fields">

@@ -1,3 +1,4 @@
+import {projectCall} from './project-call.mjs';
 import {coastEvent,calendar,dateOf,dateText,stamp} from './coast-event.mjs';
 import {clock,inZone} from './zone-converter.mjs';
 
@@ -9,8 +10,9 @@ function track(action){
   sent.add(action);
   window.gtag?.('event','coast_'+action);
 }
-let result;
+let result,clearCall;
 function paint(reset=true){
+  clearCall?.();
   const pick=reset?'':choice.value;
   const input={date:date.value,time:time.value,minutes:length.value,east:zone.value==='east',fixed:fixed.checked,choice:pick};
   result=coastEvent(input);
@@ -95,5 +97,13 @@ el('save').onclick=()=>{
   track('calendar');
 };
 current();
+clearCall=projectCall((d,t)=>{
+  date.value=d;
+  time.value=t;
+  zone.value='west';
+  fixed.checked=false;
+  length.value='60';
+  paint();
+},track);
 el('event').removeAttribute('inert');
 document.querySelector('.coast .tool-loading')?.remove();

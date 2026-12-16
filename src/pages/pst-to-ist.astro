@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCall from '../components/ProjectCall.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import ToolTrail from '../components/ToolTrail.astro';
@@ -23,6 +24,7 @@ const table=(reverse:boolean)=>samples.map(start=>['2027-01-15','2027-07-16'].ma
       <h1>PST to IST converter</h1>
       <p>India is <strong>13½ hours ahead of PST</strong> and 12½ hours ahead of PDT. <a href="#chart">See both charts</a></p>
     </header>
+    <ProjectCall india />
     <ToolLoading href="#chart">See Pacific and India times</ToolLoading>
     <section class="desk" id="shift" aria-label="Pacific and India converter" inert>
       <div class="modes" role="group" aria-label="Convert">

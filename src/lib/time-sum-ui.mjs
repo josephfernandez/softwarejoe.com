@@ -116,12 +116,16 @@ function render(){
   try{
     calculation=fields.hidden?calculate(times.value,units.value==='clips'):readFields().calculation;
   }catch(error){
+    get('review-time').hidden=true;
     get('mistake').textContent=error.message;
     if(fields.hidden)times.setAttribute('aria-invalid','true');
     else if(error.field!==undefined)entries.children[error.index].querySelectorAll('input')[error.field].setAttribute('aria-invalid','true');
     return;
   }
   const {rows,total}=calculation;
+  if(!get('review-time').hidden&&rows.map(row=>row.change).join(',')!=='5700,3300,1800'){
+    get('review-time').hidden=true;
+  }
   if(!rows.length){
     get('total').classList.remove('long');
     get('total').textContent='0:00:00';
@@ -215,7 +219,21 @@ let wasOpen;
 window.addEventListener('beforeprint',()=>{wasOpen=steps.open;steps.open=true});
 window.addEventListener('afterprint',()=>{steps.open=wasOpen});
 get('print').onclick=()=>{track('print');window.print()};
+function loadReview(){
+  const sample=location.hash==='#review-time';
+  get('review-time').hidden=!sample;
+  if(!sample)return;
+  switchMode(false);
+  resetRows(calculate('95m + 55m + 30m',false).rows);
+  rowsChanged=true;
+  start.value=times.value='';
+  units.value='hours';
+  render();
+  track('review');
+}
 resetRows();
+loadReview();
+window.addEventListener('hashchange',loadReview);
 window.addEventListener('pageshow',render);
 render();
 get('time-sum').inert=false;

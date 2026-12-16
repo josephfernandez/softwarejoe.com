@@ -1,0 +1,20 @@
+---
+const {india=false}=Astro.props;
+---
+<div id="project-call" hidden>
+  <strong>Sample call · Fri, Jan 15, 2027</strong>
+  <div class="choices" role="group" aria-label="Choose a one-hour call in California">
+    <button type="button" id="handoff" aria-pressed="false">10 AM PT</button>
+    <button type="button" id="earlier-call" aria-pressed="false">7 AM PT</button>
+    <a id="other-city" href={india?'/pst-to-est/#handoff':'/pst-to-ist/#handoff'}>See {india?'New York':'India'} →</a>
+  </div>
+</div>
+<style>
+  #project-call{margin-bottom:14px}
+  #project-call strong{font-size:.98rem;letter-spacing:-.02em}
+  .choices{display:flex;gap:0 6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+  .choices button{font-size:.94rem;padding:7px 13px;scroll-margin-top:134px}
+  .choices [aria-pressed=true]{background:var(--accent);color:white}
+  .choices a{display:inline-flex;align-items:center;min-height:44px;font-size:.94rem;padding-inline:5px}
+  @media print{#project-call{display:none}}
+</style>

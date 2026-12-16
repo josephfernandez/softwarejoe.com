@@ -1,3 +1,4 @@
+import {projectCall} from './project-call.mjs';
 import {clock,inZone} from './zone-converter.mjs';
 import {WEST,FIXED,INDIA,dateOf,date,time,plan,span,listText,csv,calendar} from './pacific-shift.mjs';
 
@@ -12,8 +13,9 @@ const track=key=>{
   sent.add(key);
   window.gtag?.('event','pacific_shift_'+key);
 };
-let mode='time',result;
+let mode='time',result,clearCall;
 function paint(reset=true){
+  clearCall?.();
   const reverse=value('from')==='india',fixed=value('rule')==='fixed';
   const shift=mode!=='time',week=mode==='week';
   for(const [id,v] of Object.entries(modes))el(id).setAttribute('aria-pressed',String(mode===v));
@@ -144,5 +146,11 @@ for(const key of ['calendar','csv'])el(key).onclick=()=>{
   track(key);
 };
 now();
+clearCall=projectCall((d,start,end)=>{
+  mode='shift';
+  set('day',d);set('start',start);set('end',end);
+  set('from','west');set('end-day','same');set('rule','city');
+  paint();
+},track);
 el('shift').removeAttribute('inert');
 document.querySelector('.pacific .tool-loading')?.remove();
