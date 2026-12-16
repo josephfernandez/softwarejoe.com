@@ -3,6 +3,19 @@ import {strFromU8,unzipSync} from 'fflate';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
+// Keep the two versions of the approved amount separate from the draft and the balance.
+const log=unzipSync(readFileSync('dist/change-order-log.xlsx'));
+for (const [i,totals] of [[1,[]],[2,[3500,90,3590,3000]],[3,[900,120,1020,900]]]){
+  const sheet=strFromU8(log['xl/worksheets/sheet'+i+'.xml']);
+  assert(sheet.includes('Approved,Pending,Declined')&&sheet.includes('Duplicate'));
+  assert.equal((sheet.match(/<f>/g)||[]).length,20);
+  for(const [j,n] of totals.entries()){
+    const ref='ACFH'[j]+'7';
+    const cell=sheet.split('<c r="'+ref+'"')[1].split('</c>')[0];
+    assert(cell.includes('<v>'+n+'</v>'),ref+' on change log sheet '+i);
+  }
+}
+
 const template=readFileSync('dist/startup-break-even.xlsx');
 const defaults=[40,8,7500,150,100,6,40];
 for(const [i,n] of [[0,1000001],[1,53],[2,-1],[3,NaN],[4,1e6],[5,1441],[6,1.1],[0,'40']]){

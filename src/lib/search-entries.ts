@@ -158,6 +158,9 @@ export async function searchEntries() {
     const path = '/blog/' + id + '/';
     const title = id==='custom-software-for-startups' ? 'Custom software development for startups and MVP planning' : data.title;
     const entries = [[path, 'Guide', title, [data.description, extras[id]].join(' ')]];
+    if (id==='change-order-template') {
+      entries.push([path+'#workbench', 'Tool', 'Change order log in Excel', 'change order template contractor construction pending approved changes log xlsx spreadsheet calculator materials labor credit deposit']);
+    }
     if (id==='what-is-an-api') {
       entries.push([path+'#sync-example', 'Tool', 'API integration · One-way vs two-way sync', 'what is api integration example two way sync one way synchronization data import job board conflicting edits']);
     }

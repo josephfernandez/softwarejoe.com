@@ -63,7 +63,7 @@ const groups = [...new Set(sheets.map(s=>s.group))];
       <h2>Small business Excel templates</h2>
       <a class="cta-button" data-hint="excel templates spreadsheet small business worksheet workbook" href="/small-business-templates.xlsx" download data-cta="tools_workbook">Download all eight worksheets ↓</a>
       <p>Use the yellow cells in Excel for your entries. The change order and manufacturing sheets calculate totals for you. The individual CSV files are plain worksheets you can open in a spreadsheet app.</p>
-      <p><a href="/blog/change-order-template/#workbench" data-cta="tools_preview">Try a sample change order online →</a></p>
+      <p><a href="/blog/change-order-template/#workbench" data-cta="tools_preview">Calculate a change order or get the Excel log →</a></p>
       {groups.map((g,i)=><section class="group" id={'group-'+i}>
         <h3>{g}</h3>
         {sheets.filter(s=>s.group===g).map(s=><div class="item">
