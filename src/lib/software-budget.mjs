@@ -1,5 +1,12 @@
 import {strFromU8,strToU8,unzipSync,zipSync} from 'fflate';
 
+/** @type {Array<[string,string,string,number[]]>} */
+export const budgetExamples=[
+    ['internal','Order tracker','Enter orders',[48,12,12,125,0,125]],
+    ['mvp','Dispatch app','Update the calendar',[140,32,28,125,0,200]],
+    ['portal','Customer portal','Upload estimates',[260,60,80,125,0,400]]
+  ];
+
 // Keep the initial view correct even in viewers that don't recalculate on open.
 export function budgetValues(inputs){
   const limits=[100000,100000,100000,100000,10000000,1000000];

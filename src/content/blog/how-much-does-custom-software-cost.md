@@ -68,7 +68,7 @@ Connecting two apps? [Compare a $1,500 import with a $4,000 two-way sync](#integ
 </section>
 <script src="/software-estimate.js" defer></script>
 
-[See what each sample includes](#three-sample-software-budgets). For the order tracker, I’d [try a shift in Excel](/blog/custom-software-for-startups/#order-tracker) first. Typing five orders a week might be easy. Typing five an hour could make the $1,500 import worthwhile.
+[Compare all three budgets in one chart](#three-sample-software-budgets) or <a href="/custom-software-cost-breakdown.pdf" data-cta="budget_chart_print">open the one-page PDF</a>. For the order tracker, I’d [try a shift in Excel](/blog/custom-software-for-startups/#order-tracker) first. Typing five orders a week might be easy. Typing five an hour could make the $1,500 import worthwhile.
 
 Include planning and design in core hours. Use the hourly rate on your quote or [try rates from 222 federal listings](#developer-rates). The Word brief includes a sample workflow and acceptance test. Edit both before sharing it.
 
@@ -133,6 +133,8 @@ Already paid a deposit? Use my [project budget template for Excel](/project-budg
 <span id="typical-custom-software-cost-ranges"></span>
 
 ## Three sample software budgets
+
+<div id="guide-reference"></div>
 
 For an iPhone or Android launch, [compare mobile app costs with a website](/blog/how-much-does-it-cost-to-make-an-app/). The example separates shared development from each store’s release work and fees.
 

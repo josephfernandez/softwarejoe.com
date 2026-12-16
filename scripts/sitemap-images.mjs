@@ -5,6 +5,7 @@ import { cards } from '../src/lib/spot-cards.mjs';
 // Only visitor-facing reference material. Keep design assets and social cards out.
 export const sitemapImages = new Map([
   ['/spot-the-difference/', cards.map(card=>card.src)],
+  ['/blog/how-much-does-custom-software-cost/', ['/custom-software-cost-breakdown.png']],
   ['/blog/workflow-automation/', ['/quote-approval-workflow.png']],
   ['/blog/how-to-use-ai-in-your-business/', ['/small-business-ai-tasks.png']],
   ['/blog/ai-usage-statistics/', ['/ai-use-by-company-size.png','/ai-use-by-industry.png']],

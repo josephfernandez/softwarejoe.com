@@ -1,0 +1,45 @@
+---
+import ReferenceChart from './ReferenceChart.astro';
+import {budgetExamples,budgetValues} from '../lib/software-budget.mjs';
+
+const examples = budgetExamples.map(([id,name,,inputs]) => {
+  const {B18:total,B14:sync} = budgetValues(inputs);
+  return {id,name,total,manual:total-sync};
+});
+const price=(amount:number)=>'$'+amount.toLocaleString('en-US');
+---
+<ReferenceChart slug="custom-software-cost-breakdown" event="budget_chart"
+  alt="Sample first-year costs with integration and with manual entry. Order tracker $10,500 or $9,000. Dispatch app $27,400 or $23,400. Customer portal $54,800 or $47,300. Staff time is extra.">
+  <details id="budget-choices">
+    <summary>Compare and edit the six budgets</summary>
+    <p>Choose a first-year total to open a fresh calculator in a new tab. Both options include the same monthly fees. Add staff time separately.</p>
+    <table aria-label="First-year cost in US dollars">
+      <thead><tr><th scope="col">Project</th><th scope="col">Connected</th><th scope="col">Manual</th></tr></thead>
+      <tbody>
+        {examples.map(({id,name,total,manual})=>(
+          <tr>
+            <th scope="row">{name}</th>
+            {[total,manual].map((value,index)=>(
+              <td><a tabindex="0" target="_blank" rel="noopener" data-cta="budget_chart_select"
+                aria-label={name+', '+(index?'manual':'connected')+', '+price(value)+', opens a new tab'}
+                href={'?project='+id+(index?'-manual':'')+'#software-estimate'}>{price(value)}</a></td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <noscript>Enable JavaScript to edit an example.</noscript>
+  </details>
+  <p><strong>Would you spend $1,500 to stop typing orders?</strong></p>
+  <p>Say each order takes three minutes to enter. At $30 an hour, that’s $1.50 per order. If the import saves all three minutes, it pays for itself at <strong>1,000 orders</strong>.</p>
+  <p>At 100 orders a month, that takes ten months. If you still spend a minute checking each order, it takes 15 months.</p>
+</ReferenceChart>
+<style>
+  #budget-choices summary{font-weight:700;color:var(--accent);cursor:pointer;padding:10px 0;line-height:1.35}
+  #budget-choices p{font-size:1rem;line-height:1.5;margin:.3em 0}
+  #budget-choices table{font-variant-numeric:tabular-nums;font-size:clamp(.85rem,3.8vw,.96rem);width:100%;line-height:1.25}
+  #budget-choices th{padding:7px 4px}
+  #budget-choices td{padding:0 4px}
+  #budget-choices :is(th,td):not(:first-child){text-align:right}
+  #budget-choices a{display:inline-grid;align-items:center;min-height:44px;font-weight:700}
+</style>

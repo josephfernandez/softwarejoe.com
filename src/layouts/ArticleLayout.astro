@@ -28,7 +28,13 @@ const { title, description, slug, publishDate, updatedDate, relatedHub, relatedH
 const url = `https://softwarejoe.com/blog/${slug}/`;
 const study = studies.find(item=>item.slug===slug);
 
-const body = await Astro.slots.render('default');
+let body = await Astro.slots.render('default');
+const marker = '<div id="guide-reference"></div>';
+if (body.includes(marker)) {
+  const reference = await Astro.slots.render('reference');
+  if (!reference?.trim()) throw new Error('Missing reference chart for '+slug);
+  body = body.replace(marker, () => reference);
+}
 const sections = guideContents(body);
 const related=nextSteps[slug] ?? [];
 const fmt = (d: Date) =>

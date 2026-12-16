@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import {orders,pickups,joins,joinModel} from '../src/lib/joins.mjs';
 import {fromMargin,fromMarkup} from '../src/lib/margin-chart.mjs';
 import {pacificIndia} from '../src/lib/pacific-india.mjs';
+import {budgetValues,budgetExamples} from '../src/lib/software-budget.mjs';
 import {decimal} from '../src/lib/time.mjs';
 
 const font = readFileSync('public/fonts/dm-sans.woff2').toString('base64');
@@ -141,7 +142,61 @@ function zoneChart(){
   <table><thead><tr><th>Pacific<small>Los Angeles</small></th><th>Eastern<small>New York</small></th><th>India · IST<small>US standard</small></th><th>India · IST<small>US daylight</small></th></tr></thead><tbody>${rows}</tbody></table>
   <aside><b>PST and EST</b> use the first India column, <b>PDT and EDT</b> the second. On US clock change dates, use the city converter.</aside>`+foot('time-zone-converter');
 }
-const charts={'pacific-eastern-india-time-chart':zoneChart(),'minutes-to-decimal-chart':timeChart(),'sql-joins-cheat-sheet':joinChart(),'markup-vs-margin-chart':marginChart()};
+// Use the workbook calculation for both versions of each first-year budget.
+function softwareChart(){
+  const url='https://softwarejoe.com/blog/how-much-does-custom-software-cost/';
+  const projects=budgetExamples;
+  const money=n=>'$'+n.toLocaleString('en-US');
+  const maximum=Math.max(...projects.map(p=>budgetValues(p[3]).B18));
+  const rows=projects.map(([id,name,task,inputs])=>{
+    const [core,sync,test,rate,setup,monthly]=inputs;
+    assert.equal(rate,125);
+    assert.equal(setup,0);
+    const {B13,B14,B15,B17,B18}=budgetValues(inputs);
+    const manual=budgetValues([core,0,test,rate,setup,monthly]).B18;
+    const costs=[B13+B15,B14,B17];
+    assert.equal(B18-manual,B14);
+    const link=suffix=>url+'?project='+id+suffix+'#software-estimate';
+    return `<section>
+      <div class="row"><h2>${name}</h2><a class="price" href="${link('')}">${money(B18)}</a></div>
+      <div class="bar" aria-hidden="true">${costs.map(n=>'<i style="width:'+100*n/maximum+'%"></i>').join('')}</div>
+      <div class="breakdown"><span>${core+test} h · ${money(costs[0])}</span><span>${sync} h · ${money(B14)}</span><span>${money(monthly)}/mo · ${money(B17)}</span></div>
+      <div class="row change"><b>${task} by hand</b><a href="${link('-manual')}">${money(manual)} in year one</a></div>
+    </section>`;
+  }).join('');
+  return `<style>
+    @page{size:540px 699px;margin:0}
+    body{font-variant-numeric:tabular-nums;background:white}
+    header{padding:20px 22px 18px}
+    header h1{font-size:38px}
+    header p{font-size:18px}
+    .row,footer{display:flex;align-items:center;justify-content:space-between}
+    .key,.breakdown{display:grid;grid-template-columns:32% 31% 37%;font-size:16px}
+    .key{padding:15px 22px;background:#eff5ef;font-weight:750}
+    .key span{display:flex;align-items:center;gap:6px}
+    .key i{border-radius:4px;width:14px;height:14px}
+    .key span:nth-child(1) i,.bar i:nth-child(1){background:#13725d}
+    .key span:nth-child(2) i,.bar i:nth-child(2){background:#dc6035}
+    .key span:nth-child(3) i,.bar i:nth-child(3){background:#ffce55}
+    section{margin:0 22px;padding:10px 0;border-bottom:1px solid #b8d1c6}
+    .bar{display:flex;border-radius:5px;background:#edf1ee;height:17px;margin:6px 0 8px;overflow:hidden}
+    .bar i{display:block}
+    h2,.price{font-size:25px;line-height:31px;font-weight:800;letter-spacing:-.035em}
+    a{color:#095946;text-underline-offset:3px;text-decoration-thickness:1px}
+    @media screen{a{text-decoration:none}}
+    .change{margin-top:7px;font-size:16px;line-height:24px}
+    .change a{font-weight:700}
+    aside{display:block;background:#fff5d6;padding:12px 22px;font-size:16px;line-height:21px}
+    footer{font-size:15px;padding:12px 22px}
+  </style>
+  <header><h1>Custom software <span>costs</span></h1>
+    <p>First-year examples at $125 per hour · USD</p></header>
+  <div class="key"><span><i></i>Build &amp; test</span><span><i></i>Integration</span><span><i></i>12 months of fees</span></div>
+  ${rows}
+  <aside><b>Is it cheaper by hand?</b><br>The manual option drops the integration. Add your team’s time to the budget before you decide.</aside>
+  <footer><b>Software Joe</b><a href="${url}">Edit these examples at softwarejoe.com</a></footer>`;
+}
+const charts={'custom-software-cost-breakdown':softwareChart(),'pacific-eastern-india-time-chart':zoneChart(),'minutes-to-decimal-chart':timeChart(),'sql-joins-cheat-sheet':joinChart(),'markup-vs-margin-chart':marginChart()};
 const hash=data=>createHash('sha256').update(data).digest('hex');
 const render=process.argv.includes('--render');
 const browser=render?await createRequire(import.meta.url)('playwright-core').chromium.launch({channel:'chrome'}):null;
@@ -160,7 +215,7 @@ try {
       if(includePDF)await page.pdf({path:pdf,preferCSSPageSize:true,printBackground:true,tagged:true});
       await page.close();
     }
-    if(slug==='pacific-eastern-india-time-chart')assert.equal(readFileSync(pdf,'latin1').match(/\/Type\s*\/Page\b/g)?.length,1);
+    if(['pacific-eastern-india-time-chart','custom-software-cost-breakdown'].includes(slug))assert.equal(readFileSync(pdf,'latin1').match(/\/Type\s*\/Page\b/g)?.length,1);
     const image=readFileSync(png);
     manifest[slug]={width:image.readUInt32BE(16),height:image.readUInt32BE(20),
       source:hash(html),png:hash(image),...(includePDF?{pdf:hash(readFileSync(pdf))}:{})};
@@ -169,4 +224,4 @@ try {
 const file='src/reference-charts.json';
 if(render)writeFileSync(file,JSON.stringify(manifest,null,2)+'\n');
 else assert.deepEqual(manifest,JSON.parse(readFileSync(file,'utf8')),'Refresh references with scripts/reference-charts.mjs --render');
-console.log('Reference charts match all five join models and include 60 minute conversions, 34 pricing ratios and 24 Pacific, Eastern and India comparisons.');
+console.log('Reference charts match all five join models and include 60 minute conversions, 34 pricing ratios, 24 Pacific, Eastern and India comparisons and six first-year software budgets.');
