@@ -1,6 +1,6 @@
 ---
 title: "What Is Workflow Automation? Examples & Free Template"
-description: "See how workflow automation works from quote to invoice. Edit six examples, download your own flowchart and test duplicate approvals or unexpected costs."
+description: "Follow a quote through to the invoice. Edit six workflow examples, download a PowerPoint flowchart template and test what happens when an approval arrives twice."
 focusKeyword: "workflow automation"
 publishDate: 2026-12-12
 updatedDate: 2026-12-15

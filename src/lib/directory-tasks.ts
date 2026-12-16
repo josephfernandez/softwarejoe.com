@@ -42,6 +42,7 @@ const groups:Record<string,[string, Record<string,string>]> = {
     '/visual-memory-test/#five-seconds':'Try the five-second challenge from the Short.'
   }],
   automation:['Order tracking and AI tests',{
+    '/blog/workflow-automation/#workflow-plan':'Map a workflow or edit six examples and a blank slide in PowerPoint.',
     '/custom-software-development/#job-board':'Try a software demo with two people editing the same cabinet order.',
     '/ai-consulting-for-small-business/#ai-strategy':'Compare three tasks with simpler fixes and save an editable plan.',
     '/blog/custom-software-for-startups/#order-tracker':'Try repeat pickups in a spreadsheet before paying for an app.',

@@ -86,7 +86,7 @@ export const nextSteps={
   ],
   'custom-software-for-startups':[
     guide('when-to-replace-excel-with-a-web-app','Decide when your spreadsheet needs a web app'),
-    guide('workflow-automation','Map the steps your first release needs to handle')
+    guide('client-intake-form-template','Decide what to ask a new client on the first screen')
   ],
   'given-when-then-examples':[
     guide('webhook-retries','Run the same delivery failure against four designs'),

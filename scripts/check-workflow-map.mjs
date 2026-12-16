@@ -1,8 +1,25 @@
 import {createRequire} from 'node:module';
+import {unzipSync,strFromU8} from 'fflate';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {workflows,flowchart,lines} from '../src/lib/workflow-map.mjs';
+// Keep the slide text, editable shapes, connector endpoints and online samples in sync.
+const deck=unzipSync(readFileSync('dist/workflow-templates.pptx'));
+const sampleKeys=['appointment','return','design','quote','invoice','startup'];
+assert.equal(Object.keys(deck).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n)).length,7);
+for (const [n,i] of [3,0,1,2,4,5,-1].entries()){
+  const slide='slide'+(n+1)+'.xml';
+  const xml=strFromU8(deck['ppt/slides/'+slide]);
+  for(const tag of ['p:cxnSp','a:stCxn','a:endCxn']){
+    assert.equal(xml.split('<'+tag).length-1,4,slide+' '+tag);
+  }
+  for(const text of i===-1?['[Your workflow]']:workflows[i]){
+    assert(xml.includes('<a:t>'+text+'</a:t>'),slide+' '+text);
+  }
+  const url='https://softwarejoe.com/blog/workflow-automation/'+(i===-1?'':'?plan='+sampleKeys[i])+'#workflow-plan';
+  assert(strFromU8(deck['ppt/slides/_rels/'+slide+'.rels']).includes('Target="'+url+'"'));
+}
 const path='public/quote-approval-workflow.png';
 const code=Buffer.from(readFileSync('src/lib/workflow-map.mjs','utf8').replaceAll('\r\n','\n'));
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');

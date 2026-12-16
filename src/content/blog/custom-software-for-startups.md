@@ -58,7 +58,7 @@ A Monday kickoff and Friday demo are four days apart. If work starts Monday morn
 
 I’d make the next funding decision after timing that review. If the existing tool can enforce the same rule with a setting, I’d keep the tool. If neither system knows which locations are required, I’d fix the order form first.
 
-I’ve worked on privacy, security and payments at Meta. Two questions I bring to this example are “What happens if the same update arrives twice?” and “Does the dispatcher need the customer’s full record to make this decision?” Try the [sample payment review](/workflow-automation-consulting/#payment-example) to see how a similar duplicate can show up in billing.
+I’ve worked on privacy, security and payments at Meta. Two questions I bring to this example are “What happens if the same update arrives twice?” and “Does the dispatcher need the customer’s full record to make this decision?” Try the [sample payment review](/workflow-automation-consulting/#payment-example) for billing. For a subscription app, [test a trial invitation twice](/blog/workflow-automation/?plan=startup#workflow-plan). The team should still get one workspace.
 
 <span id="custom-software-for-startups-where-the-money-goes"></span>
 

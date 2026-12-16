@@ -183,6 +183,9 @@ export async function searchEntries() {
       entries.push([path+'#compare-quotes', 'Tool', 'Software total cost of ownership calculator', 'tco calculator compare bids quotes staff hours fees break even one way two way sync']);
       entries.push([path+'#software-estimate', 'Tool', 'Custom software development cost calculator', 'software development budget in Excel project cost estimation startup template calculator tracking invoices spreadsheet xlsx']);
     }
+    if (id==='workflow-automation') {
+      entries.push([path+'#workflow-plan', 'Tool', 'PowerPoint flowchart templates', 'editable workflow diagrams maker process map pptx slides blank starter six examples business approvals flow chart']);
+    }
     if (id==='ai-automation') {
       entries.push([path+'#inbox', 'Tool', 'Pizza inbox', 'Joe Bill robot sort 20 customer messages delivery billing charged twice wrong team']);
     }

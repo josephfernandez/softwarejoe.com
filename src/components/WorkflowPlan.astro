@@ -6,6 +6,7 @@ import {workflows} from '../lib/workflow-map.mjs';
 <details id="workflow-plan">
   <summary>Make a flowchart · 6 editable examples</summary>
   <div class="plan">
+    <p class="slides"><a href="/workflow-templates.pptx" download id="plan-slides">Download editable PowerPoint flowcharts</a><br/>Six examples and a blank template. Edit the boxes in PowerPoint or try an example below.</p>
     <label for="plan-task">Start with an example</label>
     <select id="plan-task" disabled>{workflows.map(([title],i)=><option value={i} selected={i===3}>{title}</option>)}</select>
     <label for="plan-name">Flowchart title</label>
@@ -141,7 +142,16 @@ import {workflows} from '../lib/workflow-map.mjs';
     download(new Blob([text.join('\r\n')],{type:'text/plain;charset=utf-8'}),'workflow-test-plan.txt');
     track('download');
   };
-  function openPlan(){if(location.hash==='#workflow-plan')root.open=true}
+  // Only use the named sample on arrival. Reopening the panel must preserve edits.
+  const samples=['appointment','return','design','quote','invoice','startup'];
+  const sample=samples.indexOf(new URLSearchParams(location.search).get('plan')||'');
+  if(sample>=0&&location.hash==='#workflow-plan')select.selectedIndex=sample;
+  function openPlan(){
+    if(location.hash!=='#workflow-plan')return;
+    root.open=true;
+    track('open');
+  }
+  root.querySelector('#plan-slides')!.addEventListener('click',()=>track('slides'));
   select.disabled=false;
   root.querySelector<HTMLElement>('.checks')!.hidden=false;
   render(true);openPlan();window.addEventListener('hashchange',openPlan);
@@ -150,6 +160,9 @@ import {workflows} from '../lib/workflow-map.mjs';
   details{border:1px solid #a3b9ad;border-radius:16px;background:#fff;margin:1.4rem 0;font-size:1rem;line-height:1.45;overflow-wrap:anywhere}
   summary{cursor:pointer;color:var(--accent);font-weight:750;padding:18px}
   .plan{padding:0 18px 18px}
+  #workflow-plan{scroll-margin-top:80px}
+  .plan .slides{font-size:1rem;line-height:1.45;margin:0 0 18px}
+  #plan-slides{font-weight:700}
   #plan-zoom{display:none}
   #plan-scroll{overflow:auto}
   @media(max-width:680px){
