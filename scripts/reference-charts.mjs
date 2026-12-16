@@ -8,6 +8,7 @@ import {orders,pickups,joins,joinModel} from '../src/lib/joins.mjs';
 import {fromMargin,fromMarkup} from '../src/lib/margin-chart.mjs';
 import {pacificIndia} from '../src/lib/pacific-india.mjs';
 import {budgetValues,budgetExamples} from '../src/lib/software-budget.mjs';
+import {firms,report} from '../src/lib/microbusiness.mjs';
 import {decimal} from '../src/lib/time.mjs';
 
 const font = readFileSync('public/fonts/dm-sans.woff2').toString('base64');
@@ -196,7 +197,37 @@ function softwareChart(){
   <aside><b>Is it cheaper by hand?</b><br>The manual option drops the integration. Add your team’s time to the budget before you decide.</aside>
   <footer><b>Software Joe</b><a href="${url}">Edit these examples at softwarejoe.com</a></footer>`;
 }
-const charts={'custom-software-cost-breakdown':softwareChart(),'pacific-eastern-india-time-chart':zoneChart(),'minutes-to-decimal-chart':timeChart(),'sql-joins-cheat-sheet':joinChart(),'markup-vs-margin-chart':marginChart()};
+function microChart(){
+  assert.deepEqual(firms.map(f=>[f.use,f.askedUse,f.core,f.askedCore]),[
+    [36,2411,28,810],[47,1576,30,732],[43,2040,22,728],[49,3208,21,1399]
+  ]);
+  const bars=key=>firms.map(f=>`<div class="firm"><span>${f.label}</span><i><em style="width:${f[key]}%"></em></i><b>${f[key]}%</b></div>`).join('');
+  return `<style>
+    header p{font-size:16px}
+    article{padding:19px 24px 17px}
+    article+article{background:#e3f1e9}
+    h2{font-size:23px;letter-spacing:-.035em}
+    article p{font-size:16px;margin:4px 0 12px}
+    .firm{display:grid;grid-template-columns:258px 1fr 45px;gap:9px;align-items:center;font-size:16px;min-height:36px}
+    .firm b{text-align:right;font-size:19px;font-variant-numeric:tabular-nums}
+    .firm i,.firm em{display:block;background:#e3e6dd;border-radius:4px;height:15px}
+    .firm em{background:#126858}
+    article+article i{background:white}
+    article+article em{background:#9e540e}
+    aside{padding:15px 24px 0;font-size:14.5px;line-height:1.38}
+    aside a{color:inherit;text-underline-offset:3px}
+    footer{font-size:16px}
+    @page{size:540px 770px;margin:0}
+  </style>
+  <header><h1>AI at <span>small businesses</span></h1><p>U.S. Small Business Credit Survey · September–November 2025</p></header>
+  <article><h2>Who used AI for work?</h2><p>Share of firms in each group reporting any AI use.</p>${bars('use')}</article>
+  <article><h2>How much did they depend on it?</h2><p>Among AI users in each group, the share who called AI<br>very important to producing their main goods or services.</p>${bars('core')}</article>
+  <aside>Owners are excluded from employee counts. Each bar runs from 0 to 100%. The survey used a nonrandom sample and the AI questions were optional.<br>
+  Source · Federal Reserve Banks, <a href="${report}">2026 Report on Microbusinesses, p. 14</a></aside>
+  <footer><b>Software Joe</b><a href="https://softwarejoe.com/blog/how-to-use-ai-in-your-business/#ai-without-employees">Data and sample sizes at softwarejoe.com</a></footer>`;
+}
+
+const charts={'microbusiness-ai':microChart(),'custom-software-cost-breakdown':softwareChart(),'pacific-eastern-india-time-chart':zoneChart(),'minutes-to-decimal-chart':timeChart(),'sql-joins-cheat-sheet':joinChart(),'markup-vs-margin-chart':marginChart()};
 const hash=data=>createHash('sha256').update(data).digest('hex');
 const render=process.argv.includes('--render');
 const browser=render?await createRequire(import.meta.url)('playwright-core').chromium.launch({channel:'chrome'}):null;
@@ -215,7 +246,7 @@ try {
       if(includePDF)await page.pdf({path:pdf,preferCSSPageSize:true,printBackground:true,tagged:true});
       await page.close();
     }
-    if(['pacific-eastern-india-time-chart','custom-software-cost-breakdown'].includes(slug))assert.equal(readFileSync(pdf,'latin1').match(/\/Type\s*\/Page\b/g)?.length,1);
+    if(['microbusiness-ai','pacific-eastern-india-time-chart','custom-software-cost-breakdown'].includes(slug))assert.equal(readFileSync(pdf,'latin1').match(/\/Type\s*\/Page\b/g)?.length,1);
     const image=readFileSync(png);
     manifest[slug]={width:image.readUInt32BE(16),height:image.readUInt32BE(20),
       source:hash(html),png:hash(image),...(includePDF?{pdf:hash(readFileSync(pdf))}:{})};
@@ -224,4 +255,4 @@ try {
 const file='src/reference-charts.json';
 if(render)writeFileSync(file,JSON.stringify(manifest,null,2)+'\n');
 else assert.deepEqual(manifest,JSON.parse(readFileSync(file,'utf8')),'Refresh references with scripts/reference-charts.mjs --render');
-console.log('Reference charts match all five join models and include 60 minute conversions, 34 pricing ratios, 24 Pacific, Eastern and India comparisons and six first-year software budgets.');
+console.log('Reference charts match all five join models and include 60 minute conversions, 34 pricing ratios, 24 Pacific, Eastern and India comparisons, six first-year software budgets and four AI usage groups.');

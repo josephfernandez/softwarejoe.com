@@ -40,6 +40,8 @@ For November 2–15, 2026, the employee question produced a higher estimate in a
 
 Among [employers with 1 to 4 employees](?group=size-A&period=202624#usage), the difference was 2.4 points. Among [employers with 250 or more](?group=size-G&period=202624#usage), it was 14.6 points. Larger teams have more people who could have used a tool. This table can’t tell you which team has the higher percentage of individual users.
 
+**What if you have no employees?** The Census table starts at one employee. The Federal Reserve Banks asked businesses with no employees about AI too. [See the figures for owners working with and without contractors](/blog/how-to-use-ai-in-your-business/#ai-without-employees). The surveys cover different periods and questions, so I wouldn’t use them to calculate a change over time.
+
 ## Does the same pattern hold across industries?
 
 In 16 of the 17 sectors with both estimates available for November 2–15, the employee figure was higher. [Accommodation and food services](?group=sector-72&period=202624#usage) went the other way. An estimated 13.7% reported business AI use and 11.6% reported employee use of generative AI. I left out the two sectors with withheld figures and the separate multi-sector group.

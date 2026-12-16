@@ -185,6 +185,9 @@ export async function searchEntries() {
     if (id==='ai-automation') {
       entries.push([path+'#inbox', 'Tool', 'Pizza inbox', 'Joe Bill robot sort 20 customer messages delivery billing charged twice wrong team']);
     }
+    if (id==='how-to-use-ai-in-your-business') {
+      entries.push([path+'#ai-without-employees', 'Research', 'AI use at businesses without employees', 'AI without employees microbusiness statistics contractors Federal Reserve 2025 small business credit survey 2026 chart data']);
+    }
     if (id==='ai-usage-statistics') {
       entries.push([path+'#usage-charts', 'Research', 'AI adoption chart by industry and company size', 'usage statistics charts printable download png pdf census']);
       entries.push([path+'#usage-history', 'Research', 'Business AI use over three survey periods', 'compare adoption by team size industry state timeline presentation slide export census statistics data source']);

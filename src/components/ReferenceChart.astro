@@ -5,7 +5,7 @@ import charts from '../reference-charts.json';
 interface Props {
   slug: keyof typeof charts;
   alt: string;
-  event: 'sql_sheet'|'minute_chart'|'margin_chart'|'zone_chart'|'budget_chart';
+  event: 'sql_sheet'|'minute_chart'|'margin_chart'|'zone_chart'|'budget_chart'|'micro_ai';
 }
 const {slug,alt,event} = Astro.props;
 const {width,height} = charts[slug];

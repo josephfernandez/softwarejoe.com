@@ -1,0 +1,43 @@
+---
+import ReferenceChart from './ReferenceChart.astro';
+import {firms,report} from '../lib/microbusiness.mjs';
+const [solo,contract]=firms;
+const count=(n:number)=>n.toLocaleString('en-US');
+---
+<section aria-labelledby="ai-without-employees">
+  <h2 id="ai-without-employees">Do businesses without employees use AI?</h2>
+  <p>Yes. In the Federal Reserve Banks’ 2025 Small Business Credit Survey, <strong>{solo.use}%</strong> of businesses with no employees or contractors reported using AI for work. For businesses with contractors and no employees, the figure was <strong>{contract.use}%</strong>. The survey excludes owners from the employee count.</p>
+  <ReferenceChart slug="microbusiness-ai" event="micro_ai"
+    alt="AI use and importance at four sizes of US business. The table under Survey results gives every percentage and response count.">
+    <p><strong>Who depends on it?</strong> Among AI users with no employees, {solo.core}% of firms working without contractors and {contract.core}% of those using contractors called AI very important to producing their main goods or services.</p>
+    <p>If you work alone, try this test. Could you finish tomorrow’s client work if your AI tool went offline? I’d keep a copy of the last approved quote and check that I can rebuild it by hand.</p>
+    <details id="micro-data">
+      <summary>Survey results and sample sizes</summary>
+      <p>Each column shows the percentage and the number of responses to that question. The second question covered only businesses using AI.</p>
+      <table>
+        <caption>U.S. firms, September–November 2025</caption>
+        <thead><tr><th scope="col">Group</th><th scope="col">Used AI</th><th scope="col">Very important</th></tr></thead>
+        <tbody>{firms.map(f=><tr>
+          <th scope="row">{f.label}</th>
+          <td>{f.use}% <small>n={count(f.askedUse)}</small></td>
+          <td>{f.core}% <small>n={count(f.askedCore)}</small></td>
+        </tr>)}</tbody>
+      </table>
+      <p>The AI questions were optional in a nonrandom survey. They covered AI used by the business or its employees, including features built into existing software. The {contract.use-solo.use}-point difference can’t tell us whether hiring a contractor changes AI use.</p>
+      <a href="/microbusiness-ai.csv" data-cta="micro_ai_csv" download>Download the data (CSV)</a>
+    </details>
+    <p class="source">Source · Federal Reserve Banks, <a href={report}>2026 Report on Microbusinesses, p. 14</a>. Published December 14, 2026 using responses from fall 2025. The Census chart above covers a different question and period.</p>
+  </ReferenceChart>
+</section>
+<style>
+  #ai-without-employees,#micro-data{scroll-margin-top:88px}
+  #micro-data,.source{font-size:.94rem;line-height:1.5}
+  summary{color:var(--accent);font-weight:750;cursor:pointer;padding:10px 0}
+  a{font-weight:700;text-underline-offset:3px}
+  #micro-data table{display:table;table-layout:fixed;width:100%;font-size:.88rem;line-height:1.32}
+  #micro-data :is(th,td){padding:8px 3px;text-align:center;vertical-align:middle;white-space:normal}
+  #micro-data th:first-child{text-align:left;width:42%}
+  caption{text-align:left;margin-bottom:8px}
+  small{font-size:.8rem;display:block}
+  @media(max-width:370px){#micro-data table{font-size:.81rem}#micro-data th:first-child{width:38%}}
+</style>

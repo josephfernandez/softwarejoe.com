@@ -1,5 +1,6 @@
 ---
 import BusinessPrompts from './BusinessPrompts.astro';
+import MicrobusinessAI from './MicrobusinessAI.astro';
 import EmailTrial from './EmailTrial.astro';
 import groups from '../ai-tasks.json';
 import {readFileSync} from 'node:fs';
@@ -71,6 +72,7 @@ const comparisons=[2,6,3,1,5,8,9,4,7,10].map(id=>{
 </section>
 <p><strong>Writing and editing ranked first in all five size groups.</strong> Among firms using generative AI, the gap between writing and customer support ranged from 68.6 to 76.6 percentage points. One reason I like drafting as a first experiment is that an employee can catch a mistake before the customer sees it.</p>
 
+<MicrobusinessAI />
 <p>Want to see which departments are using AI? <a href="/blog/ai-adoption-business-tasks/#compare-ai">Compare sales and customer service across 19 industries</a>. For November 2026, <a href="/blog/ai-usage-statistics/">compare business AI use with employee use</a> by state, industry or company size.</p>
 <style>
   .opening{font-size:1.12rem}
