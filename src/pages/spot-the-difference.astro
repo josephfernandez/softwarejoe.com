@@ -82,7 +82,7 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
         <span id="points" aria-live="polite">0 of 5</span>
         <span id="dots" aria-hidden="true">{Array.from({length:5},()=> <i></i>)}</span>
         <button type="button" id="hint">Hint</button>
-        <button type="button" id="result-share" aria-label="Share result" hidden>Share</button>
+        <button type="button" id="result-share" aria-label="Share result" aria-haspopup="dialog" aria-controls="spot-invite" hidden>Share</button>
         <button type="button" id="next">Next puzzle →</button>
       </div>
     </div>
@@ -107,6 +107,20 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
       <p id="response" role="status" aria-atomic="true"></p>
       <button id="share" type="button">Copy puzzle link</button>
     </div>
+    <dialog id="spot-invite" aria-labelledby="invite-title" aria-describedby="invite-result">
+      <div class="invite-header">
+        <h2 id="invite-title">Challenge a friend</h2>
+        <button id="invite-close" type="button" aria-label="Close" autofocus>×</button>
+      </div>
+      <p id="invite-result"></p>
+      <img id="invite-picture" hidden width="1080" height="1800" alt="Two unmarked pictures with a code to play the same round."/>
+      <p id="invite-status" role="status"></p>
+      <div class="invite-options">
+        <button type="button" id="invite-link">Copy result and link</button>
+        <button type="button" id="invite-file" hidden>Share picture</button>
+        <a id="invite-save" hidden download>Save picture (PNG)</a>
+      </div>
+    </dialog>
     <textarea id="copy-result" rows="4" hidden readonly aria-label="Select and copy your result"></textarea>
     <input id="copy-link" readonly hidden aria-label="Select and copy this puzzle link"/>
     <noscript>
@@ -200,6 +214,27 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
   .chooser{margin-top:14px;justify-content:center;flex-wrap:wrap}
   .chooser select{min-width:0}
   #today[aria-pressed=true],#result-share{background:#ffda77;color:#173e34;border-color:#e3bf62}
+  #spot-invite{margin:auto;max-width:calc(100vw - 24px);width:420px;max-height:94dvh;overflow:auto;padding:12px clamp(14px,4vw,22px);border:0;border-radius:20px;background:#fffaf1;color:#123b32;text-align:center;overscroll-behavior:contain}
+  #spot-invite::backdrop{background:#082b24a6}
+  .invite-header{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  #invite-title{font-size:clamp(1.15rem,5vw,1.45rem);letter-spacing:-.04em;margin:0}
+  #invite-close{background:transparent;font-size:1.5rem;line-height:1;width:44px;border:none}
+  #spot-invite p{font-size:.94rem;line-height:1.35;margin:6px auto 12px}
+  #invite-result{white-space:pre-line}
+  #spot-invite #invite-picture{width:auto;max-width:100%;height:min(38dvh,360px);margin:auto;object-fit:contain;border-radius:9px;box-shadow:0 2px 12px #16362928}
+  #spot-invite #invite-status{margin-top:12px;font-size:.86rem}
+  .invite-options{display:grid;gap:6px}
+  #invite-link{background:#103f33;color:white}
+  #invite-save{min-height:44px;display:grid;place-items:center;font-size:.94rem}
+  @media(max-height:660px){
+    #spot-invite #invite-picture{height:27dvh}
+    #spot-invite p,#spot-invite #invite-status{margin:5px auto}
+  }
+  @media(max-height:520px) and (min-width:580px){
+    #spot-invite{width:560px}
+    #spot-invite #invite-picture{float:left;height:min(58dvh,220px);margin-right:16px}
+    .invite-options{gap:3px}
+  }
   #copy-result{font:inherit;width:100%;resize:vertical;padding:10px}
   .desk-round{display:block;padding:12px 0 16px}
   #video-rounds{display:flex;align-items:stretch;justify-content:center;flex-wrap:wrap;gap:0 clamp(10px,3vw,24px)}

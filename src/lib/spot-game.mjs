@@ -1,3 +1,4 @@
+import {setupInvite} from './spot-invite.mjs';
 import {setupLineup} from './lineup-ui.mjs';
 import {setupMemory} from './spot-memory-ui.mjs';
 import {dailyRound,resume,resultText} from './spot-daily.mjs';
@@ -50,6 +51,8 @@ function intro(){
 }
 const msg=s=>el('response').textContent=s;
 const events=new Set();
+const invite=setupInvite(track,msg);
+let invitedGame;
 function track(action){
  if(events.has(action))return;
  events.add(action);
@@ -76,6 +79,7 @@ function choose(i){
  found.add(i);
  if(i===clue)clue=null;
  track('found');
+ if(game===invitedGame)track('friend_play');
  if(solved())finishedWithHelp=assisted;
  remember();
  update();
@@ -84,6 +88,7 @@ function choose(i){
   msg(answer+(game.short?' Both found! Try the donut shop next.':' All five found! Try the next puzzle.'));
   track((game.short?'short_':'')+(assisted?'assisted':'solved'));
   if(round)track('daily_solved');
+  if(game===invitedGame)track('friend_solved');
  }else msg(answer)
 }
 const panel=el('puzzle-embed'),mode=el('widget-mode'),code=el('widget-code'),notice=el('widget-status');
@@ -201,6 +206,7 @@ function openDaily(){
  track('daily');
 }
 function enter(){
+ invite.close();
  const handled=memoryRoute();
  if(lineupRoute()||handled)return;
  if(location.hash==='#puzzle-embed'){
@@ -262,6 +268,11 @@ if(contexts.every(Boolean)){
   choices.querySelector('a[href="#donut-shop"]').addEventListener('click',()=>track('donut_open'));
  }
  enter();
+ if(params.get('via')==='friend'&&game&&
+    (game.short?location.hash==='#harbor-short':!location.hash&&params.get('p')===String(game.id))){
+  invitedGame=game;
+  track('friend_open');
+ }
  document.querySelector('.desk-round').addEventListener('click',()=>track('desk_open'));
  window.addEventListener('hashchange',enter);
  if(new URLSearchParams(location.search).get('via')==='card')track('card_open');
@@ -293,30 +304,10 @@ if(contexts.every(Boolean)){
  }
  el('today').onclick=openDaily;
  el('daily-link').onclick=e=>{e.preventDefault();openDaily()};
- el('result-share').onclick=async()=>{
+ el('result-share').onclick=()=>{
   if(!solved())return;
-  const text=resultText(game,finishedWithHelp,round);
-  const url=shareURL();
-  const original=game;
-  if(navigator.share){
-   try{
-    await navigator.share({title:'Spot the difference with Bill',text,url});
-    track('result_share');
-    return;
-   }catch(e){if(e.name==='AbortError'||original!==game)return}
-  }
-  const value=text+'\n'+url;
-  try{
-   await navigator.clipboard.writeText(value);
-   if(original===game)msg('Copied your result and puzzle link. No answers included.');
-   track('result_copy');
-  }catch{
-   if(original!==game)return;
-   const field=el('copy-result');
-   field.value=value;field.hidden=false;
-   field.focus();field.select();
-   msg('Select and copy your result below.');
-  }
+  const url=location.origin+location.pathname+(game.short?'?via=friend#harbor-short':'?p='+game.id+'&via=friend');
+  invite.open(game,resultText(game,finishedWithHelp,round),url);
  };
  document.querySelectorAll('#controls,.under,.chooser,#words').forEach(n=>n.hidden=false);
  bindPictures(pictures,()=>game,choose);
