@@ -22,13 +22,16 @@ let racing=false, businessFirst=false;
 let automatic=true, displayedDay;
 let used=false;
 
+function updateTitle(){
+  title.textContent=!byId('period-panel').hidden?'Date calculator':race.hidden||byId('offset-view').hidden?defaultTitle:'Bill’s shipping race';
+}
 function lead(result){
   const {start,days,date}=result;
   const count=Math.abs(days),relative=start===deviceDate();
   const delivery=racing&&(days===30||days===20)&&compareDates(start,20,federal.checked).business;
   const free=delivery&&compareDates(start,30).date;
   race.hidden=!free;
-  title.textContent=free?'Bill’s shipping race':defaultTitle;
+  updateTitle();
   intro.hidden=!!date;
   answer.hidden=!date||!!free;
   if(free){
@@ -238,7 +241,7 @@ byId('preview').onclick=()=>track('widget_preview');
 byId('fixed').hidden=byId('copy-code').hidden=false;
 start.value=deviceDate();
 loadPlan();
-const openRange=setupRange();
+const openRange=setupRange(updateTitle);
 span.onclick=()=>{
   const result=show();
   if(!result||span.hidden)return;

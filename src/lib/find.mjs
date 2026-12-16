@@ -62,15 +62,35 @@ function dayResult(page,days,business){
   return [daysPath+'#days='+days+',0'+(business?',business':''),page[1],label,
     business?'Count Monday to Friday. Choose whether to skip US holidays.':'Count every day, including weekends.'];
 }
+function periodResult(page,n,unit,past){
+  const count=Number(n);
+  if(!count||count>100)return;
+  const label=count+' '+unit+(count===1?'':'s')+(past?' ago':' from today');
+  const amounts=['year','month','week'].map(key=>key===unit?count:0);
+  return [daysPath+'#period=today,'+(past?'subtract':'add')+','+amounts.join(',')+',0',page[1],label,
+    unit==='week'?'Count seven calendar days per week.':'Use the final day if the target month is shorter.'];
+}
 export function restoreDayResult(index,url){
   const page=index.get(daysPath);
   const m=typeof url==='string' && /^\/days-from-today\/#days=(-?[1-9]\d{0,2}|-?1000),0(,business)?$/.exec(url);
   if(m && page)return dayResult(page,Number(m[1]),!!m[2]);
+  const period=typeof url==='string' && /^\/days-from-today\/#period=today,(add|subtract),(\d{1,3}),(\d{1,3}),(\d{1,3}),0$/.exec(url);
+  if(!period||!page)return;
+  const i=period.slice(2).findIndex(v=>+v>0);
+  if(i<0)return;
+  const row=periodResult(page,period[i+2],['year','month','week'][i],period[1]==='subtract');
+  if(row?.[0]===url)return row;
 }
 function requestedDate(index,query){
   const subject=query.trim().toLowerCase().replace(/\s+/g,' ').replace(/\?$/,'')
     .replace(/^(?:what (?:day |date )?(?:is|was|will it be)|when (?:is|was)) /,'');
   const relative=subject.startsWith('in ')?subject.slice(3)+' from today':subject;
+  const period=/^([1-9]\d?|100|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) (week|month|year)s? (from (?:today|now)|after today|before today|ago)$/.exec(relative);
+  if(period){
+    const pg=index.find(row=>row[0]===daysPath);
+    const n=Number(period[1])||'one two three four five six seven eight nine ten eleven twelve'.split(' ').indexOf(period[1])+1;
+    if(pg)return periodResult(pg,n,period[2],/^(before|ago)/.test(period[3]));
+  }
   const m=/^([1-9]\d{0,2}|1000) (?:(business|working|calendar) )?days? (from (?:today|now)|after today|before today|ago)$/.exec(relative);
   if(!m)return;
   const page=index.find(row=>row[0]===daysPath);

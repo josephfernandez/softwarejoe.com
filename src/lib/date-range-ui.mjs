@@ -42,7 +42,7 @@ function monthTables(rows){
   }
 }
 
-export function setupRange(){
+export function setupRange(updateTitle){
   const start=get('range-start'),end=get('range-end'),both=get('both'),federal=get('range-federal');
   const range=get('date-range'),toggle=get('between'),normal=get('add-days');
   const field=get('range-url'),details=get('range-details');
@@ -76,7 +76,7 @@ export function setupRange(){
     monthTables(r.rows);
     field.value=location.origin+location.pathname+r.hash;
   }
-  function mode(active,plan){
+  function mode(active,plan,period=false){
     if(active&&(!initialized||plan)){
       start.value=plan?.start||get('start').value||deviceDate();
       end.value=plan?.end||compareDates(start.value,get('offset').value).date||start.value;
@@ -85,9 +85,12 @@ export function setupRange(){
       initialized=true;
     }
     range.hidden=!active;
-    get('offset-view').hidden=get('embed').hidden=active;
+    get('period-panel').hidden=!period;
+    get('period').setAttribute('aria-pressed',String(period));
+    get('offset-view').hidden=get('embed').hidden=active||period;
     toggle.setAttribute('aria-pressed',String(active));
-    normal.setAttribute('aria-pressed',String(!active));
+    normal.setAttribute('aria-pressed',String(!active&&!period));
+    updateTitle();
     if(active)draw();
   }
   function update(){
@@ -99,6 +102,7 @@ export function setupRange(){
     (button.dataset.now==='0'?start:end).value=deviceDate();
     update();
   };
+  get('period').onclick=()=>mode(false,null,true);
   normal.onclick=()=>mode(false);
   toggle.onclick=()=>mode(true);
   get('range-copy').onclick=async()=>{

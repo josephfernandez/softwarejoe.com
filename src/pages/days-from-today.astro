@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import {dateScript} from '../lib/date-script.mjs';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import CalendarPeriod from '../components/CalendarPeriod.astro';
 import DateRange from '../components/DateRange.astro';
 import ToolTrail from '../components/ToolTrail.astro';
 import ToolLoading from '../components/ToolLoading.astro';
@@ -10,9 +11,10 @@ import {widgetOptions} from '../lib/date-links.mjs';
 import {spans} from '../lib/date-offset.mjs';
 import '../styles/hours.css';
 const calculator = await dateScript('date-offset-ui.mjs');
+const period = await dateScript('calendar-period-ui.mjs');
 const heading='Days from today calculator';
-const title='30, 60 & 90 Days From Today Calculator | Software Joe';
-const description='Find the date 30, 60 or 90 days from today. Count days between dates, check weekdays and holidays on a calendar or save the result.';
+const title='Date Calculator | 30, 60 & 90 Days From Today | Software Joe';
+const description='Add or subtract years, months, weeks or days. Find 30, 60 or 90 days from today, compare monthly dates and count business days between dates.';
 ---
 <BaseLayout title={title} description={description} image="/og/days-from-today.png">
   <Nav />
@@ -20,7 +22,7 @@ const description='Find the date 30, 60 or 90 days from today. Count days betwee
     <header id="delivery">
       <ToolTrail title={heading} />
       <h1 id="date-title">{heading}</h1>
-      <p id="date-intro">Add or subtract days, or count the days between two dates.</p>
+      <p id="date-intro">Add or subtract years, months, weeks or days, or count the days between dates.</p>
       <p id="date-answer" hidden><span></span> <strong></strong></p>
       <p id="date-rule" hidden></p>
       <div id="race" hidden>
@@ -38,10 +40,12 @@ const description='Find the date 30, 60 or 90 days from today. Count days betwee
     </header>
     <ToolLoading href="#examples">See the date examples</ToolLoading>
     <section class="desk" id="review" inert aria-label="Date calculator">
-      <div class="modes" role="group" aria-label="Date calculation">
-        <button id="add-days" aria-pressed="true">Add or subtract</button>
+      <div id="month-end" class="modes" role="group" aria-label="Date calculation">
+        <button id="add-days" aria-pressed="true">Days</button>
+        <button id="period" aria-pressed="false" hidden>Weeks, months, years</button>
         <button id="between" aria-pressed="false">Between dates</button>
       </div>
+      <CalendarPeriod />
       <DateRange />
       <div id="offset-view">
       <div class="inputs">
@@ -126,6 +130,9 @@ const description='Find the date 30, 60 or 90 days from today. Count days betwee
         <li><strong>90 days later</strong> · Sunday, April 4</li>
       </ul>
       <p>To count backward, enter a negative number. Starting on April 4 and entering −90 brings you back to January 4. Choose <a href="#between">Between dates</a> to check the difference.</p>
+      <h2>Is one month the same as 30 days?</h2>
+      <p>Start on <strong>January 31, 2027</strong>. One month later is February 28 in this date calculator. Counting 30 days instead takes you to March 2. <a href="#month-end">Try January 31</a> or <a href="#plan=2027-01-31,30,0">check the 30 days</a>.</p>
+      <p>For a monthly reminder, keeping the original day brings you back to March 31. Adding a month to February 28 gives March 28. The calculator shows both schedules. For mixed units, I combine years and months first, use the last day if the target month is too short, then count weeks and days.</p>
       <h2>How many days and weeks are between two dates?</h2>
       <p id="holiday-count">From Monday, December 14 to Tuesday, December 29, 2026, <strong>15 days</strong> pass. That’s two weeks and one day. Four weekend days leave 11 weekdays. If the office closes on Christmas, you have <strong>10 business days</strong>. <a href="#holiday-count">Check those dates on the calendar</a>.</p>
       <p>For a trip, that same span covers 15 nights. Select <strong>Count both dates</strong> to include arrival and departure for 16 calendar days. To track <a href="/days-until-calculator/#since">how many days have passed since an event</a>, enter its date and bookmark the counter. For a deadline that’s getting closer, <a href="/days-until-calculator/" data-cta="days_until">make a live countdown and print a tracker</a>. For birthdays, <a href="/birthday-calculator/">count down to your next one</a> or <a href="/birthday-calculator/#difference" data-cta="days_age_gap">find the age difference between two people</a>.</p>
@@ -147,6 +154,7 @@ const description='Find the date 30, 60 or 90 days from today. Count days betwee
   </main>
   <Footer />
   <script is:inline data-date-calculator set:html={calculator} />
+  <script is:inline data-calendar-period set:html={period} />
 </BaseLayout>
 <style>
   .hours{max-width:810px}
@@ -165,10 +173,12 @@ const description='Find the date 30, 60 or 90 days from today. Count days betwee
   .hours:has(#between[aria-pressed=true]) header #date-intro[hidden]{display:block!important}
   @media print{#see-span,.race-links,#race-status{display:none}}
   .hours h1{font-size:clamp(2rem,5vw,3.3rem)}
-  .modes{display:grid;grid-template-columns:1fr 1fr;background:#eff5f2;border-radius:14px;padding:4px;margin-bottom:17px}
+  .modes{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#eff5f2;border-radius:14px;padding:4px;margin-bottom:17px}
   .modes button{background:transparent;border:0;border-radius:11px;padding:6px 4px;font-size:clamp(.86rem,3.6vw,1rem)}
   .modes button[aria-pressed="true"]{background:white;box-shadow:0 1px 5px #18433828;color:var(--text)}
-  #between{scroll-margin-top:120px}
+  #between,#period,#review,#month-end{scroll-margin-top:96px}
+  .hours:has(#period[aria-pressed=true]) header :is(#race,#date-answer,#date-rule){display:none}
+  .hours:has(#period[aria-pressed=true]) header #date-intro[hidden]{display:block!important}
   .inputs{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:end;gap:10px}
   .inputs input{padding-inline:8px}
   .shortcuts{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:4px;flex-wrap:wrap}

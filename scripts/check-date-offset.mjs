@@ -6,6 +6,23 @@ import {compareDates,dateFile,deviceDate,spans} from '../src/lib/date-offset.mjs
 import {dateLinks,readPlan,readRace} from '../src/lib/date-links.mjs';
 import {holidays} from '../src/lib/calendar.mjs';
 
+import {shiftDate,nextDates} from '../src/lib/calendar-period.mjs';
+const january=shiftDate('2027-01-31','add',0,1,0,0);
+assert.equal(january.elapsed,28);
+assert.deepEqual(nextDates(january),[['2027-02-28','2027-02-28'],['2027-03-31','2027-03-28'],['2027-04-30','2027-04-28']]);
+assert.equal(shiftDate('2024-02-29','add',1,1,0,0).end,'2025-03-29');
+assert.equal(shiftDate('2024-03-31','subtract',0,1,1,1).end,'2024-02-21');
+assert.equal(shiftDate('2027-01-31','add',0,0,0,30).end,'2027-03-02');
+for(const date of ['1900-02-29','2100-02-29','2025-04-31','','2027-02-03T00:00Z']){
+  assert(shiftDate(date,'add',0,1,0,0).error);
+}
+for(const n of ['','-1','0.2','3e1',999999])assert(shiftDate('2027-01-31','add',0,n,0,0).error);
+assert(shiftDate('2200-12-31','add',0,0,0,1).error);
+assert(shiftDate('1900-01-01','subtract',0,0,0,1).error);
+const optional=readFileSync('dist/days-from-today/index.html','utf8').match(/<script data-calendar-period(?:="")?>([\s\S]+?)<\/script>/);
+assert(optional&&!/\bimport\s*\(/.test(optional[1]));
+assert(gzipSync(optional[1]).length<3072,'Calendar period script exceeded 3 KiB compressed');
+
 const shift=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+86400000*n).toISOString().slice(0,10);
 const first='2026-01-01',last='2028-12-31';
 const calendar=Array.from({length:1096},(_,i)=>shift(first,i));

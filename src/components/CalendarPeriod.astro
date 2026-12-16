@@ -1,0 +1,62 @@
+<div id="period-panel" hidden>
+  <div class="when">
+    <label>Start date<input id="period-start" type="date" min="1900-01-01" max="2200-12-31" /></label>
+    <label>Direction<select id="period-dir"><option value="add">Add</option><option value="subtract">Subtract</option></select></label>
+  </div>
+  <div class="units">
+    {['Years','Months','Weeks','Days'].map(unit=><label>{unit}<input type="number" inputmode="numeric" min="0" step="1" value={unit==='Months'?1:0} id={'period-'+unit.toLowerCase()} /></label>)}
+  </div>
+  <div class="links">
+    <button id="period-today">Use today</button>
+    <button id="period-example">Try Jan 31</button>
+  </div>
+  <p class="warning" id="period-error" role="alert"></p>
+  <div id="period-result">
+    <div class="answer" role="status" aria-atomic="true">
+      <strong id="period-date"></strong>
+      <span id="period-count"></span>
+    </div>
+    <p id="period-explain"></p>
+    <div class="actions">
+      <button id="period-save" class="primary">Save date ↓</button>
+      <button id="period-copy">Copy link</button>
+    </div>
+    <label id="period-fallback" hidden>Link to this calculation<input id="period-url" readonly /></label>
+    <p id="period-status" role="status"></p>
+    <section id="period-repeat" hidden>
+      <h2>What if it repeats?</h2>
+      <p>Compare keeping the original day of the month with starting each step from the previous result.</p>
+      <table aria-label="Repeating dates">
+        <thead><tr><th scope="col">Step</th><th scope="col">Original day</th><th scope="col">From last date</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="period-drift"></p>
+    </section>
+  </div>
+</div>
+<style>
+  .when,.units{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:10px}
+  .units{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px}
+  .when input,.when select,.units input{padding-inline:7px}
+  .links{display:flex;gap:14px;margin:4px 0}
+  .links button{padding:0;border:none;text-decoration:underline;text-underline-offset:4px;border-radius:4px}
+  .answer{display:grid;gap:6px;padding:16px;color:white;background:#123b32;border-radius:14px}
+  .answer strong{font-size:clamp(1.35rem,4.5vw,2rem);letter-spacing:-.035em;line-height:1.12}
+  .answer span{color:#ffdc7a;font-weight:650}
+  #period-panel p{font-size:1rem;margin:10px 0}
+  #period-panel p:empty{display:none}
+  #period-repeat{margin-top:22px}
+  #period-repeat h2{font-size:1.32rem;margin:0}
+  table{border-collapse:collapse;width:100%;text-align:left}
+  table th,tbody :global(td),tbody :global(th){padding:9px 4px;border-bottom:1px solid var(--border)}
+  tbody :global(tr.changed){background:#fff2d1}
+  @media(max-width:490px){
+    .units,.when{gap:6px}
+    .units label,.when label{font-size:.85rem}
+    .when input,.when select,.units input{padding-inline:3px}
+    .actions{gap:6px}
+    .actions button{font-size:.91rem;padding-inline:10px}
+    table{font-size:.88rem}
+  }
+  @media print{.links,.actions,#period-status{display:none}}
+</style>

@@ -11,6 +11,14 @@ for(let n=1;n<=1000;n++)for(const kind of ['business ','calendar '])for(const di
   assert.equal(row[0],'/days-from-today/#days='+(direction==='ago'?-n:n)+',0'+(kind==='business '?',business':''));
   assert.deepEqual(restoreDayResult(lookup,row[0]),row);
 }
+for(const [text,spec] of [['six weeks from today','add,0,0,6'],['in 2 months','add,0,2,0'],['What date was one year ago?','subtract,1,0,0']]){
+  const [row]=findPages(index,text);
+  assert.equal(row[0],'/days-from-today/#period=today,'+spec+',0');
+  assert.deepEqual(restoreDayResult(lookup,row[0]),row);
+}
+for(const spec of ['add,1,1,0','add,0,0,0','add,0,0,101','other,0,0,1','subtract,00,1,0']){
+  assert.equal(restoreDayResult(lookup,'/days-from-today/#period=today,'+spec+',0'),undefined);
+}
 for(const text of ['0 days ago','-8 days ago','1.5 days from now','1001 days from today','10 days ago for a client','invoice 90 days from today']){
   assert(!findPages(index,text).some(([path])=>path.includes('#days=')),text);
 }
@@ -123,6 +131,9 @@ const cases={
   '15 working days from now':'/days-from-today/#days=15,0,business',
   '1 day ago':'/days-from-today/#days=-1,0',
   '1000 calendar days before today':'/days-from-today/#days=-1000,0',
+  'date calculator':'/days-from-today/',
+  'add months to a date':'/days-from-today/#period',
+  'subtract weeks':'/days-from-today/#period',
   'delivery date calculator':'/days-from-today/',
   'shipping calculator':'/ebay-fee-calculator/',
   '20 business days from today':'/days-from-today/#days=20,0,business',

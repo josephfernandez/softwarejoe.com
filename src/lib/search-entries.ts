@@ -72,6 +72,7 @@ const pages = [
   ['/days-from-today/#delivery', 'Tool', 'Shipping race · 20 business days or 30 calendar days?', 'delivery date free express shipping paid 12 box boxes parcel win beat bill mustache moustache picture race youtube shorts'],
   ['/days-until-calculator/', 'Tool', 'Days until calculator', 'live countdown day counter how many weeks days until date left event christmas new year tracker calendar nights milestones printable widget share embed website'],
   ['/days-until-calculator/#since', 'Tool', 'Days since calculator', 'how many days since a date day counter day 100 milestone count up days passed starting from january 1'],
+  ['/days-from-today/#period', 'Tool', 'Add or subtract months, weeks and years', 'date calculator days calendar month end monthly repeat January 31 leap year reminder before after'],
   ['/days-from-today/#between', 'Tool', 'Days between dates', 'how many weeks from date difference calculator calendar days two dates including both weekends holiday'],
   ['/days-from-today/', 'Tool', 'Days from today calculator', 'date calculator what is 5 7 10 15 30 60 90 calendar days from today working business days weekdays add subtract ago before after delivery deadline skip holidays US deadline review dates Christmas office closures calendar file ics'],
   ['/business-days-calculator/', 'Tool', 'Count business days between dates', 'calculator deadline working days workdays calendar holidays weekdays'],

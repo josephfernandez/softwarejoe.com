@@ -14,6 +14,7 @@ const groups:Record<string,[string, Record<string,string>]> = {
     '/time-zone-converter/#event-time':'Send one link so guests see the start in their own time zone.',
     '/discord-timestamp-generator/#weekly':'Copy a series of stream times that display in each viewer’s time zone.',
     '/military-time-converter/#chart':'Choose a minute and save matching 12-hour and 24-hour clocks.',
+    '/days-from-today/#period':'Add weeks, months or years and compare repeating dates.',
     '/days-from-today/#between':'Count the days and weeks between any two dates.',
     '/birthday-calculator/#difference':'Compare two birthdays in years, months and days.',
     '/birthday-calculator/#photo':'Check your age on the date a picture was taken.'

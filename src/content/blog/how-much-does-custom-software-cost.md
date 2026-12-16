@@ -277,7 +277,7 @@ Use my [developer interview sheet](/blog/custom-software-for-startups/#hiring-a-
 
 1. **Separate the first release from later ideas.** Ask what you can remove and still complete the whole job once.
 2. **Specify the handoff.** Who controls the accounts, who can change a rate and how does someone export the records?
-3. **Check renewal terms.** Ask for the price after a discount expires and what happens if you add five users.
+3. **Check renewal terms.** Ask what five extra users will cost after the discount ends. Does the price change after one month or 30 days? [Try a January 31 start in the date calculator](/days-from-today/#month-end). In 2027, that’s February 28 or March 2.
 4. **Test the business case.** Put the upfront cost and monthly fees into the [automation ROI calculator](/automation-roi-calculator/). Include the time a person still needs for review.
 
 If your existing software can already handle the example, start there. Use the [build vs buy calculator](/blog/build-vs-buy-software/#decision) to compare all three options at once or download the Excel decision matrix.
