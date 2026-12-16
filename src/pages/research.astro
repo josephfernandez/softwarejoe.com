@@ -5,19 +5,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { credits, thirty, csvPath, pdfPath } from '../lib/assessment-credits.mjs';
-import { studies, rounding, weekdays, officeStudy, assessmentCredits } from '../studies';
+import { studies, rounding, weekdays, officeStudy, assessmentCredits, regionalJobs } from '../studies';
 import { tests, followUpRecord, type Kind } from '../recovery';
 const updates=(Object.keys(tests) as Kind[]).map(followUpRecord);
 const experiments: Record<string,string> = {voice:'Voice testing',document:'Invoice OCR',webhook:'Webhook retries'};
 const topics: Record<string,string> = {...experiments,usage:'AI usage',firms:'Business counts',months:'Monthly hours',formats:'AI tokens',pickups:'Startup MVP',rates:'Developer rates',ventura:'Ventura County',barriers:'AI barriers',admin:'Office costs',industry:'AI by industry',trades:'Trade jobs',tasks:'AI tasks'};
 const publication=(date='2026-12-12')=>new Date(date).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
 const title = 'Small Business Software Research & Tests | Software Joe';
-const description = 'Compare software developer rates, order processing, invoice scans and voice assistants. Explore 22 datasets, including AI audit fees and credit deadlines.';
+const description = 'Compare software developer rates, order processing, invoice scans and voice assistants. Explore 23 datasets, including California jobs and AI audit fees.';
 ---
 <BaseLayout title={title} description={description} image="/og/research.png">
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify({
     '@context':'https://schema.org','@type':'DataCatalog',url:'https://softwarejoe.com/research/',
-    name:title,description,creator:joe,publisher:business,dataset:[...[weekdays,rounding,officeStudy,assessmentCredits,...updates].map(r=>({'@id':r['@id'],'@type':'Dataset',name:r.name,url:r.url})),...studies.map(s=>({'@id':'https://softwarejoe.com/blog/'+s.slug+'/#dataset','@type':'Dataset',name:s.heading,url:'https://softwarejoe.com/blog/'+s.slug+'/'}))]
+    name:title,description,creator:joe,publisher:business,dataset:[...[weekdays,rounding,officeStudy,assessmentCredits,regionalJobs,...updates].map(r=>({'@id':r['@id'],'@type':'Dataset',name:r.name,url:r.url})),...studies.map(s=>({'@id':'https://softwarejoe.com/blog/'+s.slug+'/#dataset','@type':'Dataset',name:s.heading,url:'https://softwarejoe.com/blog/'+s.slug+'/'}))]
   })} />
   <Nav />
   <main>
@@ -135,8 +135,10 @@ const description = 'Compare software developer rates, order processing, invoice
           {s.id==='usage' && <a href="/blog/ai-usage-statistics/#usage-charts" data-cta="library_usage_charts">Charts (PNG and PDF)</a>}
           {s.id==='tasks' && <a href="/small-business-ai-tasks.pptx" download data-cta="library_task_slides">Six charts (PowerPoint)</a>}
           {s.id==='industry' && <a href="/ai-adoption-brief.pdf" data-cta="library_brief">Brief (PDF)</a>}
-          {s.id==='ventura' && <a href="/ventura-county-technology-report.pdf" data-cta="local_report_pdf">County brief (PDF)</a>}
-          <button type="button" hidden data-cite={'Joe Fernandez. '+s.heading+'. Software Joe, '+publication(s.published)+'. https://softwarejoe.com/blog/'+s.slug+'/'+(s.fragment ?? '')}>Copy citation</button>
+          {s.id==='ventura' && <a href="/ventura-county-technology-report.pdf" data-cta="local_report_pdf">Annual brief (PDF)</a>}
+          {s.id==='ventura' && <a href="/blog/ventura-county-technology-report/#three-counties" data-cta="library_three_counties">Compare three counties in June 2026 →</a>}
+          <button type="button" hidden data-cite={'Joe Fernandez. '+s.heading+'. Software Joe, '+publication(s.published)+'. https://softwarejoe.com/blog/'+s.slug+'/'+(s.fragment ?? '')}>{s.id==='ventura'?'Cite annual data':'Copy citation'}</button>
+          {s.id==='ventura' && <button type="button" hidden data-cite={'Joe Fernandez. '+regionalJobs.name+'. Software Joe, '+publication(regionalJobs.datePublished)+'. '+regionalJobs.url}>Cite June comparison</button>}
         </div>
         <div role="status"></div>
       </section>

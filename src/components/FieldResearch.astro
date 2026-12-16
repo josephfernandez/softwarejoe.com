@@ -1,5 +1,6 @@
 ---
 import { readFileSync } from 'node:fs';
+import CountyJobs from './CountyJobs.astro';
 import { studies } from '../studies';
 const study=studies.find(s=>s.slug===Astro.props.slug)!;
 const {id,csv}=study;
@@ -12,7 +13,7 @@ const cohorts=Array.from(new Set(rows.map(r=>r[0]))).map(label=>rows.filter(r=>r
 const fmt=(n:string)=>Number(n).toLocaleString('en-US');
 const inputs=[['Records','1000','1000000','1'],['Hourly wage ($)','19.88','10000','0.01'],['Minutes before','4','1440','0.01'],['Minutes after, including review','2','1440','0.01']];
 ---
-{id==='ventura' && <p>Ventura County averaged <strong>3,022 private payroll jobs</strong> in computer systems design and related services in 2025. That’s 173 more than in 2022, but 32 fewer than at the 2024 peak. California and the U.S. both ended the period below their 2022 levels.</p>}
+{id==='ventura' && <p>Ventura County averaged <strong>3,022 private payroll jobs</strong> in computer systems design and related services in 2025. That’s 173 more than in 2022, but 32 fewer than at the 2024 peak. California and the U.S. both ended the period below their 2022 levels. <a href="#three-counties" data-cta="county_update">Compare three counties in June 2026</a>.</p>}
 {id==='barriers' && <p>Among employers with one to four employees who had no plans to use AI in the next six months, <strong>63.3% said AI didn’t apply to their business</strong>. Only 6.7% cited expense. I compared 11 reasons across seven employer sizes to see whether that pattern held as teams grew.</p>}
 {id==='admin' && <p>At the U.S. median hourly wage for data entry keyers, four minutes per record puts the wage cost of 1,000 entries at <strong>$1,325.33</strong>. Cutting the whole job to two minutes, including review, would free up 33 hours and 20 minutes worth $662.67 at that rate. The minutes are an example you can change.</p>}
 <section class="research-tool" id="study" data-study={id}>
@@ -84,6 +85,7 @@ const inputs=[['Records','1000','1000000','1'],['Hourly wage ($)','19.88','10000
   <div class="files"><a href={'/'+csv} download data-cta={id+'_csv'}>Download the data (CSV)</a><a href={'/'+study.code} download data-cta={id+'_python'}>Python analysis</a></div>
   <noscript>Use the data file for all comparisons. Interactive controls require JavaScript.</noscript>
 </section>
+{id==='ventura' && <CountyJobs />}
 <script>
   const root=document.querySelector<HTMLElement>('.research-tool')!;
   const kind=root.dataset.study!;

@@ -54,7 +54,7 @@ const changed = new Map([
   ['/ebay-fee-calculator/', '2026-12-14'],
   ['/quote-automation/', '2026-12-12'],
   ['/python-quiz/', '2026-12-13'],
-  ['/research/', '2026-12-15'],
+  ['/research/', '2026-12-16'],
   ['/software-developer-ventura-county/', '2026-12-14'],
   ['/clock-out-calculator/', '2026-12-15'],
   ['/time-card-calculator/', '2026-12-15'],

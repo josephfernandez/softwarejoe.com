@@ -1,9 +1,9 @@
 ---
 title: "Ventura County technology report | Computer services jobs"
-description: "Ventura County computer services employment grew 6.1% from 2022 to 2025. Compare California and U.S. trends, explore four local industries and download the data."
+description: "Compare Ventura County computer services jobs with Santa Barbara and San Luis Obispo through June 2026. Download the chart, data and four years of local trends."
 focusKeyword: "Ventura County technology report"
 publishDate: 2026-12-12
-updatedDate: 2026-12-14
+updatedDate: 2026-12-16
 relatedHub: "/software-developer-ventura-county/"
 relatedHubLabel: "Work with Joe in Ventura County"
 ---

@@ -1,0 +1,145 @@
+county,area_fips,naics,industry,month,private_jobs,disclosure_code,source
+San Luis Obispo,06079,5415,Computer systems design and related services,2025-04,797,,https://data.bls.gov/cew/data/api/2025/2/industry/5415.csv
+San Luis Obispo,06079,5415,Computer systems design and related services,2025-05,787,,https://data.bls.gov/cew/data/api/2025/2/industry/5415.csv
+San Luis Obispo,06079,5415,Computer systems design and related services,2025-06,790,,https://data.bls.gov/cew/data/api/2025/2/industry/5415.csv
+San Luis Obispo,06079,5415,Computer systems design and related services,2025-07,783,,https://data.bls.gov/cew/data/api/2025/3/industry/5415.csv
+San Luis Obispo,06079,5415,Computer systems design and related services,2025-08,809,,https://data.bls.gov/cew/data/api/2025/3/industry/5415.csv
+San Luis Obispo,06079,5415,Computer systems design and related services,2025-09,806,,https://data.bls.gov/cew/data/api/2025/3/industry/5415.csv
+San Luis Obispo,06079,5415,Computer systems design and related services,2025-10,816,,https://data.bls.gov/cew/data/api/2025/4/industry/5415.csv
+San Luis Obispo,06079,5415,Computer systems design and related services,2025-11,813,,https://data.bls.gov/cew/data/api/2025/4/industry/5415.csv
+San Luis Obispo,06079,5415,Computer systems design and related services,2025-12,805,,https://data.bls.gov/cew/data/api/2025/4/industry/5415.csv
+San Luis Obispo,06079,5415,Computer systems design and related services,2026-01,808,,https://data.bls.gov/cew/data/api/2026/1/industry/5415.csv
+San Luis Obispo,06079,5415,Computer systems design and related services,2026-02,817,,https://data.bls.gov/cew/data/api/2026/1/industry/5415.csv
+San Luis Obispo,06079,5415,Computer systems design and related services,2026-03,808,,https://data.bls.gov/cew/data/api/2026/1/industry/5415.csv
+San Luis Obispo,06079,5415,Computer systems design and related services,2026-04,817,,https://data.bls.gov/cew/data/api/2026/2/industry/5415.csv
+San Luis Obispo,06079,5415,Computer systems design and related services,2026-05,820,,https://data.bls.gov/cew/data/api/2026/2/industry/5415.csv
+San Luis Obispo,06079,5415,Computer systems design and related services,2026-06,822,,https://data.bls.gov/cew/data/api/2026/2/industry/5415.csv
+San Luis Obispo,06079,541511,Custom computer programming services,2025-04,633,,https://data.bls.gov/cew/data/api/2025/2/industry/541511.csv
+San Luis Obispo,06079,541511,Custom computer programming services,2025-05,621,,https://data.bls.gov/cew/data/api/2025/2/industry/541511.csv
+San Luis Obispo,06079,541511,Custom computer programming services,2025-06,630,,https://data.bls.gov/cew/data/api/2025/2/industry/541511.csv
+San Luis Obispo,06079,541511,Custom computer programming services,2026-04,648,,https://data.bls.gov/cew/data/api/2026/2/industry/541511.csv
+San Luis Obispo,06079,541511,Custom computer programming services,2026-05,652,,https://data.bls.gov/cew/data/api/2026/2/industry/541511.csv
+San Luis Obispo,06079,541511,Custom computer programming services,2026-06,658,,https://data.bls.gov/cew/data/api/2026/2/industry/541511.csv
+San Luis Obispo,06079,541512,Computer systems design services,2025-04,96,,https://data.bls.gov/cew/data/api/2025/2/industry/541512.csv
+San Luis Obispo,06079,541512,Computer systems design services,2025-05,93,,https://data.bls.gov/cew/data/api/2025/2/industry/541512.csv
+San Luis Obispo,06079,541512,Computer systems design services,2025-06,91,,https://data.bls.gov/cew/data/api/2025/2/industry/541512.csv
+San Luis Obispo,06079,541512,Computer systems design services,2025-07,87,,https://data.bls.gov/cew/data/api/2025/3/industry/541512.csv
+San Luis Obispo,06079,541512,Computer systems design services,2025-08,93,,https://data.bls.gov/cew/data/api/2025/3/industry/541512.csv
+San Luis Obispo,06079,541512,Computer systems design services,2025-09,88,,https://data.bls.gov/cew/data/api/2025/3/industry/541512.csv
+San Luis Obispo,06079,541512,Computer systems design services,2025-10,95,,https://data.bls.gov/cew/data/api/2025/4/industry/541512.csv
+San Luis Obispo,06079,541512,Computer systems design services,2025-11,96,,https://data.bls.gov/cew/data/api/2025/4/industry/541512.csv
+San Luis Obispo,06079,541512,Computer systems design services,2025-12,92,,https://data.bls.gov/cew/data/api/2025/4/industry/541512.csv
+San Luis Obispo,06079,541512,Computer systems design services,2026-01,96,,https://data.bls.gov/cew/data/api/2026/1/industry/541512.csv
+San Luis Obispo,06079,541512,Computer systems design services,2026-02,95,,https://data.bls.gov/cew/data/api/2026/1/industry/541512.csv
+San Luis Obispo,06079,541512,Computer systems design services,2026-03,92,,https://data.bls.gov/cew/data/api/2026/1/industry/541512.csv
+San Luis Obispo,06079,541512,Computer systems design services,2026-04,93,,https://data.bls.gov/cew/data/api/2026/2/industry/541512.csv
+San Luis Obispo,06079,541512,Computer systems design services,2026-05,92,,https://data.bls.gov/cew/data/api/2026/2/industry/541512.csv
+San Luis Obispo,06079,541512,Computer systems design services,2026-06,89,,https://data.bls.gov/cew/data/api/2026/2/industry/541512.csv
+San Luis Obispo,06079,541513,Computer facilities management services,2025-04,,N,https://data.bls.gov/cew/data/api/2025/2/industry/541513.csv
+San Luis Obispo,06079,541513,Computer facilities management services,2025-05,,N,https://data.bls.gov/cew/data/api/2025/2/industry/541513.csv
+San Luis Obispo,06079,541513,Computer facilities management services,2025-06,,N,https://data.bls.gov/cew/data/api/2025/2/industry/541513.csv
+San Luis Obispo,06079,541513,Computer facilities management services,2026-04,,N,https://data.bls.gov/cew/data/api/2026/2/industry/541513.csv
+San Luis Obispo,06079,541513,Computer facilities management services,2026-05,,N,https://data.bls.gov/cew/data/api/2026/2/industry/541513.csv
+San Luis Obispo,06079,541513,Computer facilities management services,2026-06,,N,https://data.bls.gov/cew/data/api/2026/2/industry/541513.csv
+San Luis Obispo,06079,541519,Other computer related services,2025-04,,N,https://data.bls.gov/cew/data/api/2025/2/industry/541519.csv
+San Luis Obispo,06079,541519,Other computer related services,2025-05,,N,https://data.bls.gov/cew/data/api/2025/2/industry/541519.csv
+San Luis Obispo,06079,541519,Other computer related services,2025-06,,N,https://data.bls.gov/cew/data/api/2025/2/industry/541519.csv
+San Luis Obispo,06079,541519,Other computer related services,2026-04,,N,https://data.bls.gov/cew/data/api/2026/2/industry/541519.csv
+San Luis Obispo,06079,541519,Other computer related services,2026-05,,N,https://data.bls.gov/cew/data/api/2026/2/industry/541519.csv
+San Luis Obispo,06079,541519,Other computer related services,2026-06,,N,https://data.bls.gov/cew/data/api/2026/2/industry/541519.csv
+Santa Barbara,06083,5415,Computer systems design and related services,2025-04,2528,,https://data.bls.gov/cew/data/api/2025/2/industry/5415.csv
+Santa Barbara,06083,5415,Computer systems design and related services,2025-05,2538,,https://data.bls.gov/cew/data/api/2025/2/industry/5415.csv
+Santa Barbara,06083,5415,Computer systems design and related services,2025-06,2541,,https://data.bls.gov/cew/data/api/2025/2/industry/5415.csv
+Santa Barbara,06083,5415,Computer systems design and related services,2025-07,2569,,https://data.bls.gov/cew/data/api/2025/3/industry/5415.csv
+Santa Barbara,06083,5415,Computer systems design and related services,2025-08,2573,,https://data.bls.gov/cew/data/api/2025/3/industry/5415.csv
+Santa Barbara,06083,5415,Computer systems design and related services,2025-09,2568,,https://data.bls.gov/cew/data/api/2025/3/industry/5415.csv
+Santa Barbara,06083,5415,Computer systems design and related services,2025-10,2573,,https://data.bls.gov/cew/data/api/2025/4/industry/5415.csv
+Santa Barbara,06083,5415,Computer systems design and related services,2025-11,2579,,https://data.bls.gov/cew/data/api/2025/4/industry/5415.csv
+Santa Barbara,06083,5415,Computer systems design and related services,2025-12,2614,,https://data.bls.gov/cew/data/api/2025/4/industry/5415.csv
+Santa Barbara,06083,5415,Computer systems design and related services,2026-01,2898,,https://data.bls.gov/cew/data/api/2026/1/industry/5415.csv
+Santa Barbara,06083,5415,Computer systems design and related services,2026-02,2888,,https://data.bls.gov/cew/data/api/2026/1/industry/5415.csv
+Santa Barbara,06083,5415,Computer systems design and related services,2026-03,2900,,https://data.bls.gov/cew/data/api/2026/1/industry/5415.csv
+Santa Barbara,06083,5415,Computer systems design and related services,2026-04,2860,,https://data.bls.gov/cew/data/api/2026/2/industry/5415.csv
+Santa Barbara,06083,5415,Computer systems design and related services,2026-05,2866,,https://data.bls.gov/cew/data/api/2026/2/industry/5415.csv
+Santa Barbara,06083,5415,Computer systems design and related services,2026-06,2855,,https://data.bls.gov/cew/data/api/2026/2/industry/5415.csv
+Santa Barbara,06083,541511,Custom computer programming services,2025-04,2025,,https://data.bls.gov/cew/data/api/2025/2/industry/541511.csv
+Santa Barbara,06083,541511,Custom computer programming services,2025-05,2040,,https://data.bls.gov/cew/data/api/2025/2/industry/541511.csv
+Santa Barbara,06083,541511,Custom computer programming services,2025-06,2047,,https://data.bls.gov/cew/data/api/2025/2/industry/541511.csv
+Santa Barbara,06083,541511,Custom computer programming services,2026-04,2037,,https://data.bls.gov/cew/data/api/2026/2/industry/541511.csv
+Santa Barbara,06083,541511,Custom computer programming services,2026-05,2030,,https://data.bls.gov/cew/data/api/2026/2/industry/541511.csv
+Santa Barbara,06083,541511,Custom computer programming services,2026-06,2027,,https://data.bls.gov/cew/data/api/2026/2/industry/541511.csv
+Santa Barbara,06083,541512,Computer systems design services,2025-04,350,,https://data.bls.gov/cew/data/api/2025/2/industry/541512.csv
+Santa Barbara,06083,541512,Computer systems design services,2025-05,345,,https://data.bls.gov/cew/data/api/2025/2/industry/541512.csv
+Santa Barbara,06083,541512,Computer systems design services,2025-06,337,,https://data.bls.gov/cew/data/api/2025/2/industry/541512.csv
+Santa Barbara,06083,541512,Computer systems design services,2025-07,355,,https://data.bls.gov/cew/data/api/2025/3/industry/541512.csv
+Santa Barbara,06083,541512,Computer systems design services,2025-08,353,,https://data.bls.gov/cew/data/api/2025/3/industry/541512.csv
+Santa Barbara,06083,541512,Computer systems design services,2025-09,362,,https://data.bls.gov/cew/data/api/2025/3/industry/541512.csv
+Santa Barbara,06083,541512,Computer systems design services,2025-10,373,,https://data.bls.gov/cew/data/api/2025/4/industry/541512.csv
+Santa Barbara,06083,541512,Computer systems design services,2025-11,383,,https://data.bls.gov/cew/data/api/2025/4/industry/541512.csv
+Santa Barbara,06083,541512,Computer systems design services,2025-12,412,,https://data.bls.gov/cew/data/api/2025/4/industry/541512.csv
+Santa Barbara,06083,541512,Computer systems design services,2026-01,692,,https://data.bls.gov/cew/data/api/2026/1/industry/541512.csv
+Santa Barbara,06083,541512,Computer systems design services,2026-02,687,,https://data.bls.gov/cew/data/api/2026/1/industry/541512.csv
+Santa Barbara,06083,541512,Computer systems design services,2026-03,692,,https://data.bls.gov/cew/data/api/2026/1/industry/541512.csv
+Santa Barbara,06083,541512,Computer systems design services,2026-04,663,,https://data.bls.gov/cew/data/api/2026/2/industry/541512.csv
+Santa Barbara,06083,541512,Computer systems design services,2026-05,679,,https://data.bls.gov/cew/data/api/2026/2/industry/541512.csv
+Santa Barbara,06083,541512,Computer systems design services,2026-06,669,,https://data.bls.gov/cew/data/api/2026/2/industry/541512.csv
+Santa Barbara,06083,541513,Computer facilities management services,2025-04,65,,https://data.bls.gov/cew/data/api/2025/2/industry/541513.csv
+Santa Barbara,06083,541513,Computer facilities management services,2025-05,65,,https://data.bls.gov/cew/data/api/2025/2/industry/541513.csv
+Santa Barbara,06083,541513,Computer facilities management services,2025-06,67,,https://data.bls.gov/cew/data/api/2025/2/industry/541513.csv
+Santa Barbara,06083,541513,Computer facilities management services,2026-04,66,,https://data.bls.gov/cew/data/api/2026/2/industry/541513.csv
+Santa Barbara,06083,541513,Computer facilities management services,2026-05,65,,https://data.bls.gov/cew/data/api/2026/2/industry/541513.csv
+Santa Barbara,06083,541513,Computer facilities management services,2026-06,65,,https://data.bls.gov/cew/data/api/2026/2/industry/541513.csv
+Santa Barbara,06083,541519,Other computer related services,2025-04,88,,https://data.bls.gov/cew/data/api/2025/2/industry/541519.csv
+Santa Barbara,06083,541519,Other computer related services,2025-05,88,,https://data.bls.gov/cew/data/api/2025/2/industry/541519.csv
+Santa Barbara,06083,541519,Other computer related services,2025-06,90,,https://data.bls.gov/cew/data/api/2025/2/industry/541519.csv
+Santa Barbara,06083,541519,Other computer related services,2026-04,94,,https://data.bls.gov/cew/data/api/2026/2/industry/541519.csv
+Santa Barbara,06083,541519,Other computer related services,2026-05,92,,https://data.bls.gov/cew/data/api/2026/2/industry/541519.csv
+Santa Barbara,06083,541519,Other computer related services,2026-06,94,,https://data.bls.gov/cew/data/api/2026/2/industry/541519.csv
+Ventura,06111,5415,Computer systems design and related services,2025-04,2977,,https://data.bls.gov/cew/data/api/2025/2/industry/5415.csv
+Ventura,06111,5415,Computer systems design and related services,2025-05,3009,,https://data.bls.gov/cew/data/api/2025/2/industry/5415.csv
+Ventura,06111,5415,Computer systems design and related services,2025-06,2995,,https://data.bls.gov/cew/data/api/2025/2/industry/5415.csv
+Ventura,06111,5415,Computer systems design and related services,2025-07,3015,,https://data.bls.gov/cew/data/api/2025/3/industry/5415.csv
+Ventura,06111,5415,Computer systems design and related services,2025-08,3035,,https://data.bls.gov/cew/data/api/2025/3/industry/5415.csv
+Ventura,06111,5415,Computer systems design and related services,2025-09,2934,,https://data.bls.gov/cew/data/api/2025/3/industry/5415.csv
+Ventura,06111,5415,Computer systems design and related services,2025-10,3096,,https://data.bls.gov/cew/data/api/2025/4/industry/5415.csv
+Ventura,06111,5415,Computer systems design and related services,2025-11,3116,,https://data.bls.gov/cew/data/api/2025/4/industry/5415.csv
+Ventura,06111,5415,Computer systems design and related services,2025-12,3127,,https://data.bls.gov/cew/data/api/2025/4/industry/5415.csv
+Ventura,06111,5415,Computer systems design and related services,2026-01,3092,,https://data.bls.gov/cew/data/api/2026/1/industry/5415.csv
+Ventura,06111,5415,Computer systems design and related services,2026-02,3077,,https://data.bls.gov/cew/data/api/2026/1/industry/5415.csv
+Ventura,06111,5415,Computer systems design and related services,2026-03,3088,,https://data.bls.gov/cew/data/api/2026/1/industry/5415.csv
+Ventura,06111,5415,Computer systems design and related services,2026-04,3000,,https://data.bls.gov/cew/data/api/2026/2/industry/5415.csv
+Ventura,06111,5415,Computer systems design and related services,2026-05,2976,,https://data.bls.gov/cew/data/api/2026/2/industry/5415.csv
+Ventura,06111,5415,Computer systems design and related services,2026-06,2978,,https://data.bls.gov/cew/data/api/2026/2/industry/5415.csv
+Ventura,06111,541511,Custom computer programming services,2025-04,1282,,https://data.bls.gov/cew/data/api/2025/2/industry/541511.csv
+Ventura,06111,541511,Custom computer programming services,2025-05,1313,,https://data.bls.gov/cew/data/api/2025/2/industry/541511.csv
+Ventura,06111,541511,Custom computer programming services,2025-06,1283,,https://data.bls.gov/cew/data/api/2025/2/industry/541511.csv
+Ventura,06111,541511,Custom computer programming services,2026-04,1349,,https://data.bls.gov/cew/data/api/2026/2/industry/541511.csv
+Ventura,06111,541511,Custom computer programming services,2026-05,1335,,https://data.bls.gov/cew/data/api/2026/2/industry/541511.csv
+Ventura,06111,541511,Custom computer programming services,2026-06,1311,,https://data.bls.gov/cew/data/api/2026/2/industry/541511.csv
+Ventura,06111,541512,Computer systems design services,2025-04,1565,,https://data.bls.gov/cew/data/api/2025/2/industry/541512.csv
+Ventura,06111,541512,Computer systems design services,2025-05,1565,,https://data.bls.gov/cew/data/api/2025/2/industry/541512.csv
+Ventura,06111,541512,Computer systems design services,2025-06,1584,,https://data.bls.gov/cew/data/api/2025/2/industry/541512.csv
+Ventura,06111,541512,Computer systems design services,2025-07,1573,,https://data.bls.gov/cew/data/api/2025/3/industry/541512.csv
+Ventura,06111,541512,Computer systems design services,2025-08,1587,,https://data.bls.gov/cew/data/api/2025/3/industry/541512.csv
+Ventura,06111,541512,Computer systems design services,2025-09,1558,,https://data.bls.gov/cew/data/api/2025/3/industry/541512.csv
+Ventura,06111,541512,Computer systems design services,2025-10,1619,,https://data.bls.gov/cew/data/api/2025/4/industry/541512.csv
+Ventura,06111,541512,Computer systems design services,2025-11,1620,,https://data.bls.gov/cew/data/api/2025/4/industry/541512.csv
+Ventura,06111,541512,Computer systems design services,2025-12,1629,,https://data.bls.gov/cew/data/api/2025/4/industry/541512.csv
+Ventura,06111,541512,Computer systems design services,2026-01,1597,,https://data.bls.gov/cew/data/api/2026/1/industry/541512.csv
+Ventura,06111,541512,Computer systems design services,2026-02,1577,,https://data.bls.gov/cew/data/api/2026/1/industry/541512.csv
+Ventura,06111,541512,Computer systems design services,2026-03,1523,,https://data.bls.gov/cew/data/api/2026/1/industry/541512.csv
+Ventura,06111,541512,Computer systems design services,2026-04,1469,,https://data.bls.gov/cew/data/api/2026/2/industry/541512.csv
+Ventura,06111,541512,Computer systems design services,2026-05,1460,,https://data.bls.gov/cew/data/api/2026/2/industry/541512.csv
+Ventura,06111,541512,Computer systems design services,2026-06,1485,,https://data.bls.gov/cew/data/api/2026/2/industry/541512.csv
+Ventura,06111,541513,Computer facilities management services,2025-04,69,,https://data.bls.gov/cew/data/api/2025/2/industry/541513.csv
+Ventura,06111,541513,Computer facilities management services,2025-05,70,,https://data.bls.gov/cew/data/api/2025/2/industry/541513.csv
+Ventura,06111,541513,Computer facilities management services,2025-06,74,,https://data.bls.gov/cew/data/api/2025/2/industry/541513.csv
+Ventura,06111,541513,Computer facilities management services,2026-04,71,,https://data.bls.gov/cew/data/api/2026/2/industry/541513.csv
+Ventura,06111,541513,Computer facilities management services,2026-05,72,,https://data.bls.gov/cew/data/api/2026/2/industry/541513.csv
+Ventura,06111,541513,Computer facilities management services,2026-06,76,,https://data.bls.gov/cew/data/api/2026/2/industry/541513.csv
+Ventura,06111,541519,Other computer related services,2025-04,61,,https://data.bls.gov/cew/data/api/2025/2/industry/541519.csv
+Ventura,06111,541519,Other computer related services,2025-05,61,,https://data.bls.gov/cew/data/api/2025/2/industry/541519.csv
+Ventura,06111,541519,Other computer related services,2025-06,54,,https://data.bls.gov/cew/data/api/2025/2/industry/541519.csv
+Ventura,06111,541519,Other computer related services,2026-04,111,,https://data.bls.gov/cew/data/api/2026/2/industry/541519.csv
+Ventura,06111,541519,Other computer related services,2026-05,109,,https://data.bls.gov/cew/data/api/2026/2/industry/541519.csv
+Ventura,06111,541519,Other computer related services,2026-06,106,,https://data.bls.gov/cew/data/api/2026/2/industry/541519.csv

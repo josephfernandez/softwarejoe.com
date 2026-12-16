@@ -1,0 +1,90 @@
+---
+import { readFileSync } from 'node:fs';
+import { regionalJobs as dataset, regionalCounties as counties } from '../studies';
+
+// These columns contain no embedded commas. Suppressed cells must stay missing.
+const [header,...lines]=readFileSync('public/tri-county.csv','utf8').trim().split(/\r?\n/);
+if(header!=='county,area_fips,naics,industry,month,private_jobs,disclosure_code,source')
+  throw Error('Check county data columns');
+const jobs=new Map<string,number>();
+for(const line of lines){
+  const row=line.split(',');
+  const [county,,industry,,month,value,flag]=row;
+  const key=[county,industry,month].join('/');
+  if(row.length!==8 || jobs.has(key)) throw Error('Check '+key);
+  if(flag) continue;
+  if(!/^\d+$/.test(value)) throw Error('Missing jobs for '+key);
+  jobs.set(key,Number(value));
+}
+function count(county:string,month:string,industry='5415'){
+  const key=[county,industry,month].join('/');
+  const n=jobs.get(key);
+  if(n===undefined) throw Error('Unavailable '+key);
+  return n;
+}
+const june= (year:number)=>counties.map(c=>count(c,year+'-06'));
+const prior=june(2025),current=june(2026);
+const sum=(ns:number[])=>ns.reduce((s,n)=>s+n,0);
+const fmt=(n:number)=>n.toLocaleString('en-US');
+const delta=(n:number)=>(n<0?'−':n>0?'+':'')+fmt(Math.abs(n));
+const dates=Array.from({length:15},(_,i)=>new Date(Date.UTC(2025,i+3,1)).toISOString().slice(0,7));
+const series=dates.map(month=>count('Santa Barbara',month,'541512'));
+const x=(i:number)=>36+i*20,y=(n:number)=>155-n*0.17;
+if(series.some(n=>n>800)) throw Error('Review chart scale');
+const {url,name:title}=dataset;
+---
+<script type="application/ld+json" is:inline set:html={JSON.stringify(dataset)} />
+<section id="three-counties-data" aria-labelledby="three-counties">
+  <h2 id="three-counties">How did the gap between Ventura and Santa Barbara change?</h2>
+  <p>Ventura County had <strong>{prior[0]-prior[1]} more computer services jobs</strong> than Santa Barbara County in June 2025. A year later, the gap was <strong>{current[0]-current[1]}</strong>. Santa Barbara gained {current[1]-prior[1]} jobs while Ventura lost {prior[0]-current[0]}.</p>
+  <table>
+    <caption>Private payroll jobs in computer services</caption>
+    <thead><tr><th scope="col">County</th><th scope="col">June 2025</th><th scope="col">June 2026</th><th scope="col">Change</th></tr></thead>
+    <tbody>{counties.map((c,i)=><tr><th scope="row">{c}</th><td>{fmt(prior[i])}</td><td>{fmt(current[i])}</td><td>{delta(current[i]-prior[i])}</td></tr>)}</tbody>
+    <tfoot><tr><th scope="row">Total</th><td>{fmt(sum(prior))}</td><td>{fmt(sum(current))}</td><td>{delta(sum(current)-sum(prior))}</td></tr></tfoot>
+  </table>
+  <figure>
+    <figcaption>Where the jump happened</figcaption>
+    <p>Computer systems design services alone, Santa Barbara County</p>
+    <svg role="img" viewBox="0 0 338 185" aria-label={`Monthly payroll jobs rose from ${series[8]} in December 2025 to ${series[9]} in January 2026 and ended June at ${series[14]}.`}>
+      <rect x="206" y="19" width="118" height="136" fill="#e2f1e6"/>
+      {[0,200,400,600,800].map(n=><g>
+        <path d={`M32 ${y(n)} H324`} stroke="#b6cfc3"/>
+        <text x="26" y={y(n)+4} text-anchor="end">{n}</text>
+      </g>)}
+      <polyline points={series.map((n,i)=>x(i)+','+y(n)).join(' ')} stroke="#07684e" stroke-width="2.6" fill="none" stroke-linejoin="round"/>
+      {series.map((n,i)=><circle cx={x(i)} cy={y(n)} r={i===8||i===9?4.3:2.7} fill={i===8||i===9?'#ffd275':'white'} stroke="#075f47" stroke-width="1.7"/>)}
+      {[8,9,14].map(i=><text font-weight="bold" x={x(i)} y={y(series[i])+(i===9?-11:20)} text-anchor="middle">{series[i]}</text>)}
+      {[0,4,8,11,14].map((i,j)=><text text-anchor="middle" x={x(i)} y="176">{['Apr ’25','Aug','Dec','Mar ’26','Jun'][j]}</text>)}
+    </svg>
+  </figure>
+  <p>In this one part of the industry, the count rose by <strong>{series[9]-series[8]} jobs from December to January</strong>. It stayed above 660 through June. These records alone can’t tell us how much of the jump came from hiring, reporting changes or industry reclassification.</p>
+  <p class="note">The <a href="https://www.bls.gov/cew/publications/reporters-guide/">Bureau of Labor Statistics</a> counts all occupations at these workplaces. The table covers industry 5415 and the chart covers one part of it, 541512. Figures are unadjusted and 2026 counts are preliminary.</p>
+  <div class="downloads">
+    <a href="/tri-county.pdf" data-cta="county_comparison_pdf">One-page brief (PDF)</a>
+    <a href="/tri-county.png" download data-cta="county_comparison_png">Image (PNG)</a>
+    <a href="/tri-county.csv" download data-cta="county_comparison_csv">Data (CSV)</a>
+    <a href="/tri-county.zip" download data-cta="county_comparison_zip">Data, methods and code (ZIP)</a>
+  </div>
+  <details>
+    <summary>Verify or cite the comparison</summary>
+    <p>Compare <a href="https://data.bls.gov/cew/data/api/2025/2/industry/5415.csv">June 2025</a> with <a href="https://data.bls.gov/cew/data/api/2026/2/industry/5415.csv">June 2026</a> in the third month of the second quarter. Use private ownership (5) and all establishment sizes (0). The ZIP includes the calculation and all 16 source links. Blank counts in the CSV indicate suppressed data.</p>
+    <p>Joe Fernandez, <a href={url}>{title}</a>, Software Joe, December 16, 2026. Based on BLS Quarterly Census of Employment and Wages data.</p>
+  </details>
+</section>
+<style>
+  #three-counties{scroll-margin-top:6rem}
+  #three-counties-data table{display:table;width:100%;border-collapse:collapse;font-size:clamp(.8rem,2.9vw,1rem);line-height:1.3;white-space:normal;margin:1.4rem 0;font-variant-numeric:tabular-nums}
+  #three-counties-data :is(th,td){text-align:right;padding:.7rem .23rem;border:0;border-bottom:1px solid var(--border);vertical-align:bottom;white-space:normal}
+  #three-counties-data th:first-child,caption{text-align:left}
+  caption{padding-bottom:.6rem}
+  tfoot{font-weight:750;background:#e2f1e6}
+  figure{margin:1.8rem 0 1rem}
+  figcaption{font-size:1.24rem;font-weight:750;color:var(--text)}
+  #three-counties-data :is(figure p,.note,details p){font-size:.97rem;line-height:1.55;margin:.4rem 0 .9rem}
+  svg{display:block;width:100%;max-width:510px;margin:auto;font:13px 'DM Sans',sans-serif;fill:var(--text)}
+  .downloads{display:flex;flex-wrap:wrap;gap:0 1.2rem}
+  .downloads a,summary{display:flex;align-items:center;min-height:44px;font-size:.98rem;font-weight:650}
+  summary{display:list-item;cursor:pointer;padding:.6rem 0}
+  @media(max-width:400px){#three-counties-data th:not(:first-child){width:21%}}
+</style>

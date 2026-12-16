@@ -190,3 +190,16 @@ export function dataRecord(study: typeof studies[number]) {
     distribution:{'@type':'DataDownload',encodingFormat:'text/csv',contentUrl:site+'/'+study.csv}
   };
 }
+
+export const regionalCounties=['Ventura','Santa Barbara','San Luis Obispo'];
+const countyOrigin='https://softwarejoe.com';
+const regionalUrl=countyOrigin+'/blog/ventura-county-technology-report/#three-counties';
+const regionalTitle='Computer services jobs in Ventura, Santa Barbara and San Luis Obispo counties';
+export const regionalJobs={
+  '@context':'https://schema.org','@type':'Dataset','@id':regionalUrl+'-data',url:regionalUrl,name:regionalTitle,
+  description:'Monthly private payroll jobs in computer systems design and related services across three California counties. Includes the four subindustries for April through June in both years. Suppressed values are blank.',
+  creator:joe,publisher:business,datePublished:'2026-12-16',temporalCoverage:'2025-04/2026-06',
+  spatialCoverage:regionalCounties.map(name=>({'@type':'Place',name:name+' County, California'})),
+  isBasedOn:'https://www.bls.gov/cew/additional-resources/open-data/csv-data-slices.htm',
+  distribution:{'@type':'DataDownload',encodingFormat:'text/csv',contentUrl:countyOrigin+'/tri-county.csv'}
+};
