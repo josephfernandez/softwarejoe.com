@@ -25,6 +25,19 @@ for(const text of ['0 days ago','-8 days ago','1.5 days from now','1001 days fro
 for(const href of ['#days=1,0','/days-from-today/#days=0,0','/days-from-today/#days=1001,0','/days-from-today/#days=3,0,other','https://example.com/']){
   assert.equal(restoreDayResult(lookup,href),undefined);
 }
+for(const [query,n] of [['in 30 minutes',30],['What time will it be in 8 hours?',480],
+  ['What time was it 2h 15m ago?',-135],['one hour from now',60],['in 4 hours and 25 minutes',265],
+  ['90 mins ago',-90],['1000 hours from now',60000]]){
+  const [row]=findPages(index,query);
+  assert.equal(row[0],'/time-calculator/#now='+n,query);
+  assert.deepEqual(restoreDayResult(lookup,row[0]),row);
+}
+for(const query of ['0 hours ago','-5 min ago','90 minutes ago for Joe','in 2 days 3 hours','6.2 hours ago','in 3 hours ago','60001 min from now']){
+  assert(!findPages(index,query).some(([path])=>path.includes('#now=')),query);
+}
+for(const hash of ['0','-0','+45','0045','60001','9?other','9.5','2h','-60&foo']){
+  assert.equal(restoreDayResult(lookup,'/time-calculator/#now='+hash),undefined);
+}
 const articles = index.map(([url])=>url).filter(url=>url.startsWith('/blog/') && url!=='/blog/');
 assert.deepEqual(articles,[...articles].sort());
 const sitemap = [...read('sitemap-0.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname);

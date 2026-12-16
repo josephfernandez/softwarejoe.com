@@ -1,3 +1,4 @@
+import {readOffset} from '../src/lib/relative-time.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {readMilestone} from '../src/lib/countdown.mjs';
@@ -94,6 +95,7 @@ for (const file of fs.readdirSync('dist', {recursive:true}).filter(x=>x.endsWith
     const file = target.pathname+(target.pathname.endsWith('/')?'index.html':'');
     assert(fs.existsSync(path.join('dist',file)),'missing link '+target+' from '+url);
     if(target.pathname===eventPath) assert(readEvent(target.hash),'invalid event time link from '+url);
+    else if(target.pathname==='/time-calculator/'&&target.hash.startsWith('#now=')) assert(readOffset(target.hash),'invalid time offset '+target);
     else if(target.pathname==='/days-from-today/'&&target.hash.startsWith('#plan=')) assert(readPlan(target.hash),'invalid date plan '+target);
     else if(target.pathname==='/days-until-calculator/'&&target.hash.startsWith('#since=')) assert(readMilestone(target.hash),'invalid milestone '+target);
     else if(target.pathname==='/invoice-generator/'&&target.hash.startsWith('#net=')) assert(fromDateLink(target.hash),'invalid invoice term '+target);

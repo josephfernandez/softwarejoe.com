@@ -9,7 +9,7 @@ import '../styles/hours.css';
 import '../styles/time-sum.css';
 const calculator=await dateScript('time-sum-ui.mjs');
 const title='Time Calculator | Add or Subtract Hours, Minutes & Seconds';
-const description='Enter hours, minutes and seconds or paste a list of times. Get hours, minutes, seconds and decimal hours. Set a start time to see when each step ends.';
+const description='Add or subtract hours, minutes and seconds. See what time it will be hours from now, paste a list of durations or check when each step ends.';
 ---
 <BaseLayout title={title} description={description} image="/og/time-calculator.png">
   <Nav />
@@ -19,8 +19,8 @@ const description='Enter hours, minutes and seconds or paste a list of times. Ge
       <h1>Time calculator</h1>
       <p>Add or subtract hours, minutes and seconds. <a href="/time-duration-calculator/">Have two clock times?</a></p>
     </header>
-    <ToolLoading href="#examples">See the math</ToolLoading>
     <p id="review-time" hidden>Wednesday review · orders, corrections and follow-up. Edit the three rows to check your own total.</p>
+    <ToolLoading href="#examples">See the math</ToolLoading>
     <section class="desk" id="time-sum" aria-label="Time addition calculator" inert>
       <div class="terms">
         <div class="line">
@@ -56,16 +56,18 @@ const description='Enter hours, minutes and seconds or paste a list of times. Ge
         <p id="mistake" role="alert"></p>
       </div>
       <div class="answer">
-        <div aria-live="polite" aria-atomic="true">
+        <div id="readout" aria-live="polite" aria-atomic="true">
+          <b id="finish" hidden></b>
           <span id="total-label">Total · hours, minutes, seconds</span>
           <strong id="total">0:00:00</strong>
           <span id="detail">0 hours · 0 minutes</span>
-          <b id="finish" hidden></b>
         </div>
         <div class="line start">
-          <label for="start">Start at <span>(optional)</span></label>
+          <label for="start">Start at</label>
           <input type="time" id="start" aria-label="Start time (optional)" aria-describedby="mistake" placeholder="HH:MM" />
+          <button id="now" type="button" aria-label="Use the current local time">Now</button>
         </div>
+        <span id="snapshot" hidden></span>
       </div>
       <div class="try">
         <span>Try</span>
@@ -99,9 +101,12 @@ const description='Enter hours, minutes and seconds or paste a list of times. Ge
       <p>If you’re billing for that time, divide 20 by 60. You get about 2.3333 hours. Entering 2.20 hours would leave eight minutes off your invoice. <a href="/time-to-decimal/">Check the decimal conversion</a> for a whole column.</p>
       <h2>What if my times are video lengths?</h2>
       <p>Choose <strong>Type or paste</strong> and select “1 minute 30 seconds” before pasting two-part times. Three clips of 0:47, 2:18 and 1:05 add up to 4:10. Cut eight seconds with <strong>−8s</strong> and the video runs 4 minutes 2 seconds. A three-part time like 1:02:03 always means hours, minutes and seconds.</p>
+      <h2>What time will it be 8 hours from now?</h2>
+      <p>At 6:30 PM, eight hours later is 2:30 AM tomorrow if the clocks stay the same. <a href="#now=480">Try 8 hours from now</a> or <a href="#now=-45">go back 45 minutes</a> using your local clock.</p>
+      <p>Choose <strong>Now</strong> to capture the time on your device. I add the elapsed seconds before converting back to local time. If your clock jumps from 1:59 AM to 3:00 AM, an hour after 1:30 AM is 3:30 AM. Choose Now again to refresh the start.</p>
       <h2>What time will I finish?</h2>
       <p>Start at 10:15 PM. Three 45-minute sessions and a 10-minute break take <strong>45m × 3 + 10m</strong>. You’ll finish at 12:40 AM the next day. To move backward from a deadline, use negative durations.</p>
-      <p>The calculator counts 24 hours per day. For a clock change or a flight across time zones, <a href="/time-duration-calculator/#changes">use dates and cities</a>. To log separate shifts, <a href="/time-card-calculator/">use the time card calculator</a>.</p>
+      <p>A start time you type uses a 24-hour day. For a specific date or a flight across time zones, <a href="/time-duration-calculator/#changes">use dates and cities</a>. To log separate shifts, <a href="/time-card-calculator/">use the time card calculator</a>.</p>
       <h2>How accurate is the total?</h2>
       <p>I add whole seconds and round only the decimal hours shown, to four places. Use up to 200 durations, counting repeats. You can mix entries like 1.5h, 45m and 30s. Your list stays in this tab.</p>
     </section>

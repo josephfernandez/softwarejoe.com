@@ -1,3 +1,4 @@
+import {offsetTitle,readOffset,timeQuestion} from './relative-time.mjs';
 import {nearbyPage} from './page-suggestion.mjs';
 
 const filler = new Set('a an the to for of my i do does is can on in at with how what much me get and it need are many did will should would have'.split(' '));
@@ -54,7 +55,10 @@ function related(index,all){
   return matches.sort((a,b)=>b.score-a.score).filter(m=>m.score>=matches[0].score*.62).slice(0,4).map(m=>m.page);
 }
 
-// Only a validated day count and day type can leave the search field.
+const timePath='/time-calculator/';
+function timeResult(page,minutes){
+  return [timePath+'#now='+minutes,page[1],offsetTitle(minutes),'Use your local clock when the calculator opens.'];
+}
 const daysPath='/days-from-today/';
 function dayResult(page,days,business){
   const count=Math.abs(days);
@@ -71,6 +75,10 @@ function periodResult(page,n,unit,past){
     unit==='week'?'Count seven calendar days per week.':'Use the final day if the target month is shorter.'];
 }
 export function restoreDayResult(index,url){
+  if(typeof url==='string'&&url.startsWith(timePath)&&index.has(timePath)){
+    const offset=readOffset(url.slice(timePath.length));
+    if(offset)return timeResult(index.get(timePath),offset);
+  }
   const page=index.get(daysPath);
   const m=typeof url==='string' && /^\/days-from-today\/#days=(-?[1-9]\d{0,2}|-?1000),0(,business)?$/.exec(url);
   if(m && page)return dayResult(page,Number(m[1]),!!m[2]);
@@ -104,6 +112,9 @@ export function findPages(index,input){
 const readers = new WeakMap();
 export function searchDirectory(index, input) {
   if (!input.trim()) return {pages:[],related:false};
+  const minutes=timeQuestion(input);
+  const tool=minutes&&index.find(row=>row[0]===timePath);
+  if(tool)return {pages:[timeResult(tool,minutes)],related:false};
   const date=requestedDate(index,input);
   if(date)return {pages:[date],related:false};
   const all = words(input);

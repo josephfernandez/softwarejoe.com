@@ -1,3 +1,4 @@
+import {localTimeline,readOffset} from './relative-time.mjs';
 import {readRows,splitChange} from './time-sum-rows.mjs';
 import {calculate,clock,decimal,duration,samples} from './time-sum.mjs';
 const get=id=>document.getElementById(id);
@@ -97,12 +98,32 @@ get('another').onclick=()=>{
   addRow().querySelector('input').focus();
   labelRows();
 };
-let result='',timeline='';
+let result='',timeline='',local=null;
+function useNow(){
+  const now=new Date();
+  local=localTimeline(now.getTime());
+  start.step='1';
+  start.value=now.toTimeString().slice(0,8);
+  get('snapshot').textContent='Start · '+local(0);
+  get('snapshot').hidden=false;
+}
+function manualStart(value){
+  local=null;
+  start.removeAttribute('step');
+  start.value=value;
+  get('snapshot').hidden=true;
+}
+get('now').onclick=()=>{
+  useNow();
+  render();
+  track('now');
+};
 function render(){
   result=timeline='';
   get('manual').hidden=true;
   get('feedback').textContent='';
   get('finish').hidden=true;
+  get('readout').classList.remove('anchored');
   get('detail').textContent='';
   get('total').textContent='—';
   get('mistake').textContent='';
@@ -132,17 +153,17 @@ function render(){
     get('detail').textContent='0 hours · 0 minutes';
     return;
   }
-  // WebKit can expose the time control as text. Read the same HH:MM
-  // value in both cases, without converting a clock reading to a Date.
+  // A typed time has no calendar date. Only an explicit Now has an instant.
   const value=start.value.trim();
   const hasStart=value!=='';
-  if(start.validity.badInput || (hasStart&&!/^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(value))){
+  if(!local&&(start.validity.badInput || (hasStart&&!/^(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(value)))){
     start.setAttribute('aria-invalid','true');
     get('mistake').textContent='Use a start time like 09:15 or 22:15.';
     return;
   }
-  const [h,m]=value.split(':').map(Number);
-  const offset=hasStart?h*3600+m*60:0;
+  const [h,m,s=0]=value.split(':').map(Number);
+  const offset=hasStart?h*3600+m*60+s:0;
+  const endsAt=local??(seconds=>clock(offset+seconds));
   const label=duration(total);
   get('total').textContent=label;
   get('total').classList.toggle('long',label.length>9);
@@ -154,15 +175,25 @@ function render(){
   get('end-col').hidden=!hasStart;
   result=label;
   if(hasStart){
-    const end=clock(offset+total);
-    get('finish').textContent=clock(offset)+' → '+end;
+    const end=endsAt(total);
+    const finish=get('finish');
+    if(local){
+      get('readout').classList.add('anchored');
+      const split=end.match(/^(.+), (\d+:\d+:\d+ [AP]M) (.+)$/);
+      if(split){
+        const time=document.createElement('span');
+        time.textContent=split[2];
+        finish.replaceChildren(split[1]+' · '+split[3]+' ',time);
+      }else finish.textContent=end;
+    }else finish.textContent=clock(offset)+' → '+end;
     get('finish').hidden=false;
-    result+=' · '+clock(offset)+' → '+end;
+    result+=' · '+endsAt(0)+' → '+end;
   }
   const lines=[['Step','Change','Total',...(hasStart?['Ends at']:[])].join('\t')];
+  if(local)lines.push(['0','Start','0:00:00',local(0)].join('\t'));
   rows.forEach(({change,total},i)=>{
     const values=[String(i+1),(change>=0?'+':'')+duration(change),duration(total)];
-    if(hasStart)values.push(clock(offset+total));
+    if(hasStart)values.push(endsAt(total));
     lines.push(values.join('\t'));
     const row=body.insertRow();
     for(const value of values)row.insertCell().textContent=value;
@@ -172,9 +203,15 @@ function render(){
 }
 times.oninput=()=>{listChanged=true;render();if(result){track('edited');track('list')}};
 units.onchange=()=>{listChanged=true;render();if(units.value==='clips')track('clips')};
-start.oninput=()=>{render();if(start.value&&result)track('start')};
+start.oninput=()=>{
+  local=null;
+  get('snapshot').hidden=true;
+  render();
+  if(start.value&&result)track('start');
+};
 get('clear').onclick=()=>{
-  times.value=start.value='';
+  manualStart('');
+  times.value='';
   resetRows();
   render();
   (fields.hidden?times:entries.querySelector('input')).focus();
@@ -187,7 +224,7 @@ for(const button of document.querySelectorAll('[data-sum]')){
     rowsChanged=false;
     times.value=input;
     units.value=clips?'clips':'hours';
-    start.value=time;
+    manualStart(time);
     render();
     track('example');
   };
@@ -219,21 +256,45 @@ let wasOpen;
 window.addEventListener('beforeprint',()=>{wasOpen=steps.open;steps.open=true});
 window.addEventListener('afterprint',()=>{steps.open=wasOpen});
 get('print').onclick=()=>{track('print');window.print()};
-function loadReview(){
+function loadExample(){
+  const minutes=readOffset(location.hash);
+  if(minutes){
+    get('review-time').hidden=true;
+    switchMode(false);
+    resetRows([{change:minutes*60}]);
+    rowsChanged=true;
+    times.value='';
+    units.value='hours';
+    useNow();
+    render();
+    track('relative');
+    get('time-sum').scrollIntoView({block:'start'});
+    return;
+  }
   const sample=location.hash==='#review-time';
   get('review-time').hidden=!sample;
   if(!sample)return;
   switchMode(false);
   resetRows(calculate('95m + 55m + 30m',false).rows);
   rowsChanged=true;
-  start.value=times.value='';
+  manualStart('');
+  times.value='';
   units.value='hours';
   render();
   track('review');
 }
 resetRows();
-loadReview();
-window.addEventListener('hashchange',loadReview);
+loadExample();
+window.addEventListener('hashchange',loadExample);
+// The examples follow this inline script. A repeat click on the same
+// fragment does not fire hashchange, but should still refresh the clock.
+document.addEventListener('click',e=>{
+  const link=e.target.closest('a[href^="#now="]');
+  if(link&&location.hash===link.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
+    e.preventDefault();
+    loadExample();
+  }
+});
 window.addEventListener('pageshow',render);
 render();
 get('time-sum').inert=false;

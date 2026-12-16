@@ -64,7 +64,7 @@ const pages = [
   ['/time-zone-converter/', 'Tool', 'Time zone converter', 'time conversion chart hourly world time zones meeting planner multiple cities compare multi city pacific eastern pdt edt daylight saving utc london new york weekly call'],
   ['/military-time-converter/', 'Tool', 'Military time converter', '24 hour clock converter to 12 hour am pm regular time convert shifts schedule 1730 0000 2400 midnight noon current local military time right now'],
   ['/military-time-converter/#chart', 'Tool', 'Military time chart', 'printable military time conversion chart pdf png image 24 hour table analog clock faces'],
-  ['/time-calculator/', 'Tool', 'Time calculator', 'time addition calculator time adder add time subtract adding hours and minutes seconds durations clips video lengths running total time math'],
+  ['/time-calculator/', 'Tool', 'Time calculator', 'time addition calculator time adder add time subtract adding hours and minutes seconds durations clips video lengths running total time math hours minutes from now ago current clock time'],
   ['/time-duration-calculator/', 'Tool', 'Time duration calculator', 'elapsed hours minutes seconds between two times difference dates clock time zone city cities zones locations flight daylight saving dst overnight break long until'],
   ['/clock-out-calculator/#multiple-breaks', 'Tool', 'Clock out with multiple breaks', 'night shift two unpaid breaks overnight exact punches leave early'],
   ['/clock-out-calculator/', 'Tool', 'When can I clock out?', 'clockout time calculator shift end lunch break return back in out punch punches after lunch leave get off work weekly goal unpaid hours 8 40 overnight when'],

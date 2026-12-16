@@ -61,7 +61,17 @@ for(const [source,clips] of [...Object.values(samples),['−1s + 2s × 199',true
   assert.deepEqual(roundtrip.calculation,original);
   assert.deepEqual(calculate(roundtrip.text,!clips),original);
 }
+import {localTimeline} from '../src/lib/relative-time.mjs';
+const spring=localTimeline(Date.parse('2026-03-08T09:30:00Z'),'America/Los_Angeles');
+assert.match(spring(3600),/Mar 8, 2026, 3:30:00 AM/);
+const fall=localTimeline(Date.parse('2026-11-01T08:30:00Z'),'America/Los_Angeles');
+assert.notEqual(fall(0),fall(3600));
+for(const t of [0,3600])assert.match(fall(t),/Nov 1, 2026, 1:30:00 AM/);
+const midnight=localTimeline(Date.parse('2026-12-31T18:15:00Z'),'Asia/Kathmandu');
+assert.match(midnight(-1),/Dec 31, 2026, 11:59:59 PM/);
+assert.match(midnight(1),/Jan 1, 2027, 12:00:01 AM/);
 const html=readFileSync('dist/time-calculator/index.html','utf8');
+assert(html.includes('id="now"')&&html.includes('href="#now=480"'));
 assert(html.includes('id="time-sum"')&&html.includes('href="/time-duration-calculator/"'));
 for(const slug of ['time-duration-calculator','time-to-decimal']){
   assert(readFileSync('dist/'+slug+'/index.html','utf8').includes('href="/time-calculator/"'));

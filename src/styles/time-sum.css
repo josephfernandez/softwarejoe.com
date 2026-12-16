@@ -1,6 +1,6 @@
 .sum header p{margin:0}
 .sum #review-time{scroll-margin-top:96px;margin:0 0 14px;font-size:1rem}
-.sum .desk{display:grid;grid-template-columns:1.1fr 1fr;gap:14px 26px;align-items:center}
+.sum .desk{scroll-margin-top:80px;display:grid;grid-template-columns:1.1fr 1fr;gap:14px 26px;align-items:center}
 .sum .desk>*{min-width:0}
 .sum .line,.sum .try{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sum .line{justify-content:space-between}
@@ -17,11 +17,21 @@
 .sum #total{display:block;font-size:clamp(2.65rem,6.3vw,4.4rem);letter-spacing:-.055em;line-height:1.1;margin:6px 0;color:#ffdc7a}
 .sum #total.long{font-size:clamp(1.7rem,3.8vw,2.55rem)}
 .sum #total-label,.sum #detail{font-size:1rem}
-.sum #finish{display:block;margin-top:8px;font-size:1.17rem}
+.sum #readout:not(.anchored){display:flex;flex-direction:column}
+.sum #finish{display:block;order:1;margin-top:8px;font-size:1.17rem;overflow-wrap:anywhere}
+.sum .anchored #finish{margin-top:0;font-size:1rem;font-weight:600}
+.sum .anchored #finish span{display:block;margin:4px 0 8px;color:#ffdc7a;font-size:clamp(1.95rem,7.9vw,2.95rem);line-height:1.15;letter-spacing:-.04em}
+.sum .anchored #total-label{display:none}
+.sum .anchored #total{display:inline;color:inherit;font-size:1rem;letter-spacing:0}
+.sum .anchored #detail{font-size:.93rem}
+.sum .anchored #detail::before{content:' · '}
 .sum .start{border-top:1px solid #56756a;padding-top:12px}
 .sum .start label{color:white}
-.sum .start span{font-weight:400}
-.sum #start{width:146px;max-width:100%;margin:0}
+.sum #start{flex:1 1 120px;min-width:0;width:120px;max-width:190px;margin:0;padding-inline:6px}
+.sum #now{background:transparent;color:white;border-color:#afcdc3;padding-inline:13px}
+.sum #now:hover{background:#25574a}
+.sum #snapshot{font-size:.93rem;line-height:1.35;overflow-wrap:anywhere}
+@media(max-width:365px){.sum .start label{width:100%}}
 .sum .actions{gap:6px}
 .sum #feedback{color:#12573d;font-size:.94rem}
 .sum #feedback:empty{display:none}
@@ -59,7 +69,7 @@
   .sum .hint{font-size:.84rem}
 }
 @media(max-width:760px){
-  .sum .desk{grid-template-columns:1fr;gap:10px}
+  .sum .desk{grid-template-columns:1fr;gap:10px;scroll-margin-top:62px}
   .sum .actions{grid-row:3;justify-content:center}
   .sum .try{justify-content:center;gap:4px}
   .sum .answer{gap:10px;padding:16px}
@@ -73,13 +83,13 @@
   .sum .try span{display:none}
   .sum .try button{font-size:.87rem}
   .sum #total-label{font-size:.9rem}
-  .sum .start span{display:none}
   .sum .start{padding-top:9px}
 }
 @media print{
   .sum .terms,.sum .try,.sum #timeline,.sum summary,.sum .start,.sum .tool-loading{display:none!important}
   .sum .desk,.sum .answer{display:block;padding:0;border:0}
   .sum .answer,.sum #total{color:black;background:white}
+  .sum #snapshot,.sum .anchored #finish span{color:black}
   .sum #total{font-size:23pt}
   .sum table{font-size:10pt}
   .sum :is(th,td){padding:4pt}
