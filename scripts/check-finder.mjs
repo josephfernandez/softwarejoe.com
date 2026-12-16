@@ -169,6 +169,8 @@ const cases={
   'planet ring':'/spot-the-difference/#space-round',
   'job board demo':'/custom-software-development/#job-board',
   'change order log':'/blog/change-order-template/#workbench',
+  'merge excel':'/merge-excel-files/',
+  '$300 doughnut':'/merge-excel-files/',
   'change order excel':'/blog/change-order-template/',
   'excel change order log':'/blog/change-order-template/#workbench',
   'software development timeline':'/custom-software-development/#development-timeline',

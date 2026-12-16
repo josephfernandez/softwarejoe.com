@@ -43,7 +43,7 @@ export const toolGroups = [
     ["/explore/#desk", "Image comparison challenge", "Find what disappeared from Joe’s desk, then move the camera six pixels.", "tools_desk", "robot donut missing doughnut Bill steal watch desk disappeared beat code"],
   ]},
   {id: 'automation', name: 'Automation', items: [
-    ["/merge-excel-files/", "Merge Excel files", "Stack two lists or compare prices by ID. Keep both versions of disputed rows.", "tools_merge", "combine supplier lists match duplicate conflicts spreadsheet xlsx sheets compare two files"],
+    ["/merge-excel-files/", "Merge Excel files", "Stack two lists or compare prices by ID. Keep both versions of disputed rows.", "tools_merge", "combine supplier lists match duplicate conflicts spreadsheet xlsx sheets compare two files 300 doughnut donut prices per box 18 21"],
     ["/blog/data-mapping/", "Data mapping template", "Fix a shipment and use a blank Excel map to plan the fields in your own app.", "tools_mapping"],
     ["/faq-page/", "FAQ page examples", "Edit a bakery, home service or studio FAQ. Copy the answers or download a working page.", "tools_faq", "frequently asked questions free template accordion website HTML"],
     ["/chatbot-builder/", "Free chatbot builder", "Customize three replies and a handoff. Copy the widget or save the HTML.", "tools_chat_builder", "website chat widget example script add FAQ"],
