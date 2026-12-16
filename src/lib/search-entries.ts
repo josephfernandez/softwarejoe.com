@@ -42,6 +42,7 @@ const pages = [
   ['/automation-roi-calculator/', 'Tool', 'Calculate automation ROI', 'payback return savings calculator time saved break even workflow automation roi excel worksheet correction cost rework save by automating this'],
   ['/#book', 'Service', 'Talk to Joe about a project', 'hire developer engineer joe fernandez book call contact email meeting consultation help get quote'],
   ['/time-card-calculator/#one-shift', 'Tool', 'One shift with multiple breaks', 'several breaks unpaid punches one shift multiple periods subtract two breaks offline widget embed'],
+  ['/time-card-calculator/#split-shifts', 'Tool', 'Split shift calculator', 'two shifts same day split shifts unpaid gap morning evening hours'],
   ['/time-card-calculator/#check-shifts', 'Tool', 'Check overlapping shifts', 'handoff time two shift correction time card checker duplicate hours overnight next day shifts missing blank unpaid break time card calculator paste notes double shift extra hour bill worked 16 hours in 15 hours sixteen fifteen puzzle clock punch night morning'],
   ['/time-card-calculator/', 'Tool', 'Add up my work hours', 'military time card calculator timecard 2200 0600 weekday names shift notes work schedule clock shift lunch break breaks overtime overnight weekly biweekly total hours worked timesheet add up paste shifts from excel google sheets print printable signature without pay'],
   ['/final-grade-calculator/', 'Tool', 'What do I need on my final?', 'grade calculator weighted grades exam score pass passing percentage class marks assignment miss questions'],

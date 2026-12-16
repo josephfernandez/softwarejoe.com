@@ -81,7 +81,7 @@ function prepareRows(lines,dates,order){
     }
   }
   if(needsOrder&&!['mdy','dmy'].includes(order))return fail('Choose the date order used in your spreadsheet.');
-  const used=new Set();
+  const used=new Set(), repeated=new Set();
   for(const [line,row] of input.entries()){
     if((header&&line===0)||!lines[line].replace(/[,\t\s]/g,'')){
       row.skip=true;
@@ -90,16 +90,51 @@ function prepareRows(lines,dates,order){
     if(!row.kind)return fail('Row '+(line+1)+' · Include the shift date on every row. Use YYYY-MM-DD or a four-digit year with slashes.');
     const i=matchDay(row,dates,order);
     if(i<0)return fail('Row '+(line+1)+' · '+row.token+' does not match a day on this card. Check the date, First day and Period.');
-    if(used.has(i))return fail('Row '+(line+1)+' · '+dates[i]+' appears twice. Use one row per date.');
+    if(used.has(i))repeated.add(i);
     used.add(i);
     row.day=i;
     if(!lines[line].includes(row.sep))return fail('Row '+(line+1)+' · Include In and Out after the date.');
   }
-  return {input,dated,needsOrder,expectedLunch};
+  return {input,dated,needsOrder,expectedLunch,repeated};
 }
 
 function printValues([start,end,rest,out,back],lunch=false){
   return (lunch||out||back?[start,out,back,end]:[start,end]).concat(rest?[rest]:[]).join(', ');
+}
+
+// One row has room for one timed gap. Offer a reversible rewrite only
+// when the two original shifts and the combined day have identical net time.
+function reviewSplit({input,repeated,needsOrder},additions,dates){
+  const result={dated:true,needsOrder};
+  const pairs=[],output=[];
+  for(const i of repeated){
+    const entries=additions.filter(a=>a.i===i).map(a=>a.values).sort(([a],[b])=>a.localeCompare(b));
+    const fail=message=>({...result,error:dates[i]+' · '+message});
+    if(input.filter(r=>r.day===i).length!==2||entries.length!==2)
+      return fail('Use two complete shifts for a split day. Remove any extra or empty rows for this date.');
+    const [first,second]=entries;
+    if(entries.some(row=>row[3]||row[4]))return fail('Use one unpaid gap. Enter other breaks in minutes on each row.');
+    const a=shift(...first),b=shift(...second);
+    if(a.error||b.error)return fail(a.error||b.error);
+    if(a.overnight||a.end>=b.start)return fail('This date appears twice. Check for overlapping or duplicate shifts. A split day needs a gap.');
+    if(b.overnight&&b.end>=a.start)return fail('Keep the time from first start to last finish under 24 hours.');
+    const values=[first[0],second[1],String(Number(first[2])+Number(second[2])),first[1],second[0]];
+    const day=shift(...values);
+    if(day.minutes!==a.minutes+b.minutes)return fail('Check the times and unpaid breaks on both rows.');
+    pairs.push({i,values,day,blank:!first[2]||!second[2]});
+  }
+  // Keep other dates, including days off and blank break fields, for rechecking.
+  const printed=new Set();
+  for(const row of input){
+    if(row.skip)continue;
+    const pair=pairs.find(p=>p.i===row.day);
+    if(!pair)output.push(dates[row.day]+row.sep+row.body);
+    else if(!printed.has(pair.i)){
+      output.push(dates[row.day]+', '+printValues(pair.values));
+      printed.add(pair.i);
+    }
+  }
+  return {...result,split:{pairs,next:output.join('\n')},error:'Check the two shifts on each repeated date.'};
 }
 
 // Return an editable preview, leaving original text and existing card rows alone.
@@ -232,6 +267,7 @@ function planRows(text,current,offset,dates,order){
     additions.push({i,values,line:index});
   }
   additions.sort((a,b)=>a.i-b.i);
+  if(prepared.repeated?.size)return reviewSplit(prepared,additions,dates);
   if(!additions.length)return {dated,needsOrder,error:'Include at least one shift.'};
   const sheet=timesheet(rows,'','','1');
   const problem=sheet.days.findIndex(d=>d.error);

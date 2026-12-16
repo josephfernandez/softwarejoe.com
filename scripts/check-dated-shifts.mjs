@@ -10,6 +10,37 @@ assert.equal(check(week).minutes,915);
 assert.deepEqual(check(week).additions.map(a=>a.i),[0,2]);
 assert.match(check('Thu, Dec 16\t08:00\t12:00\t0').error,/does not match/);
 const header='Date, In, Out, Minutes\n';
+const split='2026-12-14,15:00,19:00,5\n2026-12-14,08:00,12:00,10';
+const card=blank(14);
+const review=check(header+split,'',card);
+assert(review.error&&!review.additions);
+assert.deepEqual(card,blank(14));
+assert.equal(review.split.pairs[0].day.lunch,180);
+const combined=check(review.split.next);
+assert.equal(combined.minutes,465);
+assert.deepEqual(combined.additions[0].values,['08:00','19:00','15','12:00','15:00']);
+card[0]=combined.additions[0].values;
+assert.deepEqual(importCard(exportCard(dates[0],card,['','40','1.5'])).rows[0],card[0]);
+assert.match(check(split,'',card).error,/already/);
+const slashPair=split.replaceAll('2026-12-14','12/14/2026');
+assert(!check(slashPair).split);
+assert.equal(check(slashPair,'mdy').split.next,review.split.next);
+const notes=planPaste('Monday 8 AM to noon and Monday 3 PM to 7 PM',blank(7),0,dates.slice(0,7));
+assert(notes.split.pairs[0].blank);
+assert.equal(check(notes.split.next).minutes,480);
+const late='2026-12-21,08:00,12:00,0\n2026-12-21,22:00,04:00,0';
+const multi=check(split+'\n'+late+'\n2026-12-23,08:00,10:00,\n2026-12-24,off');
+assert.equal(multi.split.pairs.length,2);
+const checked=check(multi.split.next);
+assert.equal(checked.minutes,1185);
+assert.deepEqual(checked.missing.map(a=>a.i),[9]);
+assert.equal(check(check(late+'\n2026-12-22,03:00,08:00,0').split.next).conflict.minutes,60);
+for(const bad of ['08:00,12:00,0','10:00,14:00,0','12:00,14:00,0','15:00,08:00,0',
+  '15:00,09:00,0','15:00,17:00,120','15:00,17:00,-1','15:00,16:00,16:30,17:00,0','off',',',
+  '15:00,17:00,0\n2026-12-14,18:00,19:00,0']){
+  const result=check('2026-12-14,08:00,12:00,0\n2026-12-14,'+bad);
+  assert(result.error&&!result.split&&!result.additions,bad);
+}
 const reversed=header+'2026-12-21,04:00,12:00,\n\n2026-12-20,21:00,05:00,0';
 const problem=check(reversed).conflict;
 assert.equal(problem.minutes,60);

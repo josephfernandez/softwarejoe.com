@@ -71,8 +71,8 @@ const description='Paste shifts from notes, Excel or Google Sheets. Check overla
           <strong id="paste-by-date" hidden>Matching rows by date</strong>
           <button type="button" id="paste-example">Try two shifts</button>
         </div>
-        <label for="paste-data">One shift per day</label>
-        <p id="paste-help">Try <strong>Mon 9 AM to 5 PM, 30 min</strong> or <strong>2200–0600, 30</strong>. You can also paste In, Out and unpaid minutes. Without dates or weekdays, leave a blank line for each day off.</p>
+        <label for="paste-data">Shifts to check</label>
+        <p id="paste-help">Try <strong>Mon 9 AM to 5 PM, 30 min</strong> or <strong>2200–0600, 30</strong>. For a split shift, repeat the date on both rows. Without dates or weekdays, leave a blank line for each day off.</p>
         <textarea id="paste-data" rows="3" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="paste-help paste-msg" placeholder="08:15, 16:45, 45"></textarea>
         <p id="paste-msg" tabindex="-1" role="status" aria-atomic="true"></p>
         <ul id="paste-rows" aria-label="Shifts to add"></ul>
@@ -157,10 +157,13 @@ const description='Paste shifts from notes, Excel or Google Sheets. Check overla
         <button type="button" id="shift-copy" hidden>Copy HTML</button>
         <span id="shift-copied" role="status"></span>
       </details>
-      <p>Working a split shift? For 8 AM to noon and 3 PM to 7 PM, enter 8 AM, noon, 3 PM and 7 PM in order. The three-hour gap is unpaid and the two shifts total eight hours.</p>
       <p>Planning future shifts? Use the <a href="/business-days-calculator/">business days calculator</a> to get monthly hours after holidays and other closures.</p>
       <p>For military time, <a href="#paste">paste 2200–0600, 30</a> for a 10 PM to 6 AM shift with a 30-minute break. Keep all four digits. Use 0000 for midnight or 2400 at the end of a shift. To read a schedule, <a href="/military-time-converter/">convert military time to AM and PM</a>. If the clocks changed during your shift, <a href="/time-duration-calculator/">check your actual elapsed hours using dates and time zones</a>.</p>
       <p>For a shift from 10 PM to 6 AM, enter both times on the day the shift starts. The card counts eight hours before breaks and flags a second shift that overlaps it. It assigns all hours to the starting day, even across a week boundary.</p>
+      <h3 id="split-shifts">How do I calculate a split shift?</h3>
+      <p>8 AM to noon and 3 PM to 7 PM add up to <strong>8 hours worked</strong>. The three-hour gap is unpaid. Turn on <strong>Lunch times</strong>. Enter noon under <strong>Lunch out</strong> and 3 PM under <strong>Back in</strong>. Put any extra unpaid minutes under <strong>Other</strong>.</p>
+      <p>Or <a href="#paste">paste two rows</a> with the same start date. Check the gap, combine the rows in the preview, then choose <strong>Add shifts</strong>. The card supports one gap per day and less than 24 hours from start to finish.</p>
+      <button id="split-example" type="button" hidden>Try this split shift</button>
       <h2 id="check-shifts">How do I check overlapping shifts on a time card?</h2>
       <p>A shift from 9 PM to 5 AM and a second from 4 AM to noon the next day each last eight hours. Adding them gives 16 hours, but 4 AM to 5 AM appears twice. If you worked continuously from 9 PM to noon, that’s 15 hours before breaks. A 30-minute unpaid break leaves 14 hours and 30 minutes.</p>
       <p>Check your records first. If one shift ended and the next began at 4:30 AM, enter that handoff time to preview both changes at once. Enter unpaid minutes or confirm zero for a shift without a break. Review the dates, then choose <strong>Add shifts</strong>. Edits stay in the preview until you add them.</p>
@@ -253,7 +256,7 @@ const description='Paste shifts from notes, Excel or Google Sheets. Check overla
   #paste-rows{padding:0}
   #paste-rows :global(li){padding:6px 0;border-top:1px solid #c6d8ce;font-size:.94rem}
   .paste-actions{justify-content:start;align-items:center;margin-top:12px;gap:8px 20px}
-  #paste-dates{margin:0 0 14px}
+  #split-example,#paste-dates{margin:0 0 14px}
   #spreadsheet,#check-shifts,#paste-msg{scroll-margin-top:100px}
   #paste-check{padding:12px;background:white;border:1px solid #c6d8ce;border-radius:12px;margin-top:12px}
   #paste-check :global(#handoff){margin-top:10px;border-top:1px solid #d2e1d8}
@@ -265,7 +268,7 @@ const description='Paste shifts from notes, Excel or Google Sheets. Check overla
   #paste-check :global(.track i){position:absolute;inset-block:0;background:#177762}
   #paste-check :global(.track i:last-child){min-width:1px;background:repeating-linear-gradient(-45deg,#ffc656 0 4px,#774619 4px 6px)}
   #paste-check :global(div){display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
-  #paste-check :global(button),#paste-undo{padding:6px 12px;font-size:.94rem}
+  #paste-check :global(button),#paste-undo{padding:6px 12px;font-size:.94rem;max-width:100%;white-space:normal}
   #paste-check :global(input){width:6rem;padding:7px}
   #paste-check :global(label){flex:1 0 7rem}
   #paste-box #paste-msg:focus{outline:2px solid var(--accent);outline-offset:3px}

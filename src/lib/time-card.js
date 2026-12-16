@@ -336,15 +336,17 @@ function showReview(){
   el('paste-msg').focus({preventScroll:true});
   el('paste-msg').scrollIntoView({block:'center'});
 }
-function updateNote(next){
-  edits.push({text:pasted.value,note:previewFromNote});
+function updateNote(next,split=false){
+  edits.push({text:pasted.value,note:previewFromNote,order:order.value,split});
   undo.hidden=false;
   pasted.value=next;
   showReview();
 }
 undo.onclick=()=>{
   if(!edits.length)return;
-  pasted.value=edits.pop().text;
+  const previous=edits.pop();
+  pasted.value=previous.text;
+  order.value=previous.order;
   undo.hidden=!edits.length;
   showReview();
 };
@@ -365,6 +367,23 @@ function explain(message){
   const note=document.createElement('p');
   note.textContent=message;
   checks.append(note);
+}
+function reviewSplit({pairs,next},list){
+  for(const {i,values:[start,end,rest,out,back],day} of pairs){
+    const title=document.createElement('strong');
+    title.textContent=dayLabel.format(list[i])+' · '+clock(day.minutes)+' worked';
+    checks.append(title);
+    explain(start+'–'+out+' + '+back+'–'+end+(day.overnight?' next day':''));
+    explain(clock(day.lunch)+' gap · '+rest+' min in other breaks');
+  }
+  explain('Combine only if the gap was unpaid. It goes under Lunch out and Back in. Extra breaks go under Other (min).');
+  const blank=pairs.some(p=>p.blank);
+  if(blank)explain('A break is blank on a split day. Enter any unpaid minutes above or confirm zero for those blanks.');
+  if(!sampleCheck)track('time_card_split_review');
+  action(checks,blank?'Use 0 for blanks and combine':'Combine in preview',()=>{
+    if(!sampleCheck)track('time_card_split_combined');
+    updateNote(next,true);
+  });
 }
 function reviewHandoff(pair,start,end,source){
   const section=document.createElement('details');
@@ -499,16 +518,21 @@ function preview(){
   el('paste-by-date').hidden=!plan?.dated||plan.needsOrder;
   order.parentElement.hidden=!plan?.needsOrder;
   if(!plan?.needsOrder)order.value='';
-  msg.toggleAttribute('data-error',!!plan?.error);
+  msg.toggleAttribute('data-error',!!plan?.error&&!plan.split);
+  if(plan?.split){
+    msg.textContent='Is this a split shift?';
+    reviewSplit(plan.split,list);
+    return;
+  }
   if(!plan||plan.error){
     msg.textContent=plan?.error||'';
     if(plan?.conflict)reviewConflict(plan.conflict,list,plan.noteRows??pasted.value);
     return;
   }
-  for(const {i,values:[start,end,rest]} of plan.additions){
+  for(const {i,values:[start,end,rest,out,back]} of plan.additions){
     const item=document.createElement('li'), time=document.createElement('span'), total=document.createElement('b');
     const day=plan.days[i], unpaid=day.lunch+Number(rest);
-    time.textContent=dayLabel.format(list[i])+(plan.dated?', '+list[i].getUTCFullYear():'')+' · '+start+'–'+end+(day.overnight?' next day':'');
+    time.textContent=dayLabel.format(list[i])+(plan.dated?', '+list[i].getUTCFullYear():'')+' · '+start+'–'+(out?out+' + '+back+'–':'')+end+(day.overnight?' next day':'');
     total.textContent=rest===''&&!day.lunch?'Break unconfirmed':(unpaid?unpaid+' min off · ':'0 min off · ')+clock(day.minutes)+' worked';
     item.append(time,total);
     result.append(item);
@@ -546,6 +570,22 @@ el('paste-example').onclick=()=>{
   sampleCheck=false;
   pasted.value=exampleShifts;
   preview();
+};
+el('split-example').hidden=false;
+el('split-example').onclick=()=>{
+  if(!pasted.value&&validStart(el('start').value)){
+    const i=fields.findIndex((_,i)=>i<count()&&!read(i).some(Boolean));
+    if(i>=0){
+      const date=iso(dates()[i]);
+      resetEdits();
+      sampleCheck=true;
+      pasted.value=date+', 08:00, 12:00, 0\n'+date+', 15:00, 19:00, 0';
+      track('time_card_split_example');
+    }
+  }
+  togglePaste(true);
+  showReview();
+  if(!pasted.value)el('paste-msg').textContent='Choose a valid week with an empty day to try this example.';
 };
 el('paste-dates').hidden=false;
 el('paste-dates').onclick=()=>{
@@ -590,11 +630,14 @@ el('paste-add').onclick=()=>{
   }
   const sample=sampleCheck||pasted.value.trim()===exampleShifts;
   if(!sample&&(plan.noteRows||edits.some(edit=>edit.note)))track('time_card_note_added');
+  const split=edits.some(edit=>edit.split);
+  if(split&&!sample)track('time_card_split_added');
   if(edits.length&&!sample)track('time_card_review_applied');
   el('paste-cancel').click();
   refresh();
   const n=plan.additions.length;
-  fileNotice('Added '+n+(n===1?' shift':' shifts')+' · '+clock(plan.minutes)+' worked. Review the dates below.');
+  const unit=split?(n===1?' split day':' days'):(n===1?' shift':' shifts');
+  fileNotice('Added '+n+unit+' · '+clock(plan.minutes)+' worked. Review the dates below.');
   if(!sample)track('time_card_pasted');
   if(!sample&&plan.dated)track('time_card_dated');
   if(plan.additions.some(a=>a.values[3]))track('time_card_lunch');

@@ -234,6 +234,7 @@ const cases={
   'time zone convertr':'/time-zone-converter/',
   'invoce generator':'/invoice-generator/',
   'invoice genrator':'/invoice-generator/',
+  'split shift calculator':'/time-card-calculator/#split-shifts',
   'time card calculator':'/time-card-calculator/',
   '16 hours in 15 hours':'/time-card-calculator/#check-shifts',
   'Bill worked sixteen hours in fifteen hours':'/time-card-calculator/#check-shifts',
