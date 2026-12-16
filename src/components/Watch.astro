@@ -14,6 +14,7 @@ interface Props {
 const {film,heading,label,format,prefix}=Astro.props;
 const stamp=(start:number)=>Math.floor(start/60)+':'+String(start%60).padStart(2,'0');
 const absolute=(path:string)=>new URL(path,Astro.site).href;
+const poster=film.poster.replace(/\.jpg$/,'.webp');
 const video={
   '@context':'https://schema.org','@type':'VideoObject',name:film.title,
   description:film.description,thumbnailUrl:absolute(film.poster),uploadDate:film.published,
@@ -26,12 +27,13 @@ const video={
 };
 ---
 <BaseLayout title={film.title+' | Software Joe'} description={film.description} image={film.poster} imageSize={{width:1280,height:720}}>
+  <link slot="head" rel="preload" href={poster} as="image" fetchpriority="high"/>
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify(video)} />
   <Nav/>
   <main>
     <p class="format">{format}</p>
     <h1>{heading}</h1>
-    <video width="1280" height="720" controls playsinline preload="metadata" poster={film.poster.replace(/\.jpg$/,'.webp')}
+    <video width="1280" height="720" controls playsinline preload="none" poster={poster} data-duration={film.duration}
       src={film.file} aria-label={label} data-events={prefix} aria-describedby="equivalent">
       <track kind="captions" srclang="en" label="English" src={film.captions}/>
       <a href={film.file}>Download the MP4</a>
@@ -67,12 +69,18 @@ const video={
     },{once:true});
     player.currentTime=start;
   }
-  if(time && /^\d+$/.test(time)&&start>0){
+  if(time && /^\d+$/.test(time)&&start>0&&start<Number(player.dataset.duration)){
     if(player.readyState>=2)openChapter();
     else{
       player.preload='auto';
       player.addEventListener('loadeddata',openChapter,{once:true});
     }
+  }
+  // A first chapter click can precede all MP4 data. Keep play() in the
+  // gesture and apply only the latest requested position as the file opens.
+  let requested=0;
+  function seekRequested(){
+    if (requested<player.duration) player.currentTime=requested;
   }
   chapters.hidden=false;
   chapters.querySelectorAll('a').forEach(button=>button.onclick=e=>{
@@ -83,7 +91,10 @@ const video={
     history.replaceState(history.state,'',url);
     selected=true;
     player.removeEventListener('loadeddata',openChapter);
-    player.currentTime=Number(button.dataset.second);
+    requested=Number(button.dataset.second);
+    player.removeEventListener('loadedmetadata',seekRequested);
+    if(player.readyState>=1)seekRequested();
+    else player.addEventListener('loadedmetadata',seekRequested,{once:true});
     player.play().catch(()=>player.focus());
     count('chapter');
   });

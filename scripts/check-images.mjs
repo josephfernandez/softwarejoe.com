@@ -47,6 +47,8 @@ for(const [,url,block] of xml.matchAll(/<url><loc>([^<]+)<\/loc>(.*?)<\/url>/gs)
     const poster=original.replace(/\.jpg$/,'.webp');
     const page=readFileSync('dist'+path+'index.html','utf8');
     assert.equal(page.match(/<video\b[^>]*\bposter="([^"]+)"/)?.[1],poster,path);
+    assert.match(page,/<video\b[^>]*preload="none"[^>]*src="\/video\/[^"]+\.mp4"/,path);
+    assert(page.includes('rel="preload" href="'+poster+'" as="image" fetchpriority="high"'),path);
     assert(page.includes('property="og:image" content="'+thumbnail+'"'),path);
     const preview=readFileSync('dist'+poster);
     const {width,height,format}=await sharp(preview).metadata();
