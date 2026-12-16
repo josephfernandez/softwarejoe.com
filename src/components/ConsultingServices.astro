@@ -26,6 +26,11 @@ const choices = [
     id:'paperwork', task:'Check quotes and invoices',
     icon:'M6 2h8l5 5v15H5V2h1 M14 2v6h5 M8 14l3 3 5-6',
     ask:'Could we test how to flag a change in quantity before a quote goes out or an invoice is paid?'
+  },
+  {
+    id:'startup-pilot', task:'Test a startup idea',
+    icon:'M9 3h6 M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3 M8 14h8 M11 17h.1',
+    ask:'Could you help us test one AI feature before we build it? We want to measure review time and catch mistakes that would hurt our customers.'
   }
 ];
 const jobs = [...categories.ai.jobs, {
@@ -33,6 +38,10 @@ const jobs = [...categories.ai.jobs, {
   scope:'I connect the draft to the original order and flag mismatches for the person who approves it.',
   test:'Order 33 items and receive 30. The invoice matches the order. The missing three should still stop approval.',
   example:['#pilot-example','Try the invoice test']
+}, {
+  id:'startup-pilot', name:'AI consulting for startups',
+  scope:'I’ll help you pick ten examples, agree on which mistakes should stop the test and compare the time your team spends with and without AI.',
+  test:'A customer asks for delivery “after lunch.” The draft promises 1 pm. That invented deadline stops the pilot, even though the team saved 12 minutes across ten orders.'
 }];
 ---
 <section class="services" aria-labelledby="scope-title">
@@ -52,6 +61,7 @@ const jobs = [...categories.ai.jobs, {
           {id==='website-chat' && <a href="/chatbot-builder/?example=bakery" data-cta="consult_builder">Try a bakery chat widget →</a>}
           {id==='team-setup' && <a href="/blog/how-to-use-ai-in-your-business/#draft-review" data-cta="consult_email_test">Check a draft reply →</a>}
           {id==='paperwork' && <a href="#assessment" data-cta="consult_quote_test">Check a sample quote →</a>}
+          {id==='startup-pilot' && <a href="/ai-pilot-scorecard.xlsx" download data-cta="consult_pilot_sheet">Download the pilot scorecard (Excel) ↓</a>}
           {job.example && <a href={job.example[0]} data-cta={'example_'+id}>{job.example[1]} →</a>}
           <a class="ask" href="#book" data-cta={'consult_'+id} data-question={'Hi Joe, '+ask}>Discuss this project</a>
         </div>
@@ -101,6 +111,9 @@ const jobs = [...categories.ai.jobs, {
       (window as any).gtag?.('event','consult_view_'+item.id.replaceAll('-','_'));
     });
   }
+  projects.querySelector('[data-cta="consult_pilot_sheet"]')?.addEventListener('click',()=>{
+    (window as any).gtag?.('event','consult_pilot_sheet');
+  },{once:true});
   function showProject(){
     const item=document.getElementById(location.hash.slice(1));
     if(item instanceof HTMLDetailsElement&&item.parentElement===projects){
@@ -131,5 +144,5 @@ const jobs = [...categories.ai.jobs, {
   .next a,.plan{text-wrap:pretty}
   details[open] summary{margin-bottom:8px}
   :focus-visible{outline:3px solid #20599b;outline-offset:1px;border-radius:4px}
-  @media(max-width:460px){summary{gap:9px;min-height:54px;font-size:1rem}}
+  @media(max-width:460px){summary{gap:9px;min-height:50px;padding:8px 0;font-size:1rem}}
 </style>

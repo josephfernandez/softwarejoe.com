@@ -43,16 +43,27 @@ if(!write){
   const html=readFileSync('dist'+guide+'index.html','utf8');
   assert(html.includes('id="compare-consultants"'));
   const projects=html.slice(html.indexOf('id="projects"'),html.indexOf('id="process"'));
-  for(const id of ['receptionist','website-chat','team-setup','staff-answers','paperwork']){
+  for(const id of ['receptionist','website-chat','team-setup','staff-answers','paperwork','startup-pilot']){
     assert(projects.includes('id="'+id+'"'),id);
     assert(projects.includes('data-cta="consult_'+id+'"'),id);
   }
-  assert.equal((projects.match(/data-question="Hi Joe,/g)||[]).length,5);
+  assert.equal((projects.match(/data-question="Hi Joe,/g)||[]).length,6);
+  assert(projects.includes('href="/ai-pilot-scorecard.xlsx" download'));
+  assert(projects.includes('data-cta="consult_pilot_sheet"'));
+  assert(readFileSync('dist/blog/custom-software-for-startups/index.html','utf8').includes(guide+'#startup-pilot'));
+  const sheets=unzipSync(readFileSync('dist/ai-pilot-scorecard.xlsx'));
+  for(const name of ['Worked example','Your pilot'])assert(strFromU8(sheets['xl/workbook.xml']).includes(name));
+  for(const n of [1,2]){
+    const sheet=strFromU8(sheets['xl/worksheets/sheet'+n+'.xml']);
+    assert(sheet.includes(n===1?'<v>Stop and review</v>':'<v>Finish the test</v>'));
+    assert(sheet.includes('dataValidation'));
+  }
   assert(projects.includes('href="#assessment"')&&projects.includes('href="#pilot-example"'));
   assert(projects.includes('href="/blog/ai-readiness-assessment/"'));
   assert(html.includes('href="/'+file+'"'));
   assert(readFileSync('dist/blog/how-to-use-ai-in-your-business/index.html','utf8').includes(guide+'#compare-consultants'));
   const index=JSON.parse(readFileSync('dist/find.json','utf8'));
+  assert.equal(findPages(index,'AI pilot scorecard')[0]?.[0],guide+'#startup-pilot');
   for(const q of ['compare AI consultants','AI consultant interview','AI consultant for entrepreneurs','AI consultant worksheet']){
     assert.equal(findPages(index,q)[0]?.[0],guide,q);
   }

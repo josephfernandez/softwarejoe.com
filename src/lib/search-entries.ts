@@ -109,6 +109,7 @@ const pages = [
   ['/software-developer-ventura-county/', 'Service', 'Hire a developer in Ventura County', 'local oxnard california software engineer near me custom software development ai consultant camarillo thousand oaks simi valley crew app dispatch phone offline'],
   ['/ai-assistant-setup/', 'Service', 'AI receptionist', 'assistant phone chatbot booking calls small business setup set up'],
   ['/ai-assistant-setup/#call-demo', 'Service', 'AI receptionist demo', 'four sample calls voicemail price appointment after hours'],
+  ['/ai-consulting-for-small-business/#startup-pilot', 'Tool', 'AI pilot scorecard', 'AI consulting for startups test a feature compare time saved mistakes review draft ten orders Excel worksheet'],
   ['/ai-assistant-setup/#booking-test', 'Tool', 'AI receptionist booking quiz', 'Tuesday Thursday lunch two calls day book crew shelves appointment callback booking Joe Bill demo YouTube Shorts dispatcher'],
   ['/ai-assistant-setup/#outage-test', 'Tool', 'AI receptionist outage quiz', 'missed message inbox backup voicemail delivery failure Joe Bill demo YouTube'],
   ['/api-integration-services/#connection-cost', 'Tool', 'API integration cost calculator', 'compare import connector subscription review staff fees setup custom API five years'],

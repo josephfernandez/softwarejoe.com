@@ -128,7 +128,9 @@ Recovered hours have value if the team can use them. Payroll may stay the same. 
 
 An order number is enough to group the pickups. AI might help when a customer writes “leave the second box at the back entrance after lunch” in a free-text field. I’d first test whether a separate delivery instructions field solves the problem.
 
-If the notes still need interpretation, collect a few representative examples with identifying details removed. Have a dispatcher write the expected instruction for each, compare the drafts and flag any mistake that could send a driver to the wrong place. Keep a person responsible for those decisions. See [AI consulting for small business](/ai-consulting-for-small-business/) for how I’d scope that test.
+If the notes still need interpretation, collect a few representative examples with identifying details removed. Have a dispatcher write the expected instruction for each, compare the drafts and flag any mistake that could send a driver to the wrong place. Keep a person responsible for those decisions.
+
+Suppose the draft turns “after lunch” into “deliver at 1 pm.” Nobody agreed to that time. In my ten-order example, the dispatcher spends 18 minutes drafting and checking instructions with AI, down from 30 by hand. **I’d stop the pilot** until the draft asks for a time instead of promising one. The [AI pilot scorecard](/ai-consulting-for-small-business/#startup-pilot) includes those ten orders and a blank sheet for your own test.
 
 ## How to compare MVP development proposals
 
