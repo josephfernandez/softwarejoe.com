@@ -1,4 +1,5 @@
 ---
+import { assessmentCredits } from '../studies';
 import { practice } from '../lib/identity.mjs';
 import { getPortrait } from '../portrait';
 import { getCollection } from 'astro:content';
@@ -71,6 +72,7 @@ const faqs = [
     }))
   })} />
 
+  <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify(assessmentCredits)} />
   <Nav />
 
   <main id="top">

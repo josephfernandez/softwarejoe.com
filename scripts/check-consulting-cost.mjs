@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {credits,thirty,creditUrl,csvPath,pdfPath} from '../src/lib/assessment-credits.mjs';
 import {consultingCost,proposal,questions,price} from '../src/lib/consulting-cost.mjs';
 
 assert.deepEqual(consultingCost(proposal),{stop:60000,project:320000,committed:395000,year:620000});
@@ -28,5 +29,16 @@ for(const minimum of [0,1,3,12,18,36])for(const monthly of [0,1,10333,75000,1000
 const html=readFileSync('dist/ai-consulting-for-small-business/index.html','utf8');
 for(const value of ['$3,950','$6,200','id="quote-check"','id="consulting-cost"','https://twinsummit.ai/solutions/ai-consulting','https://pocketsquare.ai/small-business','https://www.sidecaradvisory.com/faq/']){
   assert.ok(html.includes(value),value);
+}
+assert.equal(thirty,4);
+assert.deepEqual(credits.map(r=>[r.days,r.fee,r.starting]),[[30,299,false],[30,497,false],[30,1250,false],[30,4500,false],[60,1500,false],[90,1500,true]]);
+const csv=readFileSync('dist'+csvPath,'utf8').trim().split(/\r?\n/);
+assert.equal(csv.length,7);
+for(const [i,r] of credits.entries()){
+  assert(csv[i+1].includes(r.source)&&csv[i+1].includes(r.rule)&&html.includes(r.source));
+}
+assert(readFileSync('dist'+pdfPath).subarray(0,5).toString()==='%PDF-');
+for(const page of [html,readFileSync('dist/research/index.html','utf8')]){
+  for(const value of [creditUrl,csvPath,pdfPath,'#credit-data'])assert.ok(page.includes(value),value);
 }
 console.log(count+' proposal terms verified including assessment credits, no support, cents, minimums over a year and invalid fees.');

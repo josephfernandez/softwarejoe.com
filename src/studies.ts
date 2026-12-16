@@ -1,4 +1,14 @@
 import { joe, business } from './lib/identity.mjs';
+import { checked, credits, thirty, heading, creditUrl, csvPath } from './lib/assessment-credits.mjs';
+export const assessmentCredits = {
+  '@context':'https://schema.org','@type':'Dataset',
+  '@id':'https://softwarejoe.com/ai-consulting-for-small-business/#credit-data',
+  url:creditUrl,name:heading,
+  description:`Published AI assessment fees, deadlines and qualifying actions from ${credits.length} providers. ${thirty} list 30 days. The sample only includes offers with a credit and a stated time limit.`,
+  measurementTechnique:'Manual review of provider pricing pages on December 15, 2026. One public offer per provider with a dollar fee and a stated credit window.',
+  creator:joe,publisher:business,datePublished:checked,
+  distribution:{'@type':'DataDownload',encodingFormat:'text/csv',contentUrl:'https://softwarejoe.com'+csvPath}
+};
 const census = 'https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx';
 export const officeStudy = {
   '@context':'https://schema.org','@type':'Dataset','@id':'https://softwarejoe.com/time-zone-converter/#dataset',

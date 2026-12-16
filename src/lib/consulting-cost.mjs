@@ -21,7 +21,7 @@ export function questions(p){
   return [
     'Could you confirm these amounts in writing and correct any assumptions?',
     '1. If I stop after the assessment, do I owe only '+price(totals.stop)+'? What can I take to another provider?',
-    '2. Is setup '+price(p.setup)+' before the '+price(p.credit)+' credit? When does the credit expire?',
+    '2. Is setup '+price(p.setup)+' before the '+price(p.credit)+' credit? When does the credit expire? Do I have to book, pay or start work by then?',
     '3. Is support '+price(p.monthly)+' per month with a '+p.minimum+'-month minimum? How do I cancel or avoid renewal?',
     '4. I get '+price(totals.committed)+' as the minimum total including the assessment, and '+price(totals.year)+' for setup and 12 months. Which costs for licenses, usage, training, taxes or handoff are missing?',
     '5. What needs to pass before I approve the build? Who owns the accounts and the work if I stop?'
