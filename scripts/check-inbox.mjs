@@ -54,5 +54,6 @@ for(const f of ['blog/index.html','blog/workflow-automation/index.html','sitemap
 const html=read('blog/ai-automation/index.html');
 assert(html.includes('/og/ai-automation.png')&&html.includes('href="/pizza-inbox.csv"'));
 assert.equal(read('pizza-inbox.csv').trim().split('\n').length,37);
-for(const q of ['ai automation','what is ai automation','pizza inbox'])assert.equal(findPages(JSON.parse(read('find.json')),q)[0]?.[0],path,q);
+assert.equal(findPages(JSON.parse(read('find.json')),'pizza inbox')[0]?.[0],path+'#inbox');
+for(const q of ['ai automation','what is ai automation'])assert.equal(findPages(JSON.parse(read('find.json')),q)[0]?.[0],path,q);
 console.log('Verified all 80 pizza inbox decisions against independent integer products, training data, CSV, discovery and search.');

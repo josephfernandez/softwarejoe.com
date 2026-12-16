@@ -45,6 +45,7 @@ const groups:Record<string,[string, Record<string,string>]> = {
     '/blog/custom-software-for-startups/#order-tracker':'Try repeat pickups in a spreadsheet before paying for an app.',
     '/ai-prompt-generator/#shelves':'Try the same customer request twice and compare replies.',
     '/blog/ai-chatbot-for-small-business/#chatbot-test':'Check how a bot handles a handoff before you launch.',
+    '/blog/ai-automation/#inbox':'See which word sent a billing complaint to the delivery team.',
     '/ai-assistant-setup/#booking-test':'Decide what to record after a caller changes plans.',
     '/ai-assistant-setup/#outage-test':'Check what happens when a message fails to reach the dispatcher.'
   }]
