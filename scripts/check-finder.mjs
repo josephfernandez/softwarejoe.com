@@ -155,6 +155,7 @@ const cases={
   'Spot the difference in 5 seconds. Can you find both?':'/spot-the-difference/#harbor-short',
   'planet ring':'/spot-the-difference/#space-round',
   'job board demo':'/custom-software-development/#job-board',
+  'software development timeline':'/custom-software-development/#development-timeline',
   'internal business app':'/custom-software-development/#job-board',
   'what is custom software':'/custom-software-development/#what-is-custom-software',
   'software subscription cost calculator':'/blog/how-much-does-custom-software-cost/#per-user',

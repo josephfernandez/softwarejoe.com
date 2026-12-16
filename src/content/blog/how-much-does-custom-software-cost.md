@@ -138,7 +138,7 @@ Already paid a deposit? Use my [project budget template for Excel](/project-budg
 
 For an iPhone or Android launch, [compare mobile app costs with a website](/blog/how-much-does-it-cost-to-make-an-app/). The example separates shared development from each store’s release work and fees.
 
-[Build a sample project brief](/custom-software-development/#project-scope) to compare these budgets with and without the integration. You can download the scope and acceptance test to share with a developer.
+Does a cheaper build get you to launch sooner? [Compare the project timelines](/custom-software-development/#development-timeline). With a Monday start and six hours a day, cutting the order import saves two workdays. Both versions still reach the same Friday review. You can [download the project brief and acceptance test](/custom-software-development/#project-scope).
 
 - **Internal tool (order tracker).** A shop needs one screen to review incoming orders. Allow 48 hours for the core tool, 12 to read orders from an existing system and 12 to test and train. At the example rate, that’s $9,000 upfront. With $125 a month, year one comes to **$10,500**.
 - **Startup MVP (dispatch app).** Customers submit a request, and a dispatcher assigns it to a worker. Allow 140 core hours, 32 for integrations and 28 for testing. The build is $25,000. With $200 a month, year one comes to **$27,400**. Could it pay for itself? If it replaces a $150 monthly app immediately and saves $4 of staff time per order, you’d need [124 orders a week to break even](/blog/custom-software-for-startups/?plan=dispatch#startup-example). Try the [startup scope worksheet](/blog/custom-software-for-startups/) to decide what can stay manual.

@@ -19,7 +19,7 @@ const clusterPosts = (await getCollection('blog'))
 
 const title = 'Custom Software Development Services | Software Joe';
 const description =
-  'Try a custom job board for a small business. Compare example costs for an internal app, customer portal or startup MVP and work directly with Joe Fernandez.';
+  'Estimate the cost and timeline of custom software for your small business. Try a working job board and plan an internal tool, startup MVP or customer portal.';
 
 const faqs = [
   {
@@ -31,8 +31,8 @@ const faqs = [
     a: 'The examples on this page use an invented $125 hourly rate so you can compare scope. A real quote depends on the screens, integrations, data cleanup, testing and support you need. I separate the initial build from recurring costs.'
   },
   {
-    q: 'How long does a custom build take?',
-    a: 'I estimate a delivery schedule after we agree on the first task, the systems involved and who will review the work. A calendar connection that needs vendor approval can affect the schedule even when the programming itself is short.'
+    q: 'How long does custom software development take?',
+    a: 'At six hours a weekday, my sample internal tool takes 12 workdays to build and test. The dispatch app takes 34 and the customer portal takes 67. I’d also check when your team can review the work. Saving two days of coding might still leave you waiting for the same Friday meeting.'
   },
   {
     q: 'What will my team receive at handoff?',
@@ -120,6 +120,7 @@ const faqs = [
           <div class="faq-item">
             <h3>{f.q}</h3>
             <p>{f.a}</p>
+            {f.q.startsWith('How long') && <a href="#development-timeline" data-cta="customsw_timeline">Try your start date and review schedule →</a>}
           </div>
         ))}
       </div>

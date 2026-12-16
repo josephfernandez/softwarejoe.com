@@ -23,6 +23,7 @@ const pages = [
   ['/what-is-a-hitbox/', 'Guide', 'What is a hitbox?', 'hitboxes hit box meaning game games collision detection tap tapped miss missed ring planet radius click wrong video Joe Bill puzzle watch fix'],
   ['/how-image-comparison-works/', 'Guide', 'How image comparison works', 'video watch pixel difference image subtraction RGB color camera slip Joe Bill desk experiment offline lab'],
   ['/custom-software-development/', 'Service', 'Build a custom app with Joe', 'custom software development services hire developer app project scope web application internal small business worth'],
+  ['/custom-software-development/#development-timeline', 'Tool', 'Software development timeline', 'development schedule project estimate team review'],
   ['/custom-software-development/#job-board', 'Service', 'Internal business app demo', 'job board sample order tracker custom internal software duplicate order office installer job history two people editing same record approval'],
   ['/custom-software-development/#what-is-custom-software', 'Guide', 'What is custom software?', 'example configure connect build customer portal integration manual revisions'],
   ['/custom-software-development/#mvp-development', 'Service', 'MVP development services', 'founders developer hire pilot dispatch'],

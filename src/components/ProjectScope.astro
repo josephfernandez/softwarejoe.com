@@ -1,4 +1,5 @@
 ---
+import ProjectTimeline from './ProjectTimeline.astro';
 import ServiceIcon from './ServiceIcon.astro';
 import { projects, rate } from '../lib/project-costs.mjs';
 const demos = new Map([
@@ -50,6 +51,7 @@ const calculator = '/blog/how-much-does-custom-software-cost/';
     <button type="button" hidden data-cta="customsw_brief">Text</button>
     <a href="/launch-internal.xlsx" download data-cta="customsw_launch">Checklist (Excel)</a>
   </div>
+  <ProjectTimeline />
   <noscript>
     <p>Download a Word project brief and Excel launch checklist.</p>
     {projects.map(p=><p>{p.name} brief · <a href={'/brief-'+p.id+'.docx'} download>With integration</a> or <a href={'/brief-'+p.id+'-manual.docx'} download>manual</a></p>)}
@@ -59,11 +61,12 @@ const calculator = '/blog/how-much-does-custom-software-cost/';
   <script type="application/json" is:inline id="scope-data" set:html={JSON.stringify({projects,rate})}></script>
 </section>
 <script>
+  import { mountTimeline } from '../lib/project-timeline-ui.mjs';
   const root = document.querySelector<HTMLElement>('#project-scope')!;
   const picker = root.querySelector('select')!;
   const panels = Array.from(root.querySelectorAll('article'));
   const toggles = panels.map(panel => panel.querySelector('input')!);
-  const download = root.querySelector('button')!;
+  const download = root.querySelector<HTMLButtonElement>('[data-cta="customsw_brief"]')!;
   const {projects,rate} = JSON.parse(root.querySelector('#scope-data')!.textContent!);
   const launch = root.querySelector<HTMLAnchorElement>('[data-cta="customsw_launch"]')!;
   const preset = new URLSearchParams(location.search).get('project');
@@ -72,10 +75,18 @@ const calculator = '/blog/how-much-does-custom-software-cost/';
     picker.selectedIndex = chosen;
     toggles[chosen].checked = !preset!.endsWith('-manual');
   }
+  const schedule=mountTimeline(root,rate);
+  function refreshSchedule(){
+    const i=picker.selectedIndex;
+    schedule.show(projects[i],toggles[i].checked);
+  }
+  const timeline=root.querySelector('#development-timeline')!;
+  timeline.addEventListener('input',refreshSchedule);
   let used = false;
   function display() {
     const index = picker.selectedIndex;
     const choice = projects[index];
+    refreshSchedule();
     const version=choice.id+(toggles[index].checked?'':'-manual');
     const brief=root.querySelector<HTMLAnchorElement>('[data-cta="customsw_word"]')!;
     brief.href='/brief-'+version+'.docx';
@@ -95,12 +106,19 @@ const calculator = '/blog/how-much-does-custom-software-cost/';
     used = true;
     (window as Window & {gtag?: (...args: string[]) => void}).gtag?.('event','project_scope_used');
   }
-  root.addEventListener('change', () => { display(); count(); });
+  root.addEventListener('change', event => {
+    if (timeline.contains(event.target as Node)) { refreshSchedule(); return; }
+    display();
+    count();
+  });
   download.addEventListener('click', () => {
     const i = picker.selectedIndex;
     const p = projects[i];
     const sync = toggles[i].checked;
     const hours = p.core + p.testHours + (sync ? p.link : 0);
+    refreshSchedule();
+    const dates=schedule.brief();
+    if(!dates)return;
     const lines = [
       'Software Joe | ' + p.name + ' | Sample brief', '',
       'First version', p.first, sync ? p.sync + '.' : p.manual, '',
@@ -109,6 +127,7 @@ const calculator = '/blog/how-much-does-custom-software-cost/';
       p.core + ' hours for the core build, ' + (sync ? p.link : 0) + ' for integration and ' + p.testHours + ' for testing and training.',
       hours + ' hours at $' + rate + ' plus $' + p.monthly + ' per month.',
       'First year total $' + (hours*rate + p.monthly*12).toLocaleString('en-US'), '',
+      ...dates,
       'Adapt this sample', 'Who owns the task?', 'Which system holds the current record?',
       'Which exception must stop the job?', 'What can stay manual?', 'How will you measure success?', '',
       'User acceptance tests and handoff checklist', launch.href, '',

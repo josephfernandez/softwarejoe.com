@@ -42,3 +42,42 @@ for (const [id, [title, connected, manual]] of Object.entries(scenarios)) {
   }
 }
 console.log('All six launch checklists include both sheets, result menus and completion formulas.');
+
+import {projects} from '../src/lib/project-costs.mjs';
+import {nextMonday,projectTimeline} from '../src/lib/project-timeline.mjs';
+
+// Independent day-by-day model. Consume one day's capacity before counting a meeting.
+const iso=d=>d.toISOString().slice(0,10);
+let schedules=0;
+for(const start of ['2000-01-01','2026-12-31','2027-03-01','2027-03-11','2027-03-12','2027-03-13',
+    '2027-03-14','2027-03-16','2027-11-05','2028-02-28','2028-02-29','2099-12-31']){
+  for(const p of projects)for(let hours=1;hours<=8;hours++)for(let review=0;review<=5;review++){
+    const plan=projectTimeline(p,start,hours,review);
+    for(const sync of [true,false]){
+      const d=new Date(start+'T00:00:00Z');
+      const effort=p.core+p.testHours+(sync?p.link:0);
+      let work=0,days=0,ready;
+      while(work<effort){
+        if(d.getUTCDay()%6){
+          if(!work)assert.equal(plan.first,iso(d));
+          work+=hours;
+          days++;
+          ready=iso(d);
+        }
+        d.setUTCDate(d.getUTCDate()+1);
+      }
+      while(review?d.getUTCDay()!==review:!(d.getUTCDay()%6))d.setUTCDate(d.getUTCDate()+1);
+      assert.deepEqual(plan[sync?'connected':'manual'],{total:effort,days,ready,meeting:iso(d)});
+      schedules++;
+    }
+    assert.equal(Date.parse(plan.manual.meeting)+plan.daysSaved*86400000,Date.parse(plan.connected.meeting));
+    assert(plan.daysSaved>=0);
+  }
+}
+for(const s of ['','2027-02-29','1999-12-31','2100-01-01','2027-03-32','2026-13-01'])assert(projectTimeline(projects[0],s,6,5).error);
+for(const [h,r] of [[0,1],[2.5,1],[9,3],[1,-1],[2,6],[NaN,0],[5,NaN]])assert(projectTimeline(projects[0],'2027-03-01',h,r).error);
+assert.equal(projectTimeline(projects[0],'2027-03-01',6,5).daysSaved,0);
+assert.equal(projectTimeline(projects[0],'2027-03-01',6,0).daysSaved,2);
+for(let n=1;n<=7;n++)assert.equal(nextMonday(new Date(2027,2,n,23,30)),n===1?'2027-03-01':'2027-03-08');
+assert(page.includes('id="development-timeline"'));
+console.log(schedules+' project timelines checked across working hours and review days.');
