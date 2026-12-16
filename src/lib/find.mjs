@@ -54,6 +54,29 @@ function related(index,all){
   return matches.sort((a,b)=>b.score-a.score).filter(m=>m.score>=matches[0].score*.62).slice(0,4).map(m=>m.page);
 }
 
+// Only a validated day count and day type can leave the search field.
+const daysPath='/days-from-today/';
+function dayResult(page,days,business){
+  const count=Math.abs(days);
+  const label=count+(business?' business':'')+(count===1?' day':' days')+(days<0?' ago':' from today');
+  return [daysPath+'#days='+days+',0'+(business?',business':''),page[1],label,
+    business?'Count Monday to Friday. Choose whether to skip US holidays.':'Count every day, including weekends.'];
+}
+export function restoreDayResult(index,url){
+  const page=index.get(daysPath);
+  const m=typeof url==='string' && /^\/days-from-today\/#days=(-?[1-9]\d{0,2}|-?1000),0(,business)?$/.exec(url);
+  if(m && page)return dayResult(page,Number(m[1]),!!m[2]);
+}
+function requestedDate(index,query){
+  const subject=query.trim().toLowerCase().replace(/\s+/g,' ').replace(/\?$/,'')
+    .replace(/^(?:what (?:day |date )?(?:is|was|will it be)|when (?:is|was)) /,'');
+  const relative=subject.startsWith('in ')?subject.slice(3)+' from today':subject;
+  const m=/^([1-9]\d{0,2}|1000) (?:(business|working|calendar) )?days? (from (?:today|now)|after today|before today|ago)$/.exec(relative);
+  if(!m)return;
+  const page=index.find(row=>row[0]===daysPath);
+  if(page)return dayResult(page,Number(m[1])*(/^(before|ago)/.test(m[3])?-1:1),m[2]==='business'||m[2]==='working');
+}
+
 export function findPages(index,input){
   return searchDirectory(index,input).pages;
 }
@@ -61,6 +84,8 @@ export function findPages(index,input){
 const readers = new WeakMap();
 export function searchDirectory(index, input) {
   if (!input.trim()) return {pages:[],related:false};
+  const date=requestedDate(index,input);
+  if(date)return {pages:[date],related:false};
   const all = words(input);
   if(!all.some(w=>/^(widgets?|embeds?|embeddable|embedding|iframes?|html|offline|websites?)$/.test(w))){
     if(!readers.has(index))readers.set(index,index.filter(([url])=>!/^([/]tools[/])?#widget(s|-)/.test(url)));
@@ -88,6 +113,7 @@ export function searchDirectory(index, input) {
     ['pacific to eastern time','/pst-to-est/'], ['eastern to pacific time','/pst-to-est/'],
     ['pdt to edt','/pst-to-est/'], ['edt to pdt','/pst-to-est/'],
     ['time clock calculator','/time-card-calculator/'],
+    ['work hours calculator','/time-card-calculator/'],
     ['time clock conversion chart','/time-to-decimal/'],
     ['weekly schedule','/timesheet-template/'],
     ['time card calculator','/time-card-calculator/'],

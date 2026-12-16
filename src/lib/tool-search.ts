@@ -1,4 +1,4 @@
-import {searchDirectory} from './find.mjs';
+import {searchDirectory,restoreDayResult} from './find.mjs';
 
 // Build the local list from the same links visitors see without JavaScript.
 const node=(id:string)=>document.getElementById(id)!;
@@ -45,8 +45,13 @@ function restore(){
   const saved=history.state?.sjTools;
   if(!saved||location.hash||!Array.isArray(saved.links)||saved.links.length>byUrl.size)return;
   const urls:string[]=saved.links;
-  if(!urls.includes(saved.selected)||new Set(urls).size!==urls.length||!urls.every(u=>byUrl.has(u)))return;
-  const pages=urls.map(u=>byUrl.get(u)!);
+  if(!urls.includes(saved.selected)||new Set(urls).size!==urls.length)return;
+  const pages:string[][]=[];
+  for(const url of urls){
+    const row=byUrl.get(url)??restoreDayResult(byUrl,url);
+    if(!row||row[0]!==url)return;
+    pages.push(row);
+  }
   reset();
   topics.value='';
   sections.forEach(group=>group.hidden=true);
@@ -100,8 +105,8 @@ function show(){
 function paint(pages:string[][],headingText:string){
   node('task-count').textContent=headingText;
   node('task-empty').hidden=!!pages.length;
-  for(const [url,,title] of pages){
-    const {link:original,note}=originals.get(url)!;
+  for(const [url,,title,hint] of pages){
+    const {link:original,note}=originals.get(url)??{link:undefined,note:hint};
     const link=document.createElement('a');
     link.href=url;
     if(original?.hasAttribute('download'))link.download=original.download;

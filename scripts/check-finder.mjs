@@ -1,10 +1,22 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { missingPage, nearbyPage } from '../src/lib/page-suggestion.mjs';
-import { findPages, searchDirectory } from '../src/lib/find.mjs';
+import { findPages, searchDirectory, restoreDayResult } from '../src/lib/find.mjs';
 
 const read = path => readFileSync('dist/' + path,'utf8');
 const index = JSON.parse(read('find.json'));
+const lookup=new Map(index.map(page=>[page[0],page]));
+for(let n=1;n<=1000;n++)for(const kind of ['business ','calendar '])for(const direction of ['ago','from today']){
+  const [row]=findPages(index,n+' '+kind+'days '+direction);
+  assert.equal(row[0],'/days-from-today/#days='+(direction==='ago'?-n:n)+',0'+(kind==='business '?',business':''));
+  assert.deepEqual(restoreDayResult(lookup,row[0]),row);
+}
+for(const text of ['0 days ago','-8 days ago','1.5 days from now','1001 days from today','10 days ago for a client','invoice 90 days from today']){
+  assert(!findPages(index,text).some(([path])=>path.includes('#days=')),text);
+}
+for(const href of ['#days=1,0','/days-from-today/#days=0,0','/days-from-today/#days=1001,0','/days-from-today/#days=3,0,other','https://example.com/']){
+  assert.equal(restoreDayResult(lookup,href),undefined);
+}
 const articles = index.map(([url])=>url).filter(url=>url.startsWith('/blog/') && url!=='/blog/');
 assert.deepEqual(articles,[...articles].sort());
 const sitemap = [...read('sitemap-0.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
@@ -104,9 +116,16 @@ const cases={
   'Bill mustache':'/days-from-today/#delivery',
   'free shipping':'/days-from-today/#delivery',
   'delivery date':'/days-from-today/',
+  'what date is 60 days from today?':'/days-from-today/#days=60,0',
+  'what is 90 days from today':'/days-from-today/#days=90,0',
+  'what day will it be in 75 days?':'/days-from-today/#days=75,0',
+  'in 24 business days':'/days-from-today/#days=24,0,business',
+  '15 working days from now':'/days-from-today/#days=15,0,business',
+  '1 day ago':'/days-from-today/#days=-1,0',
+  '1000 calendar days before today':'/days-from-today/#days=-1000,0',
   'delivery date calculator':'/days-from-today/',
   'shipping calculator':'/ebay-fee-calculator/',
-  '20 business days from today':'/days-from-today/',
+  '20 business days from today':'/days-from-today/#days=20,0,business',
   'two calls':'/ai-assistant-setup/#booking-test',
   'joe and bill videos':'/tools/#joe-and-bill',
   'youtube channel':'/tools/#joe-and-bill',
@@ -342,9 +361,9 @@ const cases={
   'compare AI assistants':'/ai-prompt-generator/#shelves',
   'delivery date prompt':'/ai-prompt-generator/#stock',
   'birthday calculator':'/birthday-calculator/',
-  '10 business days from today':'/days-from-today/',
-  '30 days from today':'/days-from-today/',
-  '90 days from today':'/days-from-today/',
+  '10 business days from today':'/days-from-today/#days=10,0,business',
+  '30 days from today':'/days-from-today/#days=30,0',
+  '90 days from today':'/days-from-today/#days=90,0',
   'days between dates':'/days-from-today/#between',
   'how many days until':'/days-until-calculator/',
   'days until calculator':'/days-until-calculator/',

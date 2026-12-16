@@ -22,6 +22,7 @@ const description='Find the date 30, 60 or 90 days from today. Count days betwee
       <h1 id="date-title">{heading}</h1>
       <p id="date-intro">Add or subtract days, or count the days between two dates.</p>
       <p id="date-answer" hidden><span></span> <strong></strong></p>
+      <p id="date-rule" hidden></p>
       <div id="race" hidden>
         <p role="status"><strong id="winner"></strong></p>
         <div id="finish" role="group" aria-label="Choose a delivery to check its day count">
@@ -159,7 +160,8 @@ const description='Find the date 30, 60 or 90 days from today. Count days betwee
   .race-links button{font-size:clamp(.86rem,3.8vw,1rem)}
   #race-status:empty{display:none}
   #rematch,#copy-race,#see-span{display:block;min-height:44px;padding:6px 0;border:0;background:transparent;text-decoration:underline;text-underline-offset:4px;text-align:left}
-  .hours:has(#between[aria-pressed=true]) header :is(#race,#date-answer){display:none}
+  #date-rule{margin:4px 0 0;font-size:.96rem;color:var(--text-muted)}
+  .hours:has(#between[aria-pressed=true]) header :is(#race,#date-answer,#date-rule){display:none}
   .hours:has(#between[aria-pressed=true]) header #date-intro[hidden]{display:block!important}
   @media print{#see-span,.race-links,#race-status{display:none}}
   .hours h1{font-size:clamp(2rem,5vw,3.3rem)}

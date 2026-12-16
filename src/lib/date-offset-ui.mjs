@@ -18,7 +18,7 @@ const title=byId('date-title'),defaultTitle=title.textContent;
 const deliveries=document.querySelectorAll('[data-delivery]');
 const span=byId('see-span');
 const campaign=new URLSearchParams(location.search).get('utm_campaign');
-let racing=false;
+let racing=false, businessFirst=false;
 let automatic=true, displayedDay;
 let used=false;
 
@@ -46,9 +46,15 @@ function lead(result){
     const origin=relative?'today':format(start);
     const direction=days<0?' before ':relative?' from ':' after ';
     const verb=relative&&days<0?' was':' is';
-    answer.firstElementChild.textContent=count+' day'+(count===1?'':'s')+direction+origin+verb;
-    answer.lastElementChild.textContent=format(date,fullDate)+'.';
+    const finish=businessFirst?result.business:date;
+    answer.firstElementChild.textContent=count+(businessFirst?' business':'')+' day'+(count===1?'':'s')+direction+origin+(finish?verb:'');
+    const rule=federal.checked?'Mon–Fri, excluding observed US federal holidays.':'Mon–Fri, including holidays.';
+    answer.lastElementChild.textContent=finish?format(finish,fullDate)+'.':'Check holiday settings below.';
+    const note=byId('date-rule');
+    note.hidden=!businessFirst||!finish;
+    note.textContent=rule;
   }
+  if(!date||free)byId('date-rule').hidden=true;
   span.hidden=true;
   if(days>0&&days<=93){
     const period=betweenDates(start,date,false,federal.checked);
@@ -89,7 +95,7 @@ function show(){
   byId('countdowns').hidden=!available;
   if(result.error)return;
   const links=dateLinks(start.value,result.days,federal.checked);
-  byId('plan-url').value=race.hidden?links.link:links.link.replace('#plan=','#race=');
+  byId('plan-url').value=race.hidden?links.link+(businessFirst?',business':''):links.link.replace('#plan=','#race=');
   byId('snippet').value=links.code;
   byId('preview').href=links.preview;
   byId('embed-choice').textContent='Starts at '+result.days+' day'+(Math.abs(result.days)===1?'':'s')+
@@ -193,8 +199,11 @@ function loadPlan(){
   const today=deviceDate();
   const shared=readRace(hash);
   racing=!!shared||hash==='#delivery'||(['bill_parcel','bill_rush'].includes(campaign)&&/^#plan=2026-12-18,(20|30),1$/.test(hash));
-  const plan=shared||readPlan(hash==='#delivery'?'#plan=2026-12-18,30,1':hash,today);
+  const priority=/^#(?:days|plan)=/.test(hash)&&hash.endsWith(',business');
+  const source=priority?hash.slice(0,-',business'.length):hash;
+  const plan=shared||readPlan(hash==='#delivery'?'#plan=2026-12-18,30,1':source,today);
   if(plan||hash.startsWith('#race=')||hash==='#review'||!hash||hash.startsWith('#plan=')||hash.startsWith('#days=')){
+    businessFirst=priority && !!plan;
     automatic=plan?.automatic??true;
     start.value=plan?.start??today;
     offset.value=plan?.days??(hash==='#review'?10:30);
@@ -266,6 +275,18 @@ function focusRace(){
   }
 }
 if(!race.hidden&&location.hash.startsWith('#race='))track('race_open');
+// Selecting the same result again after editing won't fire hashchange.
+document.addEventListener('click',event=>{
+  const link=event.target.closest('#finder a');
+  if(!link||link.pathname!==location.pathname||!link.hash.startsWith('#days=')||
+    event.button||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  if(location.hash===link.hash){
+    event.preventDefault();
+    loadPlan();
+    byId('add-days').click();
+  }
+  requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'instant'}));
+});
 window.addEventListener('hashchange',loadPlan);
 window.addEventListener('hashchange',focusRace);
 for(const link of document.querySelectorAll('a[href^="#plan="]')){
