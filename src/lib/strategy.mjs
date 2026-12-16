@@ -14,6 +14,18 @@ const number=(value,index,field)=>{
   return volume?Number(s):Math.round(Number(s)*10);
 };
 export const mins=n=>(n/10).toLocaleString('en-US',{maximumFractionDigits:1})+(n===10?' minute':' minutes');
+// Minutes of staff time per week relative to the quicker non-AI option.
+export function reviewLabel(row){
+  if(!row.count)return 'No cases this week';
+  if(row.gain<=0)return row.reason;
+  return (row.review?'Could save ':'')+mins(row.gain)+' a week'+(row.review?'':' if reviewed');
+}
+export function timeLimit(row){
+  if(!row.count)return 'No cases to test.';
+  const baseline=Math.min(row.current,row.alternative);
+  if(!baseline)return 'The faster option already takes zero minutes.';
+  return 'To save time, drafting and review together must take under '+mins(baseline)+' per case.';
+}
 export function compare(tasks){
   if(tasks.length!==3)throw Error('Compare three tasks.');
   const seen=new Set();

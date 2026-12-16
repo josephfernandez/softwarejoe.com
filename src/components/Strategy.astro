@@ -1,14 +1,34 @@
 ---
-import {compare,mins,samples} from '../lib/strategy.mjs';
+import {compare,mins,samples,reviewLabel} from '../lib/strategy.mjs';
 const initial=compare(samples);
 ---
 <details id="ai-strategy">
   <summary>AI strategy consulting · Which task should I try first?</summary>
-  <p>I start by asking what a simpler change could do. In this fictional repair shop, an automatic reminder saves more time than asking AI to write one. A technician still spends six minutes on job notes with a template. That’s the task I’d test.</p>
+  <p id="strategy-story">In this fictional repair shop, quotes could save the most time. I’d test job notes first because a technician can check them.</p>
+  <fieldset id="strategy-choices" hidden>
+    <legend>Which drafts can someone review?</legend>
+    {initial.rows.map(row=><label class="choice">
+      <input type="checkbox" checked={row.review} autocomplete="off" />
+      <span><b>{row.task}</b><small>{reviewLabel(row)}</small></span>
+    </label>)}
+  </fieldset>
+  <div id="strategy-outcome" tabindex="-1" role="status" aria-atomic="true">
+    <p class="error" id="strategy-error" hidden></p>
+    <div id="strategy-result">
+      <strong>{initial.title}</strong>
+      <p>{initial.message}</p>
+      <p>{initial.fix}</p>
+    </div>
+  </div>
+  <p id="strategy-math">At {initial.rows[1].count} jobs a week, cutting notes from six minutes to three saves {mins(initial.rows[1].gain)}. <span hidden>Try checking “Quote changes” above.</span></p>
+  <div class="links">
+    <a id="strategy-download" href="/ai-strategy-template.docx" download>Download the shop plan (Word)</a>
+    <a class="jump" href="#candidates" hidden>Edit the tasks ↓</a>
+  </div>
+  <p role="status" id="strategy-status"></p>
   <div class="planner" hidden>
-    <p>Change the shop’s estimates or try your own three tasks. Use short labels without customer details. Your entries stay in this tab.</p>
-    <p class="hint">Include reading, checking and correcting each AI draft. If there’s no simpler option, enter today’s time for the simpler change.</p>
-    <a class="jump" href="#strategy-outcome">See my plan ↓</a>
+    <p>Enter weekly volume and minutes per case. Use short names without customer details. Your entries stay in this tab.</p>
+    <p class="hint">Include corrections in the AI time. If there’s no simpler option, use today’s time in both columns.</p>
     <div id="candidates">
       {samples.map((row,i)=><fieldset>
         <legend>Task {i+1}</legend>
@@ -24,34 +44,31 @@ const initial=compare(samples);
         <p class="verdict">{initial.rows[i].reason}</p>
       </fieldset>)}
     </div>
-    <button id="strategy-reset" type="button">Restore shop example</button>
-  </div>
-  <div id="strategy-outcome" tabindex="-1" role="status" aria-atomic="true">
-    <p class="error" id="strategy-error" hidden></p>
-    <div id="strategy-result">
-      <strong>{initial.title}</strong>
-      <p>{initial.message}</p>
-      <p>{initial.fix}</p>
+    <div class="links">
+      <a href="#strategy-outcome">See my plan ↑</a>
+      <button id="strategy-reset" type="button">Restore shop example</button>
     </div>
   </div>
-  <p id="strategy-math">For {initial.rows[1].count} jobs a week, moving from six minutes with a template to three with a checked draft saves {mins(initial.rows[1].gain)}. Quote changes could save more, but nobody can check them yet.</p>
   <p class="hint">This compares staff time. Check quality, permissions, setup and fees separately. Start with fictional requests and stop if the draft makes a promise you didn’t approve.</p>
   <div class="links">
-    <a id="strategy-download" href="/ai-strategy-template.docx" download>Download the shop plan (Word)</a>
     <a href="/blog/ai-readiness-assessment/" data-cta="consult_strategy_check">Check readiness for one task →</a>
   </div>
-  <p role="status" id="strategy-status"></p>
 </details>
 <script>
-  import {compare,samples,mins,strategyPlan} from '../lib/strategy.mjs';
+  import {compare,samples,strategyPlan,reviewLabel,timeLimit} from '../lib/strategy.mjs';
   const byId=(id:string)=>document.getElementById(id)!;
   const section=byId('ai-strategy') as HTMLDetailsElement;
-  const groups=Array.from(section.querySelectorAll('fieldset'));
+  const groups=Array.from(section.querySelectorAll('#candidates fieldset'));
   const controls=groups.map(group=>Array.from(group.querySelectorAll('input')));
   const result=byId('strategy-result');
   const download=byId('strategy-download') as HTMLAnchorElement;
   const status=byId('strategy-status');
   const error=byId('strategy-error');
+  const choices=byId('strategy-choices');
+  const reviewers=Array.from(choices.querySelectorAll('input'));
+  const checks=groups.map(group=>group.querySelector<HTMLInputElement>('[data-field="review"]')!);
+  const story=byId('strategy-story');
+  const exampleStory=story.textContent;
   const sent=new Set<string>();
   function event(name:string){
     if(sent.has(name))return;
@@ -71,13 +88,18 @@ const initial=compare(samples);
     const data=controls.map(fields=>Object.fromEntries(fields.map(input=>[input.dataset.field!,input.type==='checkbox'?input.checked:input.value])));
     const sample=data.every((row,i)=>Object.entries(samples[i]).every(([k,v])=>String(v)===String(row[k])));
     byId('strategy-math').hidden=!sample;
+    story.textContent=sample?exampleStory:
+      'I’d start where a person can check every draft and the team could save the most time. Try changing who can review the work.';
+    reviewers.forEach((box,i)=>{
+      box.checked=checks[i].checked;
+      box.closest('label')!.querySelector('b')!.textContent=controls[i][0].value.trim()||'Task '+(i+1);
+    });
     try{
       const plan=compare(data);
       groups.forEach((group,i)=>{
         const row=plan.rows[i];
-        const label=row.gain>0?mins(row.gain)+' a week beyond the faster non-AI option':
-          row.simpleGain>0?mins(row.simpleGain)+' a week saved without AI':'No extra time saved with AI';
-        group.querySelector('.verdict')!.textContent=row.reason+' · '+label;
+        reviewers[i].closest('label')!.querySelector('small')!.textContent=reviewLabel(row);
+        group.querySelector('.verdict')!.textContent=row.reason+'. '+timeLimit(row);
       });
       result.querySelector('strong')!.textContent=plan.title;
       const [message,fix]=result.querySelectorAll('p');
@@ -100,10 +122,16 @@ const initial=compare(samples);
       error.textContent=input?'Task '+(index+1)+' · '+message:message;
       error.hidden=false;
       groups.forEach(group=>group.querySelector('.verdict')!.textContent='');
+      choices.querySelectorAll('small').forEach(el=>el.textContent='');
       result.hidden=download.hidden=true;
     }
   }
-  section.addEventListener('input',()=>{refresh();if(current)event('edited')});
+  section.addEventListener('input',e=>{
+    const i=reviewers.indexOf(e.target as HTMLInputElement);
+    if(i>=0)checks[i].checked=reviewers[i].checked;
+    refresh();
+    if(current)event(i>=0?'review':'edited');
+  });
   section.addEventListener('toggle',()=>{if(section.open)event('opened')});
   byId('strategy-reset').onclick=()=>{
     controls.flat().forEach(input=>{input.value=input.defaultValue;input.checked=input.defaultChecked});
@@ -140,7 +168,10 @@ const initial=compare(samples);
     }
   }
   refresh();
+  choices.hidden=false;
+  byId('strategy-math').querySelector('span')!.hidden=false;
   section.querySelector<HTMLElement>('.planner')!.hidden=false;
+  section.querySelector<HTMLElement>('.jump')!.hidden=false;
   reveal();
   window.addEventListener('hashchange',reveal);
   window.addEventListener('pageshow',refresh);
@@ -159,7 +190,15 @@ const initial=compare(samples);
   .review{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;margin-top:6px}
   input[type=checkbox]{width:19px;height:19px;flex:none;accent-color:var(--accent)}
   .verdict{color:#15553f;line-height:1.35;font-size:.95rem;margin:4px 0}
-  .jump{margin:-10px 0 6px}
+  #strategy-choices{background:none;border:0;padding:0;margin:6px 0 14px}
+  #strategy-choices legend{font-size:1rem;line-height:1.3;padding:0 0 8px}
+  .choice{display:flex;align-items:center;gap:12px;min-height:52px;border-top:1px solid var(--border);cursor:pointer;padding:8px 0}
+  .choice input{margin:0 1px}
+  .choice span{display:flex;flex:1;justify-content:space-between;gap:3px 18px;flex-wrap:wrap;min-width:0}
+  .choice b{font-size:1rem;overflow-wrap:anywhere}
+  .choice small{font-size:.95rem;color:var(--text-muted);font-weight:500}
+  .choice:hover b{color:var(--accent);text-decoration:underline}
+  #candidates{scroll-margin-top:112px}
   #strategy-outcome{scroll-margin-top:100px}
   input[aria-invalid=true]{border-color:#9b321a}
   #strategy-result{background:#103c32;color:white;padding:18px 20px;border-radius:14px;overflow-wrap:anywhere;margin:8px 0 16px}
@@ -172,6 +211,7 @@ const initial=compare(samples);
   .error{font-weight:650;color:#9b321a}
   :focus-visible{outline:3px solid #c75514;outline-offset:3px}
   @media(max-width:750px){
+    .choice span{flex-direction:column}
     .inputs{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 7px}
     .inputs label{grid-column:span 2}
     .inputs label:first-child{grid-column:span 4}
