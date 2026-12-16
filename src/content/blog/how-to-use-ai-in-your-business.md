@@ -3,7 +3,7 @@ title: "How to Use AI for Small Business"
 description: "Try 5 ways to use AI for business, from marketing to inventory. Copy prompts, change one fact and check both replies. Get a free team worksheet and email test."
 focusKeyword: "AI for small business"
 publishDate: 2026-06-20
-updatedDate: 2026-12-15
+updatedDate: 2026-12-16
 relatedHub: "/ai-consulting-for-small-business/"
 relatedHubLabel: "Explore AI consulting for small businesses"
 ---

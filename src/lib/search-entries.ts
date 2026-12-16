@@ -202,6 +202,13 @@ export async function searchEntries() {
       entries.push([path+'#inbox', 'Tool', 'Pizza inbox', 'Joe Bill robot sort 20 customer messages delivery billing charged twice wrong team']);
     }
     if (id==='how-to-use-ai-in-your-business') {
+      entries.push(
+        [path+'#ai-marketing', 'Guide', 'AI example for a bakery promotion', 'discount social post advertising offer second loaf half price'],
+        [path+'#ai-leads', 'Guide', 'AI example for a quote follow-up', 'sales delivery chairs estimate check date use in business development'],
+        [path+'#ai-reviews', 'Guide', 'AI example for customer reviews', 'feedback comments count duplicates waiting'],
+        [path+'#ai-stock', 'Guide', 'AI inventory example', 'late supply order stock packs boxes delivery deadline'],
+        [path+'#ai-sales', 'Guide', 'AI sales report example', 'receipt refund daily net total duplicate']
+      );
       entries.push([path+'#ai-without-employees', 'Research', 'AI use at businesses without employees', 'AI without employees microbusiness statistics contractors Federal Reserve 2025 small business credit survey 2026 chart data']);
     }
     if (id==='ai-usage-statistics') {

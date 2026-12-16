@@ -108,6 +108,17 @@ function requestedDate(index,query){
 export function findPages(index,input){
   return searchDirectory(index,input).pages;
 }
+// Counts and practical questions often contain the same three words.
+// Keep specific tasks (and requests for services) in the general matcher.
+function businessQuestion(all){
+  if(!all.includes('ai'))return;
+  const terms=all.map(normalize);
+  if(!terms.includes('business')||!terms.some(t=>['use','using','useful'].includes(t)))return;
+  const asksCount=(terms.includes('many')&&!terms.includes('way'))||terms.some(t=>['percent','percentage','share','proportion'].includes(t));
+  const extra=terms.filter(t=>!ignored.has(t)&&!['business','ai','using','use','useful','small','way','best','make','run','start','example'].includes(t));
+  if(asksCount&&extra.every(t=>['percent','percentage','share','proportion','generative','american'].includes(t)))return '/blog/ai-usage-statistics/';
+  if(!asksCount&&!extra.length)return '/blog/how-to-use-ai-in-your-business/';
+}
 // Keep the publisher versions out of results when someone only wants to use a calculator.
 const readers = new WeakMap();
 export function searchDirectory(index, input) {
@@ -160,7 +171,7 @@ export function searchDirectory(index, input) {
     ['chatbots','/blog/ai-chatbot-for-small-business/'],
     ['pricing','/blog/how-much-does-custom-software-cost/'], ['ai','/blog/how-to-use-ai-in-your-business/'],
     ['calculator','/tools/'], ['calculators','/tools/'], ['excel','/tools/']
-  ]).get(all.join(' '));
+  ]).get(all.join(' ')) ?? businessQuestion(all);
   const terms = [...new Set(all.filter(t => !filler.has(t)))];
   // Merely offering several download formats does not imply file conversion.
   const conversion=all.findIndex((term,i)=>term==='to'&&formats.has(all[i-1])&&formats.has(all[i+1]));
