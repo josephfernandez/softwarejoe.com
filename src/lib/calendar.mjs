@@ -17,7 +17,15 @@ const read=s=>{
   return Number.isFinite(t)&&iso(t)===s?t:NaN;
 };
 export const standard=[1,2,3,4,5];
-export function calendar({start,end,offset,include=true,week=standard,federal=false,closures=[],hours='8'}){
+// Use local calendar fields for today. Compute the final date in UTC so DST
+// cannot move a period boundary to the previous evening.
+export function remainingRange(period,now=new Date()){
+  const year=now.getFullYear(),month=now.getMonth();
+  const start=iso(Date.UTC(year,month,now.getDate()));
+  const end=iso(Date.UTC(year,period==='month'?month+1:12,0));
+  return {start,end};
+}
+export function calendar({start,end,offset,include=true,includeEnd=true,week=standard,federal=false,closures=[],hours='8'}){
   const first=read(start);
   const count=offset===undefined;
   const last=count?read(end):null;
@@ -36,7 +44,7 @@ export function calendar({start,end,offset,include=true,week=standard,federal=fa
   let total=0, excluded=0;
   let t=first+((count&&include)?0:direction*day);
   if(federal && (start<'2026-01-01'||start>'2028-12-31'))return {error:'The US holiday option covers 2026–2028. Switch it off for other years.'};
-  while(count?t<=last:total<Math.abs(+offset)){
+  while(count?(includeEnd?t<=last:t<last):total<Math.abs(+offset)){
     const date=iso(t);
     if(date<'1900-01-01'||date>'2200-12-31')return {error:'The result falls outside 1900–2200.'};
     if(federal&&(date<'2026-01-01'||date>'2028-12-31'))return {error:'The US holiday option covers 2026–2028. Switch it off for other years.'};

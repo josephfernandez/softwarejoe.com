@@ -10,7 +10,7 @@ import { weekdays } from '../studies';
 import '../styles/hours.css';
 const calculator = await dateScript('business-days.js');
 const title='Business Days Calculator | Working Days in 2026 & 2027';
-const description='Count working days between dates or add business days to a date. Choose workdays and holidays, see hours by month and download the 2027 calendar.';
+const description='Count business days between dates or see how many workdays are left this year. Set your workweek and holidays, add or subtract days and download a calendar.';
 const years=[2026,2027,2028];
 const baseline=annual(2027);
 ---
@@ -21,12 +21,13 @@ const baseline=annual(2027);
     <header>
       <ToolTrail title="Business days calculator" />
       <h1>Business days calculator</h1>
-      <p>There are <strong>261 weekdays in 2027</strong>. Offices that close on all 12 observed US federal holidays that fall in the calendar year have <strong>249 working days</strong>. <a href="/days-from-today/" data-cta="business_today">Count days from today</a> or set your own schedule below.</p>
+      <p>Count workdays between dates or <a href="#five-days" data-cta="business_five">try five business days from today</a>.</p>
     </header>
     <section class="desk" id="planner" aria-label="Business days and hours">
+      <span id="five-days" aria-hidden="true"></span>
       <ToolLoading href="#monthly">See workdays by month</ToolLoading>
       <div id="controls" inert>
-        <div class="actions" role="group" aria-label="Calculation">
+        <div class="actions mode" role="group" aria-label="Calculation">
           <button type="button" aria-pressed="true" id="range">Between dates</button>
           <button type="button" aria-pressed="false" id="offset">Add or subtract</button>
         </div>
@@ -37,10 +38,15 @@ const baseline=annual(2027);
           <label>Hours per day<input type="text" inputmode="decimal" id="daily" value="8"/></label>
         </div>
         <div id="presets" class="actions">
+          <button id="rest-month" data-rest="month">Rest of month</button>
+          <button id="rest-year" data-rest="year">Rest of year</button>
           <span>Full year</span>{years.map(y=><button type="button" data-year={y}>{y}</button>)}
         </div>
-        <label class="check" id="boundary"><input type="checkbox" id="include" checked />Count the start date if it’s a workday</label>
-        <p class="hint" id="bounds">The end date counts if it’s a workday.</p>
+        <div id="boundary">
+          <label class="check"><input type="checkbox" id="include" checked />Include start date</label>
+          <label class="check"><input type="checkbox" id="include-end" checked />Include end date</label>
+        </div>
+        <p class="hint" id="bounds">Only scheduled workdays count.</p>
         <label class="check"><input type="checkbox" id="federal" checked />Skip observed US federal holidays (2026–2028)</label>
         <details>
           <summary>Change workdays or add closed dates</summary>
@@ -64,6 +70,7 @@ const baseline=annual(2027);
           <div>Calendar days<strong id="length">365</strong></div>
         </div>
       </div>
+      <details id="counted" hidden><summary>Which workdays count?</summary><ol></ol></details>
       <div id="breakdown">
         <h2 id="monthly">Working days by month</h2>
         <table aria-labelledby="monthly">
@@ -77,6 +84,9 @@ const baseline=annual(2027);
       <noscript>Showing the 2027 US example. Enable JavaScript to change the dates.</noscript>
     </section>
     <section class="notes">
+      <h2>How many business days are left this year?</h2>
+      <p>Choose <a href="#rest-year">Rest of year</a> to count from today through December 31, or <a href="#rest-month">Rest of month</a> for the current month. Both include today if you work today. Uncheck “Include start date” if you’ve finished for the day.</p>
+      <p>In 2027, starting with <strong>261 weekdays</strong> and subtracting all 12 observed US federal holidays gives <strong>249 working days</strong>. Change the workweek or add your own closed dates to match your office.</p>
       <h2>How many work hours are in a year?</h2>
       <p>Planning just one month? <a href="/blog/how-many-hours-in-a-month/">Select individual workdays and count hours for the month</a>, including an occasional Saturday.</p>
       <p>Use the <a href="/blog/how-many-business-days-in-a-year/">annual work calendar</a> to compare four-day weeks, choose individual holidays and take half days off.</p>
@@ -90,7 +100,7 @@ const baseline=annual(2027);
       <p>January 1, 2028 falls on a Saturday. The federal schedule lists Friday, December 31, 2027 as the observed holiday for New Year’s Day 2028. This calculator uses the date the office closes. That puts 12 closures in 2027 and 10 in 2028.</p>
       <p><a href="/working-days-2027.pdf" data-cta="calendar_pdf">Print the 2027 monthly breakdown and closure list (PDF) ↓</a></p>
       <h2>How to count business days from a date</h2>
-      <p>For a ten-day review, <a href="/days-from-today/#review">compare 10 calendar days with 10 business days from today</a>. Choose “Set your own workweek” to bring the dates back here and adjust the schedule.</p>
+      <p>To <a href="/days-from-today/" data-cta="business_today">count days from today</a>, choose calendar days or business days. For a ten-day review, <a href="/days-from-today/#review">compare 10 calendar days with 10 business days from today</a>. Choose “Set your own workweek” to bring the dates back here and adjust the schedule.</p>
       <p>Choose “Add or subtract” and enter a positive number to count forward or a negative number to count back. For example, one business day after Thursday, December 23, 2027 is Monday, December 27 on the schedule above. Friday is a holiday and the weekend is off. With holidays switched off, the answer is Friday, December 24.</p>
       <p>This counts scheduled days for planning. For a deadline, check which holidays and counting rules apply to that particular agreement.</p>
     </section>
@@ -113,13 +123,21 @@ const baseline=annual(2027);
 <style>
   .dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
   .dates label{min-width:0}
-  #presets{margin-top:12px;gap:6px 10px}
+  #five-days{display:block;height:0;scroll-margin-top:96px}
+  #presets{margin:10px 0;gap:4px 10px}
+  #boundary{display:flex;flex-wrap:wrap;gap:0 20px}
+  #counted ol{padding:0 0 12px 26px;line-height:1.7}
+  #presets button[data-rest]{padding:4px 2px;border:0;text-decoration:underline;text-underline-offset:4px}
+  #presets span{margin-left:14px}
+  .mode{display:grid;grid-template-columns:1fr 1fr;max-width:355px}
+  #controls .mode button{padding:8px 4px;line-height:1.2}
+  #planner #landing:not(:empty){margin-top:10px}
   #presets button{padding:6px 14px;min-height:44px}
   #controls button[aria-pressed=true]{color:white;background:var(--accent)}
   .check{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
   .check input{flex:0 0 21px;width:21px;height:21px;min-height:0;margin:0;accent-color:var(--accent)}
   .hint{font-size:.94rem}
-  #bounds{margin:0 0 5px 31px}
+  #bounds{margin:0 0 5px}
   #landing:not(:empty){font-weight:750;color:var(--accent);font-size:1.2rem;margin-top:14px}
   summary{font-weight:700;cursor:pointer;min-height:44px;padding:10px 0;color:var(--accent)}
   fieldset{display:flex;gap:0 18px;flex-wrap:wrap;border:0;margin:8px 0 14px}
@@ -138,18 +156,27 @@ const baseline=annual(2027);
   .frequency span{text-align:right}
   .notes a{overflow-wrap:anywhere}
   @media(max-width:650px){
-    #planner{display:flex;flex-direction:column}
+    #planner{display:flex;flex-direction:column;scroll-margin-top:66px}
     #controls{display:contents}
     #controls>:is(.actions:first-child,.dates){order:-2}
-    #answer,#error{order:-1}
-    #answer{margin-bottom:10px}
+    #answer,#error,#counted{order:-1}
+    #answer{margin-bottom:8px}
     .dates{grid-template-columns:1fr 1fr;gap:8px}
     .dates input{padding-inline:5px}
     table{font-size:.86rem}
     table :global(:is(th,td)){padding:7px 3px}
     #controls .actions{gap:6px}
     #controls .actions button{font-size:.92rem;padding:8px 10px}
-    #presets span{font-size:.9rem}
+    #presets span{font-size:.9rem;margin:0}
+    #presets button[data-rest]{flex:1 0 46%;font-size:1rem}
+    #presets button[data-year]{flex:1}
+    #controls .mode button{padding:7px 2px}
+    #planner .dates{margin-top:10px}
+    #controls #boundary{gap:0 12px}
+    #controls #boundary label{gap:6px}
+    .hours #answer .totals{margin-top:10px;gap:8px;padding:12px 14px}
+    .hours header{padding-block:16px}
+    .hours h1{margin:9px 0;font-size:clamp(1.66rem,6.95vw,2.1rem)}
     .frequency>div{font-size:.92rem;grid-template-columns:100px 1fr 68px}
   }
   @media(max-width:420px){
@@ -159,6 +186,8 @@ const baseline=annual(2027);
   }
   @media(max-width:379px){
     .dates{grid-template-columns:100%}
-    #presets span{width:100%}
+    #controls .mode button{font-size:.86rem}
+    .hours #answer .totals{font-size:.87rem}
+    #presets span{width:auto}
   }
 </style>

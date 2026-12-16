@@ -213,6 +213,8 @@ const cases={
   'startup mvp':'/blog/custom-software-for-startups/',
   'mvp examples':'/blog/minimum-viable-product/',
   'business day calculator':'/business-days-calculator/',
+  'how many business days are left this year':'/business-days-calculator/#rest-year',
+  'working days remaining this year':'/business-days-calculator/#rest-year',
   'what is an AI':'/blog/how-does-ai-work/',
   'what is an API':'/blog/what-is-an-api/',
   'multiple breaks':'/time-card-calculator/#one-shift',

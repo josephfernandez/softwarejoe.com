@@ -30,7 +30,7 @@ const changed = new Map([
   ['/automation-roi-calculator/', '2026-12-14'],
   ['/automation-quiz/', '2026-12-13'],
   ['/blog/', '2026-12-15'],
-  ['/business-days-calculator/', '2026-12-14'],
+  ['/business-days-calculator/', '2026-12-15'],
   ['/discord-timestamp-generator/', '2026-12-15'],
   ['/birthday-calculator/', '2026-12-15'],
   ['/days-from-today/', '2026-12-15'],

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { annual,calendar } from '../src/lib/calendar.mjs';
+import { annual,calendar,remainingRange } from '../src/lib/calendar.mjs';
 import { price, discountCheck, costLimits, supplierLimits } from '../src/lib/pricing.mjs';
 
 const records=readFileSync(new URL('../public/weekday-counts.csv',import.meta.url),'utf8').trim().split(/\r?\n/).slice(1);
@@ -28,6 +28,23 @@ assert.equal(calendar({...dec,start:'2027-12-30',offset:1}).finish,'2028-01-03')
 assert.equal(calendar({start:'2027-03-12',end:'2027-03-15',week:[0,1,5]}).total,3);
 assert.equal(calendar({...dec,end:dec.start,include:false}).total,0);
 for(const change of [{week:[]},{closures:['2027-02-29']},{offset:0},{start:'2025-12-25'},{start:'2100-02-29',federal:false},{hours:'25'},{end:'2027-01-01'}])assert(calendar({...dec,...change}).error);
+for(const period of ['month','year']){
+  for(let y=2026;y<=2028;y++)for(let m=0;m<12;m++){
+    const now=new Date(y,m,14,23,30);
+    const {start,end}=remainingRange(period,now);
+    assert.equal(start,new Date(Date.UTC(y,m,14)).toISOString().slice(0,10));
+    const month=period==='month'?m:11;
+    assert.equal(end,new Date(Date.UTC(y,month+1,0)).toISOString().slice(0,10));
+    for(const include of [true,false])for(const includeEnd of [true,false]){
+      const plan=calendar({start,end,include,includeEnd,federal:true});
+      const reference=annual(y).rows.filter(r=>(include?r.date>=start:r.date>start)&&(includeEnd?r.date<=end:r.date<end));
+      assert.deepEqual(plan.rows,reference);
+      assert.equal(plan.total,reference.filter(r=>r.hours).length);
+    }
+  }
+}
+assert.equal(calendar({...dec,end:dec.start,includeEnd:false}).rows.length,0);
+assert.equal(calendar({...dec,includeEnd:false,offset:1}).finish,'2027-12-27');
 const test=(mode,value,cost='80')=>price({cost,mode,value});
 assert.equal(test('markup',25).price,100);
 assert.equal(test('markup',25).margin,20);
