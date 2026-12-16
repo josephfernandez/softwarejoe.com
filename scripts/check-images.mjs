@@ -34,6 +34,27 @@ function* elements(node){
   for(const child of node.childNodes||[])yield* elements(child);
 }
 const site='https://softwarejoe.com';
+// Shared activity links should preview the activity on either platform.
+const cards=new Set();
+for(const [slug,cue] of [['explore','donut'],['merge-excel-files','$300']]){
+  const doc=parse(readFileSync('dist/'+slug+'/index.html','utf8'));
+  const head=doc.childNodes.find(n=>n.tagName==='html').childNodes.find(n=>n.tagName==='head');
+  const meta=new Map(head.childNodes.filter(n=>n.tagName==='meta').map(n=>{
+    const attrs=Object.fromEntries(n.attrs.map(a=>[a.name,a.value]));
+    return [attrs.property||attrs.name,attrs.content];
+  }));
+  const file='/og/'+slug+'.png';
+  for(const key of ['og:image','twitter:image']){
+    assert.equal(meta.get(key),site+file);
+    assert(meta.get(key+':alt')?.includes(cue),slug+' preview text');
+  }
+  assert.equal(meta.get('og:image:alt'),meta.get('twitter:image:alt'));
+  const bytes=readFileSync('dist'+file);
+  const {width,height,format}=await sharp(bytes).metadata();
+  assert.deepEqual([width,height,format],[1200,630,'png']);
+  cards.add(sha256(bytes));
+}
+assert.equal(cards.size,2);
 const xml=readFileSync('dist/sitemap-0.xml','utf8');
 assert(xml.includes('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'));
 const charts=JSON.parse(readFileSync('src/reference-charts.json','utf8'));

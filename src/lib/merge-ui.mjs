@@ -42,9 +42,15 @@ function paint(){
   write('counts',(groups.length-held.length)+' merged · '+count+' rows for review');
   write('details','Log keeps all '+table.rows.length+' original rows.');
   write('export',example?'Download example':'Download Excel');
+  const demo=example&&!stack&&changes.length===1;
+  const choice=demo?outcome(changes[0]):-1;
+  show('share-example',demo&&choice>=0);
+  show('manual-example',false);
+  write('share-note','');
   const note=stack?'Every data row stays in the list, including duplicates.':
     blocked ? blocked+' rows have a missing or repeated ID. See Review in the download.':
-    example?'100 boxes × $3 more = $300 extra.':
+    demo?priceNote(changes[0],choice):
+    example?'Match by SKU to compare the two prices for glazed doughnuts.':
     changes.length?'':'No conflicting rows. Identical pairs count once.';
   write('explain',note);
   show('explain',!!note);
@@ -82,6 +88,36 @@ function paint(){
   show('undo',winner>=0);
 }
 
+function priceNote(group,choice){
+  const column=table.header.indexOf('Price per box');
+  const [first,second]=group.items.map(row=>row.values[column]*100);
+  const usd=n=>'$'+n.toLocaleString('en-US');
+  const gap=usd(Math.abs(second-first));
+  if(choice<0)return 'For 100 boxes, that’s '+usd(first)+' or '+usd(second)+'. A '+gap+' difference.';
+  const total=choice===0?first:second;
+  return '100 boxes at your chosen price cost '+usd(total)+'. That’s '+gap+(total===Math.min(first,second)?' less.':' more.');
+}
+
+// Copy only the public demonstration. No source names, decisions or incoming
+// query parameters go into the link, even if the visitor loads a file later.
+const sampleURL='https://softwarejoe.com/merge-excel-files/?via=example#comparison';
+el('copy-example').onclick=async()=>{
+  if(books.length||pending||el('share-example').hidden)return;
+  const current=generation;
+  try{
+    await navigator.clipboard.writeText(sampleURL);
+    if(current!==generation||el('share-example').hidden)return;
+    write('share-note','Example copied without your choice.');
+    record('shared');
+  }catch{
+    if(current!==generation||el('share-example').hidden)return;
+    show('manual-example',true);
+    const field=el('manual-example').querySelector('input');
+    field.value=sampleURL;
+    field.select();
+  }
+};
+
 function regroup(){
   page=0;
   groups=groupRows(table,Number(el('key').value));
@@ -108,6 +144,9 @@ function load(){
 }
 function clear(){
   generation++;
+  show('share-example',false);
+  show('manual-example',false);
+  write('share-note','');
   pending=null;
   write('choose','Choose two files');
   show('pending',false);
@@ -195,3 +234,7 @@ el('export').onclick=()=>{
 };
 show('merger',true);
 load();
+if(location.hash==='#comparison'){
+  el('comparison').scrollIntoView({block:'start',behavior:'instant'});
+  if(new URLSearchParams(location.search).get('via')==='example')record('opened');
+}

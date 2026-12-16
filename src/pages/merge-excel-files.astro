@@ -7,7 +7,7 @@ import Footer from '../components/Footer.astro';
 const title='Merge Excel Files Online Free | Compare by ID or Stack Rows';
 const description='Combine two Excel files in your browser. Stack rows or match by ID, review conflicting prices side by side and download an XLSX with both originals in the log.';
 ---
-<BaseLayout title={title} description={description} image="/og/data-mapping.png">
+<BaseLayout title={title} description={description} image="/og/merge-excel-files.png" imageAlt="Two spreadsheets list SKU 0072 at $18 and $21 per box. The difference for 100 boxes is $300.">
   <Nav/>
   <main>
     <ToolTrail title="Merge Excel files"/>
@@ -51,7 +51,12 @@ const description='Combine two Excel files in your browser. Stack rows or match 
             <button class="plain" id="undo" hidden>Undo choice</button>
           </div>
         </div>
-        <p id="explain"></p>
+        <p id="explain" aria-live="polite"></p>
+        <div id="share-example" hidden>
+          <button class="plain" id="copy-example" type="button">Copy example link</button>
+          <span id="share-note" class="muted" role="status"></span>
+          <label id="manual-example" hidden>Copy this link<input type="text" readonly /></label>
+        </div>
         <div class="bottom">
           <div aria-live="polite"><strong id="counts"></strong><p class="muted" id="details"></p></div>
           <button id="export" class="primary">Download Excel</button>
@@ -114,7 +119,10 @@ const description='Combine two Excel files in your browser. Stack rows or match 
   #inputs{margin-top:12px}
   #inputs select{width:100%;display:block}
   [hidden]{display:none!important}
-  #comparison{background:#f5f8f6;padding:clamp(12px,2vw,20px);border-radius:16px}
+  #key{font-size:1rem}
+  #share-note{margin-left:12px}
+  #manual-example input{display:block;width:100%;min-height:44px;padding:8px;font-size:1rem}
+  #comparison{scroll-margin-top:84px;background:#f5f8f6;padding:clamp(12px,2vw,20px);border-radius:16px}
   #identifier{font-size:1.15rem;line-height:1.35;margin:0}
   #values :global(.pair){padding:8px 0;overflow-wrap:anywhere;white-space:pre-wrap}
   #values :global(.source){font-size:.86rem;color:var(--text-muted)}
