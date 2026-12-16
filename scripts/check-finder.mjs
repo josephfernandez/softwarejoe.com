@@ -508,6 +508,7 @@ const cases={
   'api integration examples':'/blog/what-is-an-api/#sync-example',
   'two way sync':'/blog/what-is-an-api/#sync-example',
   'api integration example':'/blog/what-is-an-api/#sync-example',
+  'wrong door':'/blog/how-much-does-custom-software-cost/#integration-cost',
   'custom integration cost':'/blog/how-much-does-custom-software-cost/#integration-cost',
   'api integration cost calculator':'/api-integration-services/#connection-cost',
   'compare connector fees':'/api-integration-services/#connection-cost',
