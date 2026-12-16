@@ -1,3 +1,4 @@
+import {setupQuick} from './spot-quick-ui.mjs';
 import {setupInvite} from './spot-invite.mjs';
 import {setupLineup} from './lineup-ui.mjs';
 import {setupMemory} from './spot-memory-ui.mjs';
@@ -9,6 +10,7 @@ const el=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const fromChannel=document.querySelector('main.spot').hasAttribute('data-channel');
 const boards=Array.from(document.querySelectorAll('.board'));
+const quickRoute=setupQuick(track);
 const lineupRoute=setupLineup(track);
 const memoryRoute=setupMemory(track);
 const pictures=boards.map(b=>b.querySelector('canvas'));
@@ -29,9 +31,10 @@ function assist(){
  if(!assisted&&!solved()){assisted=true;remember()}
 }
 function intro(){
+ el('rematch').hidden=!game.short&&!solved();
  const completion=game.short?'Both found':'All five found';
  el('directions').textContent=solved()?completion+(finishedWithHelp?' with help!':' without hints!'):
-  game.short?'Find two changes. Tap either picture.':
+  game.short?'Find two changes.':
   round?round.label+' · Find five changes.':'Bill hid five changes. Tap either picture.';
  el('today').textContent=round?'Daily · '+round.label:'Daily puzzle';
  el('today').setAttribute('aria-pressed',String(!!round));
@@ -207,6 +210,10 @@ function openDaily(){
 }
 function enter(){
  invite.close();
+ if(quickRoute()){
+  if(!game)load(fromURL());
+  return;
+ }
  const handled=memoryRoute();
  if(lineupRoute()||handled)return;
  if(location.hash==='#puzzle-embed'){

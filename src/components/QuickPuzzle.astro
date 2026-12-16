@@ -1,0 +1,82 @@
+---
+import {portrait} from '../lib/bill-lineup.mjs';
+---
+<dialog id="five-seconds" aria-labelledby="quick-title">
+  <header>
+    <h2 id="quick-title">Find both changes</h2>
+    <button type="button" id="quick-share">Copy link</button>
+    <button type="button" id="quick-close" aria-label="Close challenge">×</button>
+  </header>
+  <input id="quick-link" readonly hidden aria-label="Copy this challenge link"/>
+  <div class="bar"><i id="quick-bar"></i></div>
+  <div class="pictures">
+    {[0,1].map(i=>
+      <div class="pair">
+        <canvas width="1440" height="960" role="img" aria-label={i?'Changed picture':'Original picture'}></canvas>
+        <div class="rings" aria-hidden="true"></div>
+        {i===1&&<div id="quick-cover">
+          <img width="80" height="77" src={'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(portrait(1))} alt=""/>
+          <strong>Bill hid two changes.</strong>
+          <div>
+            <button id="quick-start" type="button" autofocus>Play 5 seconds</button>
+            <button id="quick-free" type="button">No timer</button>
+          </div>
+        </div>}
+      </div>)}
+  </div>
+  <footer>
+    <strong id="quick-status" role="status" aria-atomic="true"></strong>
+    <span id="quick-clock" aria-hidden="true"></span>
+    <button type="button" id="quick-answer" hidden>Show both</button>
+    <button type="button" id="quick-next" hidden>New pair →</button>
+  </footer>
+  <p id="quick-feedback" role="status"></p>
+</dialog>
+<style>
+  #five-seconds{box-sizing:border-box;margin:auto;width:min(1110px,98vw,calc(295dvh - 360px));max-width:98vw;max-height:98dvh;background:#fffaf1;color:#113a32;border:none;border-radius:20px;padding:6px 12px;overflow:auto;overscroll-behavior:contain}
+  #five-seconds::backdrop{background:#062b25ce}
+  #five-seconds [hidden]{display:none!important}
+  header,footer,#quick-cover div{display:flex;align-items:center;gap:7px}
+  header,footer{min-height:48px;justify-content:space-between}
+  h2{font-size:clamp(1rem,4.5vw,1.45rem);line-height:1.1;letter-spacing:-.04em;margin-right:auto}
+  button,input{font:inherit;font-weight:700;color:inherit;font-size:.94rem;border-radius:12px;min-height:44px;background:white;padding:6px 12px;border:1px solid #9eb3a8;cursor:pointer}
+  button{white-space:nowrap;touch-action:manipulation}
+  button:hover{background:#e2f2e7}
+  #quick-share,#quick-close{border:0;background:transparent;padding-inline:6px;text-decoration:underline;text-underline-offset:4px}
+  #quick-close{font-size:1.6rem;min-width:44px;line-height:1;text-decoration:none}
+  button:focus-visible{outline:3px solid #1866ad;outline-offset:1px}
+  #quick-link{width:100%}
+  .pictures{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pair{position:relative;aspect-ratio:3/2;overflow:hidden;border-radius:13px;background:#123b32;min-width:0}
+  canvas{display:block;width:100%;cursor:crosshair;touch-action:manipulation}
+  .rings{pointer-events:none}
+  .pair :global(.mark){position:absolute;border:3px solid white;outline:2px solid #11392f;box-shadow:inset 0 0 0 2px #11392f;aspect-ratio:1;border-radius:100%;transform:translate(-50%,-50%)}
+  .pair :global(.target){position:absolute;transform:translate(-50%,-50%);min-height:0;padding:0;border:0;background:none;pointer-events:none;aspect-ratio:1;border-radius:50%}
+  .pair :global(.target:focus-visible){outline:4px dashed white;box-shadow:0 0 0 8px #142f2b}
+  #quick-cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,2vh,15px);background:#123b32;color:#fffaf1}
+  #quick-cover img{width:auto;height:32%}
+  #quick-cover strong{font-size:clamp(1.1rem,4vw,1.5rem);letter-spacing:-.025em}
+  #quick-start,#quick-next{background:#ffda77;color:#173e34;border:1px solid #e3bf62}
+  #quick-free{background:transparent;color:white}
+  #quick-cover button:focus-visible{outline-color:white}
+  .bar{margin:3px 0 7px;height:5px;border-radius:10px;background:#dbe8de;overflow:hidden}
+  #quick-bar{display:block;width:100%;height:100%;background:#147052;transform-origin:left}
+  #quick-clock{font-size:1.3rem;font-weight:800;font-variant-numeric:tabular-nums}
+  #quick-feedback:empty{display:none}
+  #quick-feedback{font-size:.94rem;line-height:1.35;padding-bottom:5px}
+  #quick-status{line-height:1.2}
+  @media(max-width:760px) and (orientation:portrait){
+    #five-seconds{width:min(98vw,calc((100dvh - 120px)*.75 + 20px));min-width:min(98vw,280px);padding:4px 9px}
+    .pictures{grid-template-columns:1fr;gap:6px}
+    header,footer{min-height:46px;gap:2px}
+    #quick-status,#quick-cover button,button{font-size:.89rem}
+    button{padding-inline:9px}
+  }
+  @media(max-height:450px) and (orientation:landscape){
+    #five-seconds{width:clamp(470px,calc(300dvh - 317px),98vw);padding:0 8px}
+    #quick-cover{gap:5px}
+    #quick-cover img{height:25%}
+    button{font-size:.84rem;padding-inline:6px}
+    .bar{margin:0 0 4px}
+  }
+</style>

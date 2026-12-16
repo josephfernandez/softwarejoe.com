@@ -117,7 +117,23 @@ for(let id=1;id<=count;id++){
 }
 assert.equal(seen.size,count);
 for(const bad of [0,-1,2.4,379,NaN,Infinity])assert.equal(puzzle(bad).id,1);
+const {quickCount,quickGame,quickDeck,quickId}=await import('../src/lib/spot-quick.mjs');
+assert.equal(quickCount,107);
+const deck=quickDeck();
+const seenQuick=new Set();
+for(let i=0;i<quickCount;i++){
+ const id=deck();
+ assert.equal(quickId('#five-seconds-'+id),id);
+ const game=quickGame(id);
+ assert.equal(game.mask.toString(2).split('1').length,3);
+ assert(!(game.index===0&&game.mask===((1<<3)|(1<<8))));
+ seenQuick.add(game.index+':'+game.mask);
+}
+assert.equal(seenQuick.size,quickCount);
+assert.equal(quickId('#five-seconds'),0);
+for(const s of ['-108','-05','-1x','-0','2'])assert.equal(quickId('#five-seconds'+s),null);
 const html=readFileSync('dist/spot-the-difference/index.html','utf8');
+assert(html.includes('id="five-seconds"'));
 assert.equal(cards.length,scenes.length);
 for(const [i,{src}] of cards.entries()){
  assert.equal(puzzle(i+1).index,i);

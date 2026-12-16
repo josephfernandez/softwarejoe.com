@@ -21,7 +21,10 @@ function canvas(width,height){
 // Only render the puzzle definition, without live progress, hints or answers.
 export async function challenge(game){
  const code=await codeFor(game.short?0:game.id);
- const card=canvas(1080,1800),c=card.getContext('2d');
+ // Render the printable card on the CPU to avoid GPU rounding differences
+ // between otherwise identical clean exports of the same picture.
+ const raster={willReadFrequently:true};
+ const card=canvas(1080,1800),c=card.getContext('2d',raster);
  const ink='#123b32',paper='#fffaf0',yellow='#ffda77';
  function fill(color,x,y,w,h){c.fillStyle=color;c.fillRect(x,y,w,h)}
  function text(s,x,y,size,color=ink,align='left',weight=750){
@@ -35,7 +38,7 @@ export async function challenge(game){
  text(game.short?'BONUS':'#'+game.id,923,77,44,ink,'center');
  for(const [i,mask] of [0,game.mask].entries()){
   const panel=canvas(1008,672);
-  draw(panel.getContext('2d'),game.index,mask);
+  draw(panel.getContext('2d',raster),game.index,mask);
   c.drawImage(panel,36,124+i*684);
  }
  fill(ink,0,1510,1080,290);

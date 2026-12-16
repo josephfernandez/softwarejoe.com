@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import QuickPuzzle from '../components/QuickPuzzle.astro';
 import Nav from '../components/Nav.astro';
 import ToolTrail from '../components/ToolTrail.astro';
 import Footer from '../components/Footer.astro';
@@ -8,7 +9,7 @@ import {cards} from '../lib/spot-cards.mjs';
 const first=puzzle(1);
 const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
 ---
-<BaseLayout title="Spot the Difference Game | Daily Puzzle & Printables" description="Find five changes in Bill’s daily picture puzzle. Play free with hints, challenge a friend or print three scenes with answers. No timer or login." image="/og/spot-the-difference.png">
+<BaseLayout title="Spot the Difference Game | Daily Puzzle & Printables" description="Find five changes in Bill’s daily picture puzzle or try two in five seconds. Play free at your own pace, challenge a friend or print three scenes with answers." image="/og/spot-the-difference.png">
   <Nav/>
   <main class="spot">
     <script is:inline>
@@ -20,6 +21,7 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
         }
       }
     </script>
+    <QuickPuzzle />
     <section id="lineup" hidden aria-labelledby="lineup-title">
       <div class="memory-heading">
         <strong id="lineup-progress"></strong>
@@ -75,7 +77,7 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
         <a href="#donut-shop">Donut<span> shop</span></a>
         <a href="#lineup">Find the Fake</a>
       </nav>
-      <p id="directions">Bill hid five changes. Tap either picture.</p>
+      <p><span id="directions">Bill hid five changes. Tap either picture.</span> <a id="rematch" href="#five-seconds" hidden>Try 5 seconds →</a></p>
     </header>
     <div id="controls" hidden>
       <div class="tools">
@@ -186,7 +188,9 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
       <h2>How does the daily puzzle work?</h2>
       <p>Bill changes five things at the harbor, <a href="#space-round">in space</a> or <a href="#donut-shop">at the donut shop</a>. <a href="#daily" id="daily-link">Today’s puzzle</a> follows your device’s date. Everyone on the same date gets the same five changes. There are 378 combinations and no time limit.</p>
       <p>The daily round saves your progress in this browser when storage is available. Share a result to let a friend play the same round, even tomorrow. You can also save any round as a picture. A friend can scan the code to play with hints. Your marks and the answers stay off their screen.</p>
-      <p>Want a quick round? <a href="#harbor-short">Find the two changes from the harbor Short</a> or <a href="/visual-memory-test/" data-cta="spot_memory">try Bill’s visual memory test</a>.</p>
+      <h2>Can you spot two differences in five seconds?</h2>
+      <p>Already know what happened to the crab? <a href="#five-seconds">Try the five-second challenge</a> with a fresh pair of changes. Study the first picture, then start the clock or play without a timer. You can finish after time runs out and send a friend the same two pictures.</p>
+      <p><a href="#harbor-short">Replay the harbor Short</a> or <a href="/visual-memory-test/" data-cta="spot_memory">try Bill’s visual memory test</a>.</p>
       <p>I tapped a planet’s ring and the game said I missed. <a href="/what-is-a-hitbox/">Watch the replay and change the hitbox</a>.</p>
       <p><a href="https://www.youtube.com/watch?v=m_L4s0bJjEg">Watch Joe catch Bill on camera ↗</a></p>
       <ToolTrail title="Spot the difference" />
@@ -210,7 +214,8 @@ const answers=first.spots.filter((_,i)=>first.mask&(1<<i));
   }
   .tools,.under,.chooser{display:flex;align-items:center;gap:12px}
   #daily{scroll-margin-top:86px;text-align:center}
-  #daily span{display:block;scroll-margin-top:86px}
+  #daily span:not(#directions){display:block;scroll-margin-top:86px}
+  #rematch{display:inline-block;white-space:nowrap}
   .chooser{margin-top:14px;justify-content:center;flex-wrap:wrap}
   .chooser select{min-width:0}
   #today[aria-pressed=true],#result-share{background:#ffda77;color:#173e34;border-color:#e3bf62}

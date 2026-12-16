@@ -5,6 +5,7 @@ const pages = [
   ['/merge-excel-files/', 'Tool', 'Merge Excel files', 'combine compare two excel spreadsheets sheets xlsx match ID stack rows duplicate conflicting price supplier lists without losing either version conflicts 300 doughnut donut prices per box 18 21'],
   ['/combine-images/', 'Tool', 'Combine two images', 'image combiner side by side photos pictures put two stack vertically horizontal join merge png jpg before after photo maker pixel comparison compare images change checker difference diff versions picture drag drop'],
   ['/spot-the-difference/', 'Tool', 'Spot the difference game with Joe and Bill', 'find five differences between two pictures robot receipt puzzle harbor scenes changes game play games printable puzzles pdf answers key try something fun'],
+  ['/spot-the-difference/#five-seconds', 'Tool', 'Timed picture challenge', 'five second challenge 5 second timed game timer rematch spot two differences new round pictures countdown find changes quick'],
   ['/spot-the-difference/#lineup', 'Tool', 'Find the Fake', 'find odd one out spot the fake robot Bill copies impostor five rounds'],
   ['/spot-the-difference/#hard', 'Tool', 'Hard spot the difference from memory', 'hard mode find five changes without hints challenge peeks one picture'],
   ['/spot-the-difference/#puzzle-embed', 'Tool', 'Embed a puzzle on your site', 'free daily picture spot the difference game widget html website offline download'],
