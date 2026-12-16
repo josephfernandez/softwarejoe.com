@@ -251,6 +251,8 @@ const cases={
   'average price per item':'/weighted-average-calculator/',
   'how much do I save by automating this':'/automation-roi-calculator/',
   'weighted average calculator':'/weighted-average-calculator/',
+  'weighted average excel template':'/weighted-average-calculator/#excel-formula',
+  'average of averages':'/weighted-average-calculator/#order-mix',
   'weighted mean':'/weighted-average-calculator/',
   'average of percentages':'/weighted-average-calculator/',
   'weighted grade calculator':'/final-grade-calculator/',

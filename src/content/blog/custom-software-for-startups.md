@@ -120,7 +120,9 @@ The latest launch is the last full week you can wait and still recover the extra
 
 <a href="/startup-break-even.xlsx" data-cta="startup_workbook" download>Download the eight-week example in Excel</a> or, with JavaScript enabled, choose **Save my plan in Excel** to keep your own figures. The second sheet compares all 53 launch options from today through week 52. Set the hourly value to zero to compare cash costs alone.
 
-At 20 orders per week, I’d keep the existing app and try a simpler duplicate check. At 50, I’d test the proposed tool on a batch of past orders and [measure the review time](/time-duration-calculator/). If a batch of ten orders takes 50 minutes by hand and 20 with the tool, that saves only three minutes per order. At 50 orders a week, the annual value drops to $5,200 and the build falls short again.
+At 20 orders per week, I’d keep the existing app and try a simpler duplicate check. At 50, I’d test the proposed tool on a batch of past orders and [measure the review time](/time-duration-calculator/). If a batch of ten orders takes 50 minutes by hand and 20 with the tool, that saves only three minutes per order.
+
+What if routine orders save two minutes each and changed orders save seven? [Check the weighted average for eight routine orders and two changes](/weighted-average-calculator/?example=orders#weighted). You still save three minutes per order. At 50 orders a week, the annual value drops to $5,200 and the build falls short again.
 
 Recovered hours have value if the team can use them. Payroll may stay the same. Include migration, training, maintenance and the time someone spends correcting mistakes. The [automation ROI calculator](/automation-roi-calculator/) lets you use your own costs and time estimates. For a comparison of broader trade-offs, see [build vs buy software](/blog/build-vs-buy-software/) and [what drives custom software costs](/blog/how-much-does-custom-software-cost/).
 

@@ -6,6 +6,7 @@ const presets={
   prices:[[['12','3'],['18','1']],'Three units at $12 and one at $18.'],
   rates:[[['10%','100'],['2%','900']],'Use visits as the weights for two conversion rates.'],
   shares:[[['12','75%'],['18','25%']],'The $12 price covers 75% of the order.'],
+  orders:[[['2','8'],['7','2']],'Minutes saved per order, weighted by order count.'],
   custom:[[['',''],['','']],'Use % consistently within each column.']
 };
 const seen=new Set();
@@ -40,6 +41,7 @@ function render(){
   el('manual').hidden=true;
   el('feedback').textContent=el('manual').value='';
   const invalid=!result.average;
+  el('excel').disabled=invalid||saving;
   el('detail').hidden=el('steps').hidden=el('copy').disabled=el('save').disabled=invalid;
   el('average').textContent=invalid?'—':result.average;
   if(invalid){
@@ -160,6 +162,36 @@ el('copy').onclick=async()=>{
     el('feedback').textContent='Copy the selected result below.';
   }
 };
+let saving=false;
+el('sample-file').onclick=()=>track('template');
+el('excel').onclick=async()=>{
+  const snapshot=result;
+  if(!snapshot.average||saving)return;
+  saving=el('excel').disabled=true;
+  el('feedback').textContent='Preparing your workbook…';
+  try{
+    const [{weightedWorkbook},response]=await Promise.all([
+      import('./weighted-sheet.mjs'),fetch(el('sample-file').href,{credentials:'omit'})
+    ]);
+    if(!response.ok)throw Error('Workbook unavailable');
+    const template=new Uint8Array(await response.arrayBuffer());
+    if(result!==snapshot)return;
+    const bytes=weightedWorkbook(template,snapshot.rows.map(r=>[r.value,r.weight]));
+    const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    const a=document.createElement('a');
+    a.href=url;
+    a.download='my-weighted-average.xlsx';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+    track('excel');
+    el('feedback').textContent='Workbook ready. Edit the green cells to recalculate.';
+  }catch(error){
+    if(snapshot===result)el('feedback').textContent=error instanceof RangeError?error.message:'Couldn’t prepare Excel. Try again or save a CSV.';
+  }finally{
+    saving=false;
+    el('excel').disabled=!result.average;
+  }
+};
 el('save').onclick=()=>{
   if(!result.average)return;
   const url=URL.createObjectURL(new Blob([csv(result)],{type:'text/csv;charset=utf-8'}));
@@ -182,6 +214,10 @@ function changeMix(value){
 el('mix').oninput=()=>{changeMix(Number(el('mix').value));track('mix')};
 el('same').onclick=()=>{changeMix(10);track('same')};
 el('reset').onclick=()=>changeMix(90);
+if(new URLSearchParams(location.search).get('example')==='orders'){
+  sample.value='orders';
+  track('orders');
+}
 example();
 el('weighted').removeAttribute('inert');
 document.querySelector('.weights .tool-loading')?.remove();

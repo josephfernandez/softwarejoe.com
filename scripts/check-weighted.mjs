@@ -1,3 +1,5 @@
+import {unzipSync,strFromU8} from 'fflate';
+import {weightedWorkbook} from '../src/lib/weighted-sheet.mjs';
 import {calculate,paste,csv,waits} from '../src/lib/weighted-average.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -33,6 +35,25 @@ for(let n=0;n<=100;n++){
 for(const bad of [1.5,-1,101,Infinity])assert.throws(()=>waits(bad));
 assert.equal(waits(90).change,5.4);
 assert.equal(waits(10).change,-1);
+const template=readFileSync('dist/weighted-average.xlsx');
+for(const [input,average,total] of [
+  ['2 8\n7 2',3,10],['10% 100\n2% 900',0.028,1000],
+  ['12 75%\n18 25%',13.5,1],['-7 0\n-5 4',-5,4],['2 1\n'.repeat(100),2,100]
+]){
+  const files=unzipSync(weightedWorkbook(template,paste(input).pairs));
+  const sheet=strFromU8(files['xl/worksheets/sheet1.xml']);
+  function cached(id){
+    const cell=sheet.split('<c r="'+id+'"')[1].split('</c>')[0];
+    return cell.match(/<v>([^<]*)<\/v>/)[1];
+  }
+  assert(sheet.includes('SUMPRODUCT(A10:A109,B10:B109)'));
+  assert.equal(Number(cached('A5')),average);
+  assert.equal(Number(cached('E5')),total);
+  if(input.startsWith('-'))assert.equal(cached('E10'),'Ignored');
+  assert.equal(cached('E109'),total===100?'Used':'');
+}
+assert.throws(()=>weightedWorkbook(template,[['1000000001.123456','2']]),RangeError);
+assert.throws(()=>weightedWorkbook(template,[['=A1','2']]),RangeError);
 const read=s=>readFileSync('dist/'+s,'utf8');
 for(const filename of ['sitemap-0.xml','tools/index.html','markup-calculator/index.html','find.json'])assert(read(filename).includes('/weighted-average-calculator/'));
 for(const marker of ['SUMPRODUCT','Simpson’s paradox','2.8%','/markup-calculator/#sales-mix','/og/weighted-average-calculator.png'])assert(read('weighted-average-calculator/index.html').includes(marker));

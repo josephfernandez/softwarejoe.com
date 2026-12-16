@@ -6,7 +6,7 @@ import ToolTrail from '../components/ToolTrail.astro';
 import ToolLoading from '../components/ToolLoading.astro';
 import '../styles/hours.css';
 const title='Weighted Average Calculator | Prices, Percentages & Counts';
-const description='Calculate a weighted average from counts, percentages or decimal weights. Paste two columns, see how each row affects the answer and download a CSV.';
+const description='Calculate a weighted average with counts, percentages or decimals. Paste two columns, see each step and download your numbers with Excel formulas or as a CSV.';
 ---
 <BaseLayout title={title} description={description} image="/og/weighted-average-calculator.png">
   <Nav/>
@@ -25,6 +25,7 @@ const description='Calculate a weighted average from counts, percentages or deci
               <option value="prices">Unit prices</option>
               <option value="rates">Conversion rates</option>
               <option value="shares">Percentage weights</option>
+              <option value="orders">Minutes saved</option>
               <option value="custom">My numbers</option>
             </select>
           </label>
@@ -57,6 +58,7 @@ const description='Calculate a weighted average from counts, percentages or deci
         </div>
         <div class="actions">
           <button id="copy" class="primary">Copy result</button>
+          <button id="excel" aria-label="Save my rows in Excel">Excel ↓</button>
           <button id="save">Save CSV</button>
         </div>
         <p id="feedback" role="status"></p>
@@ -98,9 +100,14 @@ const description='Calculate a weighted average from counts, percentages or deci
         <div class="actions mix-control"><button id="same">Use yesterday’s mix</button><button id="reset">Reset</button></div>
       </section>
       <p>With yesterday’s mix, the faster lines would bring the average down to 1.8 minutes. The extra sandwich orders push it up to 8.2 minutes. This reversal is an example of <a href="https://plato.stanford.edu/entries/paradox-simpson/">Simpson’s paradox</a>.</p>
-      <h2>How do I do this in Excel or Google Sheets?</h2>
+      <h2 id="excel-formula">How to calculate a weighted average in Excel or Google Sheets</h2>
       <p>Put values in column A and weights in column B. For ten complete rows starting at row 2, use <code>=SUMPRODUCT(A2:A11,B2:B11)/SUM(B2:B11)</code>. Format the result as a percentage if the values are percentages.</p>
-      <p>Or paste both columns into the calculator. Your numbers stay in this tab. Download the breakdown before you leave.</p>
+      <p><a id="sample-file" href="/weighted-average.xlsx" download>Download the weighted average Excel template</a> to try prices, conversion rates and time saved. Paste up to 100 pairs in the green cells starting at A10. Clear both cells to remove a row.</p>
+      <p>The Excel button above saves your own rows with formulas. The CSV keeps a snapshot. Your numbers stay in this tab.</p>
+      <h2 id="order-mix">Can I average two averages?</h2>
+      <p>Give each average the weight of its group. Suppose a new tool saves two minutes on each of eight routine orders and seven minutes on each of two changed orders. If you average 2 and 7, you get 4.5 minutes. But only two customers changed their orders.</p>
+      <p class="equation">(2 × 8 + 7 × 2) ÷ 10 = 3 minutes per order</p>
+      <p><a href="?example=orders#weighted">Try a different order mix</a> or see how much those minutes are worth in the <a href="/blog/custom-software-for-startups/#startup-example">startup break-even calculator</a>.</p>
     </article>
   </main>
   <Footer/>
@@ -124,7 +131,7 @@ const description='Calculate a weighted average from counts, percentages or deci
   #pairs{max-height:312px;overflow:auto;padding:4px;margin:-4px}
   #weighted .actions{margin-top:14px;gap:8px}
   #weighted button{font-size:.95rem;padding:9px 13px}
-  #weighted :is(#clear,#open-paste,#save){border:0;text-decoration:underline;text-underline-offset:4px}
+  #weighted :is(#clear,#open-paste,#excel,#save){border:0;text-decoration:underline;text-underline-offset:4px}
   #weighted .display{padding:22px;background:#103e33;border-radius:18px;color:white}
   #weighted .display h2{font-size:1.05rem;color:#def5e8;letter-spacing:0;margin:0}
   #weighted .display p{font-size:1rem;color:#e3f4ed;overflow-wrap:anywhere}
@@ -140,7 +147,7 @@ const description='Calculate a weighted average from counts, percentages or deci
   #weighted .scroller{overflow:auto;max-height:320px}
   #weighted table{border-collapse:collapse;width:100%;text-align:right}
   #weighted :is(td,th){padding:6px 12px;border-bottom:1px solid var(--border)}
-  .weights :is(#formula,#lines){scroll-margin-top:92px}
+  .weights :is(#weighted,#formula,#lines,#order-mix,#excel-formula){scroll-margin-top:92px}
   .weights .experiment,.weights .equation{border-radius:16px;background:#e5f2ea;padding:clamp(15px,3vw,25px)}
   .weights .equation,.weights #change{font-weight:750;color:#133e34}
   .weights .strip{height:15px;display:flex;justify-content:flex-end;border-radius:12px;background:#106c52;overflow:hidden;margin-top:6px}
@@ -152,6 +159,7 @@ const description='Calculate a weighted average from counts, percentages or deci
     #weighted #open-paste{padding-inline:2px}
     #weighted #add{padding-inline:8px}
     #weighted .actions{column-gap:5px}
+    #weighted :is(#copy,#excel,#save){padding-inline:6px}
     #weighted #hint{font-size:.88rem}
     .weights h1{font-size:1.85rem}
   }

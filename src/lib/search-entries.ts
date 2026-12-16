@@ -94,6 +94,8 @@ const pages = [
   ['/hourly-rate-calculator/', 'Tool', 'Hourly rate calculator', 'how much should I charge per hour freelance rate calculator contractor hourly rate billable rate calculator cost client pricing monthly expenses fixed fee project quote revision'],
   ['/hourly-rate-calculator/#salary', 'Tool', 'Salary to hourly and hourly to salary', 'convert wage gross annual pay to hourly calculator paid weeks'],
   ['/weighted-average-calculator/', 'Tool', 'Weighted average calculator', 'weighted mean value weights averages of percentages groups prices quantity ratings paste table Excel spreadsheet sumproduct combined rate conversion price per item'],
+  ['/weighted-average-calculator/#excel-formula', 'Guide', 'Weighted average in Excel', 'weighted mean formula SUMPRODUCT Google Sheets template download spreadsheet weights calculator xlsx'],
+  ['/weighted-average-calculator/#order-mix', 'Guide', 'Average of averages', 'average two averages order mix groups combined minutes saved per order weighted average'],
   ['/weighted-average-calculator/#lines', 'Guide', 'Simpson’s paradox example', 'two lines got faster wait time times coffee sandwiches average went up'],
   ['/markup-calculator/', 'Tool', 'Profit margin and markup calculator', 'compare offers discounts gross percentage vs versus pricing selling price mark up discount job cost labor materials contractor construction maximum cost fixed price budget target gross margin'],
   ['/markup-calculator/#sales-mix', 'Tool', 'Sales mix calculator for two products', 'weighted gross profit margin blended combined margins product mix units price'],
