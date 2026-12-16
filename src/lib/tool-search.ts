@@ -161,6 +161,11 @@ input.addEventListener('input',show);
 input.addEventListener('keydown',event=>{
   if(event.isComposing||(!input.value.trim()&&node('tool-results').hidden))return;
   const first=list.querySelector('a');
+  const expand=node('search-all');
+  if(event.key==='ArrowDown'&&!first&&!expand.hidden&&!node('task-empty').hidden){
+    event.preventDefault();
+    expand.focus();
+  }
   if(event.key==='Escape'){event.preventDefault();browse()}
   if(event.key==='ArrowDown'&&first){event.preventDefault();first.focus()}
   if(event.key==='Enter'){
@@ -168,6 +173,10 @@ input.addEventListener('keydown',event=>{
     if(first)first.click();
     else log('empty');
   }
+});
+node('search-all').addEventListener('keydown',event=>{
+  if(event.key==='ArrowUp'){event.preventDefault();input.focus()}
+  if(event.key==='Escape')browse();
 });
 list.addEventListener('keydown',event=>{
   if(event.key==='Escape')browse();

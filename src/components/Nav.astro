@@ -145,15 +145,26 @@ const shortcuts=[
     render();
   });
   if (typeof dialog.showModal === 'function') trigger.disabled = false;
-  trigger.addEventListener('click', () => {
+  function openFinder(query='') {
     failed=false;
     submitted='';
-    input.value='';
+    input.value=query;
     resetList();
     dialog.showModal();
     input.focus();
+    if(query)render();
     track('open');
-  });
+  }
+  trigger.addEventListener('click', () => openFinder());
+  const expand=document.getElementById('search-all') as HTMLButtonElement|null;
+  const toolInput=document.querySelector<HTMLInputElement>('#task-input');
+  if(expand&&toolInput&&!trigger.disabled){
+    expand.hidden=false;
+    expand.addEventListener('click',()=>{
+      openFinder(toolInput.value.trim());
+      track('from_tools');
+    });
+  }
   dialog.querySelector('button')!.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', e => {
     if (e.target !== dialog) return;
