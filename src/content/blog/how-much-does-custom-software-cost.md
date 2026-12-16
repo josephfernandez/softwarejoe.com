@@ -161,7 +161,9 @@ If your apps already offer a connector, [compare the cost of a file import, a bu
 
 <a href="?compare=integration#compare-quotes" id="try-integration">Try the two integration quotes</a> with your own hours. Ask each supplier to demonstrate a late edit and a duplicate. In my [sample job board](/custom-software-development/#job-board), add a shelf, then resend the original order. Does the shop still have one job at the new price?
 
-To see what the two apps exchange, [send a real API request](/blog/what-is-an-api/) and inspect the reply. Use the [Excel data mapping template](/blog/data-mapping/#how-to-use-the-excel-data-mapping-template) to mark which app controls each field. Then try a [duplicate order](/data-entry-automation/) and see [how an API integration handles a lost confirmation](/api-integration-services/#office-demo).
+Before paying for two-way updates, [try changing the delivery bay in both apps](/blog/what-is-an-api/#sync-example). If only the dispatcher should change it, ask for a third quote for one-way sync from the job board. Mark who controls each field in the [Excel data mapping template](/blog/data-mapping/#how-to-use-the-excel-data-mapping-template).
+
+Test both bids with a [duplicate order](/data-entry-automation/) and a [lost confirmation](/api-integration-services/#office-demo).
 
 ## How to request a custom software quote
 

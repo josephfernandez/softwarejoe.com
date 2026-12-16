@@ -151,6 +151,9 @@ export async function searchEntries() {
     const path = '/blog/' + id + '/';
     const title = id==='custom-software-for-startups' ? 'Custom software development for startups and MVP planning' : data.title;
     const entries = [[path, 'Guide', title, [data.description, extras[id]].join(' ')]];
+    if (id==='what-is-an-api') {
+      entries.push([path+'#sync-example', 'Tool', 'API integration · One-way vs two-way sync', 'what is api integration example two way sync one way synchronization data import job board conflicting edits']);
+    }
     if (id==='custom-software-for-startups') {
       entries.push([path+'#startup-example', 'Tool', 'Startup break-even calculator', 'custom software MVP launch delay cost break even weekly orders build payback Excel plan spreadsheet weeks saved']);
       entries.push([path+'#order-tracker', 'Tool', 'Order tracker template for Excel', 'customer order tracking spreadsheet pickup log download shop orders check in repeat scans']);

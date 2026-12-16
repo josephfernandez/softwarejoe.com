@@ -27,7 +27,21 @@ for(const change of [{year:2026},{weekdays:260},{shared_minutes:0},{days_without
   {first_30_min_start:'17:00'},{last_30_min_start:null},{last_30_min_start:'08:30'}]){
   assert.throws(()=>describe({...sample,...change},sample.from,sample.to));
 }
+const {reconcile}=await import('../src/lib/sync-example.mjs');
+for(const base of [1,2,3])for(const estimate of [1,2,3])for(const job of [1,2,3]){
+  const r=reconcile(base,estimate,job);
+  const hold=new Set([base,estimate,job]).size===3;
+  assert.deepEqual(r.once,[estimate,job]);
+  assert.deepEqual(r.oneWay,[estimate,estimate]);
+  assert.equal(r.conflict,hold);
+  const final=estimate===base?job:estimate;
+  assert.deepEqual(r.twoWay,hold?[estimate,job]:[final,final]);
+  if (!hold) assert.deepEqual(reconcile(final,...r.twoWay).twoWay,[final,final]);
+}
+console.log('Checked 27 combinations of original, estimate and dispatch bays under three update rules.');
 const page=readFileSync('dist/blog/what-is-an-api/index.html','utf8');
+assert(page.includes('id="sync-example"') && page.includes('/blog/how-much-does-custom-software-cost/#integration-cost'));
+assert(readFileSync('dist/blog/how-much-does-custom-software-cost/index.html','utf8').includes('/blog/what-is-an-api/#sync-example'));
 assert(page.includes('id="api-demo"') && page.includes('application programming interface'));
 assert(page.includes('id="snippet"') && page.includes('id="calls"'));
 assert(!readFileSync('dist/sitemap-0.xml','utf8').includes('/hours/2027/'));

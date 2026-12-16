@@ -54,6 +54,7 @@ const options=locations.map(zone=>({zone,name:city(zone),value:key(zone)})).sort
 </section>
 <script>
   import {examples} from '../lib/office-examples.mjs';
+  import {enableSyncExample} from '../lib/sync-example.mjs';
   import {endpoint,describe} from '../lib/hours-api.mjs';
   const root=document.getElementById('api-demo')!;
   const el=(query:string)=>root.querySelector<HTMLElement>(query)!;
@@ -182,6 +183,7 @@ const options=locations.map(zone=>({zone,name:city(zone),value:key(zone)})).sort
   el('.code-actions').hidden=false;
   el('.controls').hidden=false;
   el('.actions').hidden=false;
+  enableSyncExample(document.getElementById('sync-example'),track);
 </script>
 <style>
   #api-demo{border-radius:22px;background:white;border:1px solid #cedad2;overflow:hidden;margin:24px 0;color:#163e34;font:500 1rem/1.48 'DM Sans',sans-serif;scroll-margin-top:70px}
@@ -217,4 +219,33 @@ const options=locations.map(zone=>({zone,name:city(zone),value:key(zone)})).sort
   @media(max-width:680px){.api-fields{grid-template-columns:repeat(2,minmax(0,1fr))}#send{grid-column:1/-1}.top,.reply{padding:16px}.actions,#inspect,#api-code{padding-inline:16px}}
   @media(max-width:460px){#api-demo .address{font-size:.84rem;gap:9px}}
   @media(max-width:365px){.api-fields{grid-template-columns:1fr;gap:8px}}
+</style>
+<style is:global>
+  #sync-example{border:1px solid #cedad2;border-radius:20px;padding:clamp(14px,3vw,24px);background:white;font:500 1rem/1.5 'DM Sans',sans-serif;color:#163e34;scroll-margin-top:100px}
+  #sync-example [hidden]{display:none}
+  #sync-example h3{margin:0;font-size:1.5rem}
+  #sync-example p{font:inherit;margin:10px 0 18px}
+  #sync-example label{display:block;font-size:.92rem;font-weight:700}
+  #sync-example :is(select,button){border:1px solid #81968d;min-height:46px;padding:8px 10px;font:inherit;color:inherit;cursor:pointer;border-radius:10px}
+  #sync-example select{width:100%;background:#fffbf5;margin-top:5px}
+  #sync-example button{font-weight:700;border-color:var(--accent);background:white;color:var(--accent);margin:0 4px 12px 0}
+  #sync-example button:hover{background:#edf7ee}
+  #sync-example table{width:100%;margin:18px 0 13px;display:table;table-layout:fixed;border-collapse:collapse;font:inherit;font-size:clamp(.85rem,3vw,1rem)}
+  #sync-example caption{text-align:left;font-weight:700;margin-bottom:8px}
+  #sync-example table :is(td,th){text-align:center;white-space:normal;padding:10px 3px;color:inherit;border:0;border-bottom:1px solid #d8dfdb;background:white}
+  #sync-example tr th:first-child{width:40%;text-align:left;padding-left:9px}
+  #sync-example thead th{background:#103b32;color:white}
+  #sync-example td.written{background:#e3f4ea;font-weight:750}
+  #sync-state{font-size:.8rem;display:block;font-weight:500}
+  #sync-example details{border:0;border-top:1px solid #d9e3dc;padding:0;margin:0}
+  #sync-example summary{font-weight:700;cursor:pointer;min-height:44px;padding-top:14px}
+  @media (max-width:400px){
+    #sync-example h3{font-size:1.2rem}
+    #sync-example button{font-size:.9rem;padding:8px}
+    #sync-example .resolve{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+    #sync-example .resolve[hidden]{display:none}
+    #sync-example button{margin-right:0}
+    #sync-example pre#sync-example-json{font-size:.8rem;padding:8px}
+  }
+  #sync-example pre{font:500 .9rem/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7f4;padding:12px;border-radius:10px;color:#163e34;margin:8px 0}
 </style>
