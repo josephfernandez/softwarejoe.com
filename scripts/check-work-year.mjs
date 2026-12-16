@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {workYear,yearCSV,years,schedules,byMonth,monthCSV,durationLabel} from '../src/lib/work-year.mjs';
+import {longestBreak,breakCalendar} from '../src/lib/pto.mjs';
 import {holidays} from '../src/lib/calendar.mjs';
 const leave=new Map(['27','28','29','30','31'].map(d=>['2027-12-'+d,1]));
 leave.set('2027-12-23',.5);
@@ -53,6 +54,24 @@ for(const year of years){
     assert.equal(result.months.reduce((s,m)=>s+m.days,0),worked);
   }
 }
+const annual=workYear({year:2027});
+for(const [index,start,end,days,used] of [
+  [0,'2027-12-24','2028-01-02',10,32],
+  [1,'2027-12-01','2027-12-06',6,30],
+  [2,'2027-12-24','2028-01-03',11,30]
+]){
+  const result=longestBreak(workYear({year:2027,...schedules[index]}),32,12);
+  assert.deepEqual([result.start,result.end,result.length,result.hours],[start,end,days,used]);
+  assert.equal(result.requests.reduce((n,r)=>n+r.work,0),used);
+}
+const half=workYear({year:2027,leave:new Map([['2027-12-27',.5]])});
+const picked=longestBreak(half,28);
+assert.equal(picked.length,10);
+assert.equal(picked.requests[0].work,4);
+assert.match(breakCalendar(picked),/DTSTART;VALUE=DATE:20271224\r\nDTEND;VALUE=DATE:20280103\r\n/);
+assert.equal(longestBreak(annual,0).hours,0);
+assert.equal(longestBreak(workYear({year:2027,days:[0,1,2,3,4,5,6],closed:new Set()}),0,0,new Set()),null);
+for(const invalid of [-1,NaN,240.25,.1])assert.throws(()=>longestBreak(annual,invalid),RangeError);
 const path='/blog/how-many-business-days-in-a-year/';
 assert(readFileSync('dist/blog/how-to-use-ai-in-your-business/index.html','utf8').includes(path+'?plan=batches#work-by-month'));
 assert(readFileSync('dist/blog/how-many-hours-in-a-month/index.html','utf8').includes(path+'#work-by-month'));

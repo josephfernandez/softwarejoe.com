@@ -1,3 +1,4 @@
+import {longestBreak,breakCalendar} from './pto.mjs';
 import {holidays} from './calendar.mjs';
 import {workYear,yearCSV,names,schedules,byMonth,durationLabel,monthCSV} from './work-year.mjs';
 
@@ -128,7 +129,67 @@ el('months-csv').onclick=()=>{
   track('months_csv');
 };
 
+const pto=document.getElementById('pto-planner');
+const budget=el('budget'),startMonth=el('start-month');
+let suggestion,applied;
+
+function showBreak(){
+  const raw=budget.value.trim(),hours=Number(raw);
+  const valid=/^\d{1,3}(\.\d{1,2})?$/.test(raw)&&Number.isInteger(hours*4)&&hours<=240;
+  budget.setAttribute('aria-invalid',String(!valid));
+  suggestion=applied?.suggestion||(valid?longestBreak(current,hours,Number(startMonth.value),closed):null);
+  el('budget-note').textContent=current.year+' · '+el('pattern').selectedOptions[0].text+' · Uses the holiday choices above.';
+  el('apply').hidden=!suggestion?.requests.length;
+  el('ics').hidden=el('help').hidden=!suggestion;
+  el('range').textContent=el('requests').textContent='';
+  if(!suggestion){
+    el('stretch').textContent=valid?'No full day fits. Try more hours or a different month.':'Enter 0 to 240 hours in quarter-hour steps.';
+    return;
+  }
+  const {start,end,length,requests,hours:used}=suggestion;
+  const label=date=>short(date)+', '+date.slice(0,4);
+  el('stretch').textContent=length+(length===1?' day off':' days off')+' · '+used+' h of PTO';
+  el('range').textContent=label(start)+(length>1?' – '+label(end):'');
+  const dates=requests.map(r=>short(r.date)+(r.pto?' (+'+r.work+' h)':''));
+  const list=dates.length>10?'all '+dates.length+' remaining shifts in this period':dates.join(', ');
+  el('requests').textContent=requests.length?
+    (applied?'Marked in your plan for ':'Take time off on ')+list+'.'+(applied?' Editing your plan keeps these days.':''):
+    'You already have this time off.';
+  el('apply').textContent=applied?'Undo marked days':'Mark days off';
+}
+pto.ontoggle=()=>{if(pto.open)track('pto_open')};
+function editBudget(){
+  applied=null;
+  showBreak();
+  if(suggestion)track('pto_edit');
+}
+budget.oninput=startMonth.onchange=editBudget;
+el('apply').onclick=()=>{
+  if(!suggestion?.requests.length)return;
+  if(applied){
+    for(const {date,pto} of applied.suggestion.requests){
+      if(pto)leave.set(date,.5);
+      else leave.delete(date);
+    }
+    applied=null;
+    track('pto_undo');
+  }else{
+    applied={suggestion};
+    for(const {date} of suggestion.requests)leave.set(date,1);
+    el('month').value=String(Number(suggestion.requests[0].date.slice(5,7))-1);
+    track('pto_apply');
+  }
+  render();
+  track('used');
+};
+el('ics').onclick=()=>{
+  if(!suggestion)return;
+  download('time-off-'+suggestion.start+'.ics',breakCalendar(suggestion),'text/calendar');
+  track('pto_calendar');
+};
+
 function render(used=false){
+  if(used===true)applied=null;
   const custom=el('pattern').value==='custom';
   el('custom').hidden=!custom;
   const schedule=custom?{days:workdays.filter(n=>n.checked).map(n=>Number(n.value)),hours:el('hours').value.trim()}:schedules[Number(el('pattern').value)];
@@ -155,6 +216,7 @@ function render(used=false){
     selected.append(chip);
   }
   breakdown(plan,schedule);
+  showBreak();
   calendarGrid(plan.months[monthIndex()]);
   printCalendar(plan);
   if(used===true)track('used');
@@ -188,10 +250,10 @@ el('download').onclick=()=>{
   download('work-calendar-'+plan.year+'.csv',yearCSV(plan));
   track('csv');
 };
-function download(name,csv){
+function download(name,csv,type='text/csv'){
   const a=document.createElement('a');
   a.download=name;
-  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.href=URL.createObjectURL(new Blob([csv],{type:type+';charset=utf-8'}));
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 }
@@ -201,6 +263,11 @@ if(new URLSearchParams(location.search).get('plan')==='batches'){
 }
 el('amount').hidden=el('months-csv').hidden=false;
 function reveal(){
+  if(location.hash==='#pto-planner'){
+    pto.open=true;
+    pto.scrollIntoView({behavior:'instant'});
+    return;
+  }
   if(location.hash!=='#work-by-month')return;
   details.open=true;
   details.scrollIntoView({behavior:'instant'});

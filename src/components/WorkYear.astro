@@ -28,6 +28,24 @@ const base=byMonth(workYear({year:2027}),20);
       <div id="wy-list"></div>
       <p>These dates follow the federal Monday–Friday calendar. For other schedules, check which days your workplace observes.</p>
     </details>
+    <details id="pto-planner">
+      <summary>PTO planner · Longest break</summary>
+      <div class="settings">
+        <label>PTO hours left<input type="text" inputmode="decimal" id="wy-budget" maxlength="6" value="32" aria-describedby="wy-budget-note"/></label>
+        <label>Start the break in<select id="wy-start-month"><option value="0">Any month</option>{months.map((name,i)=><option value={i+1}>{name}</option>)}</select></label>
+      </div>
+      <p id="wy-budget-note"></p>
+      <div class="break-result" role="status" aria-atomic="true">
+        <strong id="wy-stretch"></strong>
+        <p id="wy-range"></p>
+        <p id="wy-requests"></p>
+      </div>
+      <div class="all">
+        <button type="button" id="wy-apply">Mark days off</button>
+        <button type="button" id="wy-ics">Save idea (.ics)</button>
+      </div>
+      <p id="wy-help">The calendar file adds one tentative note and leaves your time free. Nothing is sent to your employer.</p>
+    </details>
     <div class="plan">
       <div class="notes">
         <h2>Plan your time off</h2>

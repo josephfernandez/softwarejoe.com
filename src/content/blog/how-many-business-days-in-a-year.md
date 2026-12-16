@@ -3,7 +3,7 @@ title: "How Many Business Days Are in a Year?"
 description: "Count working days and hours by month in 2026, 2027 or 2028. Choose holidays and time off, estimate a daily task and download monthly or daily totals."
 focusKeyword: "how many business days in a year"
 publishDate: 2026-12-13
-updatedDate: 2026-12-14
+updatedDate: 2026-12-15
 ---
 
 ## How many work hours are in a year?
@@ -40,6 +40,22 @@ New Year’s Day 2028 falls on a Saturday. The [2028 federal holiday schedule](h
 Here’s a way to check your December plan. A Monday through Friday office starts with 23 weekdays in December 2027. It closes Friday the 24th and Friday the 31st. That leaves 21 working days. Select December 27 through 30 as vacation days and you’ll see **17 workdays and 136 hours** for the month.
 
 A half day still counts as a day you work. Taking half of December 23 off as well drops the total to 132 hours while keeping 17 workdays. Download the daily CSV to see scheduled hours, holiday hours, time off and work hours side by side.
+
+## How far can 32 hours of PTO go in 2027?
+
+For the same repair shop, I’d ask one question before suggesting dates. Which four days do you work?
+
+| Schedule | Request in Dec | PTO hours | Days off |
+| --- | --- | ---: | ---: |
+| Mon–Fri, 8 hours | Dec 27–30 | 32 | 10 |
+| Tue–Fri, 10 hours | Dec 28–30 | 30 | 11 |
+| Mon–Thu, 10 hours | Dec 1, 2 and 6 | 30 | 6 |
+
+The Tuesday–Friday technician can take **December 24 through January 3** off because both Fridays are shop holidays and Mondays are already free. For the Monday–Thursday technician, those Friday closures add nothing. Starting in January instead, taking January 19–21 off gives that technician ten days away, January 15–24.
+
+[Print the three schedules side by side (PDF)](/pto-planner-2027.pdf) or [try the PTO planner](#pto-planner) with your own hours and the dates your workplace closes. It looks for one continuous break starting in your chosen month or year. If two breaks are equally long, it uses fewer extra hours, then picks the earlier start. A half day already booked needs only the other half to make a full day off.
+
+The planner spends hours only in the selected year. It counts regular days off and checked holidays into January when the next year is available. The calendar ends on December 31, 2028.
 
 ## Can a year have 262 weekdays?
 

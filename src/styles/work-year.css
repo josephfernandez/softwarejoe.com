@@ -17,6 +17,16 @@
 #work-year .summary span{display:block;margin-top:3px;font-size:.95rem}
 #work-year details{border-bottom:1px solid var(--border)}
 #work-year summary{cursor:pointer;min-height:44px;padding:12px 0;font-weight:700;color:var(--accent)}
+#pto-planner{scroll-margin-top:90px}
+#pto-planner .settings{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+#work-year #wy-budget{width:100%;margin-top:4px;cursor:text;box-sizing:border-box}
+#pto-planner .break-result{border-radius:14px;padding:14px 16px;background:#e9f4ed;color:#123b32}
+#pto-planner .break-result p{margin:4px 0 0;color:inherit}
+#pto-planner .break-result p:empty{display:none}
+#wy-stretch{font-size:1.2rem;letter-spacing:-.03em}
+#work-year #wy-apply{background:#09684e;color:white}
+#work-year #wy-apply:hover{background:#123b32}
+#work-year #pto-planner :is(#wy-help,#wy-budget-note){font-size:.9rem;color:var(--text-muted)}
 #work-year .plan{display:grid;grid-template-columns:minmax(0,.85fr) minmax(310px,1.15fr);gap:26px;align-items:start;margin-top:20px}
 #work-year h2{font-size:1.32rem;margin:0 0 8px}
 #work-year p{font-size:.97rem;line-height:1.5;margin:6px 0 12px}
@@ -52,7 +62,7 @@
  #work-year .settings select{padding-inline:5px}
  #work-year .week{gap:3px}
  #work-year #wy-grid button[aria-pressed=true]{font-size:.78rem;letter-spacing:-.04em}
- .article-body .yr-table :is(th,td){font-size:.8rem;padding:7px 3px}
+ .article-body :is(.yr-table,#how-far-can-32-hours-of-pto-go-in-2027 ~ table) :is(th,td){font-size:.8rem;padding:7px 3px}
 }
 @media(max-width:365px){#work-year .settings{grid-template-columns:1fr}}
 #work-by-month{border-block:1px solid var(--border);padding:4px 0;margin:22px 0 30px;font-variant-numeric:tabular-nums;scroll-margin-top:90px}

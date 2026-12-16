@@ -179,6 +179,7 @@ export async function searchEntries() {
       entries.push([path+'#how-many-business-days-are-in-a-month', 'Guide', 'Business days in a month', 'how many weekdays per month average monthly work days']);
     }
     if (id==='how-many-business-days-in-a-year') {
+      entries.push([path+'#pto-planner','Tool','PTO planner · Find your longest break','maximize vacation time off hours paid days holidays long weekend 2027 2028 32 hours four day workweek calendar']);
       entries.push([path+'#work-by-month','Tool','Business days by month','working days hours monthly task minutes schedule federal holidays 2026 2027 2028']);
     }
     if (id==='how-much-does-custom-software-cost') {
