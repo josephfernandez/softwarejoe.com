@@ -1,4 +1,5 @@
 ---
+import BillQuiz from './BillQuiz.astro';
 const cases = [
   ['Earlier bill',14,14,2,14,18,18],
   ['Same total',14,14,2,16,18,13.50],
@@ -33,6 +34,7 @@ const labels = ['Ordered','Received to date','Billed earlier','Billed now','Orde
   <p class="hint">Figures stay in your browser. Exclude tax and freight. This check assumes exact prices, no returns or credits and a separate approval step.</p>
 </section>
 <p><strong>Can the total be right and the bill still be wrong?</strong> Try “Same total.” You expected 12 bins at $18. The bill lists 16 at $13.50. Both come to $216. The four extra bins cost $54, exactly what the lower price saves on the first 12.</p>
+<BillQuiz />
 <script>
   import {matchLine} from '../lib/invoice-match.mjs';
   const editor=document.querySelector<HTMLElement>('#match-editor');

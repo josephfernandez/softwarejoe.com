@@ -80,6 +80,8 @@
       "destination": "https://softwarejoe.com/:path*",
       "permanent": true
     },
+    {"source":"/216","destination":"/invoice-automation/?utm_source=youtube&utm_medium=short&utm_campaign=bins_spoken","permanent":false},
+    {"source":"/216/","destination":"/invoice-automation/?utm_source=youtube&utm_medium=short&utm_campaign=bins_spoken","permanent":false},
     {"source":"/:six(6|[sS][iI][xX])","destination":"/visual-memory-test/?utm_source=youtube&utm_medium=short&utm_campaign=six_spoken","permanent":false},
     {"source":"/:six(6|[sS][iI][xX])/","destination":"/visual-memory-test/?utm_source=youtube&utm_medium=short&utm_campaign=six_spoken","permanent":false},
     {"source":"/:bill([bB][iI][lL][lL])","destination":"/spot-the-difference/?p=3&utm_source=youtube&utm_medium=video&utm_campaign=bill_spoken","permanent":false},

@@ -1,0 +1,151 @@
+<details id="bill-quiz" hidden>
+  <summary><img src="/spot/bill.png" alt="" width="40" height="40"/>Which bill would you send back?</summary>
+  <div class="slip">
+    <div class="progress"><strong id="bill-number" tabindex="-1"></strong><span id="bill-score"></span></div>
+    <p id="bill-order"></p>
+    <div class="bills" role="group" aria-label="Choose the invoice to return" aria-describedby="bill-order">
+      {['A','B'].map(letter=><button type="button" class="bill-option"><b>Bill {letter}</b><span></span><strong></strong></button>)}
+    </div>
+    <div id="bill-answer" role="status" aria-atomic="true"></div>
+    <div class="actions">
+      <button id="bill-next" type="button" hidden>Next round</button>
+      <button id="bill-share" type="button" hidden>Copy challenge link</button>
+    </div>
+    <div id="bill-copy" role="status"></div>
+    <input id="bill-link" type="text" aria-label="Challenge link" readonly hidden/>
+    <a href="#same-total">See the video’s 12-bin example</a>
+  </div>
+</details>
+<script>
+  import {billRounds,billSet,roundHash} from '../lib/bill-quiz.mjs';
+  const panel=document.querySelector<HTMLDetailsElement>('#bill-quiz')!;
+  const options=Array.from(panel.querySelectorAll<HTMLButtonElement>('.bill-option'));
+  const next=panel.querySelector<HTMLButtonElement>('#bill-next')!;
+  const share=panel.querySelector<HTMLButtonElement>('#bill-share')!;
+  const link=panel.querySelector<HTMLInputElement>('#bill-link')!;
+  const node=(name:string)=>document.getElementById('bill-'+name)!;
+  const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0});
+  const usd=(n:number)=>money.format(n);
+  const events=new Set<string>();
+  function track(key:string){
+    if(events.has(key))return;
+    events.add(key);
+    (window as Window & {gtag?:(...args:string[])=>void}).gtag?.('event','invoice_quiz_'+key);
+  }
+  let set=0,index=0,score=0,answered=false;
+  function draw(){
+    answered=false;
+    const round=billRounds[set][index];
+    node('number').textContent='Round '+(index+1)+' of 3';
+    node('score').textContent=score+' correct';
+    node('order').textContent='You ordered '+round.ordered+' bins at '+usd(round.price)+' each. '+
+      (round.received===round.ordered?'All arrived.':'Only '+round.received+' arrived.')+
+      (round.prior?' You already paid for '+round.prior+'.':'');
+    node('answer').textContent='';
+    node('copy').textContent='';
+    link.hidden=next.hidden=share.hidden=true;
+    options.forEach((btn,i)=>{
+      const [qty,price]=round.bills[i];
+      btn.querySelector('span')!.textContent=qty+' × '+usd(price);
+      btn.querySelector('strong')!.textContent=usd(round.total);
+      btn.disabled=false;
+      delete btn.dataset.result;
+      btn.querySelector('b')!.textContent=i?'Bill B':'Bill A';
+    });
+  }
+  options.forEach((button,i)=>button.onclick=()=>{
+    if(answered)return;
+    answered=true;
+    track('play');
+    const round=billRounds[set][index];
+    const right=round.answer===i;
+    if(right)score++;
+    const letter=round.answer?'B':'A';
+    const bad=round.checks[round.answer];
+    options.forEach((btn,n)=>{
+      btn.disabled=true;
+      btn.dataset.result=n===round.answer?'return':'keep';
+      btn.querySelector('b')!.textContent=(n?'B':'A')+(n===round.answer?' · Return':' · Keep');
+    });
+    const done=index===2;
+    node('score').textContent=score+' correct';
+    node('answer').textContent=(right?'Correct. ':'Send back '+letter+'. ')+
+      (round.prior?round.received+' received minus '+round.prior+' already paid leaves ':'You should be billed for ')+
+      bad.available+' bins at '+usd(round.price)+' each. Bill '+letter+' adds '+bad.extra+' extra '+(bad.extra===1?'bin':'bins')+' at a lower price.'+
+      (done?' You got '+score+' out of 3.':'');
+    next.textContent=done?'Play another set':'Next round';
+    next.hidden=false;
+    share.hidden=!done;
+    if(done){track('finish');if(score===3)track('perfect')}
+    next.focus({preventScroll:true});
+    if(next.getBoundingClientRect().bottom>innerHeight)next.scrollIntoView({block:'nearest'});
+  });
+  next.onclick=()=>{
+    if(!answered)return;
+    if(index===2){set=(set+1)%billRounds.length;index=score=0;track('again')}
+    else index++;
+    draw();
+    node('number').focus({preventScroll:true});
+    if(panel.getBoundingClientRect().top<60)panel.scrollIntoView({block:'start'});
+  };
+  share.onclick=async()=>{
+    const url=location.origin+location.pathname+roundHash(set);
+    try{
+      await navigator.clipboard.writeText(url);
+      node('copy').textContent='Link copied. Your friend starts at round one.';
+      track('copy');
+    }catch{
+      link.value=url;link.hidden=false;link.select();
+      node('copy').textContent='Copy the selected link to share these rounds.';
+    }
+  };
+  // Leave a visitor's own figures intact when returning from a round.
+  const back=panel.querySelector<HTMLAnchorElement>('a')!;
+  document.getElementById('match-editor')!.addEventListener('input',()=>{
+    back.href='#three-way-match';
+    back.textContent='Back to my invoice';
+  },{once:true});
+  panel.hidden=false;
+  panel.ontoggle=()=>{if(panel.open)track('open')};
+  const params=new URLSearchParams(location.search);
+  function arrive(initial=false){
+    const requested=billSet(location.hash);
+    const spoken=initial&&!location.hash&&params.get('utm_source')==='youtube'&&params.get('utm_medium')==='short'&&params.get('utm_campaign')==='bins_spoken';
+    if(requested===null&&!spoken)return;
+    set=requested??0;index=score=0;
+    draw();
+    panel.open=true;
+    if(spoken)track('spoken');
+    requestAnimationFrame(()=>panel.scrollIntoView({block:'start',behavior:'instant'}));
+  }
+  draw();
+  arrive(true);
+  window.addEventListener('hashchange',()=>arrive());
+</script>
+<style>
+  #bill-quiz{scroll-margin-top:78px;border-radius:18px;border:1px solid #b9d8cb;background:#eef7f1;color:#142f2a;margin:20px 0;overflow:hidden}
+  summary{cursor:pointer;display:flex;align-items:center;gap:10px;list-style:none;line-height:1.22;font-size:1.08rem;font-weight:750;padding:12px 16px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:'+';margin-left:auto;font-size:1.4rem}
+  details[open] summary::after{content:'−'}
+  summary img{width:40px;height:40px;object-fit:cover;object-position:12% center;border-radius:50%;margin:0}
+  .slip{padding:0 clamp(12px,3vw,22px) 18px}
+  .progress,.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .progress{justify-content:space-between;font-size:.88rem;border-top:1px dashed #94baab;padding-top:12px}
+  #bill-order{font-size:1.04rem;font-weight:600;line-height:1.38;margin:10px 0 15px}
+  .bills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  button{font:inherit;cursor:pointer;min-height:44px;color:#075849;background:white;border:1px solid #86ae9e;border-radius:24px;font-size:.93rem;font-weight:700;padding:9px 15px}
+  .bill-option{display:grid;gap:6px;border-radius:12px;padding:12px 4px;font-variant-numeric:tabular-nums}
+  button:enabled:hover,button:focus-visible{outline:3px solid #e4a22d;outline-offset:1px}
+  .bill-option b{color:inherit;font-size:1rem}
+  .bill-option span{color:#203932;font-size:1rem;font-weight:500}
+  .bill-option strong{margin:0 8%;border-top:1px dashed #a2bcb0;padding-top:5px;font-size:1.43rem;color:#17332e}
+  .bill-option:disabled{opacity:1;cursor:default}
+  [data-result=return]{background:#ffedc2;color:#76370c;border-color:#bb7323}
+  [data-result=keep]{background:#d4f3de;color:#104e36}
+  #bill-answer:not(:empty),#bill-copy:not(:empty){margin:12px 0;line-height:1.4}
+  #bill-next{background:#075849;color:white}
+  #bill-link{width:100%;padding:8px}
+  .slip a{display:inline-block;font-size:.91rem;margin-top:12px}
+  @media print{#bill-quiz{display:none}}
+</style>
