@@ -1,4 +1,5 @@
 import {strict as assert} from 'node:assert';
+import {practiceRound,ticket} from '../src/lib/clock-practice.mjs';
 import {planPaste} from '../src/lib/paste-shifts.mjs';
 import {cardText,clockMinutes,formats,convertSchedule,convertLine,plainText} from '../src/lib/clock-format.mjs';
 import {readFileSync} from 'node:fs';
@@ -61,6 +62,27 @@ for(let i=0;i<1440;i++){
   const input=formats(i).regular+' to '+formats(end).regular;
   assert.equal(planPaste(copyForCard(input),blank).minutes,511,input);
 }
+for (let m=0;m<1440;m++) {
+  for (const reverse of [true,false]) {
+    for (let slot=0;slot<3;slot++) {
+      const t=ticket('Test',m,reverse,slot);
+      assert.equal(t.options.length,3);
+      assert.equal(new Set(t.options).size,3);
+      assert.equal(t.answer,t.options[slot]);
+      assert.equal(clockMinutes(t.prompt),m);
+      assert.equal(clockMinutes(t.answer),m);
+      assert(t.options.every(value => (clockMinutes(value)===m)===(value===t.answer)));
+      assert(t.explanation.includes(t.answer)&&t.explanation.includes(t.prompt));
+    }
+  }
+}
+for (const n of [0,0.25,0.5,0.75,0.99999]) {
+  const round=practiceRound(()=>n);
+  assert.equal(round.length,5);
+  assert.deepEqual(round.map(t=>Math.floor(t.minutes/60)).filter(h=>h%12===0),[0,12]);
+  assert(round.every((t,i)=>i===0||t.minutes>round[i-1].minutes&&t.reverse!==round[i-1].reverse));
+}
+console.log('Checked 8,640 practice tickets including noon, midnight and reversed questions.');
 const html=readFileSync('dist/military-time-converter/index.html','utf8');
 assert.equal((html.match(/data-hour="/g)||[]).length,48);
 assert(html.includes('>1700</td>')&&html.includes('>5:00 PM</td>'));

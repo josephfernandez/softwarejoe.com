@@ -1,3 +1,4 @@
+import { setupPractice } from './clock-practice-ui.mjs';
 import { drawChart } from './clock-chart.mjs';
 import { cardText, convertSchedule, formats, plainText } from './clock-format.mjs';
 
@@ -149,3 +150,4 @@ el('print-chart').addEventListener('click', () => {event('print'); window.print(
 show(input.value);
 el('convert').inert = false;
 el('adjust-chart').hidden = false;
+setupPractice(event);

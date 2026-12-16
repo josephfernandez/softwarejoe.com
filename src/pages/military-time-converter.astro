@@ -90,10 +90,46 @@ const calculator = await dateScript('clock-format-ui.mjs');
       <p class="key"><b>0000</b> is midnight at the start of a day. <b>1200</b> is noon. A shift ending at <b>2400</b> finishes at midnight as the next day begins.</p>
       <p class="print-only">Convert a schedule at <a href="https://softwarejoe.com/military-time-converter/">SoftwareJoe.com/military-time-converter/</a></p>
     </section>
+    <details id="practice" hidden>
+      <summary>Practice military time <span>5 questions</span></summary>
+      <p>Bill’s doughnut shop has five pickups. Match the times on his order tickets.</p>
+      <div class="counter">
+        <div class="order">
+          <span class="dial" aria-hidden="true">
+            <svg viewBox="0 0 100 100" width="100" height="100">
+              <circle cx="50" cy="52" r="47" fill="#e3a058"/>
+              <circle cx="50" cy="49" r="46" fill="#ffcfca"/>
+              {[0,1,2,3,4,5,6,7,8,9,10,11].map(i =>
+                <g transform={`rotate(${i*30} 50 50)`}>
+                  <path d="M50 9v6" stroke="#123b32" stroke-width={i%3 ? 2 : 4} stroke-linecap="round"/>
+                  <path d="M57 14l4 2" stroke={['#be492a','#fff','#126653'][i%3]} stroke-width="3" stroke-linecap="round"/>
+                </g>)}
+              <circle cx="50" cy="50" r="30" fill="#fff9ec"/>
+              <path class="hour" d="M50 50V30" stroke="#123b32" stroke-width="6" stroke-linecap="round"/>
+              <path class="minute" d="M50 50V19" stroke="#123b32" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="50" cy="50" r="4" fill="#b54226"/>
+            </svg>
+          </span>
+          <div>
+            <div class="ticket"></div>
+            <h3 tabindex="-1" aria-describedby="instruction"></h3>
+            <p class="instruction" id="instruction"></p>
+          </div>
+        </div>
+        <div class="choices" role="group" aria-label="Pickup time">
+          {[1,2,3].map(() => <button type="button"></button>)}
+        </div>
+        <p class="explanation" tabindex="-1"></p>
+        <div class="actions">
+          <button type="button" class="retry primary" hidden>Retry missed times</button>
+          <button type="button" class="continue" hidden></button>
+        </div>
+      </div>
+    </details>
     <script is:inline set:html={calculator} />
     <section class="notes">
       <h2>How to convert military time to regular time</h2>
-      <p>Split the four digits in half. In <strong>1730</strong>, the hour is 17 and the minutes are 30. Subtract 12 from the hour to get <strong>5:30 PM</strong>. That trick works for hours 13 through 23.</p>
+      <p>Military time uses a 24-hour clock. The first two digits give the hour and the last two give the minutes. In <strong>1730</strong>, the hour is 17 and the minutes are 30. Subtract 12 from the hour to get <strong>5:30 PM</strong>. That trick works for hours 13 through 23.</p>
       <p>For hours 01 through 11, keep the hour and use AM. The two exceptions are 00 and 12. For example, 0015 is 12:15 AM and 1215 is 12:15 PM.</p>
       <h2>What’s 8 PM in military time?</h2>
       <p><strong>8 PM is 2000.</strong> Add 12 to the hour for 1 PM through 11 PM. Keep the minutes, even when they’re both zeros. For 8 AM, put a zero in front instead and write 0800.</p>
@@ -160,6 +196,28 @@ const calculator = await dateScript('clock-format-ui.mjs');
   th{background:#e1eee6}
   td:nth-child(odd){font-weight:750}
   :is(th,td):nth-child(2){border-right:2px solid var(--border)}
+  #practice{max-width:68ch;margin:26px auto;scroll-margin-top:95px;border-block:1px solid var(--border)}
+  #practice summary{font-weight:750;cursor:pointer;color:var(--accent);padding:16px 0}
+  #practice summary span{font-size:.9rem;font-weight:500;color:var(--text-muted);margin-left:.45rem}
+  #practice .counter{margin:14px 0 24px;border-radius:20px;background:#fff;border:1px solid var(--border);overflow:hidden}
+  #practice .order{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:clamp(14px,4vw,24px);color:white;background:#123b32}
+  #practice .ticket{font-size:.92rem;font-weight:600;color:#ffdc7a}
+  #practice h3{font-size:clamp(1.7rem,7vw,2.55rem);letter-spacing:-.035em;line-height:1.2;margin:5px 0}
+  #practice .instruction{font-size:1rem;line-height:1.4;color:#f5fff8;margin:0}
+  #practice .dial{order:1;flex:none;width:clamp(62px,19vw,100px)}
+  #practice svg{display:block;width:100%;height:auto}
+  #practice :is(.choices,.actions){display:flex;flex-wrap:wrap;gap:8px;margin:16px}
+  #practice .choices button{flex:1 1 auto;padding:10px 8px;font-variant-numeric:tabular-nums}
+  #practice .choices button:disabled{opacity:1;border-color:var(--border);color:var(--text-muted)}
+  #practice .choices button[data-mark=right]:disabled{background:#dff3e5;color:#123b32;border-color:#186345}
+  #practice .choices button[data-mark=wrong]:disabled{background:#fff0e9;color:#882709;text-decoration:line-through}
+  #practice .explanation{margin:0 16px;color:var(--text)}
+  #practice .explanation:empty{display:none}
+  #practice .explanation:focus{outline:2px solid var(--accent);outline-offset:5px;border-radius:5px}
+  #practice h3:focus{outline:2px solid #ffdc7a;outline-offset:2px;border-radius:4px;width:fit-content}
+  #practice :is(h3,.explanation){scroll-margin-top:110px}
+  @media(max-width:470px){#practice .choices{flex-direction:column}}
+  @media print{#practice{display:none!important}}
   .notes{max-width:68ch;margin:40px auto}
   .notes h2{margin-top:28px}
   .notes p{margin-bottom:12px}
