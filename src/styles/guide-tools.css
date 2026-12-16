@@ -1,7 +1,17 @@
+/* Match the line lengths of DM Sans while the preloaded font is in flight. */
+@font-face{font-family:'Guide copy';src:local('Arial'),local('ArialMT');font-weight:400;size-adjust:104%}
+@font-face{font-family:'Guide copy';src:local('Arial Bold'),local('Arial-BoldMT');font-weight:600 900;size-adjust:103%}
+.article-body{font-family:'DM Sans','Guide copy',Arial,sans-serif}
 .article-body :is(h2,h3,[id]) {scroll-margin-top:5.5rem}
 .article-body code{overflow-wrap:anywhere}
 #software-development-cost-calculator{font-size:clamp(1.2rem,3vw,1.65rem);margin:1.1rem 0 .7rem;line-height:1.15;text-wrap:balance}
 #software-estimate{margin-top:0;padding:clamp(10px,3vw,22px)}
+/* Let the actual button labels size the row before the script enables it.
+   The buttons stay out of keyboard navigation until the handlers are ready. */
+@media screen and (scripting:enabled){
+  #software-estimate .budget-controls[hidden]{display:block;position:relative;visibility:hidden}
+  #software-estimate .budget-controls[hidden]::before{content:'Sample budget · Order tracker';position:absolute;inset:0;display:grid;align-items:center;visibility:visible;font-weight:650;font-size:.95rem}
+}
 #software-estimate .presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
 #software-estimate .presets button{padding:8px 2px;border-radius:12px;font-size:clamp(.85rem,3.6vw,1rem);text-wrap:balance}
 #software-estimate .budget-result{margin:0 0 10px;padding:14px 16px}

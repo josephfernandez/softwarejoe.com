@@ -121,6 +121,9 @@ const legend=['Below 20%','20–24.9%','25–29.9%','30% or more','Withheld'];
   #state-map table{table-layout:fixed;width:100%;font-size:.94rem;font-variant-numeric:tabular-nums;border-collapse:collapse}
   #state-map :is(th,td,caption){padding:9px 3px;overflow-wrap:anywhere;text-align:right;border-bottom:1px solid #c6d8ce}
   #state-map :is(th:first-child,caption){text-align:left}
+  @container (max-width:350px){
+    #state-map details:first-of-type thead th:first-child{width:8.2em}
+  }
   #unsure-history{scroll-margin-top:100px}
   #unsure-history tr{scroll-margin-top:110px}
   #unsure-history tr:target{background:#e5efe6;outline:2px solid #10614e}
