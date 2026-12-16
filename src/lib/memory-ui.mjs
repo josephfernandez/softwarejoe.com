@@ -6,6 +6,12 @@ const bar=el('track').firstElementChild;
 const switchGame=el('switch-game');
 const event=(name,settings=config)=>window.gtag?.('event',(settings.donut?'memory_donut_':'memory_')+name);
 let config, rounds, index, score, phase, timer;
+// The address spoken after the donut reveal opens five different boards.
+// Restore the numbered link once so reloads and the replay switch behave normally.
+const arrival=new URLSearchParams(location.search);
+const fromShort=arrival.get('utm_source')==='youtube' &&
+  arrival.get('utm_medium')==='short' && arrival.get('utm_campaign')==='six_spoken';
+if(fromShort&&!location.hash)history.replaceState(history.state,'','#play-6');
 function card(i,id,state=''){
   const cell=cells[i], covered=id!==null&&state==='covered';
   cell.className=id===null?'empty':state;
@@ -46,7 +52,11 @@ function reset(shuffle=false){
   limit.value=config.free?'free':'5';
   el('round').textContent=config.donut?'Bill’s challenge':shuffle?'Fresh game':config.shared?'Friend’s game':'Daily game';
   el('score').textContent=config.donut?'1 round':'5 rounds';
-  if(config.donut)message('Can you remember all nine?','Watch closely when I mix these up.');
+  if(fromShort&&config.shared&&config.seed===6){
+    el('round').textContent='Joe & Bill';
+    message('Found the donut?','Try five new rounds. Watch where I put each object.');
+  }
+  else if(config.donut)message('Can you remember all nine?','Watch closely when I mix these up.');
   else message('Remember where things are.','Bill will cover the objects and ask you to find one.');
   cells.forEach((_,i)=>card(i,i));
   el('pace').hidden=false;

@@ -2,6 +2,12 @@ import assert from 'node:assert/strict';
 import {gameRounds,boards,dayKey,items,options,sizes} from '../src/lib/memory.mjs';
 import {icon} from '../src/lib/memory-art.mjs';
 import {readFileSync} from 'node:fs';
+const redirects=JSON.parse(readFileSync('vercel.json','utf8')).redirects;
+for(const end of ['', '/']){
+  const rule=redirects.find(r=>r.source==='/:six(6|[sS][iI][xX])'+end);
+  assert.equal(rule.destination,'/visual-memory-test/?utm_source=youtube&utm_medium=short&utm_campaign=six_spoken');
+  assert.equal(rule.permanent,false);
+}
 const leap=new Date(2028,1,29,23,59);
 assert.equal(dayKey(leap),20280229);
 for(const bad of ['','#play-0','#play-18-free!','#play--123','#play-4294967296','#play-12-not-free']){
@@ -16,6 +22,7 @@ assert.deepEqual(gameRounds(options('#five-seconds-free')),gameRounds(donut));
 assert.deepEqual(gameRounds(options('#play-12')),boards(12));
 assert.deepEqual(gameRounds(options('#five-seconds-free!',leap)),boards(20280229));
 for(const bad of [-1,0,null,1.5,4294967296])assert.throws(()=>boards(bad),RangeError);
+for(const round of boards(6))assert.notDeepEqual(round.cells,boards(12)[4].cells);
 const html=readFileSync('dist/visual-memory-test/index.html','utf8');
 items.forEach((name,i)=>{
   assert(html.includes('id="piece-'+i+'"')&&icon(i).length>100,name);
