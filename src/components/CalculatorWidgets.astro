@@ -10,7 +10,10 @@ const items=[
    hint:'time card overnight lunch breaks multiple breaks',custom:'/time-card-calculator/#one-shift',action:'See a full weekly card'},
   {slug:'shift-checker',label:'Shift overlap checker',title:'Check two shifts for overlapping time',height:800,
    note:'Check whether two shifts count the same minutes twice. Try a different handoff time.',
-   hint:'double counted time two shifts handoff',custom:'/time-card-calculator/#check-shifts',action:'See the worked example'}
+   hint:'double counted time two shifts handoff',custom:'/time-card-calculator/#check-shifts',action:'See the worked example'},
+  {slug:'software-cost',label:'Software cost calculator',title:'Build or subscribe? Compare three-year software costs',height:780,
+   note:'Compare a per-user subscription with a custom build. Find the team size where the cheaper option changes.',
+   hint:'build or buy software subscription cost users seats price',custom:'/blog/how-much-does-custom-software-cost/#per-user',action:'Compare plans with included users'}
 ];
 ---
 <section id="widgets" data-topic="Widgets">
@@ -58,6 +61,10 @@ const items=[
     (window as Window & {gtag?:(...args:string[])=>void}).gtag?.('event','tools_widget_'+action);
   }
   for(const item of widgets.querySelectorAll('details')){
+    function record(action:string){
+      log(action);
+      if(item.id==='widget-software-cost')log('software_'+action);
+    }
     const status=item.querySelector<HTMLElement>('[role=status]')!;
     const copy=item.querySelector<HTMLButtonElement>('.copy')!;
     const view=item.querySelector<HTMLButtonElement>('.view')!;
@@ -71,20 +78,20 @@ const items=[
       view.textContent=frame.hidden?'Try a live preview':'Hide preview';
       if(!frame.hidden&&!preview.hasAttribute('src')){
         preview.src=preview.dataset.src!;
-        log('preview');
+        record('preview');
       }
     };
     copy.onclick=async()=>{
       try{
         await navigator.clipboard.writeText(snippet.value);
         status.textContent='Copied. Paste into an HTML block on your site.';
-        log('copy');
+        record('copy');
       }catch{
         snippet.focus();snippet.select();
         status.textContent='Use Copy on the selected HTML above.';
       }
     };
-    item.querySelector('a[download]')!.addEventListener('click',()=>log('offline'));
+    item.querySelector('a[download]')!.addEventListener('click',()=>record('offline'));
   }
   function reveal(){
     const target=document.getElementById(location.hash.slice(1));

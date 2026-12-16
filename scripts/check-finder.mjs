@@ -207,6 +207,8 @@ const cases={
   'calculator widgets':'/tools/#widgets',
   'date calculator widget':'/tools/#widget-days-from-today',
   'work hours widget':'/tools/#widget-work-hours',
+  'software cost widget':'/tools/#widget-software-cost',
+  'build vs buy widget':'/tools/#widget-software-cost',
   'shift overlap widget':'/tools/#widget-shift-checker',
   'compare developer quotes':'/blog/custom-software-for-startups/',
   'compare mvp proposals':'/blog/custom-software-for-startups/',

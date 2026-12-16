@@ -103,6 +103,7 @@ const pages = [
   ['/tools/#widgets', 'Tool', 'Free calculator widgets for your website', 'embeddable widgets copy HTML code iframe offline download calculators preview'],
   ['/tools/#widget-days-from-today', 'Tool', 'Date calculator widget', 'embed date calendar planner days delivery business website HTML code'],
   ['/tools/#widget-work-hours', 'Tool', 'Work hours calculator widget', 'embed shift hours with multiple breaks website HTML code'],
+  ['/tools/#widget-software-cost', 'Tool', 'Software cost calculator widget', 'embed build vs buy subscription users seats website HTML code'],
   ['/tools/#widget-shift-checker', 'Tool', 'Shift overlap widget', 'embed two shifts checker double counted website HTML code'],
   ['/tools/', 'Tool', 'Browse all tools and templates', 'calculator calculators excel spreadsheets worksheets downloads free'],
   ['/explore/', 'Guide', 'Explore software and AI', 'experiments curiosity interactive discover try fun demonstrations playground'],

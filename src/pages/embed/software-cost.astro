@@ -1,0 +1,72 @@
+---
+import {dateScript as inlineBundle} from '../../lib/date-script.mjs';
+const js=await inlineBundle('software-cost-widget.mjs');
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Build or subscribe? | Software Joe</title>
+  <style is:inline>
+    *{box-sizing:border-box}
+    body{margin:0;font:16px/1.4 system-ui,sans-serif;color:#14382e}
+    main{max-width:540px;margin:auto;border:1px solid #cadfd5;border-radius:20px;overflow:hidden;background:#fffdf7}
+    header,section{padding:clamp(14px,4.5vw,24px)}
+    header{background:#0e3a32;color:white}
+    h1{font-size:clamp(1.45rem,6.7vw,2rem);line-height:1.12;letter-spacing:-.045em;margin:6px 0 20px}
+    small{color:#bcebdd;font-weight:700;letter-spacing:.12em;font-size:.72rem}
+    .amount{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+    .track{height:9px;margin:6px 0 12px;background:#ffffff21;border-radius:6px}
+    i{display:block;height:100%;border-radius:6px;background:#71e1b7;width:66.6667%}
+    #build-bar{background:#ffcc67;width:100%}
+    p{margin:0;overflow-wrap:anywhere}
+    #saving{margin-top:18px;font-weight:700;font-size:1.08rem}
+    #threshold{color:#dcefe7;margin-top:4px;font-size:.94rem}
+    form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+    label{font-size:.84rem;font-weight:650;display:flex;flex-direction:column;justify-content:space-between;gap:5px}
+    input,button{font:inherit;font-size:1rem;border-radius:9px;min-width:0;width:100%;padding:9px;color:inherit;background:white;border:1px solid #809a90;min-height:44px}
+    input{font-weight:500}
+    [aria-invalid=true]{border:2px solid #b13c18}
+    button{grid-column:1/-1;background:#d6f5e6;font-weight:700;border-color:#b0dfca;cursor:pointer}
+    button:hover{background:#b9edd8}
+    :focus-visible{outline:3px solid #0067ae;outline-offset:2px}
+    section p{font-size:.86rem;color:#425d54;line-height:1.45;margin:14px 0 5px}
+    a{color:#006449;display:inline-block;text-underline-offset:4px;font-size:.91rem;font-weight:700;padding:11px 0}
+    [hidden]{display:none}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <small>3 YEARS · USD</small>
+    <h1>Build or subscribe?</h1>
+    <div role="status" aria-atomic="true">
+      <div id="totals">
+        <div class="amount">Subscription <strong id="subscription">$9,000</strong></div>
+        <div class="track" aria-hidden="true"><i id="subscription-bar"></i></div>
+        <div class="amount">Custom build <strong id="build">$13,500</strong></div>
+        <div class="track" aria-hidden="true"><i id="build-bar"></i></div>
+      </div>
+      <p id="saving">Subscribing costs $4,500 less.</p>
+      <p id="threshold">At 15 users the costs tie. At 16 users, building costs less.</p>
+    </div>
+  </header>
+  <section aria-label="Software costs">
+    <noscript>Example for 10 users at $25 each per month versus a $9,000 build with $125 monthly upkeep. Enable JavaScript to edit.</noscript>
+    <form hidden autocomplete="off">
+      <label>Users<input type="number" id="users" min="1" max="100000" step="1" required inputmode="numeric" value="10" /></label>
+      <label>Monthly $ per user<input type="number" id="unit" min="0" max="100000" step="0.01" required inputmode="decimal" value="25" /></label>
+      <label>Build cost ($)<input type="number" id="setup" min="0" max="10000000" step="0.01" required inputmode="decimal" value="9000" /></label>
+      <label>Monthly upkeep ($)<input type="number" id="upkeep" min="0" max="100000" step="0.01" required inputmode="decimal" value="125" /></label>
+      <button type="button" id="try-size">Try 16 users</button>
+    </form>
+    <p>Both options do the same job. Prices and team size stay flat for 36 months. Only the subscription charges per user. Staff time is excluded.</p>
+    <a target="_blank" rel="noopener noreferrer nofollow" href="https://softwarejoe.com/blog/how-much-does-custom-software-cost/?utm_source=software_cost&amp;utm_medium=widget&amp;utm_campaign=seat_comparison#per-user">Compare more plans on Software Joe ↗</a>
+  </section>
+</main>
+<script is:inline set:html={js} />
+</body>
+</html>
