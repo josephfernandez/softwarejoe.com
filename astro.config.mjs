@@ -57,7 +57,7 @@ const changed = new Map([
   ['/research/', '2026-12-16'],
   ['/software-developer-ventura-county/', '2026-12-14'],
   ['/clock-out-calculator/', '2026-12-15'],
-  ['/time-card-calculator/', '2026-12-15'],
+  ['/time-card-calculator/', '2026-12-16'],
   ['/time-zone-converter/', '2026-12-15'],
   ['/time-calculator/', '2026-12-15'],
   ['/ist-to-est/', '2026-12-15'],

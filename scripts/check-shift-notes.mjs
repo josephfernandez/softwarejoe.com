@@ -1,5 +1,13 @@
 import assert from 'node:assert/strict';
 import {readFileSync as readPairFile} from 'node:fs';
+const timeCard=readPairFile('dist/time-card-calculator/index.html','utf8');
+assert(timeCard.includes('id="bill-time"')&&timeCard.includes('href="#bill-time"'));
+for(const path of ['/15','/15/']){
+  const matches=JSON.parse(readPairFile('vercel.json','utf8')).redirects.filter(r=>r.source===path);
+  assert.equal(matches.length,1);
+  assert.equal(matches[0].destination,'/time-card-calculator/?utm_source=youtube&utm_medium=short&utm_campaign=fifteen_spoken');
+  assert.equal(matches[0].permanent,false);
+}
 const widgetPage=readPairFile('dist/embed/shift-checker/index.html','utf8');
 assert(widgetPage.includes('content="noindex"')&&widgetPage.includes('utm_campaign=two_shifts#paste'));
 assert(!/<script[^>]+src=|<link[^>]+stylesheet|gtag\(|localStorage|fetch\(/i.test(widgetPage));

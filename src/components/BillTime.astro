@@ -1,0 +1,137 @@
+---
+import {bill} from '../lib/memory-art.mjs';
+import {reviewPair} from '../lib/shift-pair.mjs';
+import {shift} from '../lib/time.mjs';
+const night=['21:00','05:00','30'], morning=['04:00','12:00','0'];
+const totals=reviewPair([night,morning],'05:00');
+const [a,b]=totals.adjusted.map(([start,end,rest])=>shift(start,end,rest).minutes);
+if(totals.minutes!==870||totals.gross!==900||totals.overlap!==60||a+b!==totals.minutes)
+  throw Error('Review the time card puzzle and the Short');
+const duration=(n:number)=>Math.floor(n/60)+' h'+(n%60?' '+n%60+' min':'');
+---
+<section id="bill-time" hidden aria-labelledby="bill-time-title">
+  <div class="title">
+    <svg viewBox="0 0 100 100" width="60" height="60" aria-hidden="true" set:html={bill} />
+    <div><span>Joe &amp; Bill · Puzzle</span><h2 id="bill-time-title" tabindex="-1">Fix Bill’s time card</h2></div>
+  </div>
+  <div class="slip">
+    <div class="punch"><span>Night</span><b>9 PM → 5 AM</b></div>
+    <div class="punch"><span>Morning</span><b id="bill-morning">4 AM → noon</b></div>
+    <div id="bill-first">
+      <p>Bill worked straight through the shift change. His night card is correct. <strong>How do you fix the extra hour?</strong></p>
+      <div class="choices">
+        <button type="button" data-answer="night">End the night shift at 4 AM</button>
+        <button type="button" data-answer="morning">Start the morning shift at 5 AM</button>
+      </div>
+    </div>
+    <div id="bill-second" hidden>
+      <p tabindex="-1"><strong>That leaves {duration(totals.gross)} before breaks.</strong> Bill had a 30-minute breakfast on each shift. Only the first was unpaid. How much time counts?</p>
+      <div class="choices">
+        <button type="button" data-answer="two">{duration(totals.gross-60)}</button>
+        <button type="button" data-answer="one">{duration(totals.minutes)}</button>
+        <button type="button" data-answer="neither">{duration(totals.gross)}</button>
+      </div>
+    </div>
+    <div id="bill-finish" hidden>
+      <p tabindex="-1"><strong>{duration(totals.minutes)} worked.</strong> Bill got two breakfasts. Only one came off his time card.</p>
+      <p>{duration(a)} at night + {duration(b)} in the morning.</p>
+      <div class="choices">
+        <button type="button" id="bill-copy">Copy challenge link</button>
+        <button type="button" id="bill-replay">Play again</button>
+      </div>
+      <input id="bill-manual" aria-label="Challenge link" readonly hidden/>
+    </div>
+    <p id="bill-hint" role="status"></p>
+    <button id="bill-close" type="button">Use the calculator →</button>
+  </div>
+</section>
+<script>
+  const el=(id:string)=>document.getElementById('bill-'+id)!;
+  const panel=el('time'),manual=el('manual') as HTMLInputElement;
+  const track=(action:string)=>(window as any).gtag?.('event','time_card_bill_'+action);
+  const query=new URLSearchParams(location.search);
+  const spoken=query.get('utm_source')==='youtube'&&query.get('utm_medium')==='short'&&query.get('utm_campaign')==='fifteen_spoken';
+  let revision=0;
+  function step(name:string){
+    revision++;
+    el('hint').textContent=manual.value='';
+    manual.hidden=true;
+    for(const id of ['first','second','finish'])el(id).hidden=id!==name;
+    el('morning').textContent=name==='first'?'4 AM → noon':'5 AM → noon';
+    const focus=name==='first'?el('time-title'):el(name).querySelector('p')!;
+    if(document.activeElement!==document.body)focus.focus({preventScroll:true});
+    panel.scrollIntoView({block:'start'});
+  }
+  function open(){
+    if(location.hash!=='#bill-time')return;
+    panel.hidden=false;
+    step('first');
+    track('open');
+  }
+  const hints:Record<string,string>={
+    night:'The night card is correct. Keep the 5 AM finish and change the other card.',
+    two:'Only one breakfast was unpaid. Subtract 30 minutes once.',
+    neither:'That includes the unpaid breakfast. Take half an hour off.'
+  };
+  for(const button of panel.querySelectorAll<HTMLButtonElement>('[data-answer]')){
+    button.onclick=()=>{
+      const choice=button.dataset.answer!;
+      if(hints[choice]){el('hint').textContent=hints[choice];track('hint');return}
+      const next=choice==='morning'?'second':'finish';
+      step(next);
+      track(next);
+    };
+  }
+  el('copy').onclick=async()=>{
+    const link=location.origin+location.pathname+'#bill-time',before=revision;
+    try{
+      await navigator.clipboard.writeText(link);
+      if(before!==revision)return;
+      manual.hidden=true;
+      el('hint').textContent='Copied. Your friend starts with the original two shifts.';
+      track('copy');
+    }catch{
+      if(before!==revision)return;
+      manual.hidden=false;
+      manual.value=link;
+      manual.focus();manual.select();
+      el('hint').textContent='Select and copy this link.';
+    }
+  };
+  el('replay').onclick=()=>{step('first');track('replay')};
+  el('close').onclick=()=>{
+    revision++;
+    panel.hidden=true;
+    if(location.hash==='#bill-time')history.replaceState(history.state,'',location.pathname+location.search);
+    const heading=document.querySelector<HTMLElement>('main h1')!;
+    heading.tabIndex=-1;
+    heading.focus({preventScroll:true});
+    window.scrollTo(0,0);
+    track('calculator');
+  };
+  window.addEventListener('hashchange',open);
+  if(spoken&&!location.hash){
+    panel.hidden=false;
+    step('first');
+    track('spoken');
+  }else open();
+</script>
+<style>
+  #bill-time{max-width:550px;margin:20px auto 0;background:#113f35;color:white;border-radius:20px;overflow:hidden;scroll-margin-top:90px}
+  .title,.punch,.choices{display:flex;gap:12px;align-items:center}
+  .title{padding:18px}
+  #bill-time-title:focus-visible{outline-offset:4px}
+  .title svg{flex-shrink:0}
+  .title span{color:#ffdf85;font-weight:700;font-size:.92rem}
+  #bill-time h2{color:white;margin:5px 0 0}
+  .slip{background:#fffdf8;border:1px solid var(--border);border-radius:0 0 20px 20px;padding:10px clamp(12px,3vw,22px) 14px;color:#153f35}
+  .punch{padding:10px 0;justify-content:space-between;border-bottom:1px dashed #99b3a8}
+  #bill-time p{margin:14px 0;color:inherit;line-height:1.45}
+  .choices{flex-wrap:wrap;gap:8px}
+  #bill-time .choices button{flex:1 1 auto;padding:10px 12px}
+  #bill-time #bill-first button{flex-basis:100%}
+  #bill-time #bill-close{display:block;background:none;border:0;padding:10px 0;margin-top:6px;text-decoration:underline;text-underline-offset:4px}
+  #bill-time #bill-hint:empty{margin:0}
+  #bill-time #bill-hint:not(:empty){background:#fff1c5;padding:10px;border-radius:8px}
+  @media print{#bill-time{display:none}}
+</style>
