@@ -1,3 +1,4 @@
+import {isOffset} from './zone-offset.mjs';
 import {cityName,zoneFor} from './zone-places.mjs';
 import {clock,inZone} from './zone-converter.mjs';
 import {meetingCalendar} from './team-meeting.mjs';
@@ -5,14 +6,14 @@ import {meetingCalendar} from './team-meeting.mjs';
 export const eventLengths=[15,30,45,60,90];
 export const eventPath='/embed/event-time/';
 const fixed={'-08:00':'PST (fixed)','-05:00':'EST (fixed)'};
-const label=id=>cityName(id)||fixed[id]||id.split('/').at(-1).replaceAll('_',' ').replace('Calcutta','Kolkata');
+const label=id=>cityName(id)||fixed[id]||(isOffset(id)?'UTC'+id:'')||id.split('/').at(-1).replaceAll('_',' ').replace('Calcutta','Kolkata');
 const namePattern=/[\p{Cc}\p{Cs}\u2028\u2029\u202a-\u202e\u2066-\u2069\ufffd]/u;
 
 export function eventHash({seconds,host,minutes,title}){
   if(!Number.isSafeInteger(seconds)||seconds < -86400||seconds>4102531200||
       !eventLengths.includes(minutes)||typeof title!=='string'||title.length>52||namePattern.test(title)||
       typeof host!=='string'||host.length>80||
-      !(cityName(host)||Object.hasOwn(fixed,host)||/^[A-Za-z][\w+-]*(?:\/[\w+-]+){0,2}$/.test(host)))
+      !(cityName(host)||isOffset(host)||/^[A-Za-z][\w+-]*(?:\/[\w+-]+){0,2}$/.test(host)))
     throw new RangeError('Check the time, title and location.');
   const home=inZone(seconds,zoneFor(host));
   if(home.year<1970||home.year>2099||home.second!==0)throw new RangeError('Check the event date and time.');
@@ -36,7 +37,7 @@ export function eventReading(item,zone){
   const differentDate=day(start)!==day(end);
   const fmt=t=>clock(t)+(changed?' UTC'+t.offset:'');
   return {zone:label(zone),date:day(start),start:fmt(start),end:fmt(end),next:differentDate?day(end):'',
-    offset:changed?'':'UTC'+start.offset};
+    offset:changed?'':isOffset(zone)&&!fixed[zone]?'Fixed offset':'UTC'+start.offset};
 }
 
 export function eventFile(item,now){

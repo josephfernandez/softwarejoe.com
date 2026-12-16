@@ -5,6 +5,7 @@ import {convert,weekly,clock,inZone} from './zone-converter.mjs';
 import {meetingOptions,meetingCalendar} from './team-meeting.mjs';
 import {span} from './duration.mjs';
 import {eventComposer} from './event-compose.mjs';
+import {offsetSearch,isOffset} from './zone-offset.mjs';
 import {meetingHash,readMeeting} from './zone-link.mjs';
 
 const el=id=>document.getElementById(id);
@@ -18,7 +19,9 @@ const common={
   'America/Chicago':'Chicago · Central','Europe/London':'London',UTC:'UTC',
   'Asia/Kolkata':'Kolkata · India (IST)','Asia/Kathmandu':'Kathmandu','Asia/Tokyo':'Tokyo','Australia/Sydney':'Sydney'
 };
-const city=z=>cityName(z)||fixed[z]||z.split('/').at(-1).replaceAll('_',' ').replace('Calcutta','Kolkata');
+const offsetName=z=>isOffset(z)&&!fixed[z]?'UTC'+z:'';
+const offsetDetail=(id,t)=>offsetName(id)?'Fixed offset':'UTC'+t.offset;
+const city=z=>cityName(z)||fixed[z]||offsetName(z)||z.split('/').at(-1).replaceAll('_',' ').replace('Calcutta','Kolkata');
 const zones=Intl.supportedValuesOf?.('timeZone')||[];
 for(const select of [from,to]){
   select.add(new Option((common[local]||city(local))+' · Device',local));
@@ -268,7 +271,9 @@ function render(interacted=false){
   el('manual').hidden=true;
   el('device').hidden=true;
   for(const entry of [...more])if(entry.id===from.value||entry.id===to.value)removeOffice(entry);
-  el('fixed').hidden=!ids().some(id=>fixed[id]);
+  el('fixed').hidden=!ids().some(isOffset);
+  el('cities').hidden=!ids().some(id=>fixed[id]);
+  el('cities').textContent=ids().some(offsetName)?'Use city clocks for PST and EST':'Use city clocks';
   result=convert(date.value,time.value,zoneFor(from.value),zoneFor(to.value),choice.value);
   const twice=result.options?.length===2;
   el('ambiguity').hidden=!twice;
@@ -286,14 +291,14 @@ function render(interacted=false){
   if(result.error){updateEvent(null);return;}
   const {source,target,difference}=result;
   updateEvent({seconds:source.epochMilliseconds/1000,host:from.value,
-    description:city(from.value)+' · '+day(source)+' · '+reading(source)+' (UTC'+source.offset+')'});
+    description:city(from.value)+' · '+day(source)+' · '+reading(source)+' ('+offsetDetail(from.value,source)+')'});
   const output=[];
   for(const [prefix,t,z] of [['first',source,from.value],['second',target,to.value]]){
     text(prefix+'-city',city(z));
     text(prefix+'-day',day(t));
     text(prefix+'-clock',reading(t));
-    text(prefix+'-offset','UTC'+t.offset);
-    output.push(city(z)+' · '+day(t)+' · '+reading(t)+' (UTC'+t.offset+')');
+    text(prefix+'-offset',offsetDetail(z,t));
+    output.push(city(z)+' · '+day(t)+' · '+reading(t)+' ('+offsetDetail(z,t)+')');
   }
   el('gap').hidden=!!more.length;
   text('gap',difference?city(to.value)+' is '+span(Math.abs(difference))+(difference>0?' ahead':' behind'):'Same local time');
@@ -303,13 +308,13 @@ function render(interacted=false){
   for(const {id} of more){
     const t=source.withTimeZone(zoneFor(id));
     const row=document.createElement('div');
-    for(const [tag,value] of [['b',city(id)],['strong',reading(t)],['span',day(t)],['span','UTC'+t.offset]]){
+    for(const [tag,value] of [['b',city(id)],['strong',reading(t)],['span',day(t)],['span',offsetDetail(id,t)]]){
       const field=document.createElement(tag);
       field.textContent=value;
       row.append(field);
     }
     list.append(row);
-    output.push(city(id)+' · '+day(t)+' · '+reading(t)+' (UTC'+t.offset+')');
+    output.push(city(id)+' · '+day(t)+' · '+reading(t)+' ('+offsetDetail(id,t)+')');
   }
   const heading='Weekly on '+weekday(source)+' at '+reading(source)+' in '+city(from.value);
   text('weekly',heading);
@@ -457,8 +462,9 @@ el('print').onclick=()=>{track('print');window.print();};
 const supported=new Set(Array.from(from.options,o=>o.value));
 function includeCity(id){
   if(supported.has(id))return true;
-  if(!isWorldCity(id)||!places.has(id))return false;
-  for(const select of [from,to])select.add(new Option(cityName(id),id));
+  const name=offsetName(id)||(isWorldCity(id)&&cityName(id));
+  if(!name)return false;
+  for(const select of [from,to])select.add(new Option(name,id));
   supported.add(id);
   return true;
 }
@@ -564,11 +570,16 @@ if(dialog.showModal){
     const query=field.value.trim();
     const selected=new Set(destination?[]:ids());
     const pool=query?entries:base;
-    const matches=searchPlaces(pool,query).filter(e=>!selected.has(e.value)&&!selected.has(e.geo));
+    const offset=offsetSearch(query);
+    const found=offset
+      ? offset.error?[]:[{value:offset.id,text:offset.id==='UTC'?'UTC · GMT':('UTC'+offset.id+' · Fixed offset')}]
+      : searchPlaces(pool,query);
+    const matches=found.filter(e=>!selected.has(e.value)&&!selected.has(e.geo));
     const count=matches.length;
     const info=count>10?'Showing 10 of '+count+' locations. Type more to narrow the list.':
       count?count+(count===1?' location':' locations'):'No match. Try a nearby city or time zone.';
-    text('place-count',failed?'More cities unavailable. Try a time zone or reopen search.':
+    if(offset)text('place-count',offset.error||(!count?'Already in your comparison.':'This clock stays fixed all year.'));
+    else text('place-count',failed?'More cities unavailable. Try a time zone or reopen search.':
       loading&&query?'Checking more cities…':info);
     results.replaceChildren(...matches.slice(0,10).map(entry=>{
       const button=document.createElement('button');
@@ -578,7 +589,10 @@ if(dialog.showModal){
         // Keep an explicit country in the shared label even when a native
         // time zone has the same city name (for example La Paz, Bolivia).
         const id=entry.geo&&clean(query).includes(entry.area[0])?entry.geo:entry.value;
-        if(isWorldCity(id)){
+        if(offset){
+          if(!includeCity(id))return;
+          track('offset_selected');
+        }else if(isWorldCity(id)){
           registerCities(world,[id]);
           if(!includeCity(id))return;
           track('world_city');
@@ -638,6 +652,12 @@ if(dialog.showModal){
     };
   }
 }
+el('offset-demo').hidden=false;
+el('offset-demo').onclick=()=>{
+  includeCity('+05:45');
+  example('+05:45',east,'09:00','2027-03-08');
+  track('offset_example');
+};
 el('team-demo').hidden=false;
 el('team-demo').onclick=()=>{
   clearOffices();

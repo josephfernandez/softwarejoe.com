@@ -12,7 +12,7 @@ import Footer from '../components/Footer.astro';
 import '../styles/hours.css';
 
 const title = 'Time Zone Converter & Meeting Planner | Software Joe';
-const description = 'Search 31,000+ cities and towns. Compare six local times, check daylight saving changes, share a meeting or download an hourly chart.';
+const description = 'Convert times across 31,000+ cities or enter a UTC or GMT offset. Compare six clocks, check daylight saving changes and share meeting times.';
 const examples = [
   ['March 8', '9 AM', '2 PM', '5 hours'],
   ['March 15 and 22', '9 AM', '1 PM', '4 hours'],
@@ -62,8 +62,8 @@ const examples = [
           <h2 id="place-title">Find a city</h2>
           <button type="button" id="close-place" aria-label="Close city search">×</button>
         </div>
-        <label for="place-input">City, country or time zone</label>
-        <input id="place-input" type="search" placeholder="Try Dallas, Beijing or IST" maxlength="80" autocomplete="off" autofocus />
+        <label for="place-input">City, country or UTC offset</label>
+        <input id="place-input" type="search" placeholder="Try Dallas, IST or UTC+5:30" maxlength="80" autocomplete="off" autofocus />
         <p id="place-count" role="status"></p>
         <div id="place-results"></div>
       </dialog>
@@ -215,6 +215,10 @@ const examples = [
         </div>
       </details>
       <p id="repeat">On November 1, 2026, Los Angeles had two 1:30 AM readings. The first was 3:30 AM in New York and the second was 4:30 AM. The cities <a href="https://www.nist.gov/pml/time-and-frequency-division/local-time-faqs">change clocks at 2 AM local time</a>, three hours apart.</p>
+      <h2 id="utc-offset">How do I convert a UTC or GMT offset?</h2>
+      <p>Open the search button beside From or To. Enter <strong>UTC+5:30</strong>, <strong>GMT−4</strong> or a short offset like <strong>+0545</strong>. Choose a city instead if the time should follow its local clock changes.</p>
+      <p>For example, a Monday call at 9 AM in UTC+05:45 falls on Sunday in New York. It starts at <strong>10:15 PM on March 7, 2027</strong> and <strong>11:15 PM on March 14</strong> after the <a href="https://www.nist.gov/pml/time-and-frequency-division/popular-links/daylight-saving-time-dst">US clock change</a>.</p>
+      <button id="offset-demo" hidden>Try the Sunday evening call</button>
       <h2>How to find a meeting time across time zones</h2>
       <p>For a half-hour call between two 9-to-5 offices, the last start is <strong>1:30 PM Pacific or 4:30 PM Eastern</strong>. <a href="#coasts" id="coast-example" hidden>Try the two offices</a></p>
       <p>Open <strong>Find shared working hours</strong> to check a different schedule. Choose a start and select <strong>Use time</strong> to see all 12 dates grouped by local time. Shared links include the start and selected cities. Your office hours stay in this tab.</p>

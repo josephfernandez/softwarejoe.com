@@ -276,6 +276,7 @@ const cases={
   'eastern to pacific time':'/pst-to-est/',
   'pdt to edt':'/pst-to-est/',
   'time zone converter':'/time-zone-converter/',
+  'GMT offsets':'/time-zone-converter/#utc-offset',
   'time converter':'/time-zone-converter/',
   'time conversion chart':'/time-zone-converter/#hours',
   'time zone conversion chart':'/time-zone-converter/#hours',

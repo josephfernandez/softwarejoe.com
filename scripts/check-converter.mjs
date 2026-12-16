@@ -162,3 +162,36 @@ import {worldIndex,registerCities} from '../src/lib/world-index.mjs';
   }
   console.log('Verified '+rows.length+' city IDs, time zone assignments and labels.');
 }
+
+// Compare every supported offset to independent UTC arithmetic, including day changes.
+import {offsetSearch,isOffset} from '../src/lib/zone-offset.mjs';
+{
+  for(const [input,id] of [['UTC','UTC'],['GMT','UTC'],['UTC−0','UTC'],['GMT + 8','+08:00'],
+    ['+545','+05:45'],['UTC-03:30','-03:30'],['gmt+5.75','+05:45'],['UTC+5.5','+05:30'],
+    ['UTC−04:00','-04:00'],['-3.25','-03:15'],['+0000','UTC']]){
+    assert.deepEqual(offsetSearch(input),{id});
+  }
+  for(const bad of ['UTC+5.30','-12:01','GMT+14:01','+1460','+02:60','+3:7','UTC+',
+    'GMT+4:00 PST','UTC+05:30:50','+00000','-24','+15','+05:00Z']){
+    assert(offsetSearch(bad)?.error,bad);
+    assert(!isOffset(bad));
+  }
+  for(const place of ['Kolkata','America/New_York','GMT Street','Etc/GMT+7','PST',''])assert.equal(offsetSearch(place),null);
+  for(const id of ['+00:00','-00:00',null,'+5:30','UTC','toString','GMT-08:00'])assert(!isOffset(id));
+  for(let minutes=-720;minutes<=840;minutes++){
+    const n=Math.abs(minutes);
+    const raw=(minutes<0?'-':'+')+String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+    const id=minutes?raw:'UTC';
+    assert.deepEqual(offsetSearch('UTC'+raw),{id});
+    assert.deepEqual(offsetSearch(raw.replace(':','')),{id});
+    assert.equal(isOffset(raw),minutes!==0);
+    const result=convert('2027-03-08','09:00',id,'UTC');
+    assert.equal(result.source.epochMilliseconds,Date.UTC(2027,2,8,9,-minutes),raw);
+    assert.equal(result.difference,-minutes*60||0);
+  }
+  const first=convert('2027-03-08','09:00','+05:45',east);
+  const dates=weekly(first.source,east);
+  assert.deepEqual(dates.map(g=>clock(g.target)),['10:15 PM','11:15 PM']);
+  assert.deepEqual(dates.map(g=>g.target.toPlainDate().toString()),['2027-03-07','2027-03-14']);
+  console.log('All 1,561 fixed offsets, invalid entries and two Sunday dates passed.');
+}

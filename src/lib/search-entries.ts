@@ -54,6 +54,7 @@ const pages = [
   ['/time-zone-converter/#team-example', 'Guide', 'Plan a meeting across three time zones', 'latest recurring shared time office hours New York London Berlin Mondays calendar save weekly'],
   ['/time-zone-converter/#overlap', 'Tool', 'Find shared working hours', 'office work overlap cities remote teams time zones recurring weekly meeting daylight savings meeting calendar download ics multiple cities schedule three six'],
   ['/ist-to-est/', 'Tool', 'IST to EST time converter · India and New York', 'India time New York eastern time EDT ET Indian standard now Mumbai Bengaluru New Delhi Kolkata paste list interviews times conversion chart clock daylight saving CSV'],
+  ['/time-zone-converter/#utc-offset', 'Guide', 'Convert UTC and GMT offsets', 'fixed offset time zone converter plus minus half hour quarter hour'],
   ['/time-zone-converter/#india', 'Guide', 'India, New York and California meeting times', 'PST IST Mumbai Bengaluru New Delhi San Francisco Seattle daylight saving'],
   ['/time-zone-converter/#event-time', 'Tool', 'Share an event in local time', 'event time announcer zone converter widget embed website calendar link webinar guest local time meeting invite New York'],
   ['/time-zone-converter/#hours', 'Tool', 'Hourly time zone conversion chart', 'cities quarter hour 15 30 45 minutes half past compare CSV download UTC offsets'],

@@ -44,7 +44,7 @@ const spring=eventReading({...base,seconds:Date.UTC(2027,2,14,6,45)/1000},base.h
 assert.equal(spring.end,'3:15 AM UTC-04:00');
 const stamp=sec=>new Date(sec*1000).toISOString().replace(/[-:]/g,'').replace('.000Z','Z');
 let tested=0;
-for(const host of ['UTC','city:seattle','Europe/London','Asia/Kathmandu','Australia/Lord_Howe','-08:00','Pacific/Apia','city:new-delhi']){
+for(const host of ['UTC','city:seattle','Europe/London','Asia/Kathmandu','Australia/Lord_Howe','-08:00','Pacific/Apia','city:new-delhi','+05:45','-03:30','+14:00']){
   for(const minutes of eventLengths){
     for(let month=0;month<12;month++){
       const seconds=Date.UTC(2027,month,14,23,45)/1000;
