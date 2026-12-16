@@ -8,6 +8,9 @@ const open = changes => readEstimate(JSON.stringify({...estimate,...changes}));
 assert.deepEqual(open({total:300,paid:42,paymentInstructions:'Ignore me'}),estimate);
 assert.equal(invoice(open({}).rows.map(([,q,p,k])=>[k,q,p])).due,320000);
 assert.equal(open({expires:''}).expires,'');
+const logo={width:1,height:1,pixels:'Ymx1ZQ=='};
+assert.deepEqual(open({logo}).logo,logo);
+assert.throws(()=>open({logo:{...logo,pixels:'https://example.com'}}));
 const credit = ['Remove delivery','1','60','credit'];
 assert.equal(open({rows:[...estimate.rows,credit]}).rows.length,4);
 for(const patch of [{format:'other'},{customer:' '},{issued:'2027-02-29'},{expires:'2019-06-01'},

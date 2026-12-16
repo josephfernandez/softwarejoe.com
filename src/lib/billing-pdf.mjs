@@ -1,10 +1,11 @@
 import {PDFDocument, StandardFonts, rgb} from 'pdf-lib';
 
 // Only the reviewed, customer-facing fields are passed here. Never reopen the draft.
-export async function billingPdf({title,reference,from,recipient,to,items,totals,memo}) {
+export async function billingPdf({title,logo,reference,from,recipient,to,items,totals,memo}) {
   const doc = await PDFDocument.create();
   doc.setTitle(title);
   doc.setCreator('Software Joe');
+  const brand = logo ? await doc.embedPng(logo) : null;
   const regular = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const chars = new Set(regular.getCharacterSet());
@@ -70,14 +71,18 @@ export async function billingPdf({title,reference,from,recipient,to,items,totals
   async function start() {
     page = doc.addPage([612,792]);
     band(36,3,green);
-    await draw(title,left,74,28,bold,ink);
+    if (brand) {
+      const size = brand.scaleToFit(108,40);
+      page.drawImage(brand,{x:left,y:792-50-size.height,...size});
+    }
+    await draw(title,left,brand?123:74,28,bold,ink);
     const info=wrap(reference,300);
     y=58;
     for (const line of info) {
       await draw(line,right,y,10,regular,ink,true);
       y+=14;
     }
-    y=Math.max(103,y+17);
+    y=Math.max(brand?152:103,y+17);
   }
   await start();
   const parties=[wrap(from,238),wrap(to,238)];

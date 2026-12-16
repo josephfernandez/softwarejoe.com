@@ -42,8 +42,16 @@ for(const n of terms){
     assert.equal(next.due,invoiceDate(issued,term));
   }
 }
+const logo={width:432,height:160,pixels:Buffer.alloc(432*160*4,255).toString('base64')};
+assert.deepEqual(nextInvoice(open({logo}),'2028-02-29').logo,logo);
+for(const bad of [null,{},'url',{...logo,width:433},{...logo,height:161},
+  {...logo,height:1.5},{...logo,pixels:'data:image/png;base64,'+logo.pixels},
+  {...logo,pixels:'?'.repeat(logo.pixels.length)},{width:1,height:1,pixels:'AAAAAAAA'}]){
+  assert.throws(()=>open({logo:bad}));
+}
 const max=Array.from({length:limit},()=>['棚'.repeat(180),'1','12.50','charge']);
 assert.deepEqual(open({rows:max}).rows,max);
+assert.deepEqual(open({rows:max,logo}).logo,logo);
 for(const change of [{format:'softwarejoe-estimate-1'},{total:0},{number:'a\nb'},{sender:[]},{notes:'a\u202eb'},
   {reference:'0'.repeat(41)},{customer:null},{term:30},{term:'31'},{issued:'2026-02-29'},
   {due:'2028-03-03'},{rows:[]},{rows:[...max,max[0]]},{rows:[['abc','1','4','unknown']]},

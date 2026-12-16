@@ -1,3 +1,4 @@
+import {draftLogo,fileLimit} from './billing-logo.mjs';
 import {invoice, limit} from './invoice.mjs';
 
 // Treat local files as untrusted. Never use supplied totals or payment instructions.
@@ -10,7 +11,7 @@ function clean(value, length, multiline = false) {
 }
 
 export function readEstimate(text) {
-  if (typeof text !== 'string' || text.length > 64000) fail();
+  if (typeof text !== 'string' || text.length > fileLimit) fail();
   const data = JSON.parse(text);
   if (data?.format !== 'softwarejoe-estimate-1' || !Array.isArray(data.rows) ||
       !data.rows.length || data.rows.length > limit) fail();
@@ -33,5 +34,5 @@ export function readEstimate(text) {
   const customer = clean(data.customer,350,true);
   const number = clean(data.number,40);
   if (![sender,customer,number].every(value=>value.trim())) fail();
-  return {format:data.format,sender,customer,number,issued,expires,rows,tax,notes:clean(data.notes,650,true)};
+  return {...draftLogo(data,new TextEncoder().encode(text).length),format:data.format,sender,customer,number,issued,expires,rows,tax,notes:clean(data.notes,650,true)};
 }
