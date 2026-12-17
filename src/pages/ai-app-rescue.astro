@@ -1,4 +1,5 @@
 ---
+import JoeLinkedIn from '../components/JoeLinkedIn.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getPortrait } from '../portrait';
 ---
@@ -13,10 +14,10 @@ import { getPortrait } from '../portrait';
         <h1>Built an app <br/>with AI?<br/><span>Let’s fix it.<svg viewBox="0 0 300 18" aria-hidden="true" preserveAspectRatio="none"><path d="M4 14 Q125 -3 296 10" stroke="#edb836" stroke-width="7" stroke-linecap="round" fill="none"/></svg></span></h1>
         <p class="lead">I’ll pick up where you got stuck, fix what’s broken and help you launch within your budget.</p>
         <div class="bio">
-          <img src={(await getPortrait()).src} width="76" height="76" alt=""/>
+          <img src={(await getPortrait()).src} width="108" height="108" alt=""/>
           <div><strong>Joe Fernandez</strong>
-            <p>Software engineer at Meta for five years, working on the technology behind Facebook.</p>
-            <a class="profile" href="https://www.linkedin.com/in/jfernandez1988/" target="_blank" rel="noopener noreferrer" data-cta="rescue_linkedin" aria-label="Joe Fernandez on LinkedIn (opens in a new tab)">LinkedIn ↗</a>
+            <p>5 years at Meta as a software engineer working on the technology behind Facebook.</p>
+            <JoeLinkedIn cta="rescue_linkedin" />
           </div>
         </div>
       </section>
@@ -63,7 +64,6 @@ import { getPortrait } from '../portrait';
   .bio{gap:16px;line-height:1.4;color:#39534c}
   .bio img{border-radius:50%;flex:none}
   .bio strong{font-size:20px;letter-spacing:-.03em;color:#142f2b}
-  .profile{display:inline-block;color:#09684e;font-weight:700;font-size:14px;text-underline-offset:3px;padding:5px 0}
   .sheet{padding:clamp(22px,2.7vw,38px);background:white;border:1px solid #d7dece;border-radius:24px;box-shadow:0 12px 32px #15392c0b,0 4px 0 #e1e6d8}
   h2{font-size:clamp(24px,2.4vw,30px);letter-spacing:-.045em;line-height:1.15;margin:0 0 16px;text-align:left}
   .contact-form[hidden],.form-status:empty{display:none}
@@ -85,7 +85,7 @@ import { getPortrait } from '../portrait';
     h1{font-size:clamp(32px,9.15vw,49px)}
     h1 br:first-of-type{display:none}
     .lead{font-size:17px;margin:18px 0 14px}
-    .bio{gap:12px;font-size:14px}.bio img{width:56px;height:56px}.bio strong{font-size:17px}
+    .bio{gap:12px;font-size:14px}.bio img{width:clamp(78px,24vw,100px);height:auto;flex:none}.bio strong{font-size:17px}
     .sheet{padding:18px;border-radius:18px}
     h2{margin-bottom:12px}
     .details{gap:8px;grid-template-columns:1fr 1.25fr}
