@@ -16,11 +16,17 @@ import { getPortrait } from '../portrait';
           <div><strong>Joe Fernandez</strong>Software engineer at Meta</div>
         </div>
         <h1>Have an <span>app idea?<svg viewBox="0 0 300 18" aria-hidden="true" preserveAspectRatio="none"><path d="M4 14 Q125 -3 296 10" fill="none" stroke="#edb836" stroke-width="7" stroke-linecap="round"/></svg></span></h1>
-        <p class="lead">Let’s talk through your idea. I’ll help you figure out what to build first and what it might cost.</p>
+        <p class="lead">I’d love to hear it. Tell me what you wish your app could do, and we’ll figure out a good first step together.</p>
         <a class="talk" href="#book" data-cta="idea_call" aria-controls="calendar-panel">Schedule a free 30-minute call <span aria-hidden="true">→</span></a>
-        <p class="hint">We’ll meet on Zoom. No prep needed.</p>
+        <p class="hint">We’ll meet on Zoom. A rough idea is plenty.</p>
       </section>
       <Booking />
+      <section class="note" aria-labelledby="intro">
+        <h2 id="intro">A little about me</h2>
+        <p>I’ve spent five of the past ten years at Meta working on payments, privacy and AI training data. Along the way, I’ve also worked at crypto startups and built software systems of my own.</p>
+        <p>I love meeting new people, and I love tutoring undergrads. My favorite part is finding that one everyday example that makes a tricky concept click.</p>
+        <p>We can start our free call the same way. Tell me about a moment when you’d reach for your app. From there, we can sketch out what to build first and what can wait.</p>
+      </section>
     </main>
     <footer>Software Joe is Joe Fernandez’s independent practice. Meta does not sponsor or endorse these services.</footer>
   </div>
@@ -47,7 +53,10 @@ import { getPortrait } from '../portrait';
   header{justify-content:space-between;padding:22px 0;border-bottom:1px solid #deded0}
   header a{color:#09684e;font-weight:700;text-decoration:none}
   .mark{font-size:22px;font-weight:800;letter-spacing:-.055em;gap:8px;color:#142f2b}
-  .pitch{text-align:center;padding:clamp(52px,10vh,112px) 0}
+  .pitch{text-align:center;padding:clamp(36px,6vh,72px) 0}
+  .note{max-width:640px;margin:auto;padding:32px 0 44px;border-top:1px solid #d7ddcf;text-align:left}
+  .note h2{font-size:26px;letter-spacing:-.04em;line-height:1.2;margin:0;text-align:left}
+  .note p{margin:14px 0 0;font-size:18px;line-height:1.55;color:#29463f;text-wrap:pretty}
   .bio{justify-content:center;gap:14px;text-align:left;line-height:1.45;color:#405950}
   .bio strong{display:block;font-size:21px;letter-spacing:-.035em;color:#142f2b}
   .bio img{border-radius:50%}
@@ -69,7 +78,9 @@ import { getPortrait } from '../portrait';
   footer{text-align:center;padding:24px 0 36px;border-top:1px solid #deded0;text-wrap:balance}
   @media(max-width:600px){
     header{padding:16px 0;font-size:14px}.mark{font-size:19px;gap:6px}
-    .pitch{padding:48px 0 58px}
+    .pitch{padding:36px 0}
+    .note{padding:26px 6px 34px}
+    .note p{font-size:17px}
     h1{font-size:clamp(48px,14vw,64px);text-wrap:balance}
     .bio{font-size:15px}.bio img{width:58px;height:58px}
     .talk{font-size:16px;gap:8px;padding:15px 12px;width:100%;max-width:360px}
