@@ -2,11 +2,11 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getPortrait } from '../portrait';
 ---
-<BaseLayout title="Have an app idea? Talk to Joe | Software Joe" description="Tell Joe who your app would help and what it would make easier. If it’s a fit, Joe will email you an invitation to a free 30-minute call." noindex>
+<BaseLayout title="Build your app with Joe | Software Joe" description="Work directly with Joe Fernandez to design, build and launch your app. Start with the features your users need most and a budget you’re comfortable with." noindex>
   <div class="idea">
     <header>
       <a href="/" class="mark"><img src="/favicon.svg" width="34" height="34" alt=""/>Software Joe</a>
-      <a href="#message-panel" data-cta="idea_write">Share your idea ↗</a>
+      <a href="#message-panel" data-cta="idea_write">Start a project ↗</a>
     </header>
     <main>
       <section class="pitch">
@@ -18,23 +18,23 @@ import { getPortrait } from '../portrait';
             <a class="profile" href="https://www.linkedin.com/in/jfernandez1988/" target="_blank" rel="noopener noreferrer" data-cta="idea_linkedin" aria-label="Joe Fernandez on LinkedIn (opens in a new tab)">LinkedIn <span aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <h1>Have an <span>app idea?<svg viewBox="0 0 300 18" aria-hidden="true" preserveAspectRatio="none"><path d="M4 14 Q125 -3 296 10" fill="none" stroke="#edb836" stroke-width="7" stroke-linecap="round"/></svg></span></h1>
-        <p class="lead">I help solo builders, founders and employees at companies of all sizes decide what to build first.</p>
-        <a class="talk" href="#message-panel" data-cta="idea_request">Tell me about your idea <span aria-hidden="true">→</span></a>
-        <p class="hint">I’ll read it personally. If I can help, I’ll email you an invite to a free 30-minute call.</p>
+        <h1>Let’s build <span>your app.<svg viewBox="0 0 300 18" aria-hidden="true" preserveAspectRatio="none"><path d="M4 14 Q125 -3 296 10" fill="none" stroke="#edb836" stroke-width="7" stroke-linecap="round"/></svg></span></h1>
+        <p class="lead">Work directly with me to design, build and launch your app. We’ll start with your budget and the features your users need most.</p>
+        <a class="talk" href="#message-panel" data-cta="idea_request">Start my project <span aria-hidden="true">→</span></a>
+        <p class="hint">I’ll review your project. If it’s a fit, we’ll use a free 30-minute call to map out features, cost and timing.</p>
       </section>
       <section id="message-panel" aria-labelledby="message-heading" tabindex="-1">
-        <h2 id="message-heading">Tell me about your idea</h2>
+        <h2 id="message-heading">What do you want to build?</h2>
         <form class="contact-form" id="contact-form" action="/api/contact" method="POST" aria-labelledby="message-heading" hidden>
-          <label>Who would use your app, and what would it make easier?
-            <textarea name="message" class="form-input" rows="4" maxlength="1200" placeholder="For example, my crew needs to see schedule changes without digging through group texts." required></textarea>
+          <label>Who’s it for, and what should they be able to do?
+            <textarea name="message" class="form-input" rows="4" maxlength="1200" placeholder="I want a scheduling app so my crew can see shift changes and request swaps." required></textarea>
           </label>
           <div class="details">
             <label>Your name<input type="text" name="name" class="form-input" autocomplete="name" maxlength="100" required /></label>
             <label>Email<input type="email" name="email" class="form-input" autocomplete="email" maxlength="200" required /></label>
           </div>
           <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
-          <p class="hint">A sentence or two is enough. Please leave out confidential details.</p>
+          <p class="hint">Include a rough budget if you have one. Please leave out confidential details.</p>
           <button type="submit" class="talk">Send to Joe</button>
           <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
         </form>
@@ -43,7 +43,7 @@ import { getPortrait } from '../portrait';
       <section class="note" aria-labelledby="intro">
         <h2 id="intro">Hi, I’m Joe.</h2>
         <p>I’ve spent five of the past ten years at Meta working on payments, privacy and AI training data. I’ve also worked at crypto startups and built my own software systems.</p>
-        <p>I love meeting new people and tutoring undergrads. I’d love to hear what you’re working on, too.</p>
+        <p>I work with individuals, founders and teams at companies of all sizes. I love meeting new people and tutoring undergrads.</p>
       </section>
     </main>
     <footer>Software Joe is Joe Fernandez’s independent practice. Meta does not sponsor or endorse these services.</footer>
