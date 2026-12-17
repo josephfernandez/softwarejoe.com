@@ -1,13 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Booking from '../components/Booking.astro';
 import { getPortrait } from '../portrait';
 ---
-<BaseLayout title="Have an app idea? Talk to Joe | Software Joe" description="Talk through your app idea with Joe Fernandez in a free 30-minute call. Find out what to build first and what it might cost." noindex>
+<BaseLayout title="Have an app idea? Talk to Joe | Software Joe" description="Tell Joe who your app would help and what it would make easier. If it’s a fit, Joe will email you an invitation to a free 30-minute call." noindex>
   <div class="idea">
     <header>
       <a href="/" class="mark"><img src="/favicon.svg" width="34" height="34" alt=""/>Software Joe</a>
-      <a href="#message-panel" data-cta="idea_write">Message Joe ↗</a>
+      <a href="#message-panel" data-cta="idea_write">Share your idea ↗</a>
     </header>
     <main>
       <section class="pitch">
@@ -17,10 +16,26 @@ import { getPortrait } from '../portrait';
         </div>
         <h1>Have an <span>app idea?<svg viewBox="0 0 300 18" aria-hidden="true" preserveAspectRatio="none"><path d="M4 14 Q125 -3 296 10" fill="none" stroke="#edb836" stroke-width="7" stroke-linecap="round"/></svg></span></h1>
         <p class="lead">I help solo builders, founders and employees at companies of all sizes decide what to build first.</p>
-        <a class="talk" href="#book" data-cta="idea_call" aria-controls="calendar-panel">Schedule a free 30-minute call <span aria-hidden="true">→</span></a>
-        <p class="hint">We’ll meet on Zoom. A rough idea is plenty.</p>
+        <a class="talk" href="#message-panel" data-cta="idea_request">Tell me about your idea <span aria-hidden="true">→</span></a>
+        <p class="hint">I’ll read it personally. If I can help, I’ll email you an invite to a free 30-minute call.</p>
       </section>
-      <Booking />
+      <section id="message-panel" aria-labelledby="message-heading" tabindex="-1">
+        <h2 id="message-heading">Tell me about your idea</h2>
+        <form class="contact-form" id="contact-form" action="/api/contact" method="POST" aria-labelledby="message-heading" hidden>
+          <label>Who would use your app, and what would it make easier?
+            <textarea name="message" class="form-input" rows="4" maxlength="1200" placeholder="For example, my crew needs to see schedule changes without digging through group texts." required></textarea>
+          </label>
+          <div class="details">
+            <label>Your name<input type="text" name="name" class="form-input" autocomplete="name" maxlength="100" required /></label>
+            <label>Email<input type="email" name="email" class="form-input" autocomplete="email" maxlength="200" required /></label>
+          </div>
+          <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <p class="hint">A sentence or two is enough. Please leave out confidential details.</p>
+          <button type="submit" class="talk">Send to Joe</button>
+          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+        </form>
+        <noscript>Email your idea to <a href="mailto:joe@softwarejoe.com">joe@softwarejoe.com</a>.</noscript>
+      </section>
       <section class="note" aria-labelledby="intro">
         <h2 id="intro">Hi, I’m Joe.</h2>
         <p>I’ve spent five of the past ten years at Meta. I’ve also worked at crypto startups and built my own software systems.</p>
@@ -30,21 +45,13 @@ import { getPortrait } from '../portrait';
     <footer>Software Joe is Joe Fernandez’s independent practice. Meta does not sponsor or endorse these services.</footer>
   </div>
   <script is:inline>
-    (() => {
-      const times = document.getElementById('show-times');
-      const calendar = document.getElementById('calendar-panel');
-      document.querySelector('.talk').addEventListener('click', () => {
-        if (times.getAttribute('aria-expanded') === 'false') times.click();
-        requestAnimationFrame(() => document.getElementById('book').scrollIntoView({block:'start'}));
-      });
-      times.addEventListener('click', () => {
-        if (!calendar.hidden) window.gtag?.('event', 'idea_calendar_open');
-      });
-      document.querySelector('#contact-form textarea').addEventListener('input', () => {
-        window.gtag?.('event', 'idea_message_started');
-      }, {once:true});
-    })();
+    const ideaForm = document.getElementById('contact-form');
+    ideaForm.hidden = false;
+    ideaForm.querySelector('textarea').addEventListener('input', () => {
+      window.gtag?.('event', 'idea_message_started');
+    }, {once:true});
   </script>
+  <script src="/form.js" is:inline defer></script>
 </BaseLayout>
 <style>
   .idea{width:min(1100px,92%);margin:auto;color:#142f2b}
@@ -68,12 +75,16 @@ import { getPortrait } from '../portrait';
   .talk:hover{background:#094737}
   .hint,footer{font-size:14px;color:#495d56}
   .hint{margin-top:12px}
-  .idea :global(#book){max-width:920px;margin:auto;text-align:center;scroll-margin-top:8px}
-  /* Give the browser a scroll target before the calendar iframe has a height. */
-  .idea :global(#book:has(#calendar-panel:not([hidden]))){min-height:100svh}
-  .idea :global(#book:has(#calendar-panel:not([hidden])) .agenda),
-  .idea :global(#book:has(#calendar-panel:not([hidden])) h2){display:none}
-  .idea :global(#book:has(#calendar-panel[hidden]):not(:has(#message-panel:target))){display:none}
+  .pitch .hint{max-width:48ch;margin:12px auto 0;text-wrap:balance;line-height:1.5}
+  #message-panel:not(:target),.contact-form[hidden]{display:none}
+  #message-panel{scroll-margin-top:14px;max-width:560px;padding:clamp(16px,4vw,32px);margin:0 auto 32px;background:#edf4ec;border-radius:20px;outline:none}
+  #message-heading{font-size:24px;letter-spacing:-.035em;line-height:1.2;margin:0 0 18px}
+  .details{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  label{font-size:16px;font-weight:650;line-height:1.45}
+  .form-input{display:block;background:white;font-family:inherit;font-size:16px;font-weight:400;line-height:1.4;margin-top:6px}
+  button.talk{font-family:inherit;border:0;cursor:pointer;align-self:center;width:100%}
+  .contact-form .hint{line-height:1.45;margin:0}
+  @media(max-width:500px){.details{grid-template-columns:1fr}}
   footer{text-align:center;padding:24px 0 36px;border-top:1px solid #deded0;text-wrap:balance}
   @media(max-width:600px){
     header{padding:16px 0;font-size:14px}.mark{font-size:19px;gap:6px}
