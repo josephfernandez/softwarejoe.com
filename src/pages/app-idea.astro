@@ -12,7 +12,11 @@ import { getPortrait } from '../portrait';
       <section class="pitch">
         <div class="bio">
           <img src={(await getPortrait()).src} width="68" height="68" alt=""/>
-          <div><strong>Joe Fernandez</strong>Software engineer at Meta</div>
+          <div>
+            <strong>Joe Fernandez</strong>
+            <span>Software engineer at Meta</span>
+            <a class="profile" href="https://www.linkedin.com/in/jfernandez1988/" target="_blank" rel="noopener noreferrer" data-cta="idea_linkedin" aria-label="Joe Fernandez on LinkedIn (opens in a new tab)">LinkedIn <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
         <h1>Have an <span>app idea?<svg viewBox="0 0 300 18" aria-hidden="true" preserveAspectRatio="none"><path d="M4 14 Q125 -3 296 10" fill="none" stroke="#edb836" stroke-width="7" stroke-linecap="round"/></svg></span></h1>
         <p class="lead">I help solo builders, founders and employees at companies of all sizes decide what to build first.</p>
@@ -38,7 +42,7 @@ import { getPortrait } from '../portrait';
       </section>
       <section class="note" aria-labelledby="intro">
         <h2 id="intro">Hi, I’m Joe.</h2>
-        <p>I’ve spent five of the past ten years at Meta. I’ve also worked at crypto startups and built my own software systems.</p>
+        <p>I’ve spent five of the past ten years at Meta working on payments, privacy and AI training data. I’ve also worked at crypto startups and built my own software systems.</p>
         <p>I love meeting new people and tutoring undergrads. I’d love to hear what you’re working on, too.</p>
       </section>
     </main>
@@ -66,6 +70,8 @@ import { getPortrait } from '../portrait';
   .bio{justify-content:center;gap:14px;text-align:left;line-height:1.45;color:#405950}
   .bio strong{display:block;font-size:21px;letter-spacing:-.035em;color:#142f2b}
   .bio img{border-radius:50%}
+  .profile{display:block;width:fit-content;padding:4px 0;margin-bottom:-4px;color:#09684e;font-size:15px;font-weight:700;text-underline-offset:3px}
+  .profile:hover,.profile:focus-visible{color:#094737;text-decoration-thickness:2px}
   h1{font-size:clamp(50px,7.6vw,94px);letter-spacing:-.067em;line-height:1.04;margin:28px 0 0}
   h1 span{display:inline-block;color:#09684e;position:relative;white-space:nowrap}
   h1 svg{position:absolute;width:98%;left:1%;bottom:-.17em;height:.19em}
