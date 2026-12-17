@@ -34,6 +34,7 @@ import { getPortrait } from '../portrait';
             <label>Email<input type="email" name="email" class="form-input" autocomplete="email" maxlength="200" required /></label>
           </div>
           <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <label class="visit"><input type="checkbox" id="visit" /> I’d like to meet in person in Ventura County.</label>
           <p class="hint">Include a rough budget if you have one. Please leave out confidential details.</p>
           <button type="submit" class="talk">Send to Joe</button>
           <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
@@ -43,13 +44,27 @@ import { getPortrait } from '../portrait';
       <section class="note" aria-labelledby="intro">
         <h2 id="intro">Hi, I’m Joe.</h2>
         <p>I’ve spent five of the past ten years at Meta working on payments, privacy and AI training data. I’ve also worked at crypto startups and built my own software systems.</p>
-        <p>I work with individuals, founders and teams at companies of all sizes. I love meeting new people and tutoring undergrads.</p>
+        <p>I love meeting new people and tutoring undergrads. I work with individuals, founders and teams of all sizes.</p>
+        <p><strong>In Ventura County?</strong> I’m based in Oxnard. I can visit your business, see how your team works and build software around it.</p>
       </section>
     </main>
     <footer>Software Joe is Joe Fernandez’s independent practice. Meta does not sponsor or endorse these services.</footer>
   </div>
   <script is:inline>
     const ideaForm = document.getElementById('contact-form');
+    const visit = document.getElementById('visit');
+    if (new URLSearchParams(location.search).get('utm_campaign') === 'ventura_county') {
+      document.querySelector('.lead').textContent = 'I can visit your Ventura County business, see how your team works and build an app that fits your budget.';
+      document.querySelector('.note p:last-child').textContent = 'I’m based in Oxnard. If you’d like a visit, check the box on the form and we can discuss it on our first call.';
+    }
+    ideaForm.addEventListener('formdata', ({formData}) => {
+      if (visit.checked && formData.get('message')?.trim()) {
+        formData.set('message', formData.get('message') + '\n\nInterested in meeting in person in Ventura County.');
+      }
+    });
+    visit.addEventListener('change', () => {
+      if (visit.checked) window.gtag?.('event', 'idea_local_interest');
+    });
     ideaForm.hidden = false;
     ideaForm.querySelector('textarea').addEventListener('input', () => {
       window.gtag?.('event', 'idea_message_started');
@@ -86,6 +101,8 @@ import { getPortrait } from '../portrait';
   #message-panel{scroll-margin-top:14px;max-width:560px;padding:clamp(16px,4vw,32px);margin:0 auto 32px;background:#edf4ec;border-radius:20px;outline:none}
   #message-heading{font-size:24px;letter-spacing:-.035em;line-height:1.2;margin:0 0 18px}
   .details{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .visit{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+  .visit input{flex:none;width:20px;height:20px;accent-color:#09684e}
   label{font-size:16px;font-weight:650;line-height:1.45}
   .form-input{display:block;background:white;font-family:inherit;font-size:16px;font-weight:400;line-height:1.4;margin-top:6px}
   button.talk{font-family:inherit;border:0;cursor:pointer;align-self:center;width:100%}
