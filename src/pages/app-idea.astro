@@ -2,50 +2,23 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Booking from '../components/Booking.astro';
 import { getPortrait } from '../portrait';
-const examples = [
-  ['Booking app', 'A customer picks a time. Your team sees the booking and can handle cancellations.', 76],
-  ['Order tracker', 'Track an order from intake to pickup and flag jobs that need attention.', 72],
-  ['Dispatch app', 'Assign a job to a technician, update the schedule and track progress from the field.', 200],
-  ['Customer portal', 'Customers sign in, review changes and approve work while your team tracks decisions.', 400],
-] as const;
 ---
-<BaseLayout title="Have an app idea? Talk to Joe | Software Joe" description="Estimate a first version of your app and talk through the smallest useful build with Joe Fernandez in a free 30-minute call." noindex>
+<BaseLayout title="Have an app idea? Talk to Joe | Software Joe" description="Talk through your app idea with Joe Fernandez in a free 30-minute call. Find out what to build first and what it might cost." noindex>
   <div class="idea">
     <header>
       <a href="/" class="mark"><img src="/favicon.svg" width="34" height="34" alt=""/>Software Joe</a>
       <a href="#message-panel" data-cta="idea_write">Message Joe ↗</a>
     </header>
     <main>
-      <div class="pitch">
-        <section class="intro">
-          <h1>Have an <span>app idea?<svg viewBox="0 0 300 18" aria-hidden="true" preserveAspectRatio="none"><path d="M4 14 Q125 -3 296 10" fill="none" stroke="#edb836" stroke-width="7" stroke-linecap="round"/></svg></span></h1>
-          <p class="lead">Let’s figure out what to build first, what it might cost, and what you can skip.</p>
-          <div class="bio">
-            <img src={(await getPortrait()).src} width="74" height="74" alt="Joe Fernandez"/>
-            <div><strong>I’m <a href="/about/">Joe Fernandez</a>.</strong> I’m a software engineer at Meta. I build apps independently through Software Joe.</div>
-          </div>
-          <a class="talk" href="#book" data-cta="idea_call">Book a free 30-minute call <span aria-hidden="true">→</span></a>
-          <p class="hint">Just bring the problem you want to solve.</p>
-        </section>
-        <section class="sheet" aria-labelledby="estimate">
-          <div class="label"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" fill="none"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M7 7h10M7 12h2m2 0h2m2 0h2M7 16h2m2 0h2m2 0h2"/></svg> App budget planner</div>
-          <h2 id="estimate">What’s closest to your idea?</h2>
-          <div class="choices" hidden>
-            {examples.map(([name,detail,hours],i)=><button type="button" data-hours={hours} data-detail={detail} aria-pressed={i===0?'true':'false'}>{name}</button>)}
-          </div>
-          <noscript>Example · Booking app</noscript>
-          <div role="status" aria-live="polite" aria-atomic="true">
-            <p id="scope">{examples[0][1]}</p>
-            <div class="total"><div><small>Example build cost</small><strong id="cost">$7,600</strong></div><span id="hours">76 hours × $100</span></div>
-          </div>
-          <p class="fine">Illustrative web app budget at $100/hour. Hosting, support and app store releases are extra. Your scope determines the quote.</p>
-          <a class="ask" href="#message-panel" data-cta="idea_estimate">Ask Joe about my idea →</a>
-        </section>
-      </div>
-      <section class="sample">
-        <div><h2>What would you leave out?</h2>
-          <p>For a bike shop, I’d start with a page where riders reserve a repair slot. Let the mechanic test it for a week before paying for a mobile app or online checkout.</p></div>
-        <a href="/blog/how-much-does-it-cost-to-make-an-app/" data-cta="idea_breakdown">See the 76-hour breakdown ↗</a>
+      <section class="pitch">
+        <div class="bio">
+          <img src={(await getPortrait()).src} width="68" height="68" alt=""/>
+          <div><strong>Joe Fernandez</strong>Software engineer at Meta</div>
+        </div>
+        <h1>Have an <span>app idea?<svg viewBox="0 0 300 18" aria-hidden="true" preserveAspectRatio="none"><path d="M4 14 Q125 -3 296 10" fill="none" stroke="#edb836" stroke-width="7" stroke-linecap="round"/></svg></span></h1>
+        <p class="lead">Let’s talk through your idea. I’ll help you figure out what to build first and what it might cost.</p>
+        <a class="talk" href="#book" data-cta="idea_call" aria-controls="calendar-panel">Schedule a free 30-minute call <span aria-hidden="true">→</span></a>
+        <p class="hint">We’ll meet on Zoom. No prep needed.</p>
       </section>
       <Booking />
     </main>
@@ -53,88 +26,50 @@ const examples = [
   </div>
   <script is:inline>
     (() => {
-      const choices = document.querySelector('.choices');
-      const buttons = choices.querySelectorAll('button');
-      const track = (event) => window.gtag?.('event', event);
-      choices.hidden = false;
-      buttons.forEach(button => button.addEventListener('click', () => {
-        if (button.getAttribute('aria-pressed') === 'true') return;
-        buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
-        const hours = Number(button.dataset.hours);
-        document.getElementById('scope').textContent = button.dataset.detail;
-        document.getElementById('hours').textContent = hours + ' hours × $100';
-        document.getElementById('cost').textContent = '$' + (hours * 100).toLocaleString('en-US');
-        track('idea_estimate_changed');
-      }));
+      const times = document.getElementById('show-times');
+      const calendar = document.getElementById('calendar-panel');
       document.querySelector('.talk').addEventListener('click', () => {
-        const times = document.getElementById('show-times');
         if (times.getAttribute('aria-expanded') === 'false') times.click();
+        requestAnimationFrame(() => document.getElementById('book').scrollIntoView({block:'start'}));
       });
-      const note = document.querySelector('#contact-form textarea');
-      note.placeholder = 'Who will use your app? What should they be able to do?';
-      document.querySelector('.ask').addEventListener('click', () => {
-        const example = choices.querySelector('[aria-pressed=true]').textContent;
-        note.placeholder = 'How is your idea similar to the ' + example.toLowerCase() + '? What would you change?';
+      times.addEventListener('click', () => {
+        if (!calendar.hidden) window.gtag?.('event', 'idea_calendar_open');
       });
-      note.addEventListener('input', () => track('idea_message_started'), {once:true});
-      document.getElementById('show-times').addEventListener('click', () => {
-        if (!document.getElementById('calendar-panel').hidden) track('idea_calendar_open');
-      });
+      document.querySelector('#contact-form textarea').addEventListener('input', () => {
+        window.gtag?.('event', 'idea_message_started');
+      }, {once:true});
     })();
   </script>
 </BaseLayout>
 <style>
   .idea{width:min(1100px,92%);margin:auto;color:#142f2b}
-  header,.mark,.bio,.talk,.label,.total,.sample{display:flex;align-items:center}
-  header,.sample,.total{justify-content:space-between}
-  header{padding:23px 0;border-bottom:1px solid #deded0}
-  .idea a{color:#09684e;font-weight:700;text-underline-offset:4px}
-  header a,.ask{text-decoration:none}
-  .idea .mark{font-size:22px;font-weight:800;letter-spacing:-.055em;gap:9px;color:#142f2b}
-  .pitch{display:grid;grid-template-columns:1fr 1fr;gap:7%;align-items:center;padding:clamp(44px,6vw,88px) 0}
-  h1{font-size:clamp(56px,6.6vw,86px);letter-spacing:-.067em;line-height:1.01;margin:0;text-align:left}
-  h1 span{display:block;color:#09684e;width:fit-content;position:relative;white-space:nowrap}
+  header,.mark,.bio{display:flex;align-items:center}
+  header{justify-content:space-between;padding:22px 0;border-bottom:1px solid #deded0}
+  header a{color:#09684e;font-weight:700;text-decoration:none}
+  .mark{font-size:22px;font-weight:800;letter-spacing:-.055em;gap:8px;color:#142f2b}
+  .pitch{text-align:center;padding:clamp(52px,10vh,112px) 0}
+  .bio{justify-content:center;gap:14px;text-align:left;line-height:1.45;color:#405950}
+  .bio strong{display:block;font-size:21px;letter-spacing:-.035em;color:#142f2b}
+  .bio img{border-radius:50%}
+  h1{font-size:clamp(50px,7.6vw,94px);letter-spacing:-.067em;line-height:1.04;margin:28px 0 0}
+  h1 span{display:inline-block;color:#09684e;position:relative;white-space:nowrap}
   h1 svg{position:absolute;width:98%;left:1%;bottom:-.17em;height:.19em}
-  .lead{font-size:clamp(19px,2vw,23px);line-height:1.42;letter-spacing:-.02em;margin:30px 0 24px;max-width:38ch}
-  .bio{gap:16px;line-height:1.5;max-width:450px}
-  .bio img{border-radius:50%;flex:none}
-  .idea .talk{display:inline-flex;gap:18px;background:#09684e;color:white;border-radius:40px;padding:14px 24px;text-decoration:none;margin:28px 0 8px;font-size:17px}
+  .lead{font-size:clamp(18px,2vw,23px);line-height:1.45;letter-spacing:-.02em;margin:34px auto 30px;max-width:47ch;text-wrap:balance}
+  .talk{display:inline-flex;align-items:center;justify-content:center;gap:14px;background:#09684e;color:white;border-radius:40px;padding:16px 26px;text-decoration:none;font-size:18px;font-weight:700}
   .talk span{font-size:23px;line-height:1}
-  .idea .talk:hover{background:#094737}
-  .hint,.fine,footer{font-size:14px;color:#495d56}
-  .sheet{background:white;padding:clamp(22px,3vw,40px);border:1px solid #d7dece;border-radius:26px;box-shadow:0 12px 32px #15392c0b,0 5px 0 #e1e6d8}
-  .label{color:#09684e;gap:8px;font-size:13px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
-  .idea h2{font-size:clamp(22px,2.3vw,29px);line-height:1.18;letter-spacing:-.04em;margin:16px 0}
-  .choices:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .choices button{border-radius:12px;line-height:1.25;font-family:inherit;font-size:16px;font-weight:650;background:#fff;color:var(--text);min-height:48px;border:1px solid #bfcdc5;cursor:pointer}
-  .choices button:hover{background:#f3faf5}
-  .choices button[aria-pressed=true]{border-color:#09684e;background:#e4f6eb;box-shadow:inset 0 0 0 1px #09684e;color:#07523c}
-  #scope{line-height:1.5;margin:18px 0;min-height:4.5em;color:#3d554e}
-  .total{background:#113c34;border-radius:15px;padding:16px 20px;color:white;gap:8px;flex-wrap:wrap}
-  .total strong{display:block;font-size:38px;letter-spacing:-.04em;line-height:1.2}
-  .total small{color:#c8e6d9}
-  #hours{font-size:14px}
-  .fine{line-height:1.5;margin:14px 0}
-  .ask{display:inline-block;padding:5px 0}
-  .sample{border-block:1px solid #d5ddce;padding:28px 0;gap:20px}
-  .sample div{max-width:610px}
-  .sample h2{margin:0 0 8px}
-  .sample a{flex:none}
-  .idea :global(#book){max-width:820px;margin:auto;text-align:center;scroll-margin-top:8px}
-  footer{text-align:center;padding:24px 0 40px}
-  @media(max-width:800px){
-    .idea{width:min(92%,540px)}
-    .pitch{grid-template-columns:100%;gap:32px;padding:36px 0}
-    h1{font-size:clamp(46px,12vw,62px)}
-    h1 span{display:inline-block}
-    .sample{display:block}.sample a{display:inline-block;margin-top:16px}
-    .bio img{width:60px;height:60px}
-    .lead{margin:22px 0 18px}.bio{gap:12px;font-size:15px}
-    .idea .talk{justify-content:center;width:100%;font-size:16px;padding:14px 8px;gap:10px;margin-top:22px}
-    .hint{text-align:center;font-size:13px}
-    header{padding:16px 0;font-size:14px}.idea .mark{font-size:19px;gap:6px}
-    .choices button{font-size:14px}.sheet{padding:18px}
-    .total{padding:14px}.total strong{font-size:31px}
-    #scope{min-height:0}
+  .talk:hover{background:#094737}
+  .hint,footer{font-size:14px;color:#495d56}
+  .hint{margin-top:12px}
+  .idea :global(#book){max-width:920px;margin:auto;text-align:center;scroll-margin-top:8px}
+  .idea :global(#book:has(#calendar-panel[hidden]):not(:has(#message-panel:target))){display:none}
+  footer{text-align:center;padding:24px 0 36px;border-top:1px solid #deded0;text-wrap:balance}
+  @media(max-width:600px){
+    header{padding:16px 0;font-size:14px}.mark{font-size:19px;gap:6px}
+    .pitch{padding:48px 0 58px}
+    h1{font-size:clamp(48px,14vw,64px);text-wrap:balance}
+    .bio{font-size:15px}.bio img{width:58px;height:58px}
+    .talk{font-size:16px;gap:8px;padding:15px 12px;width:100%;max-width:360px}
+    .lead{margin:26px auto}
+    footer{font-size:13px}
   }
 </style>
