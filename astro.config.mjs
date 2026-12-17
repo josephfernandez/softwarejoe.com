@@ -131,7 +131,7 @@ export default defineConfig({
         };
       },
       // Exclude noindex pages (thank-you, etc.) from the sitemap.
-      filter: (page) => !/^\/(?:desk-lab\.html$|embed\/|(?:app-idea|hi|thanks|404)\/?$)/.test(new URL(page).pathname),
+      filter: (page) => !/^\/(?:desk-lab\.html$|embed\/|(?:ai-app-rescue|app-idea|hi|thanks|404)\/?$)/.test(new URL(page).pathname),
     }),
     {
       // The pre-Astro robots.txt advertised /sitemap.xml. Serve crawlers the

@@ -1,0 +1,95 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPortrait } from '../portrait';
+---
+<BaseLayout title="AI app rescue | Software Joe" description="Stuck on an app you built with AI? Get hands-on engineering help to fix bugs, test the features that matter and launch your app." noindex>
+  <div class="rescue">
+    <header>
+      <a href="/"><img src="/favicon.svg" width="34" height="34" alt=""/>Software Joe</a>
+      <span>AI app rescue</span>
+    </header>
+    <main>
+      <section>
+        <h1>Built an app <br/>with AI?<br/><span>Let’s fix it.<svg viewBox="0 0 300 18" aria-hidden="true" preserveAspectRatio="none"><path d="M4 14 Q125 -3 296 10" stroke="#edb836" stroke-width="7" stroke-linecap="round" fill="none"/></svg></span></h1>
+        <p class="lead">I’ll pick up where you got stuck, fix what’s broken and help you launch within your budget.</p>
+        <div class="bio">
+          <img src={(await getPortrait()).src} width="76" height="76" alt=""/>
+          <div><strong>Joe Fernandez</strong>
+            <p>Software engineer at Meta for five years, working on the technology behind Facebook.</p>
+            <a class="profile" href="https://www.linkedin.com/in/jfernandez1988/" target="_blank" rel="noopener noreferrer" data-cta="rescue_linkedin" aria-label="Joe Fernandez on LinkedIn (opens in a new tab)">LinkedIn ↗</a>
+          </div>
+        </div>
+      </section>
+      <section class="sheet" aria-labelledby="question">
+        <h2 id="question">Where are you stuck?</h2>
+        <form id="contact-form" class="contact-form" action="/api/contact" method="POST" hidden>
+          <textarea aria-labelledby="question" aria-describedby="privacy" class="form-input" name="message" rows="3" maxlength="1200" required placeholder="My app works in preview, but when I publish it, nobody can sign in."></textarea>
+          <p id="privacy">One sentence is enough. Leave out passwords, API keys and private data.</p>
+          <div class="details">
+            <label>Your name<input class="form-input" name="name" autocomplete="name" maxlength="100" required /></label>
+            <label>Email<input type="email" class="form-input" name="email" autocomplete="email" maxlength="200" required /></label>
+          </div>
+          <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <button type="submit">Get Joe’s help <span aria-hidden="true">→</span></button>
+          <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+        </form>
+        <noscript><p>Email a short description to <a href="mailto:joe@softwarejoe.com">joe@softwarejoe.com</a>.</p></noscript>
+        <p class="next">I’ll review your message personally. If I can help, I’ll invite you to a <strong>free 30-minute call</strong> to plan the fix and estimate the cost.</p>
+      </section>
+    </main>
+    <footer>Software Joe is Joe Fernandez’s independent practice. Meta does not sponsor or endorse these services.</footer>
+  </div>
+  <script src="/form.js" is:inline defer></script>
+  <script is:inline>
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('contact-form');
+      form.hidden = false;
+      form.addEventListener('input', () => window.gtag?.('event','rescue_inquiry_started'), {once:true});
+    });
+  </script>
+</BaseLayout>
+<style>
+  .rescue{width:min(1080px,92%);margin:auto;color:#142f2b}
+  header,header a,.bio{display:flex;align-items:center}
+  header{justify-content:space-between;border-bottom:1px solid #deded0;padding:20px 0}
+  header a{color:inherit;text-decoration:none;font-size:22px;letter-spacing:-.055em;gap:8px;font-weight:800}
+  header span{font-size:15px;font-weight:700;color:#09684e}
+  main{display:grid;grid-template-columns:1fr 1.12fr;gap:6%;max-width:1040px;padding:clamp(44px,8vh,94px) 0;align-items:center}
+  section{min-width:0}
+  h1{font-size:clamp(52px,6.3vw,82px);letter-spacing:-.065em;line-height:1.02;margin:0;text-align:left}
+  h1 span{color:#09684e;display:inline-block;position:relative}
+  h1 svg{position:absolute;bottom:-.15em;left:0;width:100%;height:.18em}
+  .lead{font-size:clamp(19px,1.7vw,22px);letter-spacing:-.02em;line-height:1.42;margin:30px 0;text-wrap:pretty}
+  .bio{gap:16px;line-height:1.4;color:#39534c}
+  .bio img{border-radius:50%;flex:none}
+  .bio strong{font-size:20px;letter-spacing:-.03em;color:#142f2b}
+  .profile{display:inline-block;color:#09684e;font-weight:700;font-size:14px;text-underline-offset:3px;padding:5px 0}
+  .sheet{padding:clamp(22px,2.7vw,38px);background:white;border:1px solid #d7dece;border-radius:24px;box-shadow:0 12px 32px #15392c0b,0 4px 0 #e1e6d8}
+  h2{font-size:clamp(24px,2.4vw,30px);letter-spacing:-.045em;line-height:1.15;margin:0 0 16px;text-align:left}
+  .contact-form[hidden],.form-status:empty{display:none}
+  .form-input{font:400 16px/1.45 'DM Sans',sans-serif;display:block;border:1px solid #94a9a0;border-radius:10px;padding:12px;background:#fff}
+  .details{display:grid;grid-template-columns:1fr 1.2fr;gap:12px;margin:4px 0 8px}
+  label{font-size:15px;font-weight:700;min-width:0}
+  input.form-input{margin-top:4px}
+  button{display:flex;align-items:center;justify-content:center;gap:14px;background:#09684e;color:white;border:0;border-radius:38px;font:700 18px/1.2 'DM Sans',sans-serif;padding:16px;cursor:pointer}
+  button:hover{background:#094737}
+  button:disabled{opacity:.72}
+  #privacy,.next,footer{font-size:14px;color:#465f58;line-height:1.45;text-wrap:pretty}
+  #privacy{margin-top:-5px}
+  .next{margin-top:16px;text-align:center}
+  footer{text-align:center;padding:24px 0 32px;border-top:1px solid #deded0}
+  @media(max-width:780px){
+    .rescue{width:min(92%,520px)}
+    header{padding:12px 0}header a{font-size:18px;gap:5px}header span{font-size:13px}
+    main{grid-template-columns:100%;gap:18px;padding:26px 0}
+    h1{font-size:clamp(32px,9.15vw,49px)}
+    h1 br:first-of-type{display:none}
+    .lead{font-size:17px;margin:18px 0 14px}
+    .bio{gap:12px;font-size:14px}.bio img{width:56px;height:56px}.bio strong{font-size:17px}
+    .sheet{padding:18px;border-radius:18px}
+    h2{margin-bottom:12px}
+    .details{gap:8px;grid-template-columns:1fr 1.25fr}
+    .form-input{padding:10px}
+    .next,#privacy{font-size:13px}
+  }
+</style>

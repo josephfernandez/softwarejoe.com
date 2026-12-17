@@ -26,7 +26,7 @@
     var entry = '';
     try {
         entry = sessionStorage.getItem('sj_entry') || '';
-        if (!entry && (location.pathname === '/hi/' || location.pathname === '/app-idea/' || !document.querySelector('meta[name="robots"][content*="noindex"]'))) {
+        if (!entry && (location.pathname === '/hi/' || location.pathname === '/app-idea/' || location.pathname === '/ai-app-rescue/' || !document.querySelector('meta[name="robots"][content*="noindex"]'))) {
             entry = location.pathname;
             sessionStorage.setItem('sj_entry', entry);
         }
